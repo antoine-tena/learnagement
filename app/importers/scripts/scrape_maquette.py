@@ -51,7 +51,7 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--url", default=DEFAULT_URL)
-    ap.add_argument("-o", "--out", default="idu_maquette.json")
+    ap.add_argument("-o", "--out", default=Path(__file__).resolve().parent / "scrapped_data" / "idu_maquette.json")
     ap.add_argument(
         "--cache",
         default=".cache_formations",
@@ -118,7 +118,9 @@ def main() -> None:
         "formation": formation,
         "parcours": result_parcours,
     }
-    Path(args.out).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     n_mod = sum(1 for n in targets if n["type"] == "module")
     log.info("OK -> %s (%d UE, %d modules)", args.out, len(targets) - n_mod, n_mod)
 
