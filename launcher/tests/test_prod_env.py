@@ -32,6 +32,12 @@ def test_the_production_env_has_no_placeholder(prod_instance: Path) -> None:
     assert written["TRAEFIK_MODE"] == "local"
 
 
+def test_the_signing_key_is_long_enough_for_dash(prod_instance: Path) -> None:
+    written = env.load_env_file(prod_instance / ".env")
+    assert len(written["JWT_SIGNING_KEY"]) >= 32  # Dash refuse de démarrer avec moins
+    assert written["INSTANCE_URL"].startswith("https://")  # le web lit le protocole dans l'URL
+
+
 def test_the_development_env_is_copied_to_the_applications(
     instance_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
