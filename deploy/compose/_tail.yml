@@ -1,15 +1,26 @@
 volumes:
     learnagement_persistent_db_${INSTANCE_NAME}:
     learnagement_persistent_backup_state_${INSTANCE_NAME}:
+    learnagement_persistent_letsencrypt_${INSTANCE_NAME}: # si: domain
 networks:
     # network to access to fronts (only fronts and backends on this network)
     learnagement_front_${INSTANCE_NAME}:
         name: learnagement_front_${INSTANCE_NAME}
         driver: bridge
+        # Avec Traefik : une adresse fixe pour lui (moitié basse), les autres prennent la moitié haute
+        ipam: # si: traefik
+            config:
+                - subnet: ${FRONT_SUBNET}
+                  ip_range: ${FRONT_IP_RANGE}
     # network to access to back (only backends and data storages on this network)
     learnagement_back_${INSTANCE_NAME}:
         name: learnagement_back_${INSTANCE_NAME}
         driver: bridge
+    # network between Traefik and the socket proxy, closed to the outside
+    learnagement_socket_proxy_${INSTANCE_NAME}: # si: traefik
+        name: learnagement_socket_proxy_${INSTANCE_NAME}
+        driver: bridge
+        internal: true
 # podman-compose : pas de pod, qui refuserait le userns_mode du front ; docker ignore cette clé
 x-podman:
     in_pod: false

@@ -1,4 +1,4 @@
-FROM php:8-apache@sha256:08af36df144462d84c7f16190557eec06cb9f656882685610b712a15eec54d46
+FROM php:8-apache@sha256:08af36df144462d84c7f16190557eec06cb9f656882685610b712a15eec54d46 AS base
 
 RUN apt-get update && apt-get upgrade -y
 RUN apt-get install sudo unzip wget -y
@@ -33,3 +33,15 @@ EXPOSE 443
 
 # IMPORTANT: use entrypoint, not command
 ENTRYPOINT ["/entrypoint.sh"]
+
+# dev : le code est monté depuis la machine ; l'entrypoint installe les dépendances de composer
+FROM base AS dev
+ENV ENV=dev
+
+# prod : le code et ses dépendances sont dans l'image, rien n'est monté. Apache ne sert aucun
+# fichier caché, et le .env n'entre jamais dans l'image (.containerignore) : compose le donne au
+# conteneur par env_file.
+FROM base AS prod
+ENV ENV=prod
+COPY . /var/www/html/
+RUN composer install --no-interaction --no-dev --optimize-autoloader

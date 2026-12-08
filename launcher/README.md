@@ -22,6 +22,9 @@ python Learnagement.py start   # démarre l'instance (--env dev|prod, --from_scr
 | `git.py` | Écrit le commit courant dans `.env.git`, tenu à jour par des hooks git. |
 | `dev_hooks.py` | Pose les hooks de pré-commit du poste de développement (jamais en prod). |
 | `security.py` | Les certificats auto-signés : `python -m launcher.security`. |
+| `local_cert.py` | Le certificat de Traefik en mode local, signé par une autorité locale (`deploy/certs/traefik/`). |
+| `traefik.py`, `public_urls.py`, `prod_questions.py` | Le mode de Traefik et ses réglages vérifiés, les URL publiques de `.env`, les questions de la production. |
+| `access_urls.py` | Les adresses où l'instance répond, dites à la fin du démarrage (routes de Traefik, sinon `.env`). |
 | `tools.py` | Petits utilitaires (terminal). |
 | `fake_data/` | Le générateur de données fictives (ci-dessous). |
 | `backups/` | Ancienne sauvegarde planifiée en Python, pas branchée : la prod utilise `deploy/backup/`. |

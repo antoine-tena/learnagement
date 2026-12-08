@@ -12,12 +12,14 @@ import click
 import dotenv
 from click_default_group import DefaultGroup
 
-from launcher import compose, db, docker, instance
-from launcher.config import CONTAINERS, GREEN, NC, RED, YELLOW, envs
+from launcher import compose, db, docker, instance, traefik
+from launcher.access_urls import log_access_urls
+from launcher.config import CONTAINERS, GREEN, NC, PROD_ENV, RED, YELLOW, envs
 from launcher.env import load_env
 from launcher.fake_data import DEFAULT_SEED, FakeDataSize
 from launcher.fake_data.install import write_fake_data
 from launcher.git import get_branch
+from launcher.local_cert import generate_traefik_local_cert
 from launcher.tools import protect_tty
 
 logging.basicConfig(
@@ -59,12 +61,7 @@ async def _setup_administrator() -> None:
     await db.wait_for_mysql_healthy()
     await db.create_administrator_with_retry()
     await compose.wait_for_all_ready()
-    web_url = f"{os.environ['INSTANCE_PROTOCOL']}://{os.environ['INSTANCE_URL']}"
-    logger.info("%sWeb Apps runs on: %s:%s%s", GREEN, web_url, os.environ["FRONT_PHP_PORT"], NC)
-    if "phpmyadmin" in CONTAINERS[os.environ["ENV"]]:
-        logger.info(
-            "%sPHPMyAdmin runs on: http://127.0.0.1:%s%s", GREEN, os.environ["PHPMYADMIN_PORT"], NC
-        )
+    await asyncio.to_thread(log_access_urls)
     logger.info("%sAdmin is deactivated by default%s", GREEN, NC)
 
 
@@ -80,6 +77,20 @@ async def _run_instance(options: list[str]) -> None:
     await asyncio.gather(up, setup)
 
 
+def _production_options(options: list[str]) -> list[str]:
+    """En production le code est dans l'image : sans reconstruction, le démarrage garde l'ancien."""
+    if os.environ["ENV"] != PROD_ENV or "--build" in options:
+        return options
+    return ["--build", *options]
+
+
+def _prepare_traefik_certificate() -> None:
+    """Le certificat de Traefik en mode local, signé par l'autorité locale de l'instance."""
+    containers = CONTAINERS[os.environ["ENV"]]
+    if traefik.resolve_mode(dict(os.environ), containers) == traefik.MODE_LOCAL:
+        generate_traefik_local_cert()
+
+
 def _start(options: list[str]) -> None:
     dotenv.load_dotenv()
     if instance.is_running():
@@ -89,10 +100,11 @@ def _start(options: list[str]) -> None:
     load_env()
     db.prepare_init_files()
     db.prepare_initial_data()
+    _prepare_traefik_certificate()
     compose.write_compose_file(CONTAINERS[os.environ["ENV"]])
     _security_check()
     try:
-        asyncio.run(_run_instance(options))
+        asyncio.run(_run_instance(_production_options(options)))
     finally:
         docker.compose_down()
 
@@ -109,12 +121,23 @@ def generate_env(env: str) -> None:
 
 
 @cli.command(help="Start the application")
-@click.option("--docker_option", default=None, help="See podman compose options")
+@click.option(
+    "--docker-options",
+    "--docker_options",
+    "--docker_option",
+    "docker_option",
+    default=None,
+    help="See podman compose options",
+)
 @click.option("--restart", is_flag=True, help="Restart the application")
 @click.option("--rebuild", is_flag=True, help="Rebuild Docker images")
 @click.option("--test", is_flag=True, help="Test options without starting the application")
 @click.option(
-    "--from_scratch", is_flag=True, help="Reset the application to its initial state (IRREVERSIBLE)"
+    "--from-scratch",
+    "--from_scratch",
+    "from_scratch",
+    is_flag=True,
+    help="Reset the application to its initial state (IRREVERSIBLE)",
 )
 @click.option(
     "--env",

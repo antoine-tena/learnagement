@@ -13,20 +13,23 @@ from launcher.config import (
     CONTAINERS,
     ENV_FREE_APP_DIRS,
 )
+from launcher.tests.conftest import compose_variables
 
-VARIABLES = {name: "x" for name in compose.COMPOSE_VARIABLES} | {"INSTANCE_NAME": "test"}
+VARIABLES = compose_variables()
+PROD_VARIABLES = compose_variables(ENV="prod", INSTANCE_PROTOCOL="https")
 
 
 @pytest.mark.parametrize("env_name", sorted(CONTAINERS))
 def test_each_environment_gets_a_valid_compose(env_name: str) -> None:
-    services = yaml.safe_load(compose.render_compose(CONTAINERS[env_name], VARIABLES))["services"]
+    variables = PROD_VARIABLES if env_name == "prod" else VARIABLES
+    services = yaml.safe_load(compose.render_compose(CONTAINERS[env_name], variables))["services"]
     assert len(services) == len(CONTAINERS[env_name])
     assert ("front_nextjs_test" in services) is (env_name == "dev")
 
 
 def test_every_fragment_is_valid_and_known() -> None:
     every_container = sorted(CONTAINER_APP_DIRS)
-    rendered = compose.render_compose(every_container, VARIABLES)
+    rendered = compose.render_compose(every_container, PROD_VARIABLES)
     assert len(yaml.safe_load(rendered)["services"]) == len(every_container)
 
 
@@ -36,7 +39,7 @@ def test_every_container_has_a_fragment() -> None:
 
 
 def test_passwords_stay_out_of_the_compose_file() -> None:
-    rendered = compose.render_compose(CONTAINERS["prod"], VARIABLES)
+    rendered = compose.render_compose(CONTAINERS["prod"], PROD_VARIABLES)
     assert "${MYSQL_USER_PASSWORD}" in rendered
 
 
@@ -106,7 +109,9 @@ def test_next_backup_is_today_or_tomorrow() -> None:
 
 
 def test_production_is_backed_up_with_a_health_check() -> None:
-    services = yaml.safe_load(compose.render_compose(CONTAINERS["prod"], VARIABLES))["services"]
+    services = yaml.safe_load(compose.render_compose(CONTAINERS["prod"], PROD_VARIABLES))[
+        "services"
+    ]
     backup = services["data_mysql_backup_test"]
     assert backup["healthcheck"]["test"][-1] == "health"
     assert "${MYSQL_USER_PASSWORD}" in str(backup["environment"])

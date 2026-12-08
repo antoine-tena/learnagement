@@ -1,3 +1,20 @@
-# Le contexte de construction ne garde que ce que copie le Containerfile : ni .env ni vendor/.
-*
-!container/
+# Ce que l'image copie (COPY . dans l'étape prod) : jamais le .env de l'instance, ni ses copies.
+# podman lit ce fichier, docker lit Containerfile.dockerignore : les deux restent identiques
+# (test launcher/tests/test_image_context.py).
+**/.env
+**/.env.*
+.git
+**/*.pem
+**/*.key
+# Le front vérifie et teste son code sur la machine : l'image n'en a pas besoin
+node_modules
+vendor
+tests
+tools
+package.json
+pnpm-lock.yaml
+eslint.config.js
+deptrac.yaml
+phpstan.neon.dist
+phpstan-baseline.neon
+.php-cs-fixer*

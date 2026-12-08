@@ -1,18 +1,17 @@
-"""Le secret partagé du front PHP et de l'API, produit par le lanceur."""
+"""Le secret INTERNAL_PROXY_SECRET du front PHP et de l'API, produit par le lanceur."""
 
 from pathlib import Path
 
 import pytest
 
 from launcher import env
+from launcher.tests.conftest import Generator
 
 
-def test_a_new_instance_gets_a_random_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_new_instance_gets_a_random_proxy_secret(generate: Generator) -> None:
     """La valeur du squelette est publique : elle ne doit jamais rester dans une instance."""
-    monkeypatch.setattr(env, "ask", lambda *args, **kwargs: "test")
-    monkeypatch.setattr(env, "get_local_ip_and_hostname", lambda: ("192.0.2.1", "test.invalid"))
-    first = env.generate_base_env()["PROXY_SHARED_SECRET"]
-    second = env.generate_base_env()["PROXY_SHARED_SECRET"]
+    first = generate("dev")["INTERNAL_PROXY_SECRET"]
+    second = generate("dev")["INTERNAL_PROXY_SECRET"]
     assert len(bytes.fromhex(first)) == 32
     assert first != second
 
@@ -28,8 +27,8 @@ def env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     "before",
     [
         "# gardé\nINSTANCE_NAME=test",
-        "PROXY_SHARED_SECRET=\n",
-        "PROXY_SHARED_SECRET=PROXY_SHARED_SECRET\n",
+        "INTERNAL_PROXY_SECRET=\n",
+        "INTERNAL_PROXY_SECRET=INTERNAL_PROXY_SECRET\n",
     ],
 )
 def test_an_existing_instance_gets_the_missing_secret(env_file: Path, before: str) -> None:
@@ -37,13 +36,13 @@ def test_an_existing_instance_gets_the_missing_secret(env_file: Path, before: st
     env.add_missing_proxy_secret()
     after = env_file.read_text(encoding="utf-8")
     assert after.startswith(before)
-    assert len(bytes.fromhex(env.load_env_file(env_file)["PROXY_SHARED_SECRET"])) == 32
+    assert len(bytes.fromhex(env.load_env_file(env_file)["INTERNAL_PROXY_SECRET"])) == 32
 
 
 def test_an_existing_secret_is_kept(env_file: Path) -> None:
-    env_file.write_text("PROXY_SHARED_SECRET=deja-la\n", encoding="utf-8")
+    env_file.write_text("INTERNAL_PROXY_SECRET=deja-la\n", encoding="utf-8")
     env.add_missing_proxy_secret()
-    assert env_file.read_text(encoding="utf-8") == "PROXY_SHARED_SECRET=deja-la\n"
+    assert env_file.read_text(encoding="utf-8") == "INTERNAL_PROXY_SECRET=deja-la\n"
 
 
 def test_loading_the_environment_completes_it_before_copying(
@@ -54,4 +53,4 @@ def test_loading_the_environment_completes_it_before_copying(
     monkeypatch.setattr(env, "propagate_env", lambda: copied.append(env_file.read_text("utf-8")))
     monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args: None)
     env.load_env()
-    assert "PROXY_SHARED_SECRET=" in copied[0]
+    assert "INTERNAL_PROXY_SECRET=" in copied[0]

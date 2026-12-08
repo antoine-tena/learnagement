@@ -1,4 +1,4 @@
-FROM python:3.14@sha256:e5de6bc932256f8138c2353023dc4fd24d010d72f6b5cb06be126f0a4cd53784
+FROM python:3.14@sha256:e5de6bc932256f8138c2353023dc4fd24d010d72f6b5cb06be126f0a4cd53784 AS base
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.21 /uv /usr/local/bin/uv
 # uv sync tourne au démarrage, sur les réseaux du projet : sous podman, leur DNS (aardvark-dns)
@@ -25,3 +25,15 @@ RUN useradd --system --create-home --shell /usr/sbin/nologin app \
 USER app
 ENTRYPOINT ["/entrypoint.sh"]
 # CMD ["python", "main.py"]
+
+# dev : le code est monté depuis la machine ; l'entrypoint installe les dépendances
+FROM base AS dev
+ENV ENV=dev
+
+# prod : le code et ses dépendances sont dans l'image, rien n'est monté. Le .env n'y entre pas
+# (.containerignore) : les variables viennent de compose (env_file).
+FROM base AS prod
+ENV ENV=prod \
+    UV_PROJECT_ENVIRONMENT=/opt/docker_venv
+COPY --chown=app:app . /app/
+RUN uv sync --frozen --no-dev

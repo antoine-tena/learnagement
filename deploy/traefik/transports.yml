@@ -1,0 +1,6 @@
+# Le transport vers les fronts qui servent en https avec leur certificat auto-signé, sur le
+# réseau interne : les labels le demandent par `serversTransport=insecure@file`.
+http:
+  serversTransports:
+    insecure:
+      insecureSkipVerify: true
