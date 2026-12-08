@@ -13,13 +13,19 @@ from .student_academic import (
 from .student_academic import (
     router as student_academic_router,
 )
-from .student_internships import (
+from .student_internship_assignment import (
     delete_etudiant_stage,
+    get_etudiants_stage_assignable,
+    patch_etudiant_stage,
+    post_etudiant_stage,
+)
+from .student_internship_assignment import (
+    router as student_internship_assignment_router,
+)
+from .student_internships import (
     get_etudiant_stages,
     get_etudiants_stages,
     get_etudiants_without_stage,
-    patch_etudiant_stage,
-    post_etudiant_stage,
 )
 from .student_internships import (
     router as student_internships_router,
@@ -41,6 +47,7 @@ router = APIRouter()
 router.include_router(students_list_router)
 router.include_router(student_academic_router)
 router.include_router(student_internships_router)
+router.include_router(student_internship_assignment_router)
 
 __all__ = [
     "AbsencesFilters",
@@ -56,6 +63,7 @@ __all__ = [
     "get_etudiant_stages",
     "get_etudiants",
     "get_etudiants_absences",
+    "get_etudiants_stage_assignable",
     "get_etudiants_stages",
     "get_etudiants_without_stage",
     "logger",

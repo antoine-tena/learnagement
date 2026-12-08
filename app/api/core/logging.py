@@ -3,6 +3,7 @@
 import copy
 import logging
 import os
+import re
 from typing import Any, override
 
 import structlog
@@ -10,6 +11,12 @@ from uvicorn.config import LOGGING_CONFIG
 
 HEALTH_PATH = "/health"
 PROD_ENV = "prod"
+_WHITESPACE = re.compile(r"\s+")
+
+
+def compact_sql(sql: str) -> str:
+    """Une requête SQL sur une ligne : chaque suite d'espaces ou de retours devient un espace."""
+    return _WHITESPACE.sub(" ", sql).strip()
 
 
 class HealthFilter(logging.Filter):

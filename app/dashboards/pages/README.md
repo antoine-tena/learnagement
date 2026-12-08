@@ -18,6 +18,8 @@ fonction `register_callbacks`, que `main_app/registry.py` importe et range dans 
 | MCCC | `mccc_administratif` | `app13_administratif` | `mccc_tools.py` |
 | Contrôles de cohérence | `checks_administratif/` | `app14_administratif` | `checks_tools.py` |
 | Compétences | `competences` | `app2` | `competences_tools.py` |
+| Ajout d'étudiants (unitaire ou fichier JSON) | `etudiants_administratif/` | `app15_administratif` | `etudiants_tools.py` |
+| Maquette : fichier JSON contre la base | `maquette_administratif/` | `app16_administratif` (aussi au menu enseignant : le backend ne répond qu'aux responsables de filière) | `maquette_tools/` |
 
 L'approche par compétences a son propre hub, dans [`../apc_dash/`](../apc_dash/README.md).
 

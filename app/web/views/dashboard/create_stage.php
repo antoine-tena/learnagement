@@ -6,7 +6,8 @@
 
 <?php
     $token = $user["jwt_token"];
-    $etudiants = get_etudiants($token);
+    // Seulement les étudiants du périmètre de l'utilisateur (déjà triés par nom, prénom)
+    $etudiants = get_etudiants_stage_assignable($token);
 
     $enseignants = get_enseignants($token);
 ?>
@@ -62,7 +63,7 @@
                                 Nature du stage <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="nature" name="nature" required
-                                    maxlength="150"
+                                    maxlength="50"
                                     placeholder="ex : Création d'un site web"
                                     value="<?= htmlspecialchars($_GET['nature'] ?? '') ?>"
                                     class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
@@ -216,10 +217,15 @@
                         <?php foreach ($etudiants as $etu): ?>
                             <option value="<?= $etu['id_etudiant'] ?>"
                                 <?= ($_GET['id_etudiant'] ?? '') == $etu['id_etudiant'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($etu['nom'] . ' ' . $etu['prenom']) ?>
+                                <?= htmlspecialchars($etu['nom'] . ' ' . $etu['prenom'] . ' (' . $etu['filiere'] . ' ' . $etu['annee'] . ')') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <?php if (empty($etudiants)): ?>
+                        <p class="text-xs text-red-500 mt-1.5">
+                            Aucun étudiant : vous n'avez pas de responsabilité de stage couvrant une promotion.
+                        </p>
+                    <?php endif; ?>
                 </div>
             </div>
 

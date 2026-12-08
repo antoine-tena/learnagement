@@ -25,6 +25,7 @@ def get_engine() -> Engine:
             pool_timeout=10,
             pool_pre_ping=True,  # teste la connexion avant usage
             pool_recycle=1800,  # évite les "MySQL server has gone away"
+            hide_parameters=True,  # une erreur SQL n'écrit pas les valeurs des paramètres
         )
     return _engine
 

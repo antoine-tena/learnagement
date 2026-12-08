@@ -65,6 +65,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | type de séance (CM, TD, TP) | `session_type` | `LNM_seanceType` |
 | intervenant principal | `lead_teacher` | colonne `id_intervenant_principal` |
 | MCCC | `assessment_rules` | |
+| DAG (graphe des modules, des apprentissages et des compétences) | `curriculum_graph` | |
+| ajout d'étudiants en lot | `student_import` | `LNM_etudiant` |
 
 ### Compétences (`competencies`)
 
@@ -105,6 +107,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | Métier | Code | Table |
 |---|---|---|
 | stage | `internship` | `LNM_stage` |
+| responsabilité « stage » (une dimension absente est un joker) | `internship_responsibility` | `LNM_responsabilite` |
 | mobilité | `mobility` | |
 | université partenaire | `partner_university` | `MOB_partner_university` |
 | places d'une université | `partner_university_places` | `MOB_partner_university_places` |

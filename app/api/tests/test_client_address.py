@@ -37,18 +37,28 @@ def test_non_ascii_token_is_ignored() -> None:
     assert client_address_from(PEER, "198.51.100.1", "deviné", SECRET) == PEER
 
 
+def test_a_claimed_address_that_is_not_an_ip_is_ignored() -> None:
+    # Le front est reconnu, mais une valeur qui n'est pas une adresse ne devient pas une clé.
+    for claimed in ("pas-une-ip", "203.0.113.7, 198.51.100.1", "203.0.113.7:80"):
+        assert client_address_from(PEER, claimed, TOKEN, SECRET) == PEER
+
+
+def test_a_claimed_ipv6_address_is_written_in_its_canonical_form() -> None:
+    assert client_address_from(PEER, " 2001:DB8:0:0::1 ", TOKEN, SECRET) == "2001:db8::1"
+
+
 def test_without_a_configured_secret_the_header_is_never_read() -> None:
     assert client_address_from(PEER, "198.51.100.1", "", None) == PEER
 
 
 def test_the_secret_comes_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("PROXY_SHARED_SECRET", "depuis-env")
-    assert ProxySettings().proxy_shared_secret == SecretStr("depuis-env")
+    monkeypatch.setenv("INTERNAL_PROXY_SECRET", "depuis-env")
+    assert ProxySettings().internal_proxy_secret == SecretStr("depuis-env")
 
 
 @pytest.fixture
 def login_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
-    monkeypatch.setenv("PROXY_SHARED_SECRET", SECRET.get_secret_value())
+    monkeypatch.setenv("INTERNAL_PROXY_SECRET", SECRET.get_secret_value())
     proxy_settings.cache_clear()
     limiter.reset()
     with patch("auth.authenticate.authenticate_lnm.login_for_access_token", side_effect=ValueError):
@@ -71,15 +81,13 @@ def test_the_server_leaves_the_forwarded_header_to_the_api() -> None:
 
 def test_two_clients_behind_the_front_have_two_counters(login_client: TestClient) -> None:
     threshold = int(LOGIN_RATE_LIMIT.split("/")[0])
-    first = {"X-Forwarded-For": "203.0.113.7", "X-Proxy-Token": SECRET.get_secret_value()}
-    second = {"X-Forwarded-For": "203.0.113.8", "X-Proxy-Token": SECRET.get_secret_value()}
+    first = {"X-Client-IP": "203.0.113.7", "X-Internal-Token": SECRET.get_secret_value()}
+    second = {"X-Client-IP": "203.0.113.8", "X-Internal-Token": SECRET.get_secret_value()}
     assert login_statuses(login_client, first, threshold + 1)[-1] == TOO_MANY_REQUESTS
     assert TOO_MANY_REQUESTS not in login_statuses(login_client, second, 1)
 
 
 def test_forging_the_header_does_not_change_the_counter(login_client: TestClient) -> None:
     threshold = int(LOGIN_RATE_LIMIT.split("/")[0])
-    login_statuses(login_client, {"X-Forwarded-For": "198.51.100.1"}, threshold)
-    assert login_statuses(login_client, {"X-Forwarded-For": "198.51.100.2"}, 1) == [
-        TOO_MANY_REQUESTS
-    ]
+    login_statuses(login_client, {"X-Client-IP": "198.51.100.1"}, threshold)
+    assert login_statuses(login_client, {"X-Client-IP": "198.51.100.2"}, 1) == [TOO_MANY_REQUESTS]

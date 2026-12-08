@@ -117,7 +117,6 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def update_graph(filtre_periode, user_id, token):
-        print(filtre_periode, user_id, flush=True)
         df = charge_tools.get_chargeByEnseignantId(token, user_id)
 
         today = today_in_paris()  # Date d'aujourd'hui
@@ -170,7 +169,6 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def display_table(period, user_id, token):
-        print(period, user_id, flush=True)
         df = charge_tools.get_chargeByEnseignantId(token, user_id)
         if period == "all":
             df = df[["type", "duree_h"]].groupby(["type"]).sum().reset_index()

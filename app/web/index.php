@@ -43,7 +43,7 @@
         $t->router->get('/mock-cas-login', 'mock-cas-login', function () use ($t, $user) {
             $ticket = $_GET['ticket'] ?? 'ST-MOCK-ENSEIGNANT';
 
-            getLogger()->info("CAS Mock Login: " . $ticket);
+            getLogger()->info("CAS Mock Login");
 
             // Simule exactement le retour du serveur CAS :
             // CAS redirige vers /?ticket=ST-xxxx
@@ -68,11 +68,11 @@
 
             //getLogger()->info("CAS Login");
 
-            $serviceUrl = getenv("FRONT_PHP_PROTOCOL") . "://" . getenv("INSTANCE_URL") . "/";
+            $serviceUrl = getenv("INSTANCE_URL") . "/";
             $casData = validateCasTicket($_GET['ticket'], $serviceUrl);
 
             if ($casData === null) {
-                getLogger()->warning('CAS ticket invalide', ['ticket' => $_GET['ticket']]);
+                getLogger()->warning('CAS ticket invalide');
                 $t->router->redirect('login');
             }
 
@@ -80,7 +80,7 @@
 
             $result = casLogin($casData);
 
-            getLogger()->info("Cas result: " . json_encode($result));
+            getLogger()->info("Cas login: " . ($result && isset($result['access_token']) ? "accepté" : "refusé"));
 
             if ($result && isset($result['access_token'])) {
                 // Le backend a géré seul le lookup/provisionnement
@@ -92,8 +92,7 @@
                         new Key($secretKey, 'HS256')
                     );
 
-                    getLogger()->info("Utilisateur : " . $decoded->email . " " . $decoded->firstname . " " . $decoded->lastname . PHP_EOL);
-                    getLogger()->info( "Expire à : " . date('Y-m-d H:i:s', $decoded->exp) . PHP_EOL);
+                    getLogger()->info("Utilisateur CAS connecté : id " . $decoded->id);
 
                     if ($decoded->exp < time()) {
                         $t->router->redirect('login');
@@ -101,7 +100,7 @@
                     }
                 } catch (Exception $e) {
                     // ToDo manage expired token, expired password...
-                    echo "Token invalide : " . $e->getMessage();
+                    getLogger()->error("Token CAS invalide : " . get_class($e));
                     $t->router->redirect('login');
                 }
 

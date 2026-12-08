@@ -77,7 +77,7 @@ export async function saveNewUniversity() {
         seen.add(key);
     }
 
-    const response = await fetch('/university/admin', {
+    const response = await fetch('/api.php?path=/university/admin', {
         method: 'POST',
         body: JSON.stringify(payload),
     });

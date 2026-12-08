@@ -117,7 +117,8 @@ __requests = {
                             APC_apprentissage_critique.libelle_apprentissage,
                             APC_niveau.niveau, APC_niveau.libelle_niveau,
                             APC_competence.code_competence,
-                            APC_competence.libelle_competence
+                            APC_competence.libelle_competence,
+                            APC_composante_essentielle.libelle_composante_essentielle
                         FROM LNM_filiere
                                  JOIN LNM_promo ON LNM_promo.id_filiere = LNM_filiere.id_filiere
                                  JOIN LNM_statut ON LNM_statut.id_statut = LNM_promo.id_statut
@@ -139,6 +140,9 @@ __requests = {
                                      ON APC_niveau.id_niveau = APC_apprentissage_critique.id_niveau
                                  JOIN APC_competence
                                      ON APC_competence.id_competence = APC_niveau.id_competence
+                                 JOIN APC_composante_essentielle
+                                     ON APC_composante_essentielle.id_competence
+                                         = APC_competence.id_competence
                     """,
         "allowedRolesRequester": "anonymous",
     },
