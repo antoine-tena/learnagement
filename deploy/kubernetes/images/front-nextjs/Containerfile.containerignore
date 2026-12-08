@@ -1,0 +1,16 @@
+# Rôle : limiter le contexte de construction de Next.js et en exclure secrets et artefacts locaux.
+**
+!lab/javascript/nextjs/
+!lab/javascript/nextjs/**
+
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.crt
+**/*.p12
+lab/javascript/nextjs/node_modules/
+lab/javascript/nextjs/.next/
+lab/javascript/nextjs/tests/
+lab/javascript/nextjs/tsconfig.tsbuildinfo
+lab/javascript/nextjs/app/health/route.ts

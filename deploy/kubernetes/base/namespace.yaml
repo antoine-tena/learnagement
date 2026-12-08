@@ -1,0 +1,7 @@
+# Rôle : le namespace Kubernetes dédié aux ressources de Learnagement.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: learnagement
+  labels:
+    app.kubernetes.io/part-of: learnagement

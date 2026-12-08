@@ -1,0 +1,16 @@
+# Rôle : limiter le contexte de construction de l'API et en exclure secrets et artefacts locaux.
+**
+!app/api/
+!app/api/**
+
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.crt
+**/*.p12
+app/api/**/__pycache__/
+app/api/**/.pytest_cache/
+app/api/**/.venv/
+app/api/**/docker_venv/
+app/api/tests/

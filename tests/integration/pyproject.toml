@@ -1,0 +1,30 @@
+[project]
+name = "learnagement-integration-tests"
+version = "0.1.0"
+description = "Tests de contrat entre les services : sans base, sans conteneur, sans secret."
+requires-python = ">=3.14"
+dependencies = [
+    "mysql-connector-python==26.7.0",
+    "pandas==3.0.6",
+    "pyjwt==2.15.1",
+    "python-dotenv==1.2.4",
+    "pyyaml==6.0.3",
+    "requests==2.34.2",
+    "sqlalchemy==2.1.4",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff>=0.17.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"

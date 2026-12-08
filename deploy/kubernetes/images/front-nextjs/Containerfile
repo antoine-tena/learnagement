@@ -1,0 +1,31 @@
+# Rôle : construire l'image Next.js de production, sans root, pour le Deployment Kubernetes.
+# Le contexte de construction est la racine du dépôt (voir README.md).
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS build
+
+# pnpm installe les dépendances du front (pnpm-lock.yaml), comme l'image de développement.
+RUN npm install --global pnpm@12.8.1
+
+WORKDIR /app
+COPY lab/javascript/nextjs/package.json lab/javascript/nextjs/pnpm-lock.yaml lab/javascript/nextjs/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY lab/javascript/nextjs/ ./
+RUN pnpm run build \
+    && CI=true pnpm prune --prod
+
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app
+COPY --from=build --chown=node:node /app/package.json ./package.json
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/.next ./.next
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/next.config.ts ./next.config.ts
+
+USER node
+EXPOSE 3000
+STOPSIGNAL SIGTERM
+
+CMD ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]
