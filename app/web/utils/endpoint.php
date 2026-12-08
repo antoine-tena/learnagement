@@ -24,7 +24,7 @@ function delete_endpoint($url, $token) {
 }
 
 function python_endpoint($method, $path, $data, $token) {
-    getLogger()->info("methode: " . $method . ", url: " . $path . ", data " . $data . ", token: " . $token);
+    getLogger()->info("methode: " . $method . ", url: " . $path);
 
     $contentType = ($method === "GET" || $method === "DELETE")
         ? "application/x-www-form-urlencoded"
@@ -50,11 +50,14 @@ function python_endpoint($method, $path, $data, $token) {
     $status = $result['status'];
 
     if ($status == 401) {
+        getLogger()->error("Invalid or expired token");
         throw new Exception("Invalid or expired token");
     }
 
     if ($status == 403) {
-        throw new Exception("Access denied - missing required role");
+        // Pas d'exception : une page sans droit reçoit aucune donnée.
+        getLogger()->error("Access denied - missing required role");
+        return [];
     }
 
     if ($status >= 400) {
@@ -108,6 +111,15 @@ function get_enseignants($token) {
 
 function get_etudiants($token) {
     $url = get_python_backend_url("etudiants/");
+    return get_endpoint($url, $token);
+}
+
+/**
+ * Étudiants auxquels l'utilisateur connecté peut affecter un stage
+ * (périmètre de ses responsabilités « stage » : filière, année).
+ */
+function get_etudiants_stage_assignable($token) {
+    $url = get_python_backend_url("etudiants/stage_assignable");
     return get_endpoint($url, $token);
 }
 function get_etudiant($token, $id_etudiant) {

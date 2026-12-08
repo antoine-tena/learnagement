@@ -33,6 +33,7 @@ try {
         $message = loginFailureMessage($result['status']);
         echo "<script type='text/javascript'>window.alert(" . json_encode($message) . ");</script>" . PHP_EOL;
         Alert::error($message);
+        getLogger()->warning("Connexion refusée, statut " . $result['status']);
         $t->router->redirect('login');
         exit;
     }
@@ -45,19 +46,17 @@ try {
             new Key($secretKey, 'HS256')
         );
 
-        echo "Utilisateur : " . $decoded->email . " " . $decoded->firstname . " " . $decoded->lastname . PHP_EOL;
-        echo "Expire à : " . date('Y-m-d H:i:s', $decoded->exp) . PHP_EOL;
-        getLogger()->info("Utilisateur : " . $decoded->email . " " . $decoded->firstname . " " . $decoded->lastname . PHP_EOL);
-        getLogger()->info("Expire à : " . date('Y-m-d H:i:s', $decoded->exp) . PHP_EOL);
+        getLogger()->info("Utilisateur connecté : id " . $decoded->id);
 
         if ($decoded->exp < time()) {
+            getLogger()->error("Token expiré");
             $t->router->redirect('login');
             throw new Exception("Token expiré");
         }
 
     } catch (Exception $e) {
         // ToDo manage expired token, expired password...
-        echo "Token invalide : " . $e->getMessage();
+        getLogger()->error("Token invalide : " . get_class($e));
         $t->router->redirect('login');
         exit;
     }
@@ -81,6 +80,6 @@ try {
         $t->router->redirect('login');
     }
 } catch (Exception $e) {
-    #todo: add logs
+    getLogger()->error("Login POST failed : " . get_class($e));
     $t->router->redirect('login');
 }
