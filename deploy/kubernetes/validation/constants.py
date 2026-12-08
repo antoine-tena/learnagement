@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[3]
 BASE_DIR = "deploy/kubernetes/base"
 IMAGES_DIR = ROOT / "deploy" / "kubernetes" / "images"
 NEXTJS_DIR = "lab/javascript/nextjs"
+WORKFLOW_FILE = ".github/workflows/kubernetes-images.yml"
 
 RENDERED_RESOURCE_COUNT = 15
 APPLICATIONS = ("backend", "front-php", "front-nextjs", "front-dash")
@@ -24,6 +25,8 @@ EXPECTED_UIDS = {
     "front-nextjs": 1000,
     "front-dash": 10001,
 }
+# Les motifs que chaque `Containerfile.containerignore` garde, pour qu'aucun secret n'entre dans une image.
+IMAGE_CONTEXT_ENV_PATTERNS = ("**/.env", "**/.env.*", "**/*.pem", "**/*.key")
 # Par image : dossier, port exposé, utilisateur d'exécution, début de la commande de démarrage.
 IMAGE_CONTRACTS = {
     "backend": ("backend", 4000, "USER 10001:10001", 'CMD ["python", "app.py"]'),

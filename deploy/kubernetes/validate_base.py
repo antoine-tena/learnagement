@@ -7,7 +7,9 @@ Lancement depuis la racine du dépôt, après `uv sync --project deploy/kubernet
 import subprocess
 
 import yaml
+
 from validation.constants import BASE_DIR, RENDERED_RESOURCE_COUNT, ROOT
+from validation.delivery import check_env_files_stay_out_of_images, check_workflow_is_manual
 from validation.helpers import Resource, require
 from validation.images import (
     check_applications,
@@ -59,9 +61,13 @@ def main() -> None:
     check_backend_egress(by_key)
     check_external_references(resources, workloads)
     check_image_placeholders(by_key)
-    require(not any(item["kind"] == "Secret" for item in resources), "secret data must remain external")
+    require(
+        not any(item["kind"] == "Secret" for item in resources), "secret data must remain external"
+    )
     check_applications(by_key)
     check_nextjs_context()
+    check_env_files_stay_out_of_images()
+    check_workflow_is_manual()
 
     print(
         "PASS: 15 resources; Service selectors/ports, HTTP probes, Backend MySQL "
