@@ -2,6 +2,7 @@
 
 require __DIR__ . '/../../../vendor/autoload.php';
 require_once __DIR__ . '/../../../utils/apiProxy.php'; // adapte le chemin selon ta structure réelle
+require_once __DIR__ . '/../../../utils/loginFailure.php';
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
@@ -29,8 +30,9 @@ try {
     $response_json = json_decode($result['body'], true);
 
     if (!$response_json || !array_key_exists("access_token", $response_json)) {
-        echo "<script type='text/javascript'>window.alert('Incorrect login or password.');</script>" . PHP_EOL;
-        Alert::error("Incorrect login or password.");
+        $message = loginFailureMessage($result['status']);
+        echo "<script type='text/javascript'>window.alert(" . json_encode($message) . ");</script>" . PHP_EOL;
+        Alert::error($message);
         $t->router->redirect('login');
         exit;
     }
