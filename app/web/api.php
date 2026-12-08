@@ -37,6 +37,18 @@ if (!is_string($path) || !preg_match('#^/[a-zA-Z0-9_\-/]{1,255}$#', $path)) {
     exit(json_encode(['error' => 'Invalid path']));
 }
 
+// --- 2b. Query string à relayer (hors "path") ---
+$query = $_GET;
+unset($query['path']);
+
+// N'accepter que des scalaires (pas de tableaux ni d'objets)
+foreach ($query as $key => $value) {
+    if (!is_string($key) || !preg_match('/^[a-zA-Z0-9_]{1,64}$/', $key) || !is_scalar($value)) {
+        http_response_code(400);
+        exit(json_encode(['error' => 'Invalid query parameter']));
+    }
+}
+
 // --- 3. Content-Length (première barrière, si présent) ---
 $maxBytes = 1_000_000;
 $declared = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
@@ -84,7 +96,7 @@ if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
 
 // --- 6. Appel backend ---
 try {
-    $result = forwardToBackend($path, $method, $body, 'application/json', $authHeaders);
+    $result = forwardToBackend($path, $method, $body, 'application/json', $authHeaders, $query);
 } catch (\Throwable $e) {
     getLogger()->error('[proxy] backend error: ' . $e->getMessage());
     http_response_code(502);
