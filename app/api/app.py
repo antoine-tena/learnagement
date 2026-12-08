@@ -2,7 +2,6 @@ import os
 
 import uvicorn
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
@@ -30,20 +29,12 @@ from domains import (
 )
 from system import access_auth, check
 
-# app = FastAPI(dependencies=[Depends(get_query_token)])
-origins = ["*"]
+# Aucun CORS : l'API n'est appelée que par les serveurs (front PHP, tableaux de bord, proxy du front
+# Next.js), jamais par un navigateur ; une origine ouverte à tous avec les cookies ne servirait
+# qu'à un site tiers.
 app = FastAPI()
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
-# Ajouter le middleware à l'application
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,  # Autorise ton port 40080
-    allow_credentials=True,
-    allow_methods=["*"],  # Autorise GET, POST, OPTIONS, etc.
-    allow_headers=["*"],  # Autorise Authorization, Content-Type, etc.
-)
 
 app.include_router(authenticate.router)
 app.include_router(check.router)
