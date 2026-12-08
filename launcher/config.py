@@ -42,4 +42,5 @@ COMPOSE_FRAGMENTS = {
 }
 # compose lit aussi son .env, pour les variables qu'il interpole
 COMPOSE_DIR = "deploy"
-envs = {"dev", "prod"}
+PROD_ENV = "prod"
+envs = {"dev", PROD_ENV}
