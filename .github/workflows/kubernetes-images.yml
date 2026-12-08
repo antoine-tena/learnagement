@@ -1,0 +1,229 @@
+# Rôle : valider les manifestes Kubernetes, lancer les tests de contrat sans service, construire et
+# tester les quatre images sans rien publier. Le workflow ne part qu'à la main (workflow_dispatch) :
+# aucun push ni aucune pull request ne le lance, et aucun job ne publie (`push: false`).
+name: Kubernetes image validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-manifests:
+    name: Validate Kubernetes manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+
+      - name: Install manifest validator dependency
+        run: uv sync --locked --project deploy/kubernetes
+
+      - name: Render and validate manifests
+        run: |
+          set -euo pipefail
+          kubectl kustomize deploy/kubernetes/base > "$RUNNER_TEMP/learnagement-kubernetes.yaml"
+          uv run --no-sync --project deploy/kubernetes python -B deploy/kubernetes/validate_base.py
+          uv run --no-sync --project deploy/kubernetes python - "$RUNNER_TEMP/learnagement-kubernetes.yaml" <<'PY'
+          import sys
+          import yaml
+
+          with open(sys.argv[1], encoding="utf-8") as rendered:
+              list(yaml.safe_load_all(rendered))
+          print("PASS: rendered YAML parsed")
+          PY
+
+  test-interservice-contracts:
+    name: Test mocked interservice HTTP contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+
+      - name: Install isolated contract-test dependencies
+        run: uv sync --locked --project tests/integration
+
+      - name: Run the contract tests
+        run: uv run --no-sync --project tests/integration pytest -q tests/integration
+
+  build-and-smoke:
+    name: Build and smoke-test four application images
+    needs:
+      - validate-manifests
+      - test-interservice-contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Backend image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/kubernetes/images/backend/Containerfile
+          tags: learnagement/backend-k8s:ci-${{ github.sha }}
+          push: false
+          load: true
+
+      - name: Smoke-test Backend image
+        env:
+          IMAGE: learnagement/backend-k8s:ci-${{ github.sha }}
+          CONTAINER: learnagement-backend-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(podman run --rm --entrypoint id "$IMAGE" -u)" = "10001"
+          podman run --rm --entrypoint sh "$IMAGE" -c 'test ! -e /app/.env'
+          cleanup() {
+            podman stop "$CONTAINER" >/dev/null 2>&1 || true
+            podman rm "$CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          podman run --detach --name "$CONTAINER" \
+            --publish 127.0.0.1:44000:4000 \
+            --env SESSION_TIMEOUT=900 \
+            "$IMAGE"
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:44000/health | python3 -c 'import json,sys; assert json.load(sys.stdin).get("status") == "ok"; print("PASS: Backend /health")'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          podman logs "$CONTAINER"
+          exit 1
+
+      - name: Build PHP image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/kubernetes/images/front-php/Containerfile
+          tags: learnagement/front-php-k8s:ci-${{ github.sha }}
+          push: false
+          load: true
+
+      - name: Smoke-test PHP image
+        env:
+          IMAGE: learnagement/front-php-k8s:ci-${{ github.sha }}
+          CONTAINER: learnagement-php-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(podman run --rm --entrypoint id "$IMAGE" -u)" = "33"
+          podman run --rm --entrypoint php "$IMAGE" -r 'foreach (["curl", "dom", "mysqli", "simplexml"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing PHP extension: $extension\n"); exit(1); } }'
+          podman run --rm --entrypoint sh "$IMAGE" -c 'test ! -e /var/www/html/.env'
+          cleanup() {
+            podman stop "$CONTAINER" >/dev/null 2>&1 || true
+            podman rm "$CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          podman run --detach --name "$CONTAINER" \
+            --publish 127.0.0.1:44080:8080 \
+            "$IMAGE"
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:44080/health >/dev/null; then
+              printf '%s\n' "PASS: PHP /health"
+              exit 0
+            fi
+            sleep 2
+          done
+          podman logs "$CONTAINER"
+          exit 1
+
+      - name: Build Next.js image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/kubernetes/images/front-nextjs/Containerfile
+          tags: learnagement/front-nextjs:ci-${{ github.sha }}
+          push: false
+          load: true
+
+      - name: Smoke-test Next.js image
+        env:
+          IMAGE: learnagement/front-nextjs:ci-${{ github.sha }}
+          CONTAINER: learnagement-nextjs-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(podman run --rm --entrypoint node "$IMAGE" -p 'process.stdout.write(String(process.getuid()))')" = "1000"
+          podman run --rm --entrypoint sh "$IMAGE" -c 'test ! -e /app/.env'
+          cleanup() {
+            podman stop "$CONTAINER" >/dev/null 2>&1 || true
+            podman rm "$CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          podman run --detach --name "$CONTAINER" \
+            --publish 127.0.0.1:43001:3000 \
+            "$IMAGE"
+          for attempt in $(seq 1 30); do
+            if response=$(curl --silent --fail http://127.0.0.1:43001/health); then
+              printf '%s' "$response" | python3 -c 'import json,sys; assert json.load(sys.stdin).get("status") == "ok"'
+              exit 0
+            fi
+            sleep 2
+          done
+          podman logs "$CONTAINER"
+          exit 1
+
+      - name: Build Dash image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/kubernetes/images/front-dash/Containerfile
+          tags: learnagement/front-dash:ci-${{ github.sha }}
+          push: false
+          load: true
+
+      - name: Smoke-test Dash image
+        env:
+          IMAGE: learnagement/front-dash:ci-${{ github.sha }}
+          CONTAINER: learnagement-dash-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(podman run --rm --entrypoint python "$IMAGE" -c 'import os; print(os.getuid())')" = "10001"
+          podman run --rm --entrypoint sh "$IMAGE" -c 'test ! -e /app/.env'
+          cleanup() {
+            podman stop "$CONTAINER" >/dev/null 2>&1 || true
+            podman rm "$CONTAINER" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          podman run --detach --name "$CONTAINER" \
+            --publish 127.0.0.1:48051:8050 \
+            --env SESSION_TIMEOUT=900 \
+            "$IMAGE"
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:48051/health >/dev/null; then
+              printf '%s\n' "PASS: Dash /health"
+              exit 0
+            fi
+            sleep 2
+          done
+          podman logs "$CONTAINER"
+          exit 1
+
+      - name: Remove test images
+        if: always()
+        run: |
+          podman image rm \
+            "learnagement/backend-k8s:ci-${GITHUB_SHA}" \
+            "learnagement/front-php-k8s:ci-${GITHUB_SHA}" \
+            "learnagement/front-nextjs:ci-${GITHUB_SHA}" \
+            "learnagement/front-dash:ci-${GITHUB_SHA}" \
+            2>/dev/null || true
