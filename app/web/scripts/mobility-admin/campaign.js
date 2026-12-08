@@ -7,7 +7,7 @@ export async function forceSubmitWishesExec() {
     if (!confirm('Êtes-vous sûr de vouloir forcer la clôture de tous les dossiers de vœux incomplets ?\n\nTous les étudiants ayant fait au moins 1 choix verront leur dossier verrouillé et soumis.')) return;
 
     try {
-        const response = await fetch('/university/admin/wishes/force-submit', {
+        const response = await fetch('/api.php?path=/university/admin/wishes/force-submit', {
             method: 'POST',
         });
         if (!response.ok) {
@@ -205,7 +205,7 @@ export async function launchCampaignExec() {
             }
         }, 500);
 
-        const response = await fetch('/university/admin/campaign/launch', {
+        const response = await fetch('/api.php?path=/university/admin/campaign/launch', {
             method: 'POST',
             body: JSON.stringify({ doublants: window.doublantsArray }),
         });
@@ -259,7 +259,7 @@ export async function resetStudentWishes(idParam) {
     }
 
     try {
-        const response = await fetch('/university/admin/mobility/reset-wishes/' + id, {
+        const response = await fetch('/api.php?path=/university/admin/mobility/reset-wishes/' + id, {
             method: 'POST',
         });
         if (!response.ok) {
