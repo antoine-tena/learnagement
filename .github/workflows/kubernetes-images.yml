@@ -73,13 +73,7 @@ jobs:
           persist-credentials: false
 
       - name: Build Backend image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: deploy/kubernetes/images/backend/Containerfile
-          tags: learnagement/backend-k8s:ci-${{ github.sha }}
-          push: false
-          load: true
+        run: podman build --file deploy/kubernetes/images/backend/Containerfile --tag learnagement/backend-k8s:ci-${{ github.sha }} .
 
       - name: Smoke-test Backend image
         env:
@@ -109,13 +103,7 @@ jobs:
           exit 1
 
       - name: Build PHP image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: deploy/kubernetes/images/front-php/Containerfile
-          tags: learnagement/front-php-k8s:ci-${{ github.sha }}
-          push: false
-          load: true
+        run: podman build --file deploy/kubernetes/images/front-php/Containerfile --tag learnagement/front-php-k8s:ci-${{ github.sha }} .
 
       - name: Smoke-test PHP image
         env:
@@ -146,13 +134,7 @@ jobs:
           exit 1
 
       - name: Build Next.js image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: deploy/kubernetes/images/front-nextjs/Containerfile
-          tags: learnagement/front-nextjs:ci-${{ github.sha }}
-          push: false
-          load: true
+        run: podman build --file deploy/kubernetes/images/front-nextjs/Containerfile --tag learnagement/front-nextjs:ci-${{ github.sha }} .
 
       - name: Smoke-test Next.js image
         env:
@@ -182,13 +164,7 @@ jobs:
           exit 1
 
       - name: Build Dash image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: deploy/kubernetes/images/front-dash/Containerfile
-          tags: learnagement/front-dash:ci-${{ github.sha }}
-          push: false
-          load: true
+        run: podman build --file deploy/kubernetes/images/front-dash/Containerfile --tag learnagement/front-dash:ci-${{ github.sha }} .
 
       - name: Smoke-test Dash image
         env:
