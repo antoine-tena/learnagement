@@ -30,7 +30,7 @@ def _execute(conn: Connection, request: SQLRequest) -> Rows:
     return [dict(r) for r in result.mappings()] if result.returns_rows else []
 
 
-def db_request(requester: User, request: SQLRequest, conn: Connection | None = None) -> Rows:
+def db_request(requester: User | None, request: SQLRequest, conn: Connection | None = None) -> Rows:
     """
     Sans `conn` : une connexion et une transaction pour cette seule requête (comportement actuel).
     Avec `conn` : la requête s'exécute dans la transaction de l'appelant, sans commit ici.

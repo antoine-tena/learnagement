@@ -15,6 +15,7 @@ from domains import (
     apc_competence,
     apc_data,
     apc_kpi_competence,
+    curriculum_graph,
     lnm_calendar,
     lnm_enseignant,
     lnm_etudiant,
@@ -60,6 +61,7 @@ app.include_router(apc_competence.router)
 app.include_router(lnm_calendar.router)
 app.include_router(lnm_mobility_assignment.router)
 app.include_router(account_activation.router)
+app.include_router(curriculum_graph.router)
 
 
 # Classical health

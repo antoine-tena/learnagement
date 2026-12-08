@@ -2556,6 +2556,28 @@
         ]
       }
     },
+    "/filieres/dags/graph": {
+      "get": {
+        "description": "Return the DAGs as a Neo4j-compatible graph (nodes + relationships)",
+        "operationId": "get_dags_graph_filieres_dags_graph_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "DAGs graph",
+        "tags": [
+          "anonymous",
+          "filiere",
+          "graph"
+        ]
+      }
+    },
     "/filieres/stages": {
       "get": {
         "description": "Return the list of filieres",
