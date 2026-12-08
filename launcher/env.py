@@ -21,9 +21,12 @@ from launcher.config import (
     ENV_FREE_APP_DIRS,
     GREEN,
     NC,
+    PROD_ENV,
     RED,
     YELLOW,
 )
+from launcher.prod_questions import ask_prod_settings
+from launcher.public_urls import public_urls
 from launcher.tools import ask, generate_secret, get_local_ip_and_hostname
 
 logger = logging.getLogger(__name__)
@@ -55,11 +58,16 @@ def load_env_file(filepath: str | Path) -> EnvVars:
     return env_vars
 
 
+def _quoted(value: str) -> str:
+    """La valeur telle que compose et dotenv la relisent : un `$` (hash bcrypt) reste littéral."""
+    if "$" in value:
+        return f"'{value}'"
+    return f'"{value}"' if " " in value else value
+
+
 def save_env_file(env_vars: EnvVars, filepath: str | Path) -> None:
     """Écrit un fichier .env, avec des guillemets autour des valeurs qui ont des espaces."""
-    lines = [
-        f'{key}="{value}"' if " " in value else f"{key}={value}" for key, value in env_vars.items()
-    ]
+    lines = [f"{key}={_quoted(value)}" for key, value in env_vars.items()]
     Path(filepath).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -100,33 +108,64 @@ def add_missing_proxy_secret() -> None:
     logger.info("%sAdded %s to %s%s", GREEN, PROXY_SECRET_KEY, ENV_FILE, NC)
 
 
-def generate_base_env() -> EnvVars:
-    """Demande le nom et les mots de passe de l'instance, et génère ses secrets."""
-    env_vars = load_env_file("deploy/env.skeleton")
+def _instance_secrets() -> EnvVars:
+    return {
+        "CAS_SERVICE_TOKEN": generate_secret("CAS Generated Encryption Key").hex(),
+        "JWT_SIGNING_KEY": generate_secret("LNM Generated Encryption Key").hex(),
+        PROXY_SECRET_KEY: _new_proxy_secret(),
+        "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
+    }
 
-    instance_name = ask("Give the intance name (lowercase): ").lower()
-    env_vars["INSTANCE_NAME"] = instance_name
-    env_vars["COMPOSE_PROJECT_NAME"] = f"learnagement_{instance_name}"
 
-    env_vars["CAS_SERVICE_TOKEN"] = generate_secret("CAS Generated Encryption Key").hex()
-    env_vars["JWT_SIGNING_KEY"] = generate_secret("LNM Generated Encryption Key").hex()
-    env_vars[PROXY_SECRET_KEY] = _new_proxy_secret()
-    env_vars["NEXTAUTH_SECRET"] = generate_secret("NextAuth.js Generated Encryption Key").hex()
-    protocol = "http"
-    env_vars["FRONT_PHP_PROTOCOL"] = protocol
+def _database_settings(instance_name: str) -> EnvVars:
+    return {
+        "MYSQL_SERVER": f"learnagement_data_mysql_{instance_name}",
+        "MYSQL_ROOT_PASSWORD": ask("MySQL Root password: ", is_secret=True),
+        "MYSQL_USER_PASSWORD": ask("Give the MySQL User password: ", is_secret=True),
+        "LEARNAGEMENT_ADMINISTRATOR_PASSWORD": ask(
+            "Give the Learnagement Administrator password: ", is_secret=True
+        ),
+        "BACKEND_PYTHON_DOCKER_URL": f"learnagement_backend_python_{instance_name}",
+    }
 
-    env_vars["INSTANCE_PROTOCOL"] = protocol
-    env_vars["INSTANCE_IP"], env_vars["INSTANCE_URL"] = get_local_ip_and_hostname()
 
-    env_vars["MYSQL_SERVER"] = f"learnagement_data_mysql_{instance_name}"
-    env_vars["MYSQL_ROOT_PASSWORD"] = ask("MySQL Root password: ", is_secret=True)
-    env_vars["MYSQL_USER_PASSWORD"] = ask("Give the MySQL User password: ", is_secret=True)
-    env_vars["LEARNAGEMENT_ADMINISTRATOR_PASSWORD"] = ask(
-        "Give the Learnagement Administrator password: ", is_secret=True
-    )
+def generate_base_env(env: str) -> EnvVars:
+    """Génère la base de `.env` : le squelette, les valeurs de l'environnement, les secrets.
 
-    env_vars["BACKEND_PYTHON_DOCKER_URL"] = f"learnagement_backend_python_{instance_name}"
+    L'instance porte le nom de son environnement : `dev` et `prod` ont chacune leurs conteneurs,
+    leurs réseaux et leur volume de base. La production demande en plus son mode Traefik.
+    """
+    env_vars = apply_env_file(load_env_file("deploy/env.skeleton"), env_file_of(env))
+    env_vars["INSTANCE_NAME"] = env
+    env_vars["COMPOSE_PROJECT_NAME"] = f"learnagement_{env}"
+    env_vars.update(_instance_secrets())
+    env_vars["INSTANCE_IP"], env_vars["INSTANCE_HOST"] = get_local_ip_and_hostname()
+    env_vars.update(_database_settings(env))
+    if env == PROD_ENV:
+        env_vars.update(ask_prod_settings())
+    env_vars.update(public_urls(env_vars, env))
     return env_vars
+
+
+def without_placeholders(env_vars: EnvVars) -> EnvVars:
+    """Retire les variables jamais renseignées : le squelette y met leur propre nom."""
+    return {key: value for key, value in env_vars.items() if key != value}
+
+
+def add_missing_urls() -> None:
+    """Met au format actuel le .env d'une instance qui date d'avant `INSTANCE_HOST`.
+
+    `INSTANCE_URL` y était le nom de la machine, sans protocole : il devient l'adresse publique
+    complète, et le nom de la machine passe dans `INSTANCE_HOST`.
+    """
+    env_vars = load_env_file(ENV_FILE)
+    if "://" in env_vars.get("INSTANCE_URL", "://"):
+        return
+    env_vars.setdefault("INSTANCE_HOST", env_vars["INSTANCE_URL"])
+    env_vars.setdefault("INSTANCE_PORT", env_vars.get("FRONT_PHP_PORT", ""))
+    env_vars.update(public_urls(env_vars, env_vars.get("ENV", "dev")))
+    save_env_file(env_vars, ENV_FILE)
+    logger.info("%sINSTANCE_URL of %s now carries its protocol%s", GREEN, ENV_FILE, NC)
 
 
 def _copy_env_templates() -> None:
@@ -136,19 +175,32 @@ def _copy_env_templates() -> None:
 
 
 def _env_dirs() -> list[Path]:
-    """Les dossiers qui reçoivent une copie de .env, pour l'environnement en cours."""
+    """Les dossiers qui reçoivent une copie de .env, pour l'environnement en cours.
+
+    En production, seul `deploy/` en reçoit une : le code est dans l'image, qui ne doit jamais
+    contenir le .env, et les conteneurs le lisent par `env_file`.
+    """
     env = dotenv.dotenv_values(ENV_FILE).get("ENV") or "dev"
+    if env == PROD_ENV:
+        return [Path(COMPOSE_DIR)]
     app_dirs = (CONTAINER_APP_DIRS[container] for container in CONTAINERS[env])
     return [Path(COMPOSE_DIR), *(Path(app_dir) for app_dir in app_dirs if app_dir)]
 
 
+def _stale_env_dirs() -> list[Path]:
+    """Les dossiers d'application qui ne doivent pas avoir de copie de .env."""
+    kept = set(_env_dirs())
+    every_dir = (*CONTAINER_APP_DIRS.values(), *ENV_FREE_APP_DIRS)
+    return sorted({Path(app_dir) for app_dir in every_dir if app_dir} - kept)
+
+
 def propagate_env() -> None:
-    """Recopie .env dans le dossier de chaque conteneur."""
+    """Recopie .env dans le dossier de chaque conteneur, et retire les copies de trop."""
     for directory in _env_dirs():
         shutil.copy(ENV_FILE, directory / ".env")
         logger.info("%sCopied: .env -> %s%s", GREEN, directory / ".env", NC)
-    for app_dir in ENV_FREE_APP_DIRS:
-        (Path(app_dir) / ".env").unlink(missing_ok=True)
+    for directory in _stale_env_dirs():
+        (directory / ".env").unlink(missing_ok=True)
 
 
 def remove_env_files() -> None:
@@ -160,18 +212,25 @@ def remove_env_files() -> None:
         path.unlink(missing_ok=True)
 
 
+def generate_env_file(env: str | None) -> None:
+    """Crée .env : demande l'environnement s'il manque, puis les réponses de l'instance."""
+    if not env:
+        print(f"{YELLOW}env file doesn't exist and environment not specified.{NC}")
+        env = ask("Give the required environment (alpha lowercase): ").lower()
+    _copy_env_templates()
+    if not env_file_of(env).exists():
+        logger.error("%sSpecific env file '%s' doesn't exist%s", RED, env_file_of(env), NC)
+        sys.exit(1)
+    save_env_file(generate_base_env(env), DEFAULT_PART)
+    env_vars = apply_env_file(load_env_parts(), env_file_of(env))
+    save_env_file(without_placeholders(env_vars), ENV_FILE)
+
+
 def load_env(env: str | None = None) -> None:
-    """Génère .env s'il manque (en demandant l'environnement), complète, propage et charge."""
+    """Génère .env s'il manque, complète celui d'une ancienne instance, propage et charge."""
     if not ENV_FILE.exists():
-        if not env:
-            print(f"{YELLOW}env file doesn't exist and environment not specified.{NC}")
-            env = ask("Give the required environment (alpha lowercase): ").lower()
-        _copy_env_templates()
-        save_env_file(generate_base_env(), DEFAULT_PART)
-        if not env_file_of(env).exists():
-            logger.error("%sSpecific env file '%s' doesn't exist%s", RED, env_file_of(env), NC)
-            sys.exit(1)
-        save_env_file(apply_env_file(load_env_parts(), env_file_of(env)), ENV_FILE)
+        generate_env_file(env)
     add_missing_proxy_secret()
+    add_missing_urls()
     propagate_env()
     dotenv.load_dotenv(ENV_FILE)

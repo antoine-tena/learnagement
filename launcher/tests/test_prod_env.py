@@ -1,0 +1,41 @@
+"""Le .env de la production : aucune copie sous le code des applications, ni placeholder."""
+
+from pathlib import Path
+
+import pytest
+
+from launcher import env
+
+
+@pytest.fixture
+def prod_instance(instance_dir: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args, **kwargs: True)
+    for app_dir in ("app/api", "app/dashboards", "app/web"):
+        (instance_dir / app_dir).mkdir(parents=True)
+        (instance_dir / app_dir / ".env").write_text("STALE=1\n", encoding="utf-8")
+    env.load_env("prod")
+    return instance_dir
+
+
+def test_the_production_env_is_copied_to_deploy_only(prod_instance: Path) -> None:
+    assert (prod_instance / "deploy" / ".env").is_file()
+    for app_dir in ("app/api", "app/dashboards", "app/web"):
+        assert not (prod_instance / app_dir / ".env").exists()
+
+
+def test_the_production_env_has_no_placeholder(prod_instance: Path) -> None:
+    written = env.load_env_file(prod_instance / ".env")
+    assert [key for key, value in written.items() if key == value] == []
+    assert written["ENV"] == "prod"
+    assert written["INSTANCE_NAME"] == "prod"
+    assert written["TRAEFIK_MODE"] == "local"
+
+
+def test_the_development_env_is_copied_to_the_applications(
+    instance_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args, **kwargs: True)
+    for app_dir in ("app/api", "app/dashboards", "database", "lab/javascript/nextjs"):
+        (instance_dir / app_dir).mkdir(parents=True)
+    env.load_env("dev")
+    assert (instance_dir / "app/api" / ".env").is_file()

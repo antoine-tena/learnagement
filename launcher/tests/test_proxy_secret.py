@@ -5,14 +5,13 @@ from pathlib import Path
 import pytest
 
 from launcher import env
+from launcher.tests.conftest import Generator
 
 
-def test_a_new_instance_gets_a_random_proxy_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_new_instance_gets_a_random_proxy_secret(generate: Generator) -> None:
     """La valeur du squelette est publique : elle ne doit jamais rester dans une instance."""
-    monkeypatch.setattr(env, "ask", lambda *args, **kwargs: "test")
-    monkeypatch.setattr(env, "get_local_ip_and_hostname", lambda: ("192.0.2.1", "test.invalid"))
-    first = env.generate_base_env()["INTERNAL_PROXY_SECRET"]
-    second = env.generate_base_env()["INTERNAL_PROXY_SECRET"]
+    first = generate("dev")["INTERNAL_PROXY_SECRET"]
+    second = generate("dev")["INTERNAL_PROXY_SECRET"]
     assert len(bytes.fromhex(first)) == 32
     assert first != second
 

@@ -1,0 +1,44 @@
+"""Une instance de test : le squelette et les valeurs de chaque environnement, dans un dossier."""
+
+import shutil
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from launcher import env
+
+ROOT = Path(__file__).resolve().parents[2]
+ANSWERS = {
+    "TRAEFIK_MODE": "local",
+    "DOMAIN": "learn.example.org",
+    "ACME_EMAIL": "ops@learn.example.org",
+    "PMA_USER": "admin",
+    "PMA_PASSWORD": "pma-test-password",
+}
+
+
+@pytest.fixture
+def instance_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Un dossier de travail avec `deploy/env.*` copiés, et les questions qui reçoivent un test."""
+    shutil.copytree(ROOT / "deploy", tmp_path / "deploy", ignore=shutil.ignore_patterns("certs"))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(env, "ask", lambda *args, **kwargs: "test-password")
+    monkeypatch.setattr(env, "get_local_ip_and_hostname", lambda: ("192.0.2.1", "test.invalid"))
+    for key, value in ANSWERS.items():
+        monkeypatch.setenv(key, value)
+    return tmp_path
+
+
+type Generator = Callable[[str], dict[str, str]]
+
+
+@pytest.fixture
+def generate(instance_dir: Path) -> Generator:
+    """Génère les variables d'un environnement, comme `generate-env`."""
+
+    def generate_for(env_name: str) -> dict[str, str]:
+        env._copy_env_templates()
+        return env.generate_base_env(env_name)
+
+    return generate_for
