@@ -7,7 +7,8 @@ status line counts the open boxes ("urgent N").
 - [ ] Valider l'arborescence cible `app/` et `lab/` (`docs/architecture.md`) et le sort de Next (learnagement#T-12) — Flavien
 - [ ] Valider le glossaire et ses points à confirmer (`docs/glossary.md`) — Flavien
 - [ ] Déléguer les relectures : des mentors pour `lab/`, un co-mainteneur pour `docs/` — Flavien
-- [ ] Choisir où vont les sauvegardes, qui contiennent des données personnelles (learnagement#T-44) — Flavien
+- [ ] Choisir où vont les sauvegardes, qui contiennent des données personnelles, puis les brancher en 4 étapes (`docs/prod.md`) (learnagement#T-44) — Flavien
+- [ ] Après la release du correctif : vérifier `/.env` en 403 sur la production, changer les secrets s'il était lisible (learnagement#T-56) — Flavien
 - [ ] Choisir où arrive l'alerte d'une sauvegarde ratée : mail, messagerie de l'équipe (learnagement#T-44) — Flavien
 - [ ] Retirer phpMyAdmin de la production, ou ne l'ouvrir que par un tunnel SSH (learnagement#T-45) — Flavien
 - [ ] Accepter SQLAlchemy et Alembic à la place des migrations SQL au passage à Postgres (learnagement#T-39) — Flavien

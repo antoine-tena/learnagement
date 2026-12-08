@@ -16,6 +16,8 @@ dossier du web, monté comme racine d'Apache. Ni `app/web/container/apache.conf`
       `/.htaccess` en 403, l'accueil et les routes en 200
 - [x] Apache refuse les fichiers cachés (`<FilesMatch "^\.">` dans `apache.conf`, pas seulement
       le `.htaccess`)
-- [ ] Vérifier si la production le sert aujourd'hui ; si oui, changer les secrets du `.env` après
-      le correctif (release à demander à Flavien)
+- [x] Vérifier le code de la production : `origin/main` copie le `.env` dans `webApp/` et
+      `phpbackend/`, racines de deux Apache sans règle contre `/.env` (vérifié le 2026-12-08)
+- [ ] Après la release du correctif : `/.env` en 403 sur la production, et changer les secrets
+      du `.env` (Flavien, `urgent.md`, note en tête du README)
 - [ ] Le web lit ses variables sans copie du `.env` sous la racine d'Apache, si c'est possible
