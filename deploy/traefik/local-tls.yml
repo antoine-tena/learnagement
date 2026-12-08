@@ -1,0 +1,11 @@
+# Mode local : le certificat signé par l'autorité locale (`python -m launcher.security`), servi
+# aussi sans nom (accès par adresse IP et port), où le navigateur n'envoie pas de SNI.
+tls:
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /certs/local.pem
+        keyFile: /certs/local-key.pem
+  certificates:
+    - certFile: /certs/local.pem
+      keyFile: /certs/local-key.pem

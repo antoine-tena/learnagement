@@ -1,5 +1,48 @@
 # La production
 
+## Traefik, le point d'entrée
+
+En production (`--env prod`), Traefik reçoit tout le trafic ; les fronts ne publient plus leur
+port eux-mêmes. Deux conteneurs s'ajoutent à l'instance, définis dans `deploy/compose/` :
+
+- `socket_proxy` (Tecnativa) : le seul à monter le socket du moteur, en lecture des conteneurs
+  (`CONTAINERS=1`, `POST=0`), sur un réseau interne ;
+- `reverse_proxy_traefik` : lit les conteneurs par ce proxy, les routes sont dans les labels de
+  chaque application. Son tableau de bord (`TRAEFIK_API_PORT`, 8080) n'est publié que sur
+  `127.0.0.1`. Son adresse sur le réseau des fronts est fixe (`TRAEFIK_FRONT_IP`, dans la moitié
+  basse de `FRONT_SUBNET`) : le web ne croit l'adresse du client (`X-Client-IP`) que de cette
+  adresse (`TRUSTED_PROXY_IPS`), et ne parle à l'API qu'avec `INTERNAL_PROXY_SECRET`
+  (`X-Internal-Token`), généré par le lanceur et ajouté au démarrage à un `.env` qui ne l'a pas.
+
+Au premier démarrage en production, le lanceur demande le mode (`TRAEFIK_MODE`) :
+
+| Mode | Adresse | Certificat |
+|---|---|---|
+| `local` (défaut) | `https://www.<hôte>`, `https://dash.<hôte>`, ou `https://<hôte>:<port>` (`FRONT_PHP_PORT`, `FRONT_DASH_PORT`) | une autorité locale (`deploy/certs/traefik/ca.pem`), à installer une fois sur chaque poste client |
+| `domain` | `https://www.<DOMAIN>`, `https://dash.<DOMAIN>` | Let's Encrypt (`ACME_EMAIL`) ; `ACME_STAGING=true` tant que le domaine n'est pas essayé |
+| `none` (dev) | le port de chaque front | aucun |
+
+`INSTANCE_URL`, `FRONT_PHP_URL` et `FRONT_DASH_URL` portent leur protocole (`https://…`) : ce sont
+les adresses publiques que lisent le web et Dash. Le certificat du mode local couvre `DOMAIN`,
+`INSTANCE_HOST`, leurs sous-domaines et l'adresse IP ; il est refait quand ces noms changent.
+
+**phpMyAdmin** n'est pas dans la liste `prod` (`launcher/config.py`, décision en attente,
+learnagement#T-45). L'y ajouter suffit : son routage (`phpmyadmin.<hôte>`, ou `PHPMYADMIN_PORT`)
+passe derrière un mot de passe (`PMA_BASICAUTH`, demandé par le lanceur).
+
+**Le moteur.** docker ou podman (`DOCKER_COMMAND`). Le socket vient de son chemin réel :
+`podman info` pour podman (le service se démarre par `systemctl --user enable --now
+podman.socket`, le lanceur le rappelle s'il manque), `DOCKER_HOST` ou `/var/run/docker.sock` pour
+docker.
+
+**Les images.** Les cibles `dev` et `prod` de chaque `Containerfile` : en production, le code et
+ses dépendances sont dans l'image, rien n'est monté, et le démarrage reconstruit l'image. Le `.env`
+n'y entre jamais (`.containerignore`, doublé de `Containerfile.dockerignore` pour docker).
+
+**Ce que le lanceur ne vérifie pas.** Il écrit la compose et refuse les réglages invalides, mais
+Traefik n'a pas été lancé de bout en bout sur une machine de production ; le premier démarrage
+d'un vrai domaine est à surveiller (`docker logs learnagement_reverse_proxy_traefik_<instance>`).
+
 ## Sauvegardes
 
 En production, le conteneur `learnagement_data_mysql_backup_<instance>` sauvegarde la base

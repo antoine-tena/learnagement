@@ -7,8 +7,17 @@ import os
 import re
 from pathlib import Path
 
-from launcher.config import COMPOSE_FRAGMENTS, GREEN, NC
-from launcher.docker import COMPOSE_FILE, DOCKER_DIR, compose_command, docker_command
+from launcher import traefik
+from launcher.compose_tags import filter_lines
+from launcher.config import COMPOSE_FRAGMENTS, GREEN, NC, PROD_ENV
+from launcher.docker import (
+    COMPOSE_FILE,
+    DOCKER_DIR,
+    compose_command,
+    docker_command,
+    engine_socket_path,
+    is_podman,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +27,9 @@ FRAGMENTS_DIR = DOCKER_DIR / "compose"
 COMPOSE_VARIABLES = (
     "INSTANCE_PROTOCOL",
     "INSTANCE_NAME",
+    "INSTANCE_HOST",
     "ENV",
+    "IMAGE_TARGET",
     "PHPMYADMIN_PORT",
     "PHPMYADMIN_DOCKER_PORT",
     "BACKEND_PYTHON_PORT",
@@ -26,8 +37,11 @@ COMPOSE_VARIABLES = (
     "FRONT_PHP_PORT",
     "FRONT_PHP_DOCKER_PORT",
     "FRONT_PHP_PROTOCOL",
+    "FRONT_PHP_SUBDOMAIN",
     "FRONT_DASH_PORT",
     "FRONT_DASH_DOCKER_PORT",
+    "FRONT_DASH_PROTOCOL",
+    "FRONT_DASH_SUBDOMAIN",
     "FRONT_NEXTAUTH_PORT",
     "FRONT_NEXTAUTH_DOCKER_PORT",
     "SSL_INTERNAL_DIR",
@@ -35,40 +49,103 @@ COMPOSE_VARIABLES = (
     "DOCKER_SSL_INTERNAL_DIR",
     "DOCKER_SSL_EXTERNAL_DIR",
     "USERNS_MODE",
+    "DOMAIN",
+    "ACME_EMAIL",
+    "TRAEFIK_API_PORT",
+    "TRAEFIK_FRONT_IP",
+    "FRONT_SUBNET",
+    "FRONT_IP_RANGE",
+    "DOCKER_SOCKET_PATH",
 )
+# Ce qu'un .env d'avant Traefik ne dit pas
+COMPOSE_DEFAULTS = {
+    "DOMAIN": "localhost",
+    "INSTANCE_HOST": "localhost",
+    "ACME_EMAIL": "",
+    "TRAEFIK_API_PORT": "8080",
+    "TRAEFIK_FRONT_IP": traefik.DEFAULT_FRONT_IP,
+    "FRONT_SUBNET": traefik.DEFAULT_FRONT_SUBNET,
+    "FRONT_PHP_SUBDOMAIN": "www",
+    "FRONT_DASH_SUBDOMAIN": "dash",
+}
 # Sous podman sans root, keep-id fait de l'utilisateur de la machine celui du conteneur : un
 # conteneur non root écrit alors dans le code monté (node_modules du front). docker : host.
 USERNS_MODE_PODMAN = "keep-id"
 USERNS_MODE_DOCKER = "host"
-# Le premier démarrage installe les dépendances : les sondes s'accordent environ 5 minutes.
+# Le premier démarrage installe les dépendances : les sondes s'accordent 5 minutes par défaut,
+# DOCKER_STARTING_TIMEOUT les change.
 READY_TIMEOUT_SECONDS = 300
 # podman ps n'a pas de clé Health : la santé est à la fin de Status, « Up 3 minutes (healthy) »
 HEALTH_IN_STATUS = re.compile(r"\((healthy|unhealthy|starting)\)")
+VARIABLE = re.compile(r"\$\{([A-Z0-9_]+)\}")
+STAGING_TAG = "staging"
+
+
+def _is_true(value: str) -> bool:
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
+def active_containers(containers: list[str], mode: str) -> list[str]:
+    """Les conteneurs de l'instance : Traefik et son proxy s'en vont avec le mode `none`."""
+    if mode != traefik.MODE_NONE:
+        return containers
+    return [container for container in containers if container not in traefik.SERVICES]
+
+
+def compose_tags(containers: list[str], variables: dict[str, str], mode: str) -> set[str]:
+    """Les étiquettes actives des fragments : environnement, moteur, Traefik, conteneurs."""
+    tags = {"prod" if variables["ENV"] == PROD_ENV else "dev", *containers}
+    # USERNS_MODE dit le moteur : keep-id pour podman, host pour docker
+    tags.add("podman" if variables["USERNS_MODE"] == USERNS_MODE_PODMAN else "docker")
+    if mode != traefik.MODE_NONE:
+        tags.update({"traefik", mode})
+    if _is_true(variables.get("ACME_STAGING", "")):
+        tags.add(STAGING_TAG)
+    return tags
+
+
+def substitute(content: str, variables: dict[str, str]) -> str:
+    """Remplace les variables de COMPOSE_VARIABLES ; les autres restent à compose."""
+
+    def replacement(match: re.Match[str]) -> str:
+        name = match[1]
+        return variables[name] if name in COMPOSE_VARIABLES else match[0]
+
+    return VARIABLE.sub(replacement, content)
 
 
 def render_compose(containers: list[str], variables: dict[str, str]) -> str:
     """Le contenu de compose.yaml pour ces conteneurs."""
+    values = {**COMPOSE_DEFAULTS, **variables}
+    mode = traefik.resolve_mode(values, containers)
+    active = active_containers(containers, mode)
+    traefik.validate(values, active, mode)
+    values["IMAGE_TARGET"] = "prod" if values["ENV"] == PROD_ENV else "dev"
+    values.setdefault("FRONT_DASH_PROTOCOL", values.get("FRONT_PHP_PROTOCOL", "http"))
+    if mode != traefik.MODE_NONE:
+        values["FRONT_IP_RANGE"] = traefik.front_ip_range(values)
     fragments = [
         FRAGMENTS_DIR / "_head.yml",
-        *(Path(COMPOSE_FRAGMENTS[container]) for container in containers),
+        *(Path(COMPOSE_FRAGMENTS[container]) for container in active),
         FRAGMENTS_DIR / "_tail.yml",
     ]
     content = "".join(fragment.read_text(encoding="utf-8") for fragment in fragments)
-    for name in COMPOSE_VARIABLES:
-        content = content.replace(f"${{{name}}}", variables[name])
-    return content
+    tags = compose_tags(active, values, mode)
+    return substitute(filter_lines(content, tags), values)
 
 
 def userns_mode(docker_executable: str) -> str:
     """Le mode d'espace de noms des utilisateurs selon l'outil : podman ou docker."""
-    is_podman = Path(docker_executable).name == "podman"
-    return USERNS_MODE_PODMAN if is_podman else USERNS_MODE_DOCKER
+    return USERNS_MODE_PODMAN if is_podman(docker_executable) else USERNS_MODE_DOCKER
 
 
 def write_compose_file(containers: list[str]) -> None:
     """Écrit compose.yaml, à chaque lancement, pour les conteneurs de l'environnement."""
     logger.info("%sDocker configuration%s", GREEN, NC)
     variables = {**os.environ, "USERNS_MODE": userns_mode(docker_command()[0])}
+    mode = traefik.resolve_mode({**COMPOSE_DEFAULTS, **variables}, containers, warn=True)
+    if mode != traefik.MODE_NONE:
+        variables["DOCKER_SOCKET_PATH"] = engine_socket_path()
     COMPOSE_FILE.write_text(render_compose(containers, variables), encoding="utf-8")
 
 
@@ -104,8 +181,15 @@ def compose_ps_command(is_podman: bool) -> list[str]:
     return [*compose_command(), "-p", project, "ps", *all_flag, "--format", "json"]
 
 
-async def wait_for_all_ready(timeout: int = READY_TIMEOUT_SECONDS, poll_interval: int = 3) -> None:
+def ready_timeout() -> int:
+    """Les secondes d'attente : DOCKER_STARTING_TIMEOUT, ou 5 minutes."""
+    configured = os.environ.get("DOCKER_STARTING_TIMEOUT", "").strip()
+    return int(configured) if configured.isdigit() else READY_TIMEOUT_SECONDS
+
+
+async def wait_for_all_ready(timeout: int | None = None, poll_interval: int = 3) -> None:
     """Attend que tous les conteneurs du projet soient prêts."""
+    timeout = ready_timeout() if timeout is None else timeout
     command = compose_ps_command(userns_mode(docker_command()[0]) == USERNS_MODE_PODMAN)
     elapsed = 0
     while elapsed < timeout:

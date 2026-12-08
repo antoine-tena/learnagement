@@ -13,13 +13,10 @@ from launcher import db, docker
 from launcher.config import GREEN, NC, RED, YELLOW
 from launcher.env import (
     ENV_FILE,
-    apply_env_file,
-    env_file_of,
     load_env,
     load_env_file,
     propagate_env,
     remove_env_files,
-    save_env_file,
 )
 
 logger = logging.getLogger(__name__)
@@ -36,14 +33,17 @@ def is_running() -> bool:
 
 
 def switch_env(env: str) -> None:
-    """Applique un environnement à l'instance, sans redemander ses secrets."""
+    """Change d'environnement : l'instance prend le nom du nouveau, donc d'autres conteneurs, un
+    autre volume de base et d'autres secrets, redemandés (la production pose en plus Traefik)."""
     load_env(env)
     if os.environ.get("ENV") == env:
         return
     logger.info("%sSwitch to env: %s%s", GREEN, env, NC)
     docker.COMPOSE_FILE.unlink(missing_ok=True)
-    save_env_file(apply_env_file(load_env_file(ENV_FILE), env_file_of(env)), ENV_FILE)
-    propagate_env()
+    for key in load_env_file(ENV_FILE):
+        os.environ.pop(key, None)  # sinon les valeurs de l'ancien environnement restent
+    ENV_FILE.unlink()
+    load_env(env)
     dotenv.load_dotenv(ENV_FILE, override=True)
 
 
