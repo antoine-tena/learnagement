@@ -1,7 +1,7 @@
 # learnagement#T-63 · Reprendre le socle Kubernetes
 - **Type**: task
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch feat/t63-kubernetes, since 2026-12-08
 - **Opened**: 2026-12-08
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
 - **Session**: claude sonnet high
