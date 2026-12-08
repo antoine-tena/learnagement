@@ -1562,6 +1562,33 @@
         ]
       }
     },
+    "/etudiants/stage_assignable": {
+      "get": {
+        "description": "Responsable des études : tous les étudiants. Enseignant : les étudiants couverts par une de ses responsabilités « stage » (filière et année de la promo). Même règle que POST /etudiants/{id}/stage.",
+        "operationId": "get_etudiants_stage_assignable_etudiants_stage_assignable_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Étudiants auxquels l'utilisateur peut affecter un stage",
+        "tags": [
+          "administratif",
+          "student",
+          "internship"
+        ]
+      }
+    },
     "/etudiants/stages": {
       "get": {
         "description": "Return the list of students",
