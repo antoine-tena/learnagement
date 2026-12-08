@@ -14,7 +14,16 @@ from pathlib import Path
 
 import dotenv
 
-from launcher.config import COMPOSE_DIR, CONTAINER_APP_DIRS, CONTAINERS, GREEN, NC, RED, YELLOW
+from launcher.config import (
+    COMPOSE_DIR,
+    CONTAINER_APP_DIRS,
+    CONTAINERS,
+    ENV_FREE_APP_DIRS,
+    GREEN,
+    NC,
+    RED,
+    YELLOW,
+)
 from launcher.tools import ask, generate_secret, get_local_ip_and_hostname
 
 logger = logging.getLogger(__name__)
@@ -118,6 +127,8 @@ def propagate_env() -> None:
     for directory in _env_dirs():
         shutil.copy(ENV_FILE, directory / ".env")
         logger.info("%sCopied: .env -> %s%s", GREEN, directory / ".env", NC)
+    for app_dir in ENV_FREE_APP_DIRS:
+        (Path(app_dir) / ".env").unlink(missing_ok=True)
 
 
 def remove_env_files() -> None:

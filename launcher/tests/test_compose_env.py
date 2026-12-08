@@ -6,7 +6,13 @@ import pytest
 import yaml
 
 from launcher import compose, env
-from launcher.config import COMPOSE_FRAGMENTS, CONTAINER_APP_DIRS, CONTAINERS
+from launcher.config import (
+    COMPOSE_DIR,
+    COMPOSE_FRAGMENTS,
+    CONTAINER_APP_DIRS,
+    CONTAINERS,
+    ENV_FREE_APP_DIRS,
+)
 
 VARIABLES = {name: "x" for name in compose.COMPOSE_VARIABLES} | {"INSTANCE_NAME": "test"}
 
@@ -109,3 +115,20 @@ def test_production_is_backed_up_with_a_health_check() -> None:
 def test_production_has_no_phpmyadmin() -> None:
     """La base de prod contient des données personnelles : pas d'interface d'administration."""
     assert "phpmyadmin" not in CONTAINERS["prod"]
+
+
+def test_env_never_lands_under_the_web_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Le .env de l'instance (mots de passe, clé JWT) n'est jamais servi par Apache."""
+    monkeypatch.chdir(tmp_path)
+    compose_dir, web_dir = Path(COMPOSE_DIR), Path(ENV_FREE_APP_DIRS[0])
+    for directory in (compose_dir, web_dir):
+        directory.mkdir(parents=True)
+    (tmp_path / ".env").write_text("ENV=prod\n", encoding="utf-8")
+    (web_dir / ".env").write_text("STALE=1\n", encoding="utf-8")
+    monkeypatch.setattr(env, "_env_dirs", lambda: [compose_dir])
+    env.propagate_env()
+    assert (compose_dir / ".env").is_file()
+    assert not (web_dir / ".env").exists()
+    assert not set(ENV_FREE_APP_DIRS) & set(CONTAINER_APP_DIRS.values())
