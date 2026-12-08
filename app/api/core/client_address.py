@@ -32,7 +32,8 @@ def is_trusted_proxy(presented_token: str | None, secret: SecretStr | None) -> b
     """Vrai si la requête vient du front PHP : elle présente le secret partagé."""
     if not presented_token or secret is None or not secret.get_secret_value():
         return False
-    return secrets.compare_digest(presented_token, secret.get_secret_value())
+    # En octets : compare_digest refuse un texte accentué, et un en-tête en porte librement.
+    return secrets.compare_digest(presented_token.encode(), secret.get_secret_value().encode())
 
 
 def client_address_from(

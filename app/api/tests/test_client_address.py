@@ -1,4 +1,6 @@
+import runpy
 from collections.abc import Iterator
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -14,6 +16,7 @@ SECRET = SecretStr(TOKEN)
 # L'adresse du relais du port publié : dans le réseau des conteneurs, comme le front PHP.
 PEER = "10.89.9.3"
 TOO_MANY_REQUESTS = 429
+APP_FILE = Path(__file__).parents[1] / "app.py"
 
 
 def test_front_with_the_secret_gives_the_real_client() -> None:
@@ -27,6 +30,11 @@ def test_forged_header_through_the_published_port_is_ignored() -> None:
 
 def test_wrong_secret_is_ignored() -> None:
     assert client_address_from(PEER, "198.51.100.1", "devine", SECRET) == PEER
+
+
+def test_non_ascii_token_is_ignored() -> None:
+    # Un en-tête HTTP se lit en latin-1 : n'importe qui peut envoyer un accent.
+    assert client_address_from(PEER, "198.51.100.1", "deviné", SECRET) == PEER
 
 
 def test_without_a_configured_secret_the_header_is_never_read() -> None:
@@ -52,6 +60,13 @@ def login_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
 def login_statuses(client: TestClient, headers: dict[str, str], count: int) -> list[int]:
     form = {"username": "inconnu", "password": "faux"}
     return [client.post("/token", data=form, headers=headers).status_code for _ in range(count)]
+
+
+def test_the_server_leaves_the_forwarded_header_to_the_api() -> None:
+    # Sinon uvicorn croit X-Forwarded-For de toute requête locale, sans le secret.
+    with patch("init.init"), patch("uvicorn.run") as serve:
+        runpy.run_path(str(APP_FILE), run_name="__main__")
+    assert serve.call_args.kwargs["proxy_headers"] is False
 
 
 def test_two_clients_behind_the_front_have_two_counters(login_client: TestClient) -> None:
