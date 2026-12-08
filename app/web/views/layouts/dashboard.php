@@ -31,7 +31,10 @@
     }*/
 
     if ($user && $user['type'] === 'enseignant') {
-        $urls[2]['items'][] = ["type" => "item", "label" => "Gérer les stages", "url" => $t->router->href('dashboard-stage'), "icon" => $t->asset('icons/company.svg')];
+        $urls[2]['items'][] = ["type" => "dropdown", "label" => "Stage", "icon" => $t->asset('icons/company.svg'), "items" => [
+            ["type" => "item", "label" => "Gérer les stages", "url" => $t->router->href('dashboard-stage')],
+            ["type" => "item", "label" => "Nouveau stage",    "url" => $t->router->href('dashboard-create-stage')],
+        ]];
         // Not Yet operational
         //$urls[1]['items'][] = ["type" => "item", "label" => "Rendus", "url" => $t->router->href('dashboard-rendus-enseignant'), "icon" => $t->asset('icons/file.svg')];
         $urls[3]['items'][] = ["type" => "item", "label" => "Gestion Mobilité (RI)", "url" => $t->router->href('dashboard-mobility-admin'), "icon" => $t->asset('icons/map.svg')];

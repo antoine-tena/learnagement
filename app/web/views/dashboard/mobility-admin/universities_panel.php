@@ -23,7 +23,7 @@
                 <input id="newUniName" type="text" placeholder="Nom de l'université *"
                     class="border rounded px-3 py-2 text-sm" />
                 <input id="newUniCountry" type="text" placeholder="Pays *" class="border rounded px-3 py-2 text-sm" />
-                <input id="newUniCode" type="text" placeholder="Code" class="border rounded px-3 py-2 text-sm" />
+                <input id="newUniCode" type="text" placeholder="Code *" class="border rounded px-3 py-2 text-sm" />
                 <input id="newUniAddress" type="text" placeholder="Adresse"
                     class="border rounded px-3 py-2 text-sm lg:col-span-2" />
                 <input id="newUniWebsite" type="url" placeholder="Site web" class="border rounded px-3 py-2 text-sm" />
