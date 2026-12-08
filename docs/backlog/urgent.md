@@ -14,3 +14,4 @@ status line counts the open boxes ("urgent N").
 - [ ] Accepter SQLAlchemy et Alembic à la place des migrations SQL au passage à Postgres (learnagement#T-39) — Flavien
 - [ ] Choisir les noms de branches : ceux de `docs/git.md` ou ceux de la règle [BRANCHES] — Flavien
 - [ ] Trancher les décisions nouvelles du mail du 2026-12-09 : Dash sur `<domaine>/dash` (cookie `lnm_token`), l'annuaire des étudiants (`GET /etudiants`), les stages d'une autre filière, les pages APC — Flavien
+- [ ] Trancher les ajouts du mail du 2026-12-09 : le front (unifier ou passer en Next), d'autres outils dans `lab/`, les six pistes du backend, la durée de conservation des données personnelles et leur effacement (avec le DPO), une seule table de personnes — Flavien
