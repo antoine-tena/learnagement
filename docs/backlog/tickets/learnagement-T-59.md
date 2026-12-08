@@ -1,7 +1,7 @@
 # learnagement#T-59 · Reprendre dev : le lanceur, Traefik et les images
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t59-dev-launcher, since 2026-12-08
 - **Opened**: 2026-12-08
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
 - **Session**: claude sonnet high
