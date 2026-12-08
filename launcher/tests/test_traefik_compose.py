@@ -135,6 +135,12 @@ def test_dashboards_get_the_public_urls_and_keep_the_older_variables() -> None:
         assert dash["env_file"] == [".env"]  # INSTANCE_PROTOCOL et FRONT_PHP_PORT y sont
 
 
+def test_production_keeps_the_daily_backup_and_leaves_phpmyadmin_out() -> None:
+    services = prod("local")["services"]
+    assert "data_mysql_backup_test" in services
+    assert "phpmyadmin_test" not in services
+
+
 def test_adding_phpmyadmin_to_production_puts_a_password_in_front_of_it() -> None:
     parsed = prod("local", extra=("phpmyadmin",))
     labels = labels_of(parsed, "phpmyadmin_test")
