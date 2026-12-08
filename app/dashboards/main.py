@@ -1,7 +1,7 @@
-import logging
 import os
 
 import dash_bootstrap_components as dbc
+from core.logging import logger
 from auth import FlaskAuth, decode_token, token_from_cookie
 from dash import Input, Output, State, dcc, html
 from dotenv import load_dotenv
@@ -15,18 +15,6 @@ from main_app import (
     run_server,
 )
 
-
-class HealthFilter(logging.Filter):
-    def filter(self, record):
-        return "/health" not in record.getMessage()
-
-
-logging.getLogger().addFilter(HealthFilter())
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(filename)s:%(funcName)s:%(lineno)d - %(message)s",
-)
 
 load_dotenv()
 
@@ -78,7 +66,7 @@ app.layout = html.Div(
     Input("status", "data"),
 )
 def update_sidebar(url, pathname, status):
-    logging.info("update_sidebar")
+    logger.info("update_sidebar")
     if pathname and pathname.startswith("/enseignant"):
         return render_sidebar("enseignant", status)
     elif pathname and pathname.startswith("/etudiant"):
@@ -112,7 +100,7 @@ def render_page(url, pathname, token):
         page_content = render_page_content(url, pathname, jwt_token, main_role)
         return page_content, jwt_token, user_id, main_role, status
     except Exception as e:
-        logging.exception(e)
+        logger.exception(e)
         instance_protocol = os.getenv("INSTANCE_PROTOCOL")
         instance_url = os.getenv("INSTANCE_URL")
         front_php_port = os.getenv("FRONT_PHP_PORT")
@@ -134,7 +122,7 @@ def render_page(url, pathname, token):
 
 
 def check_auth_token(url):
-    logging.info("check_auth_token")
+    logger.info("check_auth_token")
     instance_protocol = os.getenv("INSTANCE_PROTOCOL")
     instance_url = os.getenv("INSTANCE_URL")
     front_php_port = os.getenv("FRONT_PHP_PORT")
@@ -144,7 +132,7 @@ def check_auth_token(url):
     session["token"] = jwt_token
 
     if not jwt_token:
-        logging.info("no token")
+        logger.info("no token")
         app.layout = html.Div(
             [
                 html.A(
@@ -156,7 +144,7 @@ def check_auth_token(url):
         )
         return "-1", "none", "none", "no token"
     payload = decode_token(jwt_token)
-    logging.info("user %s connected", payload["id"])
+    logger.info("user %s connected", payload["id"])
     if "enseignant" in payload["roles"]:
         return jwt_token, payload["id"], "enseignant", "Connected"
     elif "etudiant" in payload["roles"]:
@@ -164,7 +152,7 @@ def check_auth_token(url):
     elif "administratif" in payload["roles"]:
         return jwt_token, payload["id"], "administratif", "Connected"
     else:
-        logging.exception("Unknown user class")
+        logger.error("Unknown user class")
         raise Exception("Unknown user class")
 
 
@@ -173,7 +161,7 @@ def render_page_content(url, pathname, token, role):
 
     L'URL ne suffit pas : un étudiant qui tape `/administratif/…` n'en voit pas la page.
     """
-    logging.info("render_page_content")
+    logger.info("render_page_content")
 
     parts = pathname.strip("/").split("/")  # ['enseignant', 'app2'] ou ['enseignant']
     section, key = parts[0], parts[1] if len(parts) > 1 else None

@@ -1,3 +1,4 @@
+from core.logging import logger
 from pages import modules_tools
 import app_tools
 import pandas as pd
@@ -125,7 +126,7 @@ def register_sequencage_callbacks(app):
     )
     def cb_remove_sequencag(previous, current, user_id, id_module, token):
         if previous is None:
-            print("Kaboum", flush=True)
+            logger.error("Kaboum")
         elif len(previous) > len(current):  # else row updated
             to_remove = [row for row in previous if row not in current][0]
             df = modules_tools.get_moduleSequencageByEnseignantId(token, user_id)
@@ -157,7 +158,6 @@ def register_sequencage_callbacks(app):
             row_changed = [row for row in current if row not in previous]
             if len(row_changed) > 0:  # else callback invoked by data deleted
                 df = modules_tools.get_moduleSequencageByEnseignantId(token, user_id)
-                print(df, flush=True)
                 row_changed = row_changed[0]
                 new_intervenant_id = row_changed["nouvel_intervenant"]
                 if new_intervenant_id is None or new_intervenant_id == "":
