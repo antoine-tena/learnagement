@@ -38,7 +38,8 @@ learnagement/
 │   ├── web/             PHP : les pages principales
 │   ├── dashboards/      Python · Dash : les tableaux de bord
 │   ├── assistant/       Python : l'assistant APC (RAG)
-│   └── importers/       Python : import des données externes (ADE, catalogue USMB)
+│   ├── importers/       Python : import des données externes (ADE, catalogue USMB)
+│   └── projects/        les projets venus du lab, un dossier chacun (T-65)
 │
 ├── lab/                 APPRENDRE : choisir un langage, rien ne part en production
 │   ├── README.md        le tableau pour choisir
@@ -152,10 +153,51 @@ python Learnagement.py lab run php/vanilla/projects/mes-absences
 - Un projet de back réimplémente une partie de l'API dans son langage ; la suite de tests du
   contrat prouve qu'il se comporte pareil.
 - Les projets s'affichent sur l'instance de recette, jamais en production.
-- Une page écrite dans un langage de production (PHP, Dash), qui respecte les règles, a ses tests,
-  répond à un ticket et a un enseignant pour la parrainer, monte dans `app/` par une PR de
-  déplacement.
+- Un projet fini passe dans `app/`, quel que soit son langage (section suivante).
 - Un projet sans activité depuis un an part dans `archive/`, par une PR que la CI propose.
+
+## Du lab à la production (T-65)
+
+À construire. Un projet est branché dès son premier jour comme en production : le faire passer dans
+`app/` déplace son dossier, sans réécrire son code.
+
+Chaque projet est un dossier avec son code, ses tests, son `Containerfile` et sa fiche,
+`learnagement.toml` :
+
+```toml
+name = "mes-absences"
+title = "Mes absences"
+roles = ["etudiant"]                                  # qui voit la page
+api = ["GET /etudiants/{id_etudiant}/absences"]       # ce qu'elle a le droit de lire
+port = 8000
+test = "php tests/run.php"
+owner = ""                                            # qui la suit, demandé pour passer dans app/
+```
+
+| | Dans le lab | En production |
+|---|---|---|
+| Dossier | `lab/php/vanilla/projects/mes-absences/` | `app/projects/mes-absences/` |
+| Adresse | `mes-absences.localhost` | `mes-absences.<domaine>` |
+| Données | fictives | réelles |
+| Code, fiche, connexion, menu | les mêmes | les mêmes |
+
+1. `lab new php/vanilla mes-absences` crée le projet, déjà branché.
+2. `lab run mes-absences` le lance avec l'API et les données fictives.
+3. `lab check mes-absences` dit ce qui manque : tests, fiche, routes, secrets.
+4. `lab promote mes-absences` refait ces contrôles, déplace le dossier et prépare la branche de la
+   PR. Flavien relit, décide et déploie.
+
+**La connexion.** Le projet ne code ni CAS, ni mot de passe. Au clic dans le menu, l'API donne un
+laissez-passer à usage unique ; à chaque requête, Traefik demande à l'API si l'utilisateur a le
+droit, puis transmet au projet un jeton court.
+
+**Les limites, tenues par la machine.** Le jeton n'ouvre que les routes de la fiche, avec les droits
+de l'utilisateur. Le conteneur ne joint que l'API : ni la base, ni un autre projet, ni Internet.
+Chaque projet a son adresse, donc sa page ne lit pas celles du reste du site.
+
+**Ce qui reste humain.** La relecture, et une personne qui suit le projet. Une nouvelle route ou une
+nouvelle table passe avant, par une PR à part sur `app/api/` et `database/`. Retirer un projet :
+enlever son dossier et redéployer.
 
 ## Les règles, vérifiées par la machine (T-46)
 
@@ -221,7 +263,7 @@ Le reste est déplacé tel quel, puis découpé et renommé sans changer ce qu'i
 | B. La nouvelle arborescence | T-47 |
 | C. Découper et bien nommer | T-48 |
 | D. Réécrire ce qui doit l'être | T-49 |
-| E. Les nouveautés | T-41 (porte d'entrée), T-50 (lab), T-51 (données fictives), T-39 (Postgres), T-52 (production) |
+| E. Les nouveautés | T-41 (porte d'entrée), T-65 (du lab à la production), T-50 (lab), T-51 (données fictives), T-39 (Postgres), T-52 (production) |
 
 ## À décider avec Flavien
 

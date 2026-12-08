@@ -9,7 +9,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from access_control.checker import check_access
-from core.logging import logger
+from core.logging import compact_sql, logger
 from models.request import SQLRequest
 from models.user import User
 
@@ -30,7 +30,7 @@ def _execute(conn: Connection, request: SQLRequest) -> Rows:
     return [dict(r) for r in result.mappings()] if result.returns_rows else []
 
 
-def db_request(requester: User, request: SQLRequest, conn: Connection | None = None) -> Rows:
+def db_request(requester: User | None, request: SQLRequest, conn: Connection | None = None) -> Rows:
     """
     Sans `conn` : une connexion et une transaction pour cette seule requête (comportement actuel).
     Avec `conn` : la requête s'exécute dans la transaction de l'appelant, sans commit ici.
@@ -38,10 +38,14 @@ def db_request(requester: User, request: SQLRequest, conn: Connection | None = N
     """
     import api.dependencies as pkg
 
-    if requester:
-        logger.info("sql.request", user_id=requester.id, roles=requester.roles, request=request)
-    else:
-        logger.info("sql.request", user_id=None, request=request)
+    # Ni les paramètres (ils portent des noms, des mails) ni les rôles (ils portent le nom de la
+    # personne) : le texte de la requête et l'identifiant de l'utilisateur suffisent.
+    logger.info(
+        "sql.request",
+        user_id=requester.id if requester else None,
+        main_role=requester.main_role if requester else None,
+        sql=compact_sql(request.request),
+    )
 
     check_access(request=request, user=requester)
 
@@ -56,6 +60,6 @@ def db_request(requester: User, request: SQLRequest, conn: Connection | None = N
     except PoolTimeout as e:
         raise HTTPException(status_code=503, detail="Database busy, retry later") from e
     except Exception as e:
-        logger.exception("sql.request_failed", request=request)
+        logger.exception("sql.request_failed", sql=compact_sql(request.request))
         raise HTTPException(status_code=500, detail="Database request failed") from e
     return rows

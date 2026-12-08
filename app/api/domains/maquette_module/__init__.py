@@ -39,6 +39,12 @@ from .overview import (
 from .overview import (
     router as overview_router,
 )
+from .program_curriculum import (
+    get_maquette_filiere,
+)
+from .program_curriculum import (
+    router as program_curriculum_router,
+)
 from .sequencing_read import (
     get_sequencages_responsable,
     get_sequences_responsable,
@@ -61,6 +67,7 @@ logger = structlog.get_logger(__name__)
 
 router = APIRouter()
 router.include_router(overview_router)
+router.include_router(program_curriculum_router)
 router.include_router(intervenants_router)
 router.include_router(sequencing_read_router)
 router.include_router(dependencies_gantt_router)
@@ -77,6 +84,7 @@ __all__ = [
     "get_data_gantt_endpoint_etudiant",
     "get_disciplines",
     "get_m2c3",
+    "get_maquette_filiere",
     "get_module_apc",
     "get_module_dependencies",
     "get_module_sequence_dependencies",

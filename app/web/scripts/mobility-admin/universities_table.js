@@ -4,6 +4,7 @@ import {
     escapeHtml,
     expandedUniversityRows,
     filieresById,
+    parseApiError,
     wishesCountByUniversityId,
 } from './state.js';
 
@@ -226,12 +227,13 @@ export async function saveUniversityDraft(rowKey) {
         return;
     }
 
-    const response = await fetch("/university/admin/${university.id_partner_university}", {
+    const response = await fetch(`/api.php?path=/university/admin/${university.id_partner_university}`, {
         method: 'PUT',
         body: JSON.stringify(payload),
     });
     if (!response.ok) {
-        throw new Error(`Response status: ${response.status}`);
+        const detail = await parseApiError(response);
+        throw new Error(`Response status: ${response.status} - ${detail}`);
     }
 
     if (callbacks.refreshAllData) await callbacks.refreshAllData();

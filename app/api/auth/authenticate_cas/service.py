@@ -82,6 +82,6 @@ async def authenticate_cas(data: CasUserProvision) -> Token:
         },
     )
 
-    logger.info("auth.cas_login", user_id=user.id, roles=user.roles)
+    logger.info("auth.cas_login", user_id=user.id, main_role=user.main_role)
 
     return Token(access_token=access_token, token_type="bearer")

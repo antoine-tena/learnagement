@@ -56,7 +56,7 @@ export async function runAssignmentExec() {
     };
 
     try {
-        const response = await fetch('/university/admin/assignment/run', {
+        const response = await fetch('/api.php?path=/university/admin/assignment/run', {
             method: 'POST',
             body: JSON.stringify(payload),
         });
@@ -111,7 +111,7 @@ export async function updateAssignmentStatusExec(idAssignment, newStatus) {
             new_status: newStatus,
         };
 
-        const response = await fetch('/university/admin/mobility/update-assignment-status', {
+        const response = await fetch('/api.php?path=/university/admin/mobility/update-assignment-status', {
             method: 'POST',
             body: JSON.stringify(payload),
         });
@@ -198,7 +198,7 @@ export function closeAssignmentPhase() {
         "Cette action va clôturer la phase d'acceptation. TOUTES les affectations actuellement 'en attente' seront définitivement passées à 'refusé'.",
         async function () {
             try {
-                const response = await fetch('/university/admin/mobility/assignment/close', {
+                const response = await fetch('/api.php?path=/university/admin/mobility/assignment/close', {
                     method: 'POST',
                 });
                 if (!response.ok) {

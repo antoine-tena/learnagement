@@ -63,7 +63,6 @@ function validateCasTicket(string $ticket, string $serviceUrl): ?array
     if ($response === false) {
         return null;
     }
-    getLogger()->info("CAS response" . json_encode($response));
 
     // Parse la réponse XML du CAS
     $xml = simplexml_load_string($response);

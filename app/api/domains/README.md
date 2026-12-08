@@ -10,9 +10,11 @@ un `router` FastAPI que `app.py` monte ; les routes générées et la documentat
 | --- | --- |
 | `lnm_university/` | La mobilité côté étudiant et gestionnaire : universités partenaires, campagne, vœux, affectations, exports. |
 | `lnm_mobility_assignment/` | L'affectation automatique des places de mobilité (`algorithm.py`) et les quotas. |
-| `maquette_module/` | Les modules de la maquette : vue d'ensemble, intervenants, enchaînement et dépendances (Gantt), modifications. |
+| `maquette_module/` | Les modules de la maquette : vue d'ensemble, intervenants, enchaînement et dépendances (Gantt), modifications, maquette d'une filière (`program_curriculum.py`). |
 | `maquette_module_creation.py` | La création d'un module (`POST /modules`). |
-| `lnm_etudiant/` | Les étudiants : liste, parcours, stages. |
+| `lnm_etudiant/` | Les étudiants : liste, parcours, stages et leur affectation selon la responsabilité « stage » (`student_internship_assignment.py`). |
+| `student_import/` | L'ajout d'étudiants par l'administrateur, un par un ou en lot (JSON standardisé), dans une transaction. |
+| `curriculum_graph/` | Le graphe des DAG (filières, promos, UE, modules, compétences, séquençage) au format Neo4j. |
 | `lnm_enseignant.py` | Les enseignants : service, modules, charge. |
 | `lnm_evaluation/` | Les évaluations et les compétences évaluées. |
 | `lnm_rendu_module.py` | Les rendus de module vus par un enseignant. |

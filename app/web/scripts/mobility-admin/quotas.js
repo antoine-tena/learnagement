@@ -1,9 +1,16 @@
+// Année scolaire des quotas, codée en dur : l'API ne la fournit pas.
+const ACADEMIC_YEAR = '2025-2026';
+
 window.mobilityQuotas = [];
 window.globalFilieres = [];
 
 export async function fetchMobilityQuotas() {
     try {
-        const response = await fetch('/university/admin/mobility-quotas?annee_scolaire=2025-2026', {
+        const params = new URLSearchParams({
+            path: '/university/admin/mobility-quotas',
+            annee_scolaire: ACADEMIC_YEAR,
+        });
+        const response = await fetch(`/api.php?${params}`, {
             method: 'GET',
         });
         if (!response.ok) {
@@ -41,9 +48,9 @@ export async function saveMobilityQuotas() {
     window.mobilityQuotas = newQuotas;
 
     try {
-        const response = await fetch('/university/admin/mobility-quotas', {
+        const response = await fetch('/api.php?path=/university/admin/mobility-quotas', {
             method: 'POST',
-            body: JSON.stringify({ annee_scolaire: '2025-2026', quotas: window.mobilityQuotas }),
+            body: JSON.stringify({ annee_scolaire: ACADEMIC_YEAR, quotas: window.mobilityQuotas }),
         });
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);

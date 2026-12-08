@@ -1,7 +1,7 @@
         <!-- En-tête -->
         <div class="mb-8">
             <h1 class="text-3xl font-extrabold">Gestion des stages</h1>
-            <p class="mt-1">Suivi et administration des stages étudiants · Promotion 2023–2024</p>
+            <p class="mt-1">Suivi et administration des stages étudiants</p>
         </div>
 
         <!-- KPIs cliquables -->
