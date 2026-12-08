@@ -8,6 +8,13 @@ jamais la base : ils appellent l'API.
 - `apc_dash/` : l'approche par compétences, dont l'assistant qui lit les PDF (`polytech_rag/`).
 - `clock.py` : la date du jour, à Paris.
 - `Containerfile`, `container/`, `compose.yaml` : son conteneur, lancé par le lanceur.
+- `core/logging.py` : le journal commun.
+
+Ils refusent de démarrer sans `JWT_SIGNING_KEY` (32 caractères au moins) ; un jeton sans
+expiration est refusé ; le jeton vient du cookie `lnm_token`, jamais de l'URL. Pages
+administratives : « Gestion des étudiants » (`/administratif/app15_administratif`, ajout unitaire
+ou import JSON) et « Maquette vs fichier » (`app16_administratif`, aussi au menu enseignant : l'API
+ne répond qu'aux responsables de filière).
 
 ```bash
 cd app/dashboards

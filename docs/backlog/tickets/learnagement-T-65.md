@@ -1,7 +1,7 @@
 # learnagement#T-65 · Un projet du lab passe dans app/ en une commande
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: blocked — waiting for learnagement#T-58, learnagement#T-59, learnagement#T-60
+- **Status**: todo
 - **Opened**: 2026-12-08
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
 - **Session**: claude sonnet high

@@ -1,7 +1,7 @@
 # learnagement#T-64 · Reprendre le service IA (Ollama, Qdrant, routeur de questions)
 - **Type**: task
 - **Priority**: 🟡 normal
-- **Status**: blocked — waiting for learnagement#T-59, learnagement#T-61
+- **Status**: todo
 - **Opened**: 2026-12-08
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
 - **Session**: claude sonnet high

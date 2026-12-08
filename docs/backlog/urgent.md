@@ -13,3 +13,4 @@ status line counts the open boxes ("urgent N").
 - [ ] Retirer phpMyAdmin de la production, ou ne l'ouvrir que par un tunnel SSH (learnagement#T-45) — Flavien
 - [ ] Accepter SQLAlchemy et Alembic à la place des migrations SQL au passage à Postgres (learnagement#T-39) — Flavien
 - [ ] Choisir les noms de branches : ceux de `docs/git.md` ou ceux de la règle [BRANCHES] — Flavien
+- [ ] Trancher les décisions nouvelles du mail du 2026-12-09 : Dash sur `<domaine>/dash` (cookie `lnm_token`), l'annuaire des étudiants (`GET /etudiants`), les stages d'une autre filière, les pages APC — Flavien

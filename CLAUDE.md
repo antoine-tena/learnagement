@@ -21,11 +21,15 @@ supprime un dossier, un domaine ou un point d'entrée.
   (initialisation, administrateur, sauvegardes), `fake_data/` (le générateur de données fictives,
   commande `fake-data`, proposé au premier lancement hors production), `backups/` (ancienne sauvegarde planifiée en Python,
   pas branchée), `env.py` (génération et propagation des `.env`), `git.py` (commit dans `.env.git`),
-  `config.py` (conteneurs par environnement), `dev_hooks.py` (hooks de pré-commit, posés par
+  `config.py` (conteneurs par environnement), `traefik.py` (mode et réglages de Traefik),
+  `local_cert.py` (son certificat en mode local), `public_urls.py` et `access_urls.py` (adresses de
+  l'instance), `prod_questions.py` (questions de la production), `compose_tags.py` (lignes
+  `# si:` des fragments compose), `dev_hooks.py` (hooks de pré-commit, posés par
   `bootstrap.py`), `security.py` (certificats :
   `python -m launcher.security`), `tools.py`, `tests/`.
   `bootstrap.py` lance `Learnagement.py` avec `uv run`. Chaque composant Python (la racine pour
-  le lanceur, `app/api/`, `app/dashboards/`, `app/importers/`, `app/assistant/`) a son `pyproject.toml` et son `uv.lock`.
+  le lanceur, `app/api/`, `app/dashboards/`, `app/importers/`, `app/assistant/`, `deploy/kubernetes/`, `tests/integration/`) a son
+  `pyproject.toml` et son `uv.lock`.
 - `app/` : ce qui tourne en production, une application par dossier (`docs/architecture.md`) ;
   chacune porte son `Containerfile`, son `container/` (entrypoint, configuration copiée dans
   l'image), son `.containerignore` et son `compose.yaml`, un fragment que le lanceur assemble
@@ -38,7 +42,8 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `deploy/` : `env.skeleton`, `env.dev`, `env.prod` (les modèles des `.env`), `compose/` (les
   fragments des services sans application : MySQL, sa sauvegarde, phpMyAdmin, ETL, `_head`,
   `_tail`), `backup/` (`backup.sh`, la sauvegarde quotidienne de la prod), `phpmyadmin/`,
-  `certs/` (ignoré : les certificats de `python -m launcher.security`) ; le lanceur y écrit
+  `certs/` (ignoré : les certificats de `python -m launcher.security`), `kubernetes/` (socle
+  préliminaire, rien de déployé : `base/` Kustomize, `images/`, `validation/`, `validate_base.py`) ; le lanceur y écrit
   `deploy/compose.yaml` (ignoré).
 - `archive/` : le code mort gardé pour mémoire (vide pour l'instant).
 - `app/api/` : l'API FastAPI (`app.py`) ; `api/` (routes, `dependencies/`), `auth/` (LNM et
@@ -46,12 +51,13 @@ supprime un dossier, un domaine ou un point d'entrée.
   domaine : `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/`, `db/` (connexion
   SQLAlchemy), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
   (pytest) ; les couches import-linter sont dans `pyproject.toml`.
-- `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `views/`
+- `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `hash_pwd.php` (hash bcrypt pour les bêta-testeurs), `views/`
   (pages, dont `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
   `pnpm --dir app/web test`) ; `tools/run.sh` (PHP, ou podman sans PHP) et la
   configuration de PHP-CS-Fixer, PHPStan, deptrac, ESLint, Prettier (`package.json`).
-- `app/dashboards/` : les tableaux de bord Dash (`main.py`, `clock.py` (date du jour à Paris), `main_app/`, `pages/` : une page par vue (dont les paquets
-  `modules_enseignant_edit/`, `stages_administratif/`, `checks_administratif/`) et son `_tools.py`), `apc_dash/` (approche par compétences, dont
+- `app/dashboards/` : les tableaux de bord Dash (`main.py`, `clock.py` (date du jour à Paris), `core/logging.py` (journal), `main_app/`, `pages/` : une page par vue (dont les paquets
+  `modules_enseignant_edit/`, `stages_administratif/`, `checks_administratif/`,
+  `etudiants_administratif/`, `maquette_administratif/`, `maquette_tools/`) et son `_tools.py`), `apc_dash/` (approche par compétences, dont
   `apc20_chatbot_tools/`, `apc20_competence_ac/`, `apc20_heatmap_apc/`, `apc20_ens_contribution/`, `apc20_ens_fiche_module/`, `apc20_ens_reseau_gaps/`, `apc20_metier_orientation/`, `app_reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
 - `app/assistant/` : le paquet `learnagement_assistant`, la recherche vectorielle de l'assistant APC
   (RAG : PDF → morceaux → vecteurs → index FAISS ; commandes `learnagement-assistant-chunks` et
@@ -59,19 +65,22 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `app/importers/` : le paquet `learnagement_scraping` (commande `learnagement-scraping`) : `parsers.py`
   (HTML vers données), `browser.py` (Selenium), `db.py` (écritures), `cli.py` ; `out/` est ignoré.
   `app/importers/scripts/` : les scripts autonomes de l'équipe (`ical2json.py` + `ical2json_lib/`
-  emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `matching_26_27/`).
+  emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `matching_26_27/` :
+  maquette, heures saisies et emploi du temps comparés ; `scrapped_data/` : leurs sorties, ignoré).
 - `database/` : `migrations/` (schéma, migrations versionnées `VX.Y.Z__*.sql`), `open-data/`
   (jeux de données libres), `fake-data/` (README du jeu fictif, généré par `launcher/fake_data/`),
   `tools/` ; `database/data/` et `database/backup/` sont privés et
   ignorés.
 - `docs/` : la documentation (`README.md` en est l'index) ; `architecture.md` (la cible : `app/`
   pour la production, `lab/` pour apprendre, et ses étapes), `glossary.md` (le nom de chaque mot
-  du métier dans le code), `docs/mobility/` pour le module de mobilité, `adr/` (une décision
+  du métier dans le code), `docs/mobility/` pour le module de mobilité, `kubernetes/` pour le socle Kubernetes, `adr/` (une décision
   d'architecture par fichier). `CONTRIBUTING.md`, à la
   racine : comment contribuer aujourd'hui.
 - `docs/backlog/` : le travail à faire ; `charter.toml` : les règles vérifiées ;
   `.claude/rules/ion-repo/` : les règles d'ion-repo pour Claude.
-- `.github/` : `workflows/ci.yml` (la CI d'une release), `pr-report.yml` et `pr-comment.yml` (le
+- `tests/integration/` : les contrats entre services, sans base ni conteneur.
+- `.github/` : `workflows/ci.yml` (la CI d'une release), `workflows/kubernetes-images.yml` (images
+  Kubernetes, à la main seulement), `pr-report.yml` et `pr-comment.yml` (le
   rapport commenté sur chaque PR), `scripts/` (le calcul de ce rapport), `CODEOWNERS`,
   `unverified-rules.txt` (les règles appliquées en relecture, lu par `charter.toml`).
 
