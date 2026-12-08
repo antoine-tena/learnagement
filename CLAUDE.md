@@ -82,7 +82,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   sur `antoine-tena`, puis propose ses changements à `dev` en pull request.
 - Les `.env` sont générés par le lanceur à partir de `deploy/env.skeleton` et
   `deploy/env.<env>`, puis recopiés dans chaque conteneur : on ne les édite jamais à la
-  main dans les sous-dossiers.
+  main dans les sous-dossiers. Le web (`app/web/`, servi par Apache) n'en reçoit pas de
+  copie : compose lui passe le `.env` de `deploy/` (`env_file`).
 - Des étudiants travaillent sur le repo par promotion : on ne casse pas une interface (route de
   l'API, variable d'environnement, commande du lanceur) sans le signaler dans le README.
 - Un nom dans le code (variable, fonction, fichier, dossier) prend le mot de `docs/glossary.md` ;

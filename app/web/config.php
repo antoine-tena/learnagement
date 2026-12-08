@@ -2,8 +2,17 @@
 
 
 
+// Le conteneur reçoit ses variables par compose (env_file) ; un .env n'est lu que s'il existe,
+// hors conteneur.
 function loadEnv($path): void
    {
+       if (!is_file($path . '/.env')) {
+           foreach (getenv() as $key => $value) {
+               $_ENV[$key] = $value;
+               $_SERVER[$key] = $value;
+           }
+           return;
+       }
        $lines = file($path . '/.env');
        foreach ($lines as $line) {
            if(substr(trim($line),0,1) != '#' && trim($line) != '') {

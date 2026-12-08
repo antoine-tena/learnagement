@@ -21,10 +21,13 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "etl": None,
     "phpmyadmin": None,
     "backend": "app/api",
-    "web": "app/web",
+    "web": None,
     "dashboards": "app/dashboards",
     "frontend": "lab/javascript/nextjs",
 }
+# Les dossiers servis sur le web : le .env n'y est jamais copié, et une ancienne copie y est
+# supprimée ; leur conteneur reçoit ses variables par compose (`env_file`)
+ENV_FREE_APP_DIRS = ["app/web"]
 # Le fragment compose de chaque conteneur : le `compose.yaml` d'une application, dans son
 # dossier, ou celui d'un service de la base et de l'exploitation, dans `deploy/compose/`
 COMPOSE_FRAGMENTS = {

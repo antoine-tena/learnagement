@@ -18,6 +18,7 @@
             BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
             BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-26}
             BACKUP_ALERT_URL: ${BACKUP_ALERT_URL:-}
+            BACKUP_OFFSITE: ${BACKUP_OFFSITE:-false}
             MYSQL_SERVER: ${MYSQL_SERVER}
             MYSQL_DB: ${MYSQL_DB}
             MYSQL_USER_LOGIN: ${MYSQL_USER_LOGIN}
@@ -25,6 +26,8 @@
         volumes:
             - ./backup/backup.sh:/opt/backup.sh:ro
             - ${BACKUP_DIRECTORY:-../database/backup}:/backup
+            # Copie hors du serveur : monté seulement si BACKUP_OFFSITE=true (docs/prod.md).
+            - ${BACKUP_OFFSITE_DIRECTORY:-../database/backup-offsite}:/offsite
             - learnagement_persistent_backup_state_${INSTANCE_NAME}:/state
         healthcheck:
             test: ["CMD", "/bin/bash", "/opt/backup.sh", "health"]

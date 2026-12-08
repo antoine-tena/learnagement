@@ -8,6 +8,7 @@
 # data and backup directories store private data, NEVER PUT IN ON GIT
 **/data
 **/backup
+**/backup-offsite
 # sauf le script de sauvegarde, qui ne contient aucune donnée
 !deploy/backup/
 !deploy/backup/backup.sh
