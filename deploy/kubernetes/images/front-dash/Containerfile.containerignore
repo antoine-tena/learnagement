@@ -1,0 +1,16 @@
+# Rôle : limiter le contexte de construction de Dash et en exclure secrets et données locales.
+**
+!app/dashboards/
+!app/dashboards/**
+
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.crt
+**/*.p12
+app/dashboards/tests/
+app/dashboards/data/
+app/dashboards/**/__pycache__/
+app/dashboards/**/.pytest_cache/
+app/dashboards/**/.venv/

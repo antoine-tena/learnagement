@@ -1,0 +1,45 @@
+# Rôle : construire l'image PHP et Apache, sans root, sur le port 8080 du Service Kubernetes.
+# Le contexte de construction est la racine du dépôt (voir README.md).
+FROM php:8.5-apache@sha256:256c25149bca6639f538ece3c5dda90684409227dec546b87ca174950569b8f1 AS php-base
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libcurl4 libxml2 libcurl4-openssl-dev libxml2-dev \
+    && docker-php-ext-install curl dom mysqli simplexml \
+    && apt-get purge -y --auto-remove libcurl4-openssl-dev libxml2-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM php-base AS dependencies
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer/composer:2-bin@sha256:269d47ef954e254227bccb35e3e40f642756abee44dded405e1fbb6f5e52af0c /composer /usr/bin/composer
+WORKDIR /build
+COPY app/web/composer.json app/web/composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --no-scripts \
+    --no-plugins \
+    --classmap-authoritative
+
+FROM php-base
+
+RUN a2enmod rewrite \
+    && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
+    && mkdir -p /var/run/apache2 /var/lock/apache2 \
+    && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 /var/log/apache2
+
+COPY deploy/kubernetes/images/front-php/apache.conf /etc/apache2/sites-available/000-default.conf
+COPY --chown=www-data:www-data app/web/ /var/www/html/
+COPY --from=dependencies --chown=www-data:www-data /build/vendor/ /var/www/html/vendor/
+
+WORKDIR /var/www/html
+USER www-data:www-data
+EXPOSE 8080
+STOPSIGNAL SIGWINCH
+
+CMD ["apache2-foreground"]

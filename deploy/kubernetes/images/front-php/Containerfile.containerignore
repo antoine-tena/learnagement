@@ -1,0 +1,20 @@
+# Rôle : limiter le contexte de construction de PHP à ses sources et à la configuration d'Apache.
+**
+!app/web/
+!app/web/**
+!deploy/
+!deploy/kubernetes/
+!deploy/kubernetes/images/
+!deploy/kubernetes/images/front-php/
+!deploy/kubernetes/images/front-php/apache.conf
+
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.crt
+**/*.p12
+app/web/vendor/
+app/web/node_modules/
+app/web/.git/
+app/web/**/__pycache__/
