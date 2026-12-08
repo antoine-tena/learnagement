@@ -110,7 +110,8 @@ proceeding:
 - the only network is `learnagement_back_<INSTANCE_NAME>`;
 - the declared persistent volume resolves to a new, unique project-scoped
   volume name;
-- the SQL staging bind mount ends in `:/docker-entrypoint-initdb.d`;
+- the SQL staging bind mount ends in `:/docker-entrypoint-initdb.d:ro` (the fragment
+  `deploy/compose/data_mysql.yml` does not set `:ro` yet: add it before this check can pass);
 - there is no `ports` mapping and no Backend, PHP, Next.js, Dash, or phpMyAdmin
   service.
 

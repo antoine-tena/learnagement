@@ -30,10 +30,11 @@ rapports de novembre 2026 n'est pas dans la source reprise : il n'est pas porté
 
 The suite must not need Docker, MySQL, service DEV, real secrets, or private
 data. The `pyproject.toml` of `tests/integration/` documents the dependencies of
-these tests. The focused suite currently contains 28 tests (the compose test is two cases
-since it reads the launcher's assembled `deploy/compose.yaml` fragments); they validate static
-sources or local HTTP/engine simulations and do not prove runtime Docker
-communication.
+these tests. The suite currently contains 33 cases: the 28 of the original report (the compose test
+is three, since it reads the fragments the launcher assembles into `deploy/compose.yaml`, one
+of them an expected failure until the SQL scripts are mounted read-only) and four delivery
+guards (`test_kubernetes_delivery_guards.py`). They validate static sources or local
+HTTP/engine simulations and do not prove runtime communication.
 
 ## INT-001 — Backend / MySQL configuration
 
