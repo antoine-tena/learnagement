@@ -20,4 +20,7 @@ dossier du web, monté comme racine d'Apache. Ni `app/web/container/apache.conf`
       `phpbackend/`, racines de deux Apache sans règle contre `/.env` (vérifié le 2026-12-08)
 - [ ] Après la release du correctif : `/.env` en 403 sur la production, et changer les secrets
       du `.env` (Flavien, `urgent.md`, note en tête du README)
-- [ ] Le web lit ses variables sans copie du `.env` sous la racine d'Apache, si c'est possible
+- [x] Le web lit ses variables sans copie du `.env` sous la racine d'Apache : compose les lui
+      passe (`env_file`), le lanceur supprime l'ancienne copie
+      (`test_env_never_lands_under_the_web_root`) ; vérifié dans `php:8-apache`
+- Après la release : learnagement#T-57
