@@ -9,6 +9,9 @@
               - learnagement_front_${INSTANCE_NAME}
         ports:
             - "${FRONT_PHP_PORT}:${FRONT_PHP_DOCKER_PORT}"
+        # Les variables viennent du .env de deploy/, jamais d'une copie sous la racine d'Apache
+        env_file:
+            - .env
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}

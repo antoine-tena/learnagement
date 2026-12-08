@@ -7,6 +7,18 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 
 
 
+> [!IMPORTANT]
+> **À faire en production (Flavien)**. Ce bloc disparaît quand tout est fait.
+>
+> - **Le `.env` est lisible sur le web (learnagement#T-56, critique).** La version en production
+>   (`main`) copie le `.env` (mots de passe MySQL, clé JWT, jeton CAS) dans `webApp/` et
+>   `phpbackend/`, servis tels quels par Apache, et rien ne bloque `/.env`. Dès la release qui
+>   contient le correctif : ouvrir `/.env` sur les deux ports web de la production (`…0080`,
+>   `…0081`) pour confirmer un 403. S'il était lisible avant, **changer tous les secrets du `.env`**.
+> - **Les sauvegardes restent sur le serveur (learnagement#T-44).** Choisir un stockage accepté pour
+>   des données personnelles, puis le brancher en 4 étapes (`docs/prod.md`, « La copie hors du
+>   serveur ») ; choisir aussi où arrive l'alerte d'un échec (`BACKUP_ALERT_URL`).
+
 ## Prérequis
 OS X, Unix or Windows,
 [Podman](https://podman.io/docs/installation) et podman-compose (ou Docker),

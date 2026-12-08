@@ -29,8 +29,23 @@ Si `BACKUP_ALERT_URL` est rempli, chaque échec y est aussi envoyé en POST (cha
 docker exec learnagement_data_mysql_backup_<instance> /bin/bash /opt/backup.sh once
 ```
 
-Les sauvegardes sont sur le même serveur que la base : la copie hors du serveur reste à
-mettre en place (T-44).
+**La copie hors du serveur** (learnagement#T-44) est prête, à brancher : n'importe quel
+dossier monté sur le serveur convient (un partage de l'université, un stockage objet monté par
+`rclone mount`…), le choix revient au responsable, ces copies contenant des données personnelles.
+
+1. Monter le stockage sur le serveur, par exemple sur `/mnt/learnagement-backup`.
+2. Y poser le marqueur : `touch /mnt/learnagement-backup/.learnagement-offsite`. Sans lui, la
+   copie échoue au lieu d'écrire sur le disque du serveur quand le montage est tombé.
+3. Dans le `.env` de l'instance : `BACKUP_OFFSITE=true`,
+   `BACKUP_OFFSITE_DIRECTORY=/mnt/learnagement-backup`, puis relancer l'instance.
+4. Faire une sauvegarde tout de suite (ci-dessous) et vérifier que le fichier arrive.
+
+Chaque sauvegarde y est recopiée et vérifiée (`gzip -t`), avec la même durée de conservation.
+Une copie ratée compte comme une sauvegarde ratée : sonde `unhealthy` et alerte.
+
+**L'alerte** part en POST, champ `message`, vers `BACKUP_ALERT_URL`. Un webhook entrant
+(Mattermost, Slack, Teams via un connecteur) ou un service qui transforme un webhook en mail
+convient.
 
 ### Restaurer
 

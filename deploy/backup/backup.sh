@@ -9,11 +9,17 @@
 # Chaque sauvegarde est un seul fichier, cohérent (--single-transaction) et compressé :
 # /backup/learnagement_<AAAAMMJJ-HHMMSS>.sql.gz, écrit sous un nom temporaire puis renommé.
 # L'état est dans /state : last_success (epoch de la dernière réussite), last_error.
+#
+# Copie hors du serveur : si /offsite est monté (BACKUP_OFFSITE_DIRECTORY, un partage de
+# l'université, un stockage monté par rclone…), chaque sauvegarde y est recopiée et vérifiée,
+# avec la même durée de conservation ; une copie ratée compte comme une sauvegarde ratée.
 set -euo pipefail
 umask 077 # les sauvegardes contiennent des données personnelles
 
 BACKUP_DIRECTORY=/backup
 STATE_DIRECTORY=/state
+OFFSITE_DIRECTORY=/offsite
+OFFSITE_MARKER=.learnagement-offsite
 BACKUP_PREFIX=learnagement_
 DEFAULT_RETENTION_DAYS=30
 DEFAULT_MAX_AGE_HOURS=26
@@ -37,9 +43,29 @@ dump_database() {
 }
 
 purge_old_backups() {
-    local days="${BACKUP_RETENTION_DAYS:-$DEFAULT_RETENTION_DAYS}"
-    find "$BACKUP_DIRECTORY" -maxdepth 1 -name "${BACKUP_PREFIX}*.sql.gz" \
+    local directory="$1" days="${BACKUP_RETENTION_DAYS:-$DEFAULT_RETENTION_DAYS}"
+    find "$directory" -maxdepth 1 -name "${BACKUP_PREFIX}*.sql.gz" \
         -mtime "+$days" -print -delete | sed 's/^/[backup] supprimée : /'
+}
+
+# Le dossier hors du serveur n'est utilisé que s'il porte le fichier OFFSITE_MARKER, posé par
+# celui qui le branche : un montage absent ne laisse alors qu'un dossier vide, sans marqueur,
+# et la copie échoue au lieu d'écrire sur le disque du serveur.
+has_offsite() {
+    [[ "${BACKUP_OFFSITE:-false}" == true ]]
+}
+
+copy_offsite() {
+    local source="$1" name copy
+    name="$(basename "$source")"
+    copy="$OFFSITE_DIRECTORY/$name"
+    [[ -f "$OFFSITE_DIRECTORY/$OFFSITE_MARKER" ]] || return 1
+    cp "$source" "$copy.part" && gzip -t "$copy.part" && mv "$copy.part" "$copy" || {
+        rm -f "$copy.part"
+        return 1
+    }
+    log "copie hors du serveur écrite : $name"
+    purge_old_backups "$OFFSITE_DIRECTORY"
 }
 
 alert() {
@@ -63,10 +89,14 @@ backup_once() {
         return 1
     fi
     mv "$part" "$target"
+    log "sauvegarde écrite : $(basename "$target") ($(du -h "$target" | cut -f1))"
+    purge_old_backups "$BACKUP_DIRECTORY"
+    if has_offsite && ! copy_offsite "$target"; then
+        alert "copie hors du serveur du $stamp ratée (montage $OFFSITE_DIRECTORY, marqueur $OFFSITE_MARKER)"
+        return 1
+    fi
     date +%s >"$STATE_DIRECTORY/last_success"
     rm -f "$STATE_DIRECTORY/last_error"
-    log "sauvegarde écrite : $(basename "$target") ($(du -h "$target" | cut -f1))"
-    purge_old_backups
 }
 
 seconds_until_next_run() {
