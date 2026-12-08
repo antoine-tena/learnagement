@@ -8,6 +8,8 @@ from launcher.tools import ask
 
 type EnvVars = dict[str, str]
 
+# Sans terminal (CI, script), chaque question se lit dans ANSWER_<NOM> : un nom à part, pour ne
+# jamais lire les valeurs d'un .env d'un autre environnement restées dans l'environnement du shell
 MODE_LOCAL = "local"
 MODE_DOMAIN = "domain"
 MODES = (MODE_LOCAL, MODE_DOMAIN)
@@ -29,7 +31,7 @@ def generate_basic_auth(user: str, password: str) -> str:
 def ask_traefik_mode() -> str:
     """Le mode Traefik de la production, redemandé tant qu'il est invalide."""
     while True:
-        mode = ask("Traefik mode ([local], domain): ", env_key="TRAEFIK_MODE") or MODE_LOCAL
+        mode = ask("Traefik mode ([local], domain): ", env_key="ANSWER_TRAEFIK_MODE") or MODE_LOCAL
         mode = mode.strip().lower()
         if mode in MODES:
             return mode
@@ -41,11 +43,11 @@ def ask_prod_settings() -> EnvVars:
     mode = ask_traefik_mode()
     settings = {"TRAEFIK_MODE": mode, "DOMAIN": LOCAL_DOMAIN}
     if mode == MODE_DOMAIN:
-        settings["DOMAIN"] = ask("App domain (ex: learnagement.fr): ", env_key="DOMAIN")
+        settings["DOMAIN"] = ask("App domain (ex: learnagement.fr): ", env_key="ANSWER_DOMAIN")
         settings["ACME_EMAIL"] = ask(
-            "ACME mail (ex: admin@learnagement.fr): ", env_key="ACME_EMAIL"
+            "ACME mail (ex: admin@example.org): ", env_key="ANSWER_ACME_EMAIL"
         )
-    user = ask("phpMyAdmin BasicAuth user [admin]: ", env_key="PMA_USER") or DEFAULT_PMA_USER
-    password = ask("phpMyAdmin BasicAuth password: ", is_secret=True, env_key="PMA_PASSWORD")
+    user = ask("phpMyAdmin BasicAuth user [admin]: ", env_key="ANSWER_PMA_USER") or DEFAULT_PMA_USER
+    password = ask("phpMyAdmin BasicAuth password: ", is_secret=True, env_key="ANSWER_PMA_PASSWORD")
     settings["PMA_BASICAUTH"] = generate_basic_auth(user, password)
     return settings

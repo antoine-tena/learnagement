@@ -10,11 +10,11 @@ from launcher import compose, env
 
 ROOT = Path(__file__).resolve().parents[2]
 ANSWERS = {
-    "TRAEFIK_MODE": "local",
-    "DOMAIN": "learn.example.org",
-    "ACME_EMAIL": "ops@learn.example.org",
-    "PMA_USER": "admin",
-    "PMA_PASSWORD": "pma-test-password",
+    "ANSWER_TRAEFIK_MODE": "local",
+    "ANSWER_DOMAIN": "learn.example.org",
+    "ANSWER_ACME_EMAIL": "ops@learn.example.org",
+    "ANSWER_PMA_USER": "admin",
+    "ANSWER_PMA_PASSWORD": "pma-test-password",
 }
 
 

@@ -30,7 +30,7 @@ def test_production_in_local_mode_is_reached_by_port(generate: Generator) -> Non
 def test_production_in_domain_mode_is_reached_by_subdomain(
     generate: Generator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("TRAEFIK_MODE", "domain")
+    monkeypatch.setenv("ANSWER_TRAEFIK_MODE", "domain")
     urls = generate("prod")
     assert urls["DOMAIN"] == "learn.example.org"
     assert urls["INSTANCE_URL"] == "https://learn.example.org"

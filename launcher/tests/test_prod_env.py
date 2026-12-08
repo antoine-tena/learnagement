@@ -1,5 +1,6 @@
 """Le .env de la production : aucune copie sous le code des applications, ni placeholder."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -39,3 +40,24 @@ def test_the_development_env_is_copied_to_the_applications(
         (instance_dir / app_dir).mkdir(parents=True)
     env.load_env("dev")
     assert (instance_dir / "app/api" / ".env").is_file()
+
+
+def test_switching_to_production_regenerates_the_instance(
+    instance_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from launcher import instance
+
+    leftovers = ("ENV", "INSTANCE_NAME", "COMPOSE_PROJECT_NAME")  # d'un autre test
+    clean = {key: value for key, value in os.environ.items() if key not in leftovers}
+    monkeypatch.setattr(os, "environ", clean)
+    for app_dir in ("app/api", "app/dashboards", "app/web", "database", "lab/javascript/nextjs"):
+        (instance_dir / app_dir).mkdir(parents=True)
+    env.load_env("dev")
+    assert os.environ["INSTANCE_NAME"] == "dev"
+    instance.switch_env("prod")
+    switched = env.load_env_file(instance_dir / ".env")
+    assert switched["ENV"] == "prod"
+    assert switched["INSTANCE_NAME"] == "prod"
+    assert switched["INSTANCE_URL"] == "https://test.invalid:8443"
+    assert os.environ["INSTANCE_NAME"] == "prod"
+    assert not (instance_dir / "app/api/.env").exists()
