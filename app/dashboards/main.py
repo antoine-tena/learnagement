@@ -2,7 +2,7 @@ import os
 
 import dash_bootstrap_components as dbc
 from core.logging import logger
-from auth import FlaskAuth, decode_token, token_from_cookie
+from auth import SECRET_KEY, FlaskAuth, decode_token, token_from_cookie
 from dash import Input, Output, State, dcc, html
 from dotenv import load_dotenv
 from flask import jsonify, session
@@ -27,14 +27,14 @@ app = FlaskAuth(
 )
 
 server = app.server
-server.secret_key = os.getenv("JWT_SIGNING_KEY")
+server.secret_key = SECRET_KEY
 time_out = int(os.getenv("SESSION_TIMEOUT"))
 
 registered_callbacks = set()
 
 apps = import_apps()
 
-environment = SECRET_KEY = os.getenv("ENV")  # prod or dev
+environment = os.getenv("ENV")  # prod or dev
 menu_items = build_menu_items(environment)
 
 
