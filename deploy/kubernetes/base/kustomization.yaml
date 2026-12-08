@@ -1,0 +1,11 @@
+# Rôle : assembler le namespace, les charges, la configuration et les politiques réseau en une seule base Kustomize.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: learnagement
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - mysql.yaml
+  - backend.yaml
+  - interfaces.yaml
+  - networkpolicy.yaml
