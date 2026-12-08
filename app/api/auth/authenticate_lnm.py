@@ -58,7 +58,7 @@ async def login_for_access_token(
             "password2update": user.password2update,
         },
     )
-    logger.info("auth.lnm_login", user_id=user.id, roles=user.roles)
+    logger.info("auth.lnm_login", user_id=user.id, main_role=user.main_role)
     return Token(access_token=access_token, token_type="bearer")
 
 
