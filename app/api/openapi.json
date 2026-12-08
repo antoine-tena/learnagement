@@ -2582,6 +2582,53 @@
         ]
       }
     },
+    "/filieres/{nom_filiere}/maquette": {
+      "get": {
+        "description": "Modules de la maquette d'une filière, avec leur UE, statut, année et volumes horaires (une ligne par module et par UE/promo). Réservé au rôle « responsable_etudes » et aux responsables de la filière (responsabilité « filiere » couvrant cette filière).",
+        "operationId": "get_maquette_filiere_filieres__nom_filiere__maquette_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nom_filiere",
+            "required": true,
+            "schema": {
+              "title": "Nom Filiere",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Maquette d'une filière",
+        "tags": [
+          "module",
+          "filiere"
+        ]
+      }
+    },
     "/groupe_types": {
       "get": {
         "description": "Return the list of groupe types",
