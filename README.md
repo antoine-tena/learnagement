@@ -134,10 +134,14 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
-- **2026-11-18** : nouvelle variable `TRUSTED_PROXIES` (`deploy/env.skeleton`) : les proxys dont
-  l'API croit l'en-tête `X-Forwarded-For`, par défaut les réseaux des conteneurs. La limite de
-  débit de `/token` et de l'activation compte ainsi par client réel derrière le front PHP ; le
-  front PHP transmet l'adresse du client. Le front Next ne la transmet pas encore.
+- **2026-12-08** : nouvelle variable `PROXY_SHARED_SECRET`, générée par `generate-env` ;
+  `TRUSTED_PROXIES` n'est plus lue. Le front PHP envoie ce secret à l'API (`X-Proxy-Token`) avec
+  l'adresse du client (`X-Forwarded-For`), et l'API ne croit cette adresse qu'avec lui : la limite
+  de débit de `/token` et de l'activation ne se contourne plus par cet en-tête. Une instance
+  existante ajoute la ligne `PROXY_SHARED_SECRET=<64 caractères hexadécimaux au hasard>`
+  (`openssl rand -hex 32`) à son `.env`, puis relance ; sans elle, la limite compte par front.
+  Le front Next ne transmet pas l'adresse. Sous podman sans root, le front PHP voit lui-même
+  tous ses visiteurs avec la même adresse (`10.89.x`) : ils partagent alors un seul compteur.
 - **2026-11-18** : nouvelle commande du lanceur, `fake-data`, et nouvelle question au premier
   lancement hors production : un jeu fictif (`small` par défaut) ou vos propres fichiers
   (`none`, l'ancien comportement). La production ne change pas.

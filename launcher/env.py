@@ -82,6 +82,7 @@ def generate_base_env() -> EnvVars:
 
     env_vars["CAS_SERVICE_TOKEN"] = generate_secret("CAS Generated Encryption Key").hex()
     env_vars["JWT_SIGNING_KEY"] = generate_secret("LNM Generated Encryption Key").hex()
+    env_vars["PROXY_SHARED_SECRET"] = generate_secret("Front to API proxy secret").hex()
     env_vars["NEXTAUTH_SECRET"] = generate_secret("NextAuth.js Generated Encryption Key").hex()
     protocol = "http"
     env_vars["FRONT_PHP_PROTOCOL"] = protocol
