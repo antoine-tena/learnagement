@@ -127,6 +127,14 @@ def test_the_web_gets_the_proxy_secret_and_the_trusted_proxy() -> None:
     assert "INTERNAL_PROXY_SECRET=${INTERNAL_PROXY_SECRET}" in api["environment"]
 
 
+def test_dashboards_get_the_public_urls_and_keep_the_older_variables() -> None:
+    for parsed in (render(CONTAINERS["dev"]), prod("local"), prod("domain")):
+        dash = parsed["services"]["front_dashplotly_test"]
+        assert "INSTANCE_URL=${INSTANCE_URL}" in dash["environment"]
+        assert "FRONT_PHP_URL=${FRONT_PHP_URL}" in dash["environment"]
+        assert dash["env_file"] == [".env"]  # INSTANCE_PROTOCOL et FRONT_PHP_PORT y sont
+
+
 def test_adding_phpmyadmin_to_production_puts_a_password_in_front_of_it() -> None:
     parsed = prod("local", extra=("phpmyadmin",))
     labels = labels_of(parsed, "phpmyadmin_test")

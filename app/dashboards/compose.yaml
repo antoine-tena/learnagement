@@ -19,6 +19,10 @@
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
+            # Les adresses publiques du web et de l'instance, avec leur protocole ; INSTANCE_PROTOCOL
+            # et FRONT_PHP_PORT, plus anciens, viennent du .env
+            - INSTANCE_URL=${INSTANCE_URL}
+            - FRONT_PHP_URL=${FRONT_PHP_URL}
         volumes:
             - ../app/dashboards/:/app/ # si: dev
             - ../app/dashboards/data/:/data/
