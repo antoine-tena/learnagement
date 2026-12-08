@@ -28,7 +28,7 @@ async def login_for_access_token(
     request: Request,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 ) -> Token:
-    return await authenticate_lnm.login_for_access_token(form_data)
+    return await authenticate_lnm.login_for_access_token(form_data, request)
 
 
 # ToDo refactor so that CAS data is CasTicket and endpoint validate the ticket

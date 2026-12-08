@@ -391,6 +391,106 @@
         "title": "StudentDecisionPayload",
         "type": "object"
       },
+      "StudentIn": {
+        "properties": {
+          "id_promo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Promo"
+          },
+          "mail": {
+            "title": "Mail",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promo"
+          }
+        },
+        "required": [
+          "nom",
+          "prenom",
+          "mail"
+        ],
+        "title": "StudentIn",
+        "type": "object"
+      },
+      "StudentsImportPayload": {
+        "properties": {
+          "dry_run": {
+            "default": false,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "etudiants": {
+            "items": {
+              "$ref": "#/components/schemas/StudentIn"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Etudiants",
+            "type": "array"
+          },
+          "id_promo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Promo"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promo"
+          },
+          "schema_version": {
+            "default": "1.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "skip_existing": {
+            "default": false,
+            "title": "Skip Existing",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "etudiants"
+        ],
+        "title": "StudentsImportPayload",
+        "type": "object"
+      },
       "Token": {
         "properties": {
           "access_token": {
@@ -828,6 +928,98 @@
         "summary": "nb competence",
         "tags": [
           "apc"
+        ]
+      }
+    },
+    "/admin/etudiants/": {
+      "post": {
+        "description": "Create one student and assign it to a promo (id_promo or promo name). A rejected student is described in data.errors (data.committed = false).",
+        "operationId": "create_etudiant_admin_etudiants__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create one student",
+        "tags": [
+          "administratif",
+          "student"
+        ]
+      }
+    },
+    "/admin/etudiants/import": {
+      "post": {
+        "description": "Create several students and assign them to a promo. All or nothing: any error in data.errors means nothing was written (data.committed = false). dry_run=true validates only.",
+        "operationId": "import_etudiants_admin_etudiants_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentsImportPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Import students from standardized JSON",
+        "tags": [
+          "administratif",
+          "student"
         ]
       }
     },
@@ -1559,6 +1751,33 @@
         "tags": [
           "student",
           "administratif"
+        ]
+      }
+    },
+    "/etudiants/stage_assignable": {
+      "get": {
+        "description": "Responsable des études : tous les étudiants. Enseignant : les étudiants couverts par une de ses responsabilités « stage » (filière et année de la promo). Même règle que POST /etudiants/{id}/stage.",
+        "operationId": "get_etudiants_stage_assignable_etudiants_stage_assignable_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Étudiants auxquels l'utilisateur peut affecter un stage",
+        "tags": [
+          "administratif",
+          "student",
+          "internship"
         ]
       }
     },
@@ -2529,6 +2748,28 @@
         ]
       }
     },
+    "/filieres/dags/graph": {
+      "get": {
+        "description": "Return the DAGs as a Neo4j-compatible graph (nodes + relationships)",
+        "operationId": "get_dags_graph_filieres_dags_graph_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "DAGs graph",
+        "tags": [
+          "anonymous",
+          "filiere",
+          "graph"
+        ]
+      }
+    },
     "/filieres/stages": {
       "get": {
         "description": "Return the list of filieres",
@@ -2552,6 +2793,53 @@
         "tags": [
           "filiere",
           "internship"
+        ]
+      }
+    },
+    "/filieres/{nom_filiere}/maquette": {
+      "get": {
+        "description": "Modules de la maquette d'une filière, avec leur UE, statut, année et volumes horaires (une ligne par module et par UE/promo). Réservé au rôle « responsable_etudes » et aux responsables de la filière (responsabilité « filiere » couvrant cette filière).",
+        "operationId": "get_maquette_filiere_filieres__nom_filiere__maquette_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nom_filiere",
+            "required": true,
+            "schema": {
+              "title": "Nom Filiere",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Maquette d'une filière",
+        "tags": [
+          "module",
+          "filiere"
         ]
       }
     },
