@@ -21,7 +21,7 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 
 ## Prérequis
 OS X, Unix or Windows,
-[Podman](https://podman.io/docs/installation) et podman-compose (ou Docker),
+[Podman](https://podman.io/docs/installation) ou [Docker](https://docs.docker.com/get-docker/), au choix,
 Python 3.12 ou plus,
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
@@ -44,7 +44,8 @@ règles de `charter.toml` vérifiées sur les fichiers commités. Le PHP de `app
 
 ### Dev Mode (a la mano)
 
-L'app se lance avec podman (`podman machine start` sous macOS et Windows) ; `uv run` prépare l'environnement :
+L'app se lance avec podman (`podman machine start` sous macOS et Windows) ou docker : le lanceur prend
+podman s'il est installé, sinon docker. `uv run` prépare l'environnement :
 ```bash
 uv run python Learnagement.py start
 ```
@@ -72,10 +73,11 @@ faire : [docs/moved.md](docs/moved.md).
 `learnagement_data_mysql_<instance>`. Une instance existante corrige `MYSQL_SERVER` dans son `.env`
 (ou régénère son environnement), et son `deploy/compose.yaml` est réécrit à chaque lancement.
 
-**Changement d'interface (novembre 2026)** : le lanceur appelle `podman` et `podman compose` par
-défaut, et la compose écrite s'appelle `deploy/compose.yaml` (avant : `docker-compose.yml`).
-Pour garder docker, mettre `DOCKER_COMMAND=docker` et `DOCKER_COMPOSE_COMMAND="docker compose"`
-dans le `.env` de l'instance. Les images se construisent depuis le `Containerfile` de chaque application.
+**Podman ou docker** : `DOCKER_COMMAND=auto` et `DOCKER_COMPOSE_COMMAND=auto` (le défaut)
+prennent podman s'il est installé, sinon docker, avec sa compose. Pour forcer un outil, mettre
+dans le `.env` de l'instance `DOCKER_COMMAND=docker` et `DOCKER_COMPOSE_COMMAND="docker compose"`
+(ou `podman`, `"podman compose"`, `podman-compose`). La compose écrite s'appelle
+`deploy/compose.yaml` (avant novembre 2026 : `docker-compose.yml`). Les images se construisent depuis le `Containerfile` de chaque application.
 
 For any help
 ```bash
