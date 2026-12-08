@@ -1,9 +1,14 @@
-"""Les commandes docker et compose, lues dans DOCKER_COMMAND et DOCKER_COMPOSE_COMMAND."""
+"""Les commandes docker et compose, lues dans DOCKER_COMMAND et DOCKER_COMPOSE_COMMAND.
+
+À `auto` (le défaut), le lanceur prend podman s'il est installé, sinon docker, et sa compose
+(`<moteur> compose`).
+"""
 
 import json
 import logging
 import os
 import shlex
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -15,12 +20,35 @@ DOCKER_DIR = Path("deploy")
 COMPOSE_FILE = DOCKER_DIR / "compose.yaml"
 
 
+AUTO = "auto"
+# Les moteurs essayés par `auto`, dans l'ordre
+ENGINES = ("podman", "docker")
+
+
+class NoContainerEngineError(RuntimeError):
+    """Ni podman ni docker n'est installé."""
+
+
+def detect_engine() -> str:
+    """Le premier moteur de conteneurs installé : podman, sinon docker."""
+    for engine in ENGINES:
+        if shutil.which(engine):
+            return engine
+    raise NoContainerEngineError("Ni podman ni docker : installez l'un des deux (README).")
+
+
+def _configured(key: str) -> str:
+    return os.environ.get(key, "").strip() or AUTO
+
+
 def docker_command() -> list[str]:
-    return os.environ["DOCKER_COMMAND"].split()
+    configured = _configured("DOCKER_COMMAND")
+    return [detect_engine()] if configured == AUTO else configured.split()
 
 
 def compose_command() -> list[str]:
-    return os.environ["DOCKER_COMPOSE_COMMAND"].split()
+    configured = _configured("DOCKER_COMPOSE_COMMAND")
+    return [*docker_command(), "compose"] if configured == AUTO else configured.split()
 
 
 def parse_docker_options(options: str | None) -> list[str]:
