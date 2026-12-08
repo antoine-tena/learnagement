@@ -40,8 +40,10 @@ uv run python scrape_maquette.py -o idu_maquette.json   # catalogue des formatio
 uv run python ical2json.py fetch <URL ADE ou fichier.ics> --filiere IDU   # -> snapshots/IDU/
 ```
 
-`matching_26_27/` compare les heures de la maquette à l'emploi du temps ; ses graphiques demandent
-matplotlib : `uv run --with matplotlib python matching_26_27/visu_barchart.py`.
+`matching_26_27/` compare les heures de la maquette, celles saisies par l'enseignant (export de la
+base) et l'emploi du temps (détail dans son README) ; ses graphiques demandent matplotlib :
+`uv run --with matplotlib python matching_26_27/visu_barchart.py`. Les sorties vont dans
+`scrapped_data/` (ignoré) ; `scrape_maquette.py` y écrit `idu_maquette.json` par défaut.
 
 ## Tests
 

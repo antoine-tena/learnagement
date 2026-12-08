@@ -102,7 +102,13 @@ Run with prod environnement (secure):
 ```bash
 uv run python Learnagement.py start --env prod
 ```
-Note, containers will rebuild.
+Le démarrage demande le mode de Traefik : `local` (par défaut, une autorité de certification
+locale à installer sur les postes) ou `domain` (Let's Encrypt, demande `DOMAIN` et `ACME_EMAIL`).
+Le web répond sur `www.<hôte>` et Dash sur `dash.<hôte>`, ou sur `FRONT_PHP_PORT` et
+`FRONT_DASH_PORT` en mode `local`. En production le code est dans l'image (cible `prod`), rien
+n'est monté : chaque démarrage reconstruit les images. Détail : [docs/prod.md](docs/prod.md).
+Hors terminal, les réponses se lisent dans `ANSWER_TRAEFIK_MODE`, `ANSWER_DOMAIN`,
+`ANSWER_ACME_EMAIL`, `ANSWER_PMA_USER`, `ANSWER_PMA_PASSWORD`.
 
 
 ## Utilisation
@@ -148,14 +154,31 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
-- **2026-12-08** : nouvelle variable `PROXY_SHARED_SECRET`, générée par `generate-env` ;
-  `TRUSTED_PROXIES` n'est plus lue. Le front PHP envoie ce secret à l'API (`X-Proxy-Token`) avec
-  l'adresse du client (`X-Forwarded-For`), et l'API ne croit cette adresse qu'avec lui : la limite
-  de débit de `/token` et de l'activation ne se contourne plus par cet en-tête. Pour une instance
-  existante, le lanceur ajoute le secret à son `.env` au démarrage suivant ; sans lui, la limite
-  compte par front. Le front Next ne transmet pas l'adresse. Sous podman sans root, le front PHP
-  voit lui-même tous ses visiteurs avec la même adresse (`10.89.x`) : ils partagent alors un
-  seul compteur.
+- **2026-12-09** : reprise de `dev` (Flavien, `44441b77`), avec ses noms.
+  - Variable `INTERNAL_PROXY_SECRET` (et non plus `PROXY_SHARED_SECRET`), générée au démarrage si
+    elle manque ; `TRUSTED_PROXIES` n'est plus lue. Le front PHP l'envoie à l'API dans
+    `X-Internal-Token` avec l'adresse du client dans `X-Client-IP` ; l'API ne croit cette adresse
+    qu'avec le secret et si c'est une IP valide, sinon elle compte celle de la connexion. Le PHP
+    lit `TRUSTED_PROXY_IPS` (adresses ou CIDR de Traefik) : `X-Forwarded-For` n'est cru que d'elles.
+  - Limite de débit : `60/minute` sur `/token`. Échecs de connexion : 5 gratuits par compte et
+    adresse, 30 par adresse, puis un verrouillage de 30 s doublé à chaque échec jusqu'à 15 min
+    (429, `Retry-After`) ; un compte attaqué de partout est signalé dans le journal, jamais bloqué.
+    En mémoire : une seule instance de l'API.
+  - Routes ajoutées : `GET /etudiants/stage_assignable`, `POST /admin/etudiants/` et
+    `POST /admin/etudiants/import` (rôle « Administrator Administrator », 409 si le mail est déjà
+    pris par un enseignant ou un administratif), `GET /filieres/{nom_filiere}/maquette`,
+    `GET /filieres/dags/graph`. `GET /filieres/dags` rend aussi `libelle_composante_essentielle`.
+  - Créer, modifier ou retirer un stage (`POST /etudiants/{id}/stage`, `PATCH`, `DELETE`) demande
+    `responsable_etudes` ou une responsabilité « stage » qui couvre la filière et l'année de
+    l'étudiant ; `responsable_stages` seul n'y suffit plus.
+  - L'API n'a plus de CORS ; ses journaux ne portent plus les paramètres SQL ni les rôles.
+  - `INSTANCE_URL`, `FRONT_PHP_URL` et `FRONT_DASH_URL` portent leur protocole ;
+    `FRONT_PHP_PROTOCOL` n'est plus lu par le web. Nouvelles variables : `TRAEFIK_MODE`, `DOMAIN`,
+    `ACME_EMAIL`, `ACME_STAGING`, `TRAEFIK_API_PORT` (tableau de bord sur 127.0.0.1 seulement).
+  - Options du démarrage : `--docker-options` et `--from-scratch` ; les anciennes formes
+    (`--docker_option`, `--docker_options`, `--from_scratch`) restent acceptées.
+  - Les tableaux de bord refusent de démarrer sans `JWT_SIGNING_KEY` de 32 caractères au moins ;
+    un jeton sans expiration est refusé ; le jeton vient du cookie `lnm_token`, jamais de l'URL.
 - **2026-11-18** : nouvelle commande du lanceur, `fake-data`, et nouvelle question au premier
   lancement hors production : un jeu fictif (`small` par défaut) ou vos propres fichiers
   (`none`, l'ancien comportement). La production ne change pas.
@@ -203,6 +226,18 @@ python Learnagement.py start --from_scratch
 En production, la base est sauvegardée chaque jour dans `database/backup/` par le conteneur
 `data_mysql_backup` ; la vérification et la restauration sont décrites dans
 [docs/prod.md](docs/prod.md#sauvegardes).
+
+## Kubernetes
+
+Socle préliminaire : **rien n'est déployé** (images en placeholders, aucun cluster). Manifestes
+Kustomize dans `deploy/kubernetes/base/`, `Containerfile` des quatre images dans
+`deploy/kubernetes/images/`, documentation dans [docs/kubernetes/](docs/kubernetes/README.md).
+```bash
+uv run --project deploy/kubernetes python deploy/kubernetes/validate_base.py   # demande kubectl
+uv run --project tests/integration pytest tests/integration   # contrats entre services, sans base
+```
+Le workflow `.github/workflows/kubernetes-images.yml` ne part qu'à la main : il construit et teste
+les images avec podman, ne publie rien.
 
 ## Major upgrade
 
