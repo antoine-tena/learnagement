@@ -1,3 +1,16 @@
-# Le contexte de construction ne garde que ce que copie le Containerfile : ni .env ni .venv.
-*
-!container/
+# Ce que l'image copie (COPY . dans l'étape prod) : jamais le .env de l'instance, ni ses copies.
+# podman lit ce fichier, docker lit Containerfile.dockerignore : les deux restent identiques
+# (test launcher/tests/test_image_context.py).
+**/.env
+**/.env.*
+.git
+**/*.pem
+**/*.key
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+# Monté en /data par compose, jamais copié : les données ne sont pas dans l'image
+data

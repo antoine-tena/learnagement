@@ -1,0 +1,14 @@
+# Ce que l'image copie (COPY . dans l'étape prod) : jamais le .env de l'instance, ni ses copies.
+# podman lit ce fichier, docker lit Containerfile.dockerignore : les deux restent identiques
+# (test launcher/tests/test_image_context.py).
+**/.env
+**/.env.*
+.git
+**/*.pem
+**/*.key
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
