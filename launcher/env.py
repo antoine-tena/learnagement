@@ -24,6 +24,7 @@ type EnvVars = dict[str, str]
 ENV_FILE = Path(".env")
 DEFAULT_PART = Path(".env.default")
 PART_PATTERN = re.compile(r"^\.env\.([a-z]+)$")
+PROXY_SECRET_KEY = "PROXY_SHARED_SECRET"
 
 
 def env_file_of(env: str) -> Path:
@@ -72,6 +73,24 @@ def load_env_parts(directory: Path = Path(".")) -> EnvVars:
     return env_vars
 
 
+def _new_proxy_secret() -> str:
+    return generate_secret("Front to API proxy secret").hex()
+
+
+def add_missing_proxy_secret() -> None:
+    """Complète le .env d'une instance créée sans ce secret, sans toucher au reste du fichier.
+
+    La valeur du squelette (le nom de la clé) est publique : elle compte comme absente.
+    """
+    if load_env_file(ENV_FILE).get(PROXY_SECRET_KEY) not in (None, "", PROXY_SECRET_KEY):
+        return
+    written = ENV_FILE.read_text(encoding="utf-8")
+    separator = "" if not written or written.endswith("\n") else "\n"
+    line = f"{separator}{PROXY_SECRET_KEY}={_new_proxy_secret()}\n"
+    ENV_FILE.write_text(written + line, encoding="utf-8")
+    logger.info("%sAdded %s to %s%s", GREEN, PROXY_SECRET_KEY, ENV_FILE, NC)
+
+
 def generate_base_env() -> EnvVars:
     """Demande le nom et les mots de passe de l'instance, et génère ses secrets."""
     env_vars = load_env_file("deploy/env.skeleton")
@@ -82,6 +101,7 @@ def generate_base_env() -> EnvVars:
 
     env_vars["CAS_SERVICE_TOKEN"] = generate_secret("CAS Generated Encryption Key").hex()
     env_vars["JWT_SIGNING_KEY"] = generate_secret("LNM Generated Encryption Key").hex()
+    env_vars[PROXY_SECRET_KEY] = _new_proxy_secret()
     env_vars["NEXTAUTH_SECRET"] = generate_secret("NextAuth.js Generated Encryption Key").hex()
     protocol = "http"
     env_vars["FRONT_PHP_PROTOCOL"] = protocol
@@ -130,7 +150,7 @@ def remove_env_files() -> None:
 
 
 def load_env(env: str | None = None) -> None:
-    """Génère .env s'il manque (en demandant l'environnement), le propage et le charge."""
+    """Génère .env s'il manque (en demandant l'environnement), complète, propage et charge."""
     if not ENV_FILE.exists():
         if not env:
             print(f"{YELLOW}env file doesn't exist and environment not specified.{NC}")
@@ -141,5 +161,6 @@ def load_env(env: str | None = None) -> None:
             logger.error("%sSpecific env file '%s' doesn't exist%s", RED, env_file_of(env), NC)
             sys.exit(1)
         save_env_file(apply_env_file(load_env_parts(), env_file_of(env)), ENV_FILE)
+    add_missing_proxy_secret()
     propagate_env()
     dotenv.load_dotenv(ENV_FILE)
