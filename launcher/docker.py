@@ -21,12 +21,20 @@ COMPOSE_FILE = DOCKER_DIR / "compose.yaml"
 
 
 AUTO = "auto"
+DOCKER_SOCKET = "/var/run/docker.sock"
+UNIX_SCHEME = "unix://"
+PODMAN_SOCKET_FORMAT = "{{.Host.RemoteSocket.Path}} {{.Host.RemoteSocket.Exists}}"
+PODMAN_SOCKET_HINT = "systemctl --user enable --now podman.socket"
 # Les moteurs essayés par `auto`, dans l'ordre
 ENGINES = ("podman", "docker")
 
 
 class NoContainerEngineError(RuntimeError):
     """Ni podman ni docker n'est installé."""
+
+
+class ContainerSocketError(RuntimeError):
+    """Le socket du moteur, que Traefik lit par son proxy, n'existe pas."""
 
 
 def detect_engine() -> str:
@@ -85,3 +93,33 @@ def is_compose_running(project_name: str) -> bool:
         project["Name"] == project_name and project["Status"].startswith("running")
         for project in projects
     )
+
+
+def is_podman(executable: str) -> bool:
+    return Path(executable).name == "podman"
+
+
+def _podman_socket(executable: str) -> str:
+    """Le chemin réel du socket de podman, donné par `podman info` : il dépend de l'utilisateur."""
+    result = subprocess.run(
+        [executable, "info", "--format", PODMAN_SOCKET_FORMAT],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    path, _, exists = result.stdout.strip().rpartition(" ")
+    path = path.removeprefix(UNIX_SCHEME)
+    if not path or exists != "true":
+        raise ContainerSocketError(
+            f"Le socket de podman est absent ({path or 'chemin inconnu'}) : {PODMAN_SOCKET_HINT}"
+        )
+    return path
+
+
+def engine_socket_path() -> str:
+    """Le socket du moteur, monté en lecture seule dans le proxy que Traefik interroge."""
+    executable = docker_command()[0]
+    if is_podman(executable):
+        return _podman_socket(executable)
+    host = os.environ.get("DOCKER_HOST", "")
+    return host.removeprefix(UNIX_SCHEME) if host.startswith(UNIX_SCHEME) else DOCKER_SOCKET

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from launcher import env
+from launcher import compose, env
 
 ROOT = Path(__file__).resolve().parents[2]
 ANSWERS = {
@@ -42,3 +42,27 @@ def generate(instance_dir: Path) -> Generator:
         return env.generate_base_env(env_name)
 
     return generate_for
+
+
+def compose_variables(**overrides: str) -> dict[str, str]:
+    """Les variables d'une instance de dev ; `overrides` change celles d'un test."""
+    variables = dict.fromkeys(compose.COMPOSE_VARIABLES, "x") | {
+        "INSTANCE_NAME": "test",
+        "ENV": "dev",
+        "USERNS_MODE": "host",
+        "INSTANCE_PROTOCOL": "http",
+        "INSTANCE_HOST": "test.invalid",
+        "DOMAIN": "learn.example.org",
+        "ACME_EMAIL": "ops@learn.example.org",
+        "PMA_BASICAUTH": "admin:$2y$12$hash",
+        "DOCKER_SOCKET_PATH": "/run/test/podman.sock",
+        "FRONT_SUBNET": "172.28.0.0/24",
+        "TRAEFIK_FRONT_IP": "172.28.0.2",
+        "TRAEFIK_API_PORT": "8080",
+        "FRONT_PHP_PORT": "40080",
+        "FRONT_DASH_PORT": "48050",
+        "PHPMYADMIN_PORT": "48080",
+        "FRONT_PHP_SUBDOMAIN": "www",
+        "FRONT_DASH_SUBDOMAIN": "dash",
+    }
+    return variables | overrides

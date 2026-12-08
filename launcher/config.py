@@ -12,10 +12,23 @@ NC = "\033[0m"  # No color
 # Dans aucune liste pour l'instant : `etl` (Mage AI), premier essai.
 CONTAINERS = {
     "dev": ["data_mysql", "phpmyadmin", "backend", "web", "dashboards", "frontend"],
-    "prod": ["data_mysql", "data_mysql_backup", "backend", "web", "dashboards"],
+    # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin n'y est pas tant que
+    # sa mise en production n'est pas décidée (learnagement#T-45) : l'y ajouter suffit, son
+    # routage Traefik et son mot de passe sont prêts.
+    "prod": [
+        "socket_proxy",
+        "traefik",
+        "data_mysql",
+        "data_mysql_backup",
+        "backend",
+        "web",
+        "dashboards",
+    ],
 }
 # Le dossier où chaque conteneur lit son .env (None : il n'en lit pas)
 CONTAINER_APP_DIRS: dict[str, str | None] = {
+    "socket_proxy": None,
+    "traefik": None,
     "data_mysql": "database",
     "data_mysql_backup": None,
     "etl": None,
@@ -31,6 +44,8 @@ ENV_FREE_APP_DIRS = ["app/web"]
 # Le fragment compose de chaque conteneur : le `compose.yaml` d'une application, dans son
 # dossier, ou celui d'un service de la base et de l'exploitation, dans `deploy/compose/`
 COMPOSE_FRAGMENTS = {
+    "socket_proxy": "deploy/compose/socket_proxy.yml",
+    "traefik": "deploy/compose/traefik.yml",
     "data_mysql": "deploy/compose/data_mysql.yml",
     "data_mysql_backup": "deploy/compose/data_mysql_backup.yml",
     "etl": "deploy/compose/etl.yml",
