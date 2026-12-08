@@ -8,6 +8,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
+from launcher.local_cert import generate_traefik_local_cert
+from launcher.traefik import MODE_LOCAL, default_mode
+
 
 def generate_self_signed_cert(
     common_name: str,
@@ -126,7 +129,15 @@ def generate_external_cert(
     )
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Les certificats de l'instance ; celui de Traefik seulement dans son mode local."""
     dotenv.load_dotenv()
     generate_internal_cert()
-    generate_external_cert(domain=os.environ["INSTANCE_URL"], public_ip=os.environ["INSTANCE_IP"])
+    generate_external_cert(domain=os.environ["INSTANCE_HOST"], public_ip=os.environ["INSTANCE_IP"])
+    env = os.getenv("ENV", "dev")
+    if (os.getenv("TRAEFIK_MODE") or default_mode(env)).strip().lower() == MODE_LOCAL:
+        generate_traefik_local_cert()
+
+
+if __name__ == "__main__":
+    main()
