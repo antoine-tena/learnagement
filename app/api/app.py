@@ -84,8 +84,9 @@ if __name__ == "__main__":
     uvicorn_kwargs = {
         "host": "0.0.0.0",
         "port": 4000,
-        # `core.client_address` est le seul à lire X-Forwarded-For : uvicorn, lui, le croirait
-        # sans le secret pour toute requête venue de 127.0.0.1.
+        # `core.client_address` est le seul à lire l'adresse du client (X-Client-IP, avec le
+        # secret) : uvicorn croirait X-Forwarded-For, sans secret, de toute requête venue de
+        # 127.0.0.1 ou de `forwarded_allow_ips`.
         "proxy_headers": False,
     }
 
