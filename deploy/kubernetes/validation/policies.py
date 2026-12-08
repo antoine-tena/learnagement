@@ -31,13 +31,17 @@ def _served_ports(workloads: list[Resource]) -> set[str | int]:
     }
 
 
-def _check_policy_rules(policy: Resource, selected: list[Resource], workloads: list[Resource]) -> None:
+def _check_policy_rules(
+    policy: Resource, selected: list[Resource], workloads: list[Resource]
+) -> None:
     name = policy["metadata"]["name"]
     served = _served_ports(selected)
     for rule in policy["spec"].get("ingress", []):
         for allowed_port in rule.get("ports", []):
             port = allowed_port["port"]
-            require(port in served, f"{name}: ingress port {port} is not served by selected workload")
+            require(
+                port in served, f"{name}: ingress port {port} is not served by selected workload"
+            )
         for source in rule.get("from", []):
             source_selector = source.get("podSelector", {}).get("matchLabels")
             if source_selector is not None:
@@ -86,8 +90,13 @@ def check_ingress(resources: list[Resource], by_key: dict[tuple[str, str], Resou
 
 
 def _is_mysql_rule(rule: Resource) -> bool:
-    return bool(rule.get("to")) and all(name == "mysql" for name in source_names(rule, "to")) and all(
-        port.get("protocol") == "TCP" and port.get("port") == MYSQL_PORT for port in rule.get("ports", [])
+    return (
+        bool(rule.get("to"))
+        and all(name == "mysql" for name in source_names(rule, "to"))
+        and all(
+            port.get("protocol") == "TCP" and port.get("port") == MYSQL_PORT
+            for port in rule.get("ports", [])
+        )
     )
 
 
@@ -114,7 +123,10 @@ def check_backend_egress(by_key: dict[tuple[str, str], Resource]) -> None:
     mysql_rules = [rule for rule in rules if "mysql" in source_names(rule, "to")]
     require(
         any(
-            any(port.get("protocol") == "TCP" and port.get("port") == MYSQL_PORT for port in rule.get("ports", []))
+            any(
+                port.get("protocol") == "TCP" and port.get("port") == MYSQL_PORT
+                for port in rule.get("ports", [])
+            )
             for rule in mysql_rules
         ),
         "Backend egress must allow TCP/3306 to MySQL",
@@ -125,7 +137,9 @@ def check_backend_egress(by_key: dict[tuple[str, str], Resource]) -> None:
         if not rule.get("to")
         for port in rule.get("ports", [])
     }
-    require({("UDP", DNS_PORT), ("TCP", DNS_PORT)} <= dns_ports, "Backend egress must allow UDP/TCP DNS")
+    require(
+        {("UDP", DNS_PORT), ("TCP", DNS_PORT)} <= dns_ports, "Backend egress must allow UDP/TCP DNS"
+    )
     require(
         all(_is_mysql_rule(rule) or _is_dns_rule(rule) for rule in rules),
         "Backend egress contains a destination or port outside MySQL/DNS",

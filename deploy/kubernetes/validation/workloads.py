@@ -90,7 +90,9 @@ def check_backend(by_key: dict[tuple[str, str], Resource]) -> None:
     """La sonde de disponibilité du backend vise MySQL ; démarrage et vivacité visent /health."""
     backend = pod_containers(by_key[("Deployment", "backend")])[0]
     command = backend["readinessProbe"].get("exec", {}).get("command", [])
-    require(bool(command) and command[0] == "python", "Backend readiness must use its Python TCP check")
+    require(
+        bool(command) and command[0] == "python", "Backend readiness must use its Python TCP check"
+    )
     require(
         "MYSQL_SERVER" in command[-1] and "MYSQL_PORT" in command[-1],
         "Backend readiness must use configured MySQL host and port",
@@ -106,7 +108,8 @@ def check_network_config(by_key: dict[tuple[str, str], Resource]) -> None:
     """Les noms DNS et les ports internes de la ConfigMap suivent les Services."""
     network_config = by_key[("ConfigMap", "learnagement-network-config")]["data"]
     require(
-        network_config.get("MYSQL_SERVER") == "mysql" and network_config.get("MYSQL_PORT") == "3306",
+        network_config.get("MYSQL_SERVER") == "mysql"
+        and network_config.get("MYSQL_PORT") == "3306",
         "MySQL DNS/port do not match the Service contract",
     )
     require(

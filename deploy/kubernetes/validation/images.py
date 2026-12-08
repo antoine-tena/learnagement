@@ -47,7 +47,8 @@ def _check_containerfile(name: str, container: Resource) -> None:
     if name == "front-php":
         text = "\n".join(lines)
         require(
-            "docker-php-ext-install" in text and all(extension in text for extension in PHP_EXTENSIONS),
+            "docker-php-ext-install" in text
+            and all(extension in text for extension in PHP_EXTENSIONS),
             "front-php: Containerfile must install the Composer/runtime PHP extensions",
         )
     require(
@@ -66,7 +67,8 @@ def check_applications(by_key: dict[tuple[str, str], Resource]) -> None:
         )
         _check_containerfile(name, pod_containers(deployment)[0])
     require(
-        by_key[("StatefulSet", "mysql")]["spec"].get("updateStrategy", {}).get("type") == "OnDelete",
+        by_key[("StatefulSet", "mysql")]["spec"].get("updateStrategy", {}).get("type")
+        == "OnDelete",
         "MySQL update strategy must remain explicitly controlled",
     )
 
@@ -74,7 +76,9 @@ def check_applications(by_key: dict[tuple[str, str], Resource]) -> None:
 def check_nextjs_context() -> None:
     """Le contexte de construction du front Next.js garde la route /health suivie par git."""
     folder = IMAGES_DIR / "front-nextjs"
-    ignore_lines = (folder / "Containerfile.containerignore").read_text(encoding="utf-8").splitlines()
+    ignore_lines = (
+        (folder / "Containerfile.containerignore").read_text(encoding="utf-8").splitlines()
+    )
     containerfile_lines = (folder / "Containerfile").read_text(encoding="utf-8").splitlines()
     health_route = ROOT / NEXTJS_DIR / "app" / "health" / "route.tsx"
     require(health_route.is_file(), "tracked Next.js /health Route Handler is missing")
@@ -88,7 +92,8 @@ def check_nextjs_context() -> None:
         "Next.js Containerfile must copy the application source into the build stage",
     )
     require(
-        f"!{NEXTJS_DIR}/**" in ignore_lines and f"{NEXTJS_DIR}/app/health/route.tsx" not in ignore_lines,
+        f"!{NEXTJS_DIR}/**" in ignore_lines
+        and f"{NEXTJS_DIR}/app/health/route.tsx" not in ignore_lines,
         "Next.js build context must include the tracked /health route.tsx",
     )
     require(
