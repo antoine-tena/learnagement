@@ -26,6 +26,7 @@ from domains import (
     lnm_university,
     maquette_module,
     maquette_module_creation,
+    student_import,
 )
 from system import access_auth, check
 
@@ -62,6 +63,7 @@ app.include_router(lnm_calendar.router)
 app.include_router(lnm_mobility_assignment.router)
 app.include_router(account_activation.router)
 app.include_router(curriculum_graph.router)
+app.include_router(student_import.router)
 
 
 # Classical health
