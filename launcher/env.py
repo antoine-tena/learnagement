@@ -33,7 +33,7 @@ type EnvVars = dict[str, str]
 ENV_FILE = Path(".env")
 DEFAULT_PART = Path(".env.default")
 PART_PATTERN = re.compile(r"^\.env\.([a-z]+)$")
-PROXY_SECRET_KEY = "PROXY_SHARED_SECRET"
+PROXY_SECRET_KEY = "INTERNAL_PROXY_SECRET"
 
 
 def env_file_of(env: str) -> Path:
@@ -83,7 +83,7 @@ def load_env_parts(directory: Path = Path(".")) -> EnvVars:
 
 
 def _new_proxy_secret() -> str:
-    return generate_secret("Front to API proxy secret").hex()
+    return generate_secret("Proxy IP authentifie l'en-tête X-Client-IP").hex()
 
 
 def add_missing_proxy_secret() -> None:
