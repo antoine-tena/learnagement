@@ -1,13 +1,17 @@
     # Fragment assemblé par le lanceur dans deploy/compose.yaml : les chemins partent de deploy/.
+    # Les lignes `# si: <étiquette>` ne restent que dans l'instance concernée (launcher/compose_tags.py).
     front_php_${INSTANCE_NAME}:
         container_name: learnagement_php_${INSTANCE_NAME}
         build:
             context: ../app/web/
             dockerfile: Containerfile
+            # dev : le code est monté ; prod : le code est dans l'image
+            target: ${IMAGE_TARGET}
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
-        ports:
+        # Avec Traefik, le front n'est joignable que par lui
+        ports: # si: !traefik
             - "${FRONT_PHP_PORT}:${FRONT_PHP_DOCKER_PORT}"
         # Les variables viennent du .env de deploy/, jamais d'une copie sous la racine d'Apache
         env_file:
@@ -15,8 +19,12 @@
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
+            # Le secret du proxy vers l'API, et le seul proxy dont l'adresse du client est crue
+            - INTERNAL_PROXY_SECRET=${INTERNAL_PROXY_SECRET}
+            - TRUSTED_PROXY_IPS=${TRAEFIK_FRONT_IP} # si: traefik
+            - TRUSTED_PROXY_IPS= # si: !traefik
         volumes:
-            - ../app/web:/var/www/html
+            - ../app/web:/var/www/html # si: dev
             - ./log/php:/var/log/apache2
             - ../app/web/container/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
@@ -24,6 +32,22 @@
         depends_on:
             backend_python_${INSTANCE_NAME}:
                 condition: service_healthy
+            reverse_proxy_traefik_${INSTANCE_NAME}: # si: traefik
+                condition: service_healthy
+        labels: # si: traefik
+            - traefik.enable=true
+            - traefik.http.routers.front_php_${INSTANCE_NAME}.rule=Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`)
+            - traefik.http.routers.front_php_${INSTANCE_NAME}.entrypoints=websecure
+            - traefik.http.routers.front_php_${INSTANCE_NAME}.tls=true
+            - traefik.http.routers.front_php_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain
+            - traefik.http.services.front_php_${INSTANCE_NAME}.loadbalancer.server.port=${FRONT_PHP_DOCKER_PORT}
+            - traefik.http.services.front_php_${INSTANCE_NAME}.loadbalancer.server.scheme=${FRONT_PHP_PROTOCOL}
+            - traefik.http.services.front_php_${INSTANCE_NAME}.loadbalancer.serversTransport=insecure@file
+            # Mode local : le même service par son port, sans nom de domaine
+            - traefik.http.routers.front_php_${INSTANCE_NAME}_port.rule=PathPrefix(`/`) # si: local
+            - traefik.http.routers.front_php_${INSTANCE_NAME}_port.entrypoints=ep_front_php # si: local
+            - traefik.http.routers.front_php_${INSTANCE_NAME}_port.tls=true # si: local
+            - traefik.http.routers.front_php_${INSTANCE_NAME}_port.service=front_php_${INSTANCE_NAME} # si: local
         healthcheck:
             test: ["CMD", "curl", "-fk", "${FRONT_PHP_PROTOCOL}://127.0.0.1:${FRONT_PHP_DOCKER_PORT}/health"]
             start_period: 10s

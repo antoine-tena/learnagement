@@ -1,20 +1,28 @@
     # Fragment assemblé par le lanceur dans deploy/compose.yaml : les chemins partent de deploy/.
+    # Les lignes `# si: <étiquette>` ne restent que dans l'instance concernée (launcher/compose_tags.py).
     backend_python_${INSTANCE_NAME}:
         container_name: learnagement_backend_python_${INSTANCE_NAME}
         build:
             context: ../app/api/
             dockerfile: Containerfile
+            # dev : le code est monté ; prod : le code est dans l'image
+            target: ${IMAGE_TARGET}
         restart: "no"
         networks:
             - learnagement_back_${INSTANCE_NAME}
             - learnagement_front_${INSTANCE_NAME}
+        # Sur la machine seulement : les fronts joignent l'API par le réseau
         ports:
-            - ${BACKEND_PYTHON_PORT}:${BACKEND_PYTHON_DOCKER_PORT}
+            - 127.0.0.1:${BACKEND_PYTHON_PORT}:${BACKEND_PYTHON_DOCKER_PORT}
+        # Les variables viennent du .env de deploy/ : en production, le code de l'image n'en a pas
+        env_file:
+            - .env
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
+            - INTERNAL_PROXY_SECRET=${INTERNAL_PROXY_SECRET}
         volumes:
-            - ../app/api/:/app/
+            - ../app/api/:/app/ # si: dev
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
         depends_on:
             data_mysql_${INSTANCE_NAME}:

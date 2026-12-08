@@ -4,8 +4,9 @@
         restart: always
         networks:
             - learnagement_back_${INSTANCE_NAME}
-        ports:
-            - ${PHPMYADMIN_PORT}:${PHPMYADMIN_DOCKER_PORT}
+        # Sans Traefik : joignable depuis la machine seulement
+        ports: # si: !traefik
+            - 127.0.0.1:${PHPMYADMIN_PORT}:${PHPMYADMIN_DOCKER_PORT}
         environment:
             - PMA_HOST=data_mysql_${INSTANCE_NAME}
             - RELATIONAL_DISPLAY=D
@@ -16,6 +17,25 @@
         depends_on:
             data_mysql_${INSTANCE_NAME}:
                 condition: service_healthy
+            reverse_proxy_traefik_${INSTANCE_NAME}: # si: traefik
+                condition: service_healthy
+        # Avec Traefik : un mot de passe (BasicAuth, PMA_BASICAUTH) devant la base
+        labels: # si: traefik
+            - traefik.enable=true
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}.rule=Host(`phpmyadmin.${DOMAIN}`) || Host(`phpmyadmin.${INSTANCE_HOST}`)
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}.entrypoints=websecure
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}.tls=true
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}.middlewares=auth_${INSTANCE_NAME}
+            - traefik.http.middlewares.auth_${INSTANCE_NAME}.basicauth.users=${PMA_BASICAUTH}
+            - traefik.http.services.phpmyadmin_${INSTANCE_NAME}.loadbalancer.server.port=${PHPMYADMIN_DOCKER_PORT}
+            - traefik.http.services.phpmyadmin_${INSTANCE_NAME}.loadbalancer.server.scheme=http
+            # Mode local : le même service par son port, avec le même mot de passe
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}_port.rule=PathPrefix(`/`) # si: local
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}_port.entrypoints=ep_phpmyadmin # si: local
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}_port.tls=true # si: local
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}_port.service=phpmyadmin_${INSTANCE_NAME} # si: local
+            - traefik.http.routers.phpmyadmin_${INSTANCE_NAME}_port.middlewares=auth_${INSTANCE_NAME} # si: local
         healthcheck:
             test: ["CMD", "curl", "-fs", "http://127.0.0.1:${PHPMYADMIN_DOCKER_PORT}/"]
             start_period: 10s

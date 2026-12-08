@@ -1,27 +1,50 @@
     # Fragment assemblé par le lanceur dans deploy/compose.yaml : les chemins partent de deploy/.
+    # Les lignes `# si: <étiquette>` ne restent que dans l'instance concernée (launcher/compose_tags.py).
     front_dashplotly_${INSTANCE_NAME}:
         container_name: learnagement_python_web_server_${INSTANCE_NAME}
         build:
             context: ../app/dashboards/
             dockerfile: Containerfile
+            # dev : le code est monté ; prod : le code est dans l'image
+            target: ${IMAGE_TARGET}
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
-        ports:
+        # Avec Traefik, le front n'est joignable que par lui
+        ports: # si: !traefik
             - "${FRONT_DASH_PORT}:${FRONT_DASH_DOCKER_PORT}"
+        # Les variables viennent du .env de deploy/ : en production, le code de l'image n'en a pas
+        env_file:
+            - .env
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
         volumes:
-            - ../app/dashboards/:/app/
+            - ../app/dashboards/:/app/ # si: dev
             - ../app/dashboards/data/:/data/
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
             - ../${SSL_EXTERNAL_DIR}:${DOCKER_SSL_EXTERNAL_DIR}:ro
         depends_on:
             backend_python_${INSTANCE_NAME}:
                 condition: service_healthy
+            reverse_proxy_traefik_${INSTANCE_NAME}: # si: traefik
+                condition: service_healthy
+        labels: # si: traefik
+            - traefik.enable=true
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.rule=Host(`${FRONT_DASH_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_DASH_SUBDOMAIN}.${INSTANCE_HOST}`)
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.entrypoints=websecure
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls=true
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain
+            - traefik.http.services.front_dashplotly_${INSTANCE_NAME}.loadbalancer.server.port=${FRONT_DASH_DOCKER_PORT}
+            - traefik.http.services.front_dashplotly_${INSTANCE_NAME}.loadbalancer.server.scheme=${FRONT_DASH_PROTOCOL}
+            - traefik.http.services.front_dashplotly_${INSTANCE_NAME}.loadbalancer.serversTransport=insecure@file
+            # Mode local : le même service par son port, sans nom de domaine
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}_port.rule=PathPrefix(`/`) # si: local
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}_port.entrypoints=ep_front_dashplotly # si: local
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}_port.tls=true # si: local
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}_port.service=front_dashplotly_${INSTANCE_NAME} # si: local
         healthcheck:
-            test: ["CMD", "curl", "-fk", "${FRONT_PHP_PROTOCOL}://127.0.0.1:${FRONT_DASH_DOCKER_PORT}/health"]
+            test: ["CMD", "curl", "-fk", "${FRONT_DASH_PROTOCOL}://127.0.0.1:${FRONT_DASH_DOCKER_PORT}/health"]
             start_period: 10s
             interval: 5s
             timeout: 5s
