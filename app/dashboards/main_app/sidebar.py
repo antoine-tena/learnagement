@@ -5,15 +5,15 @@ import os
 import dash_bootstrap_components as dbc
 from dash import html
 
+from core.logging import logger
+
 from .registry import icon_map
 
 LOGO = "https://placehold.co/100x100"
 
 
 def render_sidebar(section, status, menu_items):
-    # AJOUTE CES DEUX LIGNES POUR LE DÉBOGAGE :
-    print(f"====== CRÉATION DU MENU POUR : {section} ======", flush=True)
-    print(f"====== CONTENU DU MENU : {menu_items[section]} ======", flush=True)
+    logger.debug("menu %s : %s", section, menu_items[section])
     links = []
     # Logo + titre
     links.append(

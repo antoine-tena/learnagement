@@ -134,7 +134,6 @@ def register_callbacks(app):
                 id_etudiant,
                 id_enseignant,
             )
-            print(save_status, flush=True)
             return (
                 save_status,
                 [update_pie_chart(token, nom_promo)],

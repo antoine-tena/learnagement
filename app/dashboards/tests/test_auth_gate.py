@@ -1,5 +1,6 @@
 """Un callback Dash ne renvoie rien sans le jeton valide de la session (204 : rien à actualiser)."""
 
+import os
 import sys
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
@@ -14,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from auth import FlaskAuth
 
-SIGNING_KEY = "cle-de-test-uniquement-pour-les-tableaux-de-bord"
+SIGNING_KEY = os.environ["JWT_SIGNING_KEY"]
 CALLBACK = {
     "output": "answer.children",
     "outputs": {"id": "answer", "property": "children"},
@@ -67,3 +68,16 @@ def test_forged_session_token_is_refused(client: FlaskClient) -> None:
 def test_no_session_token_is_refused(client: FlaskClient) -> None:
     response = client.post("/_dash-update-component", json=CALLBACK)
     assert response.status_code == HTTPStatus.NO_CONTENT
+
+
+def test_callback_whose_output_only_contains_token_data_is_refused(client: FlaskClient) -> None:
+    lookalike = {**CALLBACK, "output": "..mytoken.data...answer.children.."}
+    response = client.post("/_dash-update-component", json=lookalike)
+    assert response.status_code == HTTPStatus.NO_CONTENT
+
+
+def test_token_bootstrap_callback_is_let_through(client: FlaskClient) -> None:
+    """Le callback qui pose le jeton n'a pas encore de session : il n'est pas refusé par la barrière."""
+    bootstrap = {**CALLBACK, "output": "..answer.children...token.data.."}
+    response = client.post("/_dash-update-component", json=bootstrap)
+    assert response.status_code != HTTPStatus.NO_CONTENT
