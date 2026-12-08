@@ -18,5 +18,6 @@ arrivent avec learnagement#T-50.
 
 - Le lab tourne sur la vraie API et sur des données fictives, jamais sur des données réelles.
 - Le lab suit les mêmes règles que `app/` (`charter.toml`) : les apprendre fait partie du travail.
-- Une page qui respecte les règles, a ses tests, répond à un ticket et a un enseignant pour la
-  parrainer monte dans `app/` par une PR de déplacement.
+- Un projet fini passe dans `app/`, quel que soit son langage, par une PR qui déplace son dossier
+  ([comment](../docs/architecture.md#du-lab-à-la-production-t-65), à construire avec
+  learnagement#T-65).
