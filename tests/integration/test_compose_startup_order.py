@@ -38,7 +38,7 @@ def test_assembled_compose_waits_for_mysql_and_backend_health() -> None:
     backend = f"backend_python_{INSTANCE}"
 
     assert services[mysql]["container_name"] == f"learnagement_data_mysql_{INSTANCE}"
-    assert services[mysql]["volumes"][0] == SQL_STAGING_MOUNT
+    assert services[mysql]["volumes"][0] == f"{SQL_STAGING_MOUNT}:ro"
     assert "ports" not in services[mysql]
     assert f"learnagement_back_{INSTANCE}" in services[mysql]["networks"]
     assert f"learnagement_persistent_db_{INSTANCE}" in document["volumes"]
@@ -54,10 +54,6 @@ def test_assembled_compose_waits_for_mysql_and_backend_health() -> None:
         assert services[frontend]["depends_on"][backend]["condition"] == "service_healthy"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="deploy/compose/data_mysql.yml monte les scripts SQL sans :ro ; retirer ce marqueur une fois posé",
-)
 def test_sql_staging_mount_is_read_only() -> None:
     mysql_volumes = render(CONTAINERS["dev"])["services"][f"data_mysql_{INSTANCE}"]["volumes"]
 
