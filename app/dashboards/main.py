@@ -2,6 +2,7 @@ import os
 
 import dash_bootstrap_components as dbc
 from core.logging import logger
+from core.urls import base_path, web_url
 from auth import SECRET_KEY, FlaskAuth, decode_token, token_from_cookie
 from dash import Input, Output, State, dcc, html
 from dotenv import load_dotenv
@@ -22,6 +23,7 @@ load_dotenv()
 # Utilisation
 app = FlaskAuth(
     __name__,
+    url_base_pathname=base_path(),
     suppress_callback_exceptions=True,
     external_stylesheets=[dbc.themes.BOOTSTRAP, dbc.icons.FONT_AWESOME],
 )
@@ -67,12 +69,9 @@ app.layout = html.Div(
 )
 def update_sidebar(url, pathname, status):
     logger.info("update_sidebar")
-    if pathname and pathname.startswith("/enseignant"):
-        return render_sidebar("enseignant", status)
-    elif pathname and pathname.startswith("/etudiant"):
-        return render_sidebar("etudiant", status)
-    elif pathname and pathname.startswith("/administratif"):
-        return render_sidebar("administratif", status)
+    section = page_parts(pathname)[0]
+    if section in menu_items:
+        return render_sidebar(section, status)
     else:
         # Chemin non reconnu : sidebar vide ou message par défaut
         return html.Div(
@@ -101,14 +100,11 @@ def render_page(url, pathname, token):
         return page_content, jwt_token, user_id, main_role, status
     except Exception as e:
         logger.exception(e)
-        instance_protocol = os.getenv("INSTANCE_PROTOCOL")
-        instance_url = os.getenv("INSTANCE_URL")
-        front_php_port = os.getenv("FRONT_PHP_PORT")
         return (
             html.Div(
                 [
                     html.A(
-                        href=f"{instance_protocol}://{instance_url}:{front_php_port}/logout",
+                        href=web_url("/logout"),
                         target="_top",
                         children="Session closed, connection required.",
                     )
@@ -123,9 +119,6 @@ def render_page(url, pathname, token):
 
 def check_auth_token(url):
     logger.info("check_auth_token")
-    instance_protocol = os.getenv("INSTANCE_PROTOCOL")
-    instance_url = os.getenv("INSTANCE_URL")
-    front_php_port = os.getenv("FRONT_PHP_PORT")
 
     jwt_token = token_from_cookie()
 
@@ -136,7 +129,7 @@ def check_auth_token(url):
         app.layout = html.Div(
             [
                 html.A(
-                    href=f"{instance_protocol}://{instance_url}:{front_php_port}/logout",
+                    href=web_url("/logout"),
                     target="_top",
                     children="No Token, session closed, connection required.",
                 )
@@ -163,7 +156,7 @@ def render_page_content(url, pathname, token, role):
     """
     logger.info("render_page_content")
 
-    parts = pathname.strip("/").split("/")  # ['enseignant', 'app2'] ou ['enseignant']
+    parts = page_parts(pathname)  # ['enseignant', 'app2'] ou ['enseignant']
     section, key = parts[0], parts[1] if len(parts) > 1 else None
     if section not in menu_items or (key is not None and key not in apps):
         return error_page("404: Not found", f"La page {pathname} n'existe pas.")
@@ -182,6 +175,13 @@ def render_page_content(url, pathname, token, role):
         register_cb(app)
         registered_callbacks.add(key)
     return layout() if callable(layout) else layout
+
+
+def page_parts(pathname: str | None) -> list[str]:
+    """Les morceaux du chemin de la page, sans le préfixe sous lequel Dash est servi."""
+    if not pathname:
+        return [""]
+    return (app.strip_relative_path(pathname) or "").split("/")
 
 
 def role_page_keys(role: str) -> set[str]:

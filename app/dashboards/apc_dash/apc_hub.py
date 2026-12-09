@@ -9,6 +9,7 @@ Architecture :
 """
 
 from dash import html, dcc, Input, Output, State, no_update
+from dash import get_relative_path, strip_relative_path
 import dash_bootstrap_components as dbc
 
 from apc_dash.polytech_rag.app.ui.layout import create_layout as create_rag_layout
@@ -246,7 +247,7 @@ def register_apc_hub_callbacks(app):
         if not pathname:
             return no_update, no_update
 
-        parts = pathname.strip("/").split("/")
+        parts = (strip_relative_path(pathname) or "").split("/")
         # On attend au moins ['<role>', 'apc20_hub']
         if len(parts) < 2 or parts[1] != "apc20_hub":
             return no_update, no_update
@@ -276,7 +277,7 @@ def register_apc_hub_callbacks(app):
                     html.I(className=page["icon"], style={"marginRight": "8px"}),
                     page["label"],
                 ],
-                href=f"/{role}/apc20_hub/{key}{query}",
+                href=get_relative_path(f"/{role}/apc20_hub/{key}") + query,
                 style=TAB_ACTIVE if key == subpage_key else TAB_INACTIVE,
             )
             for key, page in SUBPAGES.items()

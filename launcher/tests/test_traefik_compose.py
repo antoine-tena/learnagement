@@ -132,29 +132,40 @@ def test_dashboards_get_the_public_urls_and_keep_the_older_variables() -> None:
         dash = parsed["services"]["front_dashplotly_test"]
         assert "INSTANCE_URL=${INSTANCE_URL}" in dash["environment"]
         assert "FRONT_PHP_URL=${FRONT_PHP_URL}" in dash["environment"]
+        assert "FRONT_DASH_URL=${FRONT_DASH_URL}" in dash["environment"]
         assert dash["env_file"] == [".env"]  # INSTANCE_PROTOCOL et FRONT_PHP_PORT y sont
 
 
-def test_production_keeps_the_daily_backup_and_leaves_phpmyadmin_out() -> None:
-    services = prod("local")["services"]
-    assert "data_mysql_backup_test" in services
-    assert "phpmyadmin_test" not in services
+def test_production_keeps_the_daily_backup() -> None:
+    assert "data_mysql_backup_test" in prod("local")["services"]
 
 
-def test_adding_phpmyadmin_to_production_puts_a_password_in_front_of_it() -> None:
-    parsed = prod("local", extra=("phpmyadmin",))
-    labels = labels_of(parsed, "phpmyadmin_test")
-    assert "traefik.http.middlewares.auth_test.basicauth.users=${PMA_BASICAUTH}" in labels
-    assert "traefik.http.routers.phpmyadmin_test.middlewares=auth_test" in labels
-    assert "traefik.http.routers.phpmyadmin_test_port.middlewares=auth_test" in labels
-    assert "ports" not in parsed["services"]["phpmyadmin_test"]
-    traefik_service = parsed["services"]["reverse_proxy_traefik_test"]
-    assert "48080:48080" in traefik_service["ports"]
+@pytest.mark.parametrize("mode", ["none", "local", "domain"])
+def test_phpmyadmin_in_production_answers_on_the_machine_only(mode: str) -> None:
+    """La base porte des données personnelles : phpMyAdmin s'ouvre sur place ou par SSH."""
+    services = prod(mode)["services"]
+    phpmyadmin = services["phpmyadmin_test"]
+    assert phpmyadmin["ports"] == ["127.0.0.1:48080:x"]
+    assert "labels" not in phpmyadmin
+    assert "learnagement_front_test" not in phpmyadmin["networks"]
+    if mode != "none":
+        published = services["reverse_proxy_traefik_test"]["ports"]
+        assert not [port for port in published if "48080" in port]
 
 
-def test_phpmyadmin_behind_traefik_needs_its_password() -> None:
-    with pytest.raises(ValueError, match="PMA_BASICAUTH"):
-        prod("local", extra=("phpmyadmin",), PMA_BASICAUTH="")
+def test_dashboards_are_a_path_of_the_web_in_domain_mode() -> None:
+    """Même hôte que le web : le cookie de session les suit."""
+    labels = labels_of(prod("domain"), "front_dashplotly_test")
+    rules = [label.split(".rule=")[1] for label in labels if ".rule=" in label]
+    assert rules == [
+        "(Host(`www.learn.example.org`) || Host(`www.test.invalid`)) && PathPrefix(`/dash/`)"
+    ]
+
+
+def test_dashboards_keep_their_port_in_local_mode() -> None:
+    labels = labels_of(prod("local"), "front_dashplotly_test")
+    assert not [label for label in labels if "/dash/" in label]
+    assert "traefik.http.routers.front_dashplotly_test_port.rule=PathPrefix(`/`)" in labels
 
 
 @pytest.mark.parametrize("domain", ["", "localhost", "app.localhost"])
@@ -179,7 +190,7 @@ def test_traefik_must_sit_in_the_lower_half_of_the_front_network() -> None:
 
 
 def test_only_the_socket_proxy_sees_the_engine_socket() -> None:
-    services = prod("local", extra=("phpmyadmin",))["services"]
+    services = prod("local")["services"]
     sockets = {
         name
         for name, service in services.items()

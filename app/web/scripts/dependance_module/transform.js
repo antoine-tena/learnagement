@@ -10,11 +10,6 @@ const FILTER_FIELD_MAP = {
     'module-filter':  ['name'],
 };
 
-console.log("token", token);
-console.log("id utilisateur", userId);
-console.log("Données pour le Gantt :", dataGantt);
-
-
 function getNextSemestre(semestre) {
     if (!semestre) return "S1";
     const num = parseInt(semestre.replace('S', ''));

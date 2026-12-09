@@ -117,9 +117,12 @@ def test_production_is_backed_up_with_a_health_check() -> None:
     assert "${MYSQL_USER_PASSWORD}" in str(backup["environment"])
 
 
-def test_production_has_no_phpmyadmin() -> None:
-    """La base de prod contient des données personnelles : pas d'interface d'administration."""
-    assert "phpmyadmin" not in CONTAINERS["prod"]
+def test_production_has_phpmyadmin_on_the_machine_only() -> None:
+    """La base de prod contient des données personnelles : aucun accès depuis le réseau."""
+    services = yaml.safe_load(compose.render_compose(CONTAINERS["prod"], PROD_VARIABLES))[
+        "services"
+    ]
+    assert services["phpmyadmin_test"]["ports"][0].startswith("127.0.0.1:")
 
 
 def test_env_never_lands_under_the_web_root(

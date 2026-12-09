@@ -105,8 +105,9 @@ class FlaskAuth(Dash):
         def check_authentication():
             from flask import request
 
-            # Vérifier si c'est un callback Dash
-            if request.path == "/_dash-update-component":
+            # Vérifier si c'est un callback Dash. `endswith` : Dash peut être servi sous un
+            # préfixe, la barrière doit le suivre
+            if request.path.endswith("/_dash-update-component"):
                 data = request.get_json(silent=True) or {}
 
                 # Le callback qui écrit dans 'token' (render_page) est exempté : c'est lui qui pose

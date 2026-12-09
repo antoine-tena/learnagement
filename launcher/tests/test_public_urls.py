@@ -27,7 +27,7 @@ def test_production_in_local_mode_is_reached_by_port(generate: Generator) -> Non
     assert urls["INSTANCE_PROTOCOL"] == urls["FRONT_PHP_PROTOCOL"] == "https"
 
 
-def test_production_in_domain_mode_is_reached_by_subdomain(
+def test_production_in_domain_mode_puts_dashboards_under_the_web(
     generate: Generator, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("ANSWER_TRAEFIK_MODE", "domain")
@@ -35,7 +35,7 @@ def test_production_in_domain_mode_is_reached_by_subdomain(
     assert urls["DOMAIN"] == "learn.example.org"
     assert urls["INSTANCE_URL"] == "https://learn.example.org"
     assert urls["FRONT_PHP_URL"] == "https://www.learn.example.org"
-    assert urls["FRONT_DASH_URL"] == "https://dash.learn.example.org"
+    assert urls["FRONT_DASH_URL"] == "https://www.learn.example.org/dash"
     assert urls["ACME_EMAIL"] == "ops@learn.example.org"
 
 
@@ -48,18 +48,11 @@ def test_an_unknown_traefik_mode_is_asked_again(
     assert "Invalid mode 'nope'" in capsys.readouterr().out
 
 
-def test_phpmyadmin_password_is_a_bcrypt_hash_traefik_reads(
-    generate: Generator, instance_dir: Path
-) -> None:
-    line = generate("prod")["PMA_BASICAUTH"]
-    user, _, hashed = line.partition(":")
-    assert user == "admin"
-    assert hashed.startswith("$2y$")
-    assert "pma-test-password" not in line
+def test_a_dollar_in_a_value_stays_literal(instance_dir: Path) -> None:
     written = instance_dir / ".env.default"
-    env.save_env_file({"PMA_BASICAUTH": line}, written)
-    assert written.read_text(encoding="utf-8") == f"PMA_BASICAUTH='{line}'\n"
-    assert env.load_env_file(written)["PMA_BASICAUTH"] == line
+    env.save_env_file({"SECRET": "ab$cd"}, written)
+    assert written.read_text(encoding="utf-8") == "SECRET='ab$cd'\n"
+    assert env.load_env_file(written)["SECRET"] == "ab$cd"
 
 
 def test_a_variable_left_at_its_placeholder_is_not_written() -> None:
@@ -89,6 +82,28 @@ def test_an_old_instance_url_gets_its_protocol(old_env: Path) -> None:
 
 def test_a_current_instance_url_is_left_alone(old_env: Path) -> None:
     current = "ENV=dev\nINSTANCE_URL=https://machine.example\n"
+    old_env.write_text(current, encoding="utf-8")
+    env.add_missing_urls()
+    assert old_env.read_text(encoding="utf-8") == current
+
+
+OLD_DOMAIN_ENV = (
+    "ENV=prod\nTRAEFIK_MODE=domain\nDOMAIN=learn.example.org\n"
+    "INSTANCE_URL=https://learn.example.org\nFRONT_PHP_PORT=8443\nFRONT_DASH_PORT=8050\n"
+    "FRONT_PHP_SUBDOMAIN=www\nFRONT_DASH_SUBDOMAIN=dash\n"
+)
+
+
+def test_an_older_domain_instance_moves_its_dashboards_under_the_web(old_env: Path) -> None:
+    old_env.write_text(
+        OLD_DOMAIN_ENV + "FRONT_DASH_URL=https://dash.learn.example.org\n", encoding="utf-8"
+    )
+    env.add_missing_urls()
+    assert env.load_env_file(old_env)["FRONT_DASH_URL"] == "https://www.learn.example.org/dash"
+
+
+def test_a_dashboards_address_chosen_by_hand_is_left_alone(old_env: Path) -> None:
+    current = OLD_DOMAIN_ENV + "FRONT_DASH_URL=https://tableaux.example.org\n"
     old_env.write_text(current, encoding="utf-8")
     env.add_missing_urls()
     assert old_env.read_text(encoding="utf-8") == current

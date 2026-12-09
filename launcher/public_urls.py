@@ -2,7 +2,8 @@
 
 - dev : `http://<hôte>:<port>`, un port publié par front ;
 - prod en mode `local` : `https://<hôte>:<port>`, l'accès par le port que Traefik publie, sans DNS ;
-- prod en mode `domain` : `https://<sous-domaine>.<DOMAIN>` (`INSTANCE_URL` : `https://<DOMAIN>`).
+- prod en mode `domain` : le web sur `https://<sous-domaine>.<DOMAIN>`, les tableaux de bord sous
+  son chemin `/dash` pour que le cookie de session les suive (`INSTANCE_URL` : `https://<DOMAIN>`).
 
 `INSTANCE_URL` porte toujours le protocole : le front PHP et les tableaux de bord s'en servent tel
 quel, sans le recomposer.
@@ -14,10 +15,12 @@ type EnvVars = dict[str, str]
 
 DEFAULT_PORTS = {"http": "80", "https": "443"}
 DOMAIN_MODE = "domain"
-# Les fronts exposés : clé de l'URL → (clé du port, clé du sous-domaine, clé du protocole)
+# Le chemin des tableaux de bord sous le web, que Traefik leur route (app/dashboards/compose.yaml)
+DASHBOARDS_PATH = "/dash"
+# Les fronts exposés : clé de l'URL → (clé du port, clé du protocole)
 FRONTS = {
-    "FRONT_PHP_URL": ("FRONT_PHP_PORT", "FRONT_PHP_SUBDOMAIN", "FRONT_PHP_PROTOCOL"),
-    "FRONT_DASH_URL": ("FRONT_DASH_PORT", "FRONT_DASH_SUBDOMAIN", "FRONT_DASH_PROTOCOL"),
+    "FRONT_PHP_URL": ("FRONT_PHP_PORT", "FRONT_PHP_PROTOCOL"),
+    "FRONT_DASH_URL": ("FRONT_DASH_PORT", "FRONT_DASH_PROTOCOL"),
 }
 
 
@@ -54,11 +57,17 @@ def public_urls(env_vars: EnvVars, env: str) -> EnvVars:
         "INSTANCE_PROTOCOL": protocol,
         "INSTANCE_URL": build_url(protocol, host, instance_port),
     }
-    for url_key, (port_key, subdomain_key, protocol_key) in FRONTS.items():
+    for url_key, (port_key, protocol_key) in FRONTS.items():
         urls[protocol_key] = protocol
-        if is_domain:
-            fqdn = f"{require(env_vars, subdomain_key)}.{host}"
-            urls[url_key] = build_url(protocol, fqdn)
-        else:
+        if not is_domain:
             urls[url_key] = build_url(protocol, host, require(env_vars, port_key))
+    if is_domain:
+        web = build_url(protocol, f"{require(env_vars, 'FRONT_PHP_SUBDOMAIN')}.{host}")
+        urls |= {"FRONT_PHP_URL": web, "FRONT_DASH_URL": web + DASHBOARDS_PATH}
     return urls
+
+
+def former_dashboards_url(env_vars: EnvVars) -> str:
+    """L'adresse que les instances en mode `domain` donnaient à Dash : son propre sous-domaine."""
+    subdomain = env_vars.get("FRONT_DASH_SUBDOMAIN") or "dash"
+    return build_url("https", f"{subdomain}.{env_vars.get('DOMAIN', '')}")

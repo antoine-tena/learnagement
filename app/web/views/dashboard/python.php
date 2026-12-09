@@ -5,14 +5,14 @@
 <?php $t->startSlot('content'); ?>
 <?php
     require_once("./config.php");
+    require_once("./utils/dashUrl.php");
     loadEnv(".");
 
     $type = $_SESSION['type'];
 ?>
 
 <?php
-    $protocol = $_ENV['ENV'] === 'prod' ? 'https' : 'http';
-    $dash_url = $protocol . '://' . $_SERVER['SERVER_NAME'] . ':' . $_ENV['FRONT_DASH_PORT'] . '/' . $type . '/';
+    $dash_url = dashUrl($_ENV, $_SERVER['SERVER_NAME'], $type);
 
     setTokenCookie($_SESSION["jwt_token"], 0);
     header("Location: " . $dash_url);
