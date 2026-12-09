@@ -23,6 +23,8 @@
             # et FRONT_PHP_PORT, plus anciens, viennent du .env
             - INSTANCE_URL=${INSTANCE_URL}
             - FRONT_PHP_URL=${FRONT_PHP_URL}
+            # Son chemin dit sous quel préfixe Dash se sert (core/urls.py)
+            - FRONT_DASH_URL=${FRONT_DASH_URL}
         volumes:
             - ../app/dashboards/:/app/ # si: dev
             - ../app/dashboards/data/:/data/
@@ -35,7 +37,9 @@
                 condition: service_healthy
         labels: # si: traefik
             - traefik.enable=true
-            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.rule=Host(`${FRONT_DASH_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_DASH_SUBDOMAIN}.${INSTANCE_HOST}`)
+            # Mode domain : un chemin du web, pour que le cookie de session arrive à Dash
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.rule=(Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`)) && PathPrefix(`/dash/`) # si: domain
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.rule=Host(`${FRONT_DASH_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_DASH_SUBDOMAIN}.${INSTANCE_HOST}`) # si: local
             - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.entrypoints=websecure
             - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls=true
             - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain

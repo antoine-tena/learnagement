@@ -26,7 +26,7 @@ from launcher.config import (
     YELLOW,
 )
 from launcher.prod_questions import ask_prod_settings
-from launcher.public_urls import public_urls
+from launcher.public_urls import former_dashboards_url, is_domain_mode, public_urls
 from launcher.tools import ask, generate_secret, get_local_ip_and_hostname
 
 logger = logging.getLogger(__name__)
@@ -153,10 +153,28 @@ def without_placeholders(env_vars: EnvVars) -> EnvVars:
 
 
 def add_missing_urls() -> None:
-    """Met au format actuel le .env d'une instance qui date d'avant `INSTANCE_HOST`.
+    """Met au format actuel les adresses du .env d'une ancienne instance."""
+    _move_dashboards_under_the_web()
+    _add_instance_protocol()
 
-    `INSTANCE_URL` y était le nom de la machine, sans protocole : il devient l'adresse publique
-    complète, et le nom de la machine passe dans `INSTANCE_HOST`.
+
+def _move_dashboards_under_the_web() -> None:
+    """En mode `domain`, Dash quitte son sous-domaine, où le cookie de session n'arrive pas."""
+    env_vars = load_env_file(ENV_FILE)
+    env = env_vars.get("ENV", "dev")
+    if not is_domain_mode(env_vars, env):
+        return
+    if env_vars.get("FRONT_DASH_URL") != former_dashboards_url(env_vars):
+        return
+    env_vars["FRONT_DASH_URL"] = public_urls(env_vars, env)["FRONT_DASH_URL"]
+    save_env_file(env_vars, ENV_FILE)
+    logger.info("%sDashboards moved under the web in %s%s", GREEN, ENV_FILE, NC)
+
+
+def _add_instance_protocol() -> None:
+    """Avant `INSTANCE_HOST`, `INSTANCE_URL` était le nom de la machine, sans protocole.
+
+    Il devient l'adresse publique complète, et le nom de la machine passe dans `INSTANCE_HOST`.
     """
     env_vars = load_env_file(ENV_FILE)
     if "://" in env_vars.get("INSTANCE_URL", "://"):
