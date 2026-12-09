@@ -4,14 +4,10 @@ What only a human on the team can do: access to grant, a payment, a decision, an
 console. One checkbox per action, as `- [ ] action — for whom`, removed once done. Claude Code's
 status line counts the open boxes ("urgent N").
 
-- [ ] Valider l'arborescence cible `app/` et `lab/` (`docs/architecture.md`) et le sort de Next (learnagement#T-12) — Flavien
+- [ ] Valider l'arborescence cible `app/` et `lab/` (`docs/architecture.md`), le passage de l'un à l'autre et le sort de Next (learnagement#T-12) : partie 2 du mail du 2026-12-09, réponse annoncée plus tard — Flavien
 - [ ] Valider le glossaire et ses points à confirmer (`docs/glossary.md`) — Flavien
 - [ ] Déléguer les relectures : des mentors pour `lab/`, un co-mainteneur pour `docs/` — Flavien
-- [ ] Choisir où vont les sauvegardes, qui contiennent des données personnelles, puis les brancher en 4 étapes (`docs/prod.md`) (learnagement#T-44) — Flavien
-- [ ] Après la release du correctif : vérifier `/.env` en 403 sur la production, changer les secrets s'il était lisible (learnagement#T-56) — Flavien
-- [ ] Choisir où arrive l'alerte d'une sauvegarde ratée : mail, messagerie de l'équipe (learnagement#T-44) — Flavien
-- [ ] Retirer phpMyAdmin de la production, ou ne l'ouvrir que par un tunnel SSH (learnagement#T-45) — Flavien
-- [ ] Accepter SQLAlchemy et Alembic à la place des migrations SQL au passage à Postgres (learnagement#T-39) — Flavien
-- [ ] Choisir les noms de branches : ceux de `docs/git.md` ou ceux de la règle [BRANCHES] — Flavien
-- [ ] Trancher les décisions nouvelles du mail du 2026-12-09 : Dash sur `<domaine>/dash` (cookie `lnm_token`), l'annuaire des étudiants (`GET /etudiants`), les stages d'une autre filière, les pages APC — Flavien
-- [ ] Trancher les ajouts du mail du 2026-12-09 : le front (unifier ou passer en Next), d'autres outils dans `lab/`, les six pistes du backend, la durée de conservation des données personnelles et leur effacement (avec le DPO), une seule table de personnes — Flavien
+- [ ] Après la release du correctif : vérifier `/.env` en 403 sur la production, lire les logs, changer les secrets (learnagement#T-57) — Flavien
+- [ ] Choisir la destination des sauvegardes en production et remplir `BACKUP_REPOSITORY` (learnagement#T-44) — Flavien
+- [ ] Faire valider par le DPO de l'USMB l'annuaire et la durée de conservation (`docs/legal/`, learnagement#T-72, learnagement#T-73) — Flavien
+- [ ] Ouvrir la PR du correctif des stages vers le `dev` de Flavien (learnagement#T-76) — Antoine

@@ -12,8 +12,8 @@ renommer les tables. Ce qui sature le serveur aujourd'hui se mesure d'abord (lea
 (mise à jour de MySQL).
 
 - [ ] Un schéma Postgres par domaine, les tables renommées d'après le glossaire
-- [ ] SQLAlchemy et Alembic à la place des migrations `VX.Y.Z__*.sql` ([ORM], [MIGRATIONS]), à
-  décider avec Flavien : ses conventions de base (`docs/db/README.md`) changent
+- [ ] SQLAlchemy et Alembic à la place des migrations `VX.Y.Z__*.sql` ([ORM], [MIGRATIONS]) :
+  SQLAlchemy par Flavien (en cours), Alembic décidé, dès MySQL (learnagement#T-74)
 - [ ] Migrer les données (pgloader), sur une copie d'abord
 - [ ] Adapter le lanceur (`launcher/db.py` : initialisation, sauvegardes) et les fragments compose
 - [ ] Coordonner avec les étudiants qui travaillent sur le déploiement automatique
