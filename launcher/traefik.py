@@ -61,7 +61,7 @@ def front_ip_range(variables: Variables) -> str:
 
 
 def validate(variables: Variables, containers: list[str], mode: str) -> None:
-    """Refuse un réglage de Traefik qui laisserait la production sans certificat ni mot de passe."""
+    """Refuse un réglage de Traefik qui laisserait la production sans certificat."""
     if mode == MODE_NONE:
         return
     domain = variables.get("DOMAIN", "")
@@ -70,6 +70,4 @@ def validate(variables: Variables, containers: list[str], mode: str) -> None:
             raise ValueError("TRAEFIK_MODE=domain nécessite un vrai DOMAIN (pas localhost)")
         if not variables.get("ACME_EMAIL"):
             raise ValueError("TRAEFIK_MODE=domain nécessite ACME_EMAIL")
-    if "phpmyadmin" in containers and not variables.get("PMA_BASICAUTH"):
-        raise ValueError("PMA_BASICAUTH est requis quand Traefik protège phpMyAdmin")
     front_network(variables)

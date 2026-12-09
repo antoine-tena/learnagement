@@ -12,14 +12,14 @@ NC = "\033[0m"  # No color
 # Dans aucune liste pour l'instant : `etl` (Mage AI), premier essai.
 CONTAINERS = {
     "dev": ["data_mysql", "phpmyadmin", "backend", "web", "dashboards", "frontend"],
-    # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin n'y est pas tant que
-    # sa mise en production n'est pas décidée (learnagement#T-45) : l'y ajouter suffit, son
-    # routage Traefik et son mot de passe sont prêts.
+    # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin ne publie son port
+    # que sur la machine (deploy/compose/phpmyadmin.yml), sans passer par Traefik.
     "prod": [
         "socket_proxy",
         "traefik",
         "data_mysql",
         "data_mysql_backup",
+        "phpmyadmin",
         "backend",
         "web",
         "dashboards",

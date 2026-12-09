@@ -54,7 +54,6 @@ def compose_variables(**overrides: str) -> dict[str, str]:
         "INSTANCE_HOST": "test.invalid",
         "DOMAIN": "learn.example.org",
         "ACME_EMAIL": "ops@learn.example.org",
-        "PMA_BASICAUTH": "admin:$2y$12$hash",
         "DOCKER_SOCKET_PATH": "/run/test/podman.sock",
         "FRONT_SUBNET": "172.28.0.0/24",
         "TRAEFIK_FRONT_IP": "172.28.0.2",
