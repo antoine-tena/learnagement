@@ -3,9 +3,10 @@
 import os
 
 import dash_bootstrap_components as dbc
-from dash import html
+from dash import get_relative_path, html
 
 from core.logging import logger
+from core.urls import web_url
 
 from .registry import icon_map
 
@@ -26,7 +27,7 @@ def render_sidebar(section, status, menu_items):
     # Navigation
     navs = []
     for label, key in menu_items[section]:
-        href = f"/{section}/{key}"
+        href = get_relative_path(f"/{section}/{key}")
         icon_class = icon_map.get(key, "fa-solid fa-circle")  # icône par défaut si manquante
         navs.append(
             dbc.NavLink(
@@ -37,25 +38,26 @@ def render_sidebar(section, status, menu_items):
             )
         )
     navs.append(html.Hr())
-    instance_protocol = os.getenv("INSTANCE_PROTOCOL")
-    instance_url = os.getenv("INSTANCE_URL")
-    php_port = os.getenv("FRONT_PHP_PORT")
     icon_class = icon_map.get("dashboard", "fa-solid fa-circle")
     navs.append(
         dbc.NavLink(
             [html.I(className=icon_class, style={"marginRight": "2rem"}), "PHP Dashboard"],
-            href=f"{instance_protocol}://{instance_url}:{php_port}",
+            href=web_url(),
             id="link-php-dashboard",
             className="menu-item",
         )
     )
     env = os.getenv("ENV")
     if env == "dev":
-        next_auth_port = os.getenv("FRONT_NEXTAUTH_PORT")
+        next_url = "{}://{}:{}".format(
+            os.getenv("INSTANCE_PROTOCOL"),
+            os.getenv("INSTANCE_HOST"),
+            os.getenv("FRONT_NEXTAUTH_PORT"),
+        )
         navs.append(
             dbc.NavLink(
                 [html.I(className=icon_class, style={"marginRight": "2rem"}), "NextJS Dashboard"],
-                href=f"{instance_protocol}://{instance_url}:{next_auth_port}",
+                href=next_url,
                 id="link-php-dashboard",
                 className="menu-item",
             )
@@ -64,7 +66,7 @@ def render_sidebar(section, status, menu_items):
     navs.append(
         dbc.NavLink(
             [html.I(className=icon_class, style={"marginRight": "2rem"}), "Déconnexion"],
-            href=f"{instance_protocol}://{instance_url}:{php_port}/logout",
+            href=web_url("/logout"),
             id="link-php-dashboard",
             className="menu-item",
         )
