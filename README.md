@@ -156,6 +156,15 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-10** : suivi de production GlitchTip (`learnagement#T-70`).
+  - Nouvel environnement `--env monitoring` (dev + GlitchTip) et ajout de GlitchTip (`glitchtip`,
+    `glitchtip_worker`, `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
+  - Nouvelles variables dans `deploy/env.skeleton` : `MONITORING_DSN` (vide = désactivé),
+    `MONITORING_TRACES_RATE` (`0.1`), `MONITORING_SLOW_MS` (`2000`), `MONITORING_ALERT_EMAILS`,
+    `MONITORING_WEBHOOK_URL`, `GLITCHTIP_PORT`, `GLITCHTIP_DOMAIN`, `GLITCHTIP_EMAIL_URL`,
+    `GLITCHTIP_DEFAULT_FROM_EMAIL`, `GLITCHTIP_ENABLE_OPEN_USER_REGISTRATION`.
+  - Route `GET /api/health` ajoutée à l'API (en complément de `GET /health`). Détail :
+    [docs/prod.md](docs/prod.md).
 - **2026-12-10** : phpMyAdmin et Dash en production.
   - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
     route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH

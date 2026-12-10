@@ -12,6 +12,19 @@ NC = "\033[0m"  # No color
 # Dans aucune liste pour l'instant : `etl` (Mage AI), premier essai.
 CONTAINERS = {
     "dev": ["data_mysql", "phpmyadmin", "backend", "web", "dashboards", "frontend"],
+    # Environnement de dev augmenté de GlitchTip pour essayer les alertes, traces et sondes.
+    "monitoring": [
+        "data_mysql",
+        "phpmyadmin",
+        "backend",
+        "web",
+        "dashboards",
+        "frontend",
+        "glitchtip_postgres",
+        "glitchtip_valkey",
+        "glitchtip",
+        "glitchtip_worker",
+    ],
     # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin ne publie son port
     # que sur la machine (deploy/compose/phpmyadmin.yml), sans passer par Traefik.
     "prod": [
@@ -23,6 +36,10 @@ CONTAINERS = {
         "backend",
         "web",
         "dashboards",
+        "glitchtip_postgres",
+        "glitchtip_valkey",
+        "glitchtip",
+        "glitchtip_worker",
     ],
 }
 # Le dossier où chaque conteneur lit son .env (None : il n'en lit pas)
@@ -37,6 +54,10 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "web": None,
     "dashboards": "app/dashboards",
     "frontend": "lab/javascript/nextjs",
+    "glitchtip_postgres": None,
+    "glitchtip_valkey": None,
+    "glitchtip": None,
+    "glitchtip_worker": None,
 }
 # Les dossiers servis sur le web : le .env n'y est jamais copié, et une ancienne copie y est
 # supprimée ; leur conteneur reçoit ses variables par compose (`env_file`)
@@ -54,8 +75,12 @@ COMPOSE_FRAGMENTS = {
     "web": "app/web/compose.yaml",
     "dashboards": "app/dashboards/compose.yaml",
     "frontend": "lab/javascript/nextjs/compose.yaml",
+    "glitchtip_postgres": "deploy/compose/glitchtip_postgres.yml",
+    "glitchtip_valkey": "deploy/compose/glitchtip_valkey.yml",
+    "glitchtip": "deploy/compose/glitchtip.yml",
+    "glitchtip_worker": "deploy/compose/glitchtip_worker.yml",
 }
 # compose lit aussi son .env, pour les variables qu'il interpole
 COMPOSE_DIR = "deploy"
 PROD_ENV = "prod"
-envs = {"dev", PROD_ENV}
+envs = {"dev", "monitoring", PROD_ENV}

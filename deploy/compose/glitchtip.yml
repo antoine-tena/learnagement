@@ -1,0 +1,39 @@
+    glitchtip_${INSTANCE_NAME}:
+        container_name: learnagement_glitchtip_${INSTANCE_NAME}
+        image: glitchtip/glitchtip:7.0.1@sha256:21e73ff06844268d9410c5bf3585fe125452608d1ff88f98d9a0405b9d9d2876
+        restart: unless-stopped
+        command: ["sh", "-c", "./manage.py migrate && exec ./bin/run-web.sh"]
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+            - learnagement_front_${INSTANCE_NAME}
+        ports:
+            - 127.0.0.1:${GLITCHTIP_PORT}:8000
+        environment:
+            - DATABASE_URL=postgres://glitchtip:${GLITCHTIP_DB_PASSWORD}@glitchtip_postgres_${INSTANCE_NAME}:5432/glitchtip
+            - REDIS_URL=redis://glitchtip_valkey_${INSTANCE_NAME}:6379/0
+            - SECRET_KEY=${GLITCHTIP_SECRET_KEY}
+            - PORT=8000
+            - GLITCHTIP_DOMAIN=${GLITCHTIP_DOMAIN:-http://127.0.0.1:${GLITCHTIP_PORT}}
+            - EMAIL_URL=${GLITCHTIP_EMAIL_URL:-consolemail://}
+            - DEFAULT_FROM_EMAIL=${GLITCHTIP_DEFAULT_FROM_EMAIL:-learnagement-monitoring@localhost}
+            - ENABLE_OPEN_USER_REGISTRATION=${GLITCHTIP_ENABLE_OPEN_USER_REGISTRATION:-false}
+        depends_on:
+            glitchtip_postgres_${INSTANCE_NAME}:
+                condition: service_healthy
+            glitchtip_valkey_${INSTANCE_NAME}:
+                condition: service_healthy
+        labels: # si: domain
+            - traefik.enable=true
+            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.rule=(Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`)) && PathPrefix(`/suivi`)
+            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.entrypoints=websecure
+            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.tls=true
+            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.tls.certresolver=myresolver
+            - traefik.http.middlewares.glitchtip_strip_${INSTANCE_NAME}.stripprefix.prefixes=/suivi
+            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.middlewares=glitchtip_strip_${INSTANCE_NAME}
+            - traefik.http.services.glitchtip_${INSTANCE_NAME}.loadbalancer.server.port=8000
+        healthcheck:
+            test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/_health/')"]
+            start_period: 30s
+            interval: 10s
+            timeout: 5s
+            retries: 15

@@ -182,3 +182,36 @@ sudo certbot certonly --standalone -d mondomaine.com
 ```
 
 Ou via **Caddy** qui gère Let's Encrypt automatiquement sans rien faire.
+
+## Suivi de production (GlitchTip)
+
+En production (`--env prod`) et dans l'environnement dédié (`--env monitoring`), l'instance lance
+**GlitchTip** (auto-hébergé avec PostgreSQL 17, Valkey 8 et un worker Celery) pour suivre les
+erreurs, les temps de réponse, la disponibilité des services et le heartbeat des sauvegardes :
+
+- **Où lire le suivi** : sur le serveur (`http://127.0.0.1:${GLITCHTIP_PORT}`, 8090 par défaut en
+  prod, 48090 en `monitoring`, ou par tunnel SSH `ssh -L 8090:127.0.0.1:8090 <serveur>`). En mode
+  `domain`, Traefik expose aussi `https://www.<DOMAIN>/suivi`.
+- **Activation des SDK** (`app/api/`, `app/dashboards/`, `app/web/` PHP et JS) : renseigner
+  `MONITORING_DSN` dans `.env` (vide = suivi désactivé, aucun envoi). `send_default_pii=False` et
+  les filtres `before_send` retirent mails, logins, jetons, cookies et corps de requête, en ne
+  gardant que `user_id`. Les traces échantillonnent `MONITORING_TRACES_RATE` (0.1 par défaut) avec
+  le gabarit de route (`/etudiants/{id_etudiant}`).
+- **Sondes et heartbeat** :
+  - Disponibilité (Uptime Monitors dans GlitchTip) : accueil du web (`/`), `/api/health`, et Dash
+    (`/dash/health` ou `/health`). Alerte après 2 échecs consécutifs.
+  - Sauvegarde quotidienne : créer un moniteur *Heartbeat* dans GlitchTip (période 26 h) et copier
+    son URL dans `BACKUP_ALERT_URL` (voir section Sauvegardes).
+- **Qui reçoit quoi** :
+  - Par défaut par mail via le SMTP configuré dans `GLITCHTIP_EMAIL_URL` (ex.
+    `smtp://user:pass@smtp.univ-smb.fr:587/?tls=True`) et `GLITCHTIP_DEFAULT_FROM_EMAIL`, vers les
+    destinataires de l'équipe inscrits dans GlitchTip (`MONITORING_ALERT_EMAILS`).
+  - Règles d'alerte recommandées : erreur 5xx, p95 au-dessus de `MONITORING_SLOW_MS` (2000 ms),
+    sonde en échec 2 fois de suite, heartbeat manqué.
+- **Ajouter un webhook** (Slack, Mattermost, Teams…) : dans GlitchTip, ouvrir *Project Settings →
+  Alerts → Create Alert*, choisir *Add Action → Send a Webhook* et coller l'URL du webhook
+  (`MONITORING_WEBHOOK_URL`).
+- **Ressources et capacité** : GlitchTip (`glitchtip` + `glitchtip_worker` + `glitchtip_postgres` +
+  `glitchtip_valkey`) consomme typiquement ~400–600 Mo de RAM au repos. Il couvre les erreurs,
+  traces de performance, sondes de disponibilité, heartbeats et alertes mail/webhook sans service
+  tiers.

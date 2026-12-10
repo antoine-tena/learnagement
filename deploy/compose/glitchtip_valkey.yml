@@ -1,0 +1,15 @@
+    glitchtip_valkey_${INSTANCE_NAME}:
+        container_name: learnagement_glitchtip_valkey_${INSTANCE_NAME}
+        image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+        user: valkey
+        restart: unless-stopped
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        volumes:
+            - learnagement_persistent_glitchtip_valkey_${INSTANCE_NAME}:/data
+        healthcheck:
+            test: ["CMD", "valkey-cli", "ping"]
+            start_period: 5s
+            interval: 10s
+            timeout: 5s
+            retries: 10

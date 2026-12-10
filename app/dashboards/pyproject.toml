@@ -21,6 +21,7 @@ dependencies = [
     "pymupdf==2.1",
     "python-dotenv==1.2.4",
     "requests==2.34.2",
+    "sentry-sdk[flask]>=2.20.0,<3.0.0",
 ]
 
 [tool.uv]

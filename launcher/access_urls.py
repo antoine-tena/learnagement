@@ -91,3 +91,7 @@ def log_access_urls() -> None:
         logger.info(
             "%sPHPMyAdmin runs on: http://127.0.0.1:%s%s", GREEN, os.environ["PHPMYADMIN_PORT"], NC
         )
+    if "glitchtip" in CONTAINERS[os.environ["ENV"]] and os.environ.get("GLITCHTIP_PORT"):
+        logger.info(
+            "%sGlitchTip runs on: http://127.0.0.1:%s%s", GREEN, os.environ["GLITCHTIP_PORT"], NC
+        )

@@ -1,0 +1,18 @@
+    glitchtip_postgres_${INSTANCE_NAME}:
+        container_name: learnagement_glitchtip_postgres_${INSTANCE_NAME}
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+        restart: unless-stopped
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        environment:
+            - POSTGRES_USER=glitchtip
+            - POSTGRES_PASSWORD=${GLITCHTIP_DB_PASSWORD}
+            - POSTGRES_DB=glitchtip
+        volumes:
+            - learnagement_persistent_glitchtip_db_${INSTANCE_NAME}:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+            start_period: 10s
+            interval: 10s
+            timeout: 5s
+            retries: 10
