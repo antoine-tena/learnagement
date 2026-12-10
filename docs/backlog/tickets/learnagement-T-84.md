@@ -10,7 +10,8 @@
 La base ne vérifie rien : l'API est la seule protection, sur environ 135 opérations, avec du code
 écrit en partie par des étudiants. Et Flavien veut pouvoir **lire** les droits hors du code.
 
-- [ ] D'abord learnagement#T-77 : les routes qui les extraient sont cassées dans le fork
+- [x] Les routes qui les extraient répondent à nouveau (learnagement#T-77) ; elles ne voient que
+      les requêtes déclarées en dictionnaire, pas celles écrites dans les routes
 - [ ] Un test qui parcourt toutes les routes d'`openapi.json` : chacune déclare qui peut l'appeler,
       une route sans déclaration fait échouer la CI
 - [ ] Une matrice route × profil (anonyme, étudiant, enseignant, responsabilités, administratifs)
