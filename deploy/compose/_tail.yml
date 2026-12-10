@@ -1,6 +1,7 @@
 volumes:
     learnagement_persistent_db_${INSTANCE_NAME}:
     learnagement_persistent_backup_state_${INSTANCE_NAME}:
+    learnagement_persistent_ical_state_${INSTANCE_NAME}:
     learnagement_persistent_letsencrypt_${INSTANCE_NAME}: # si: domain
 networks:
     # network to access to fronts (only fronts and backends on this network)

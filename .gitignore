@@ -55,6 +55,7 @@ Thumbs.db
 
 # scraping exports: personal data
 app/importers/out/
+database/ical_snapshots/
 *.tsbuildinfo
 
 # Sorties des scripts de scraping : emplois du temps (noms d'enseignants), maquettes, cache HTML

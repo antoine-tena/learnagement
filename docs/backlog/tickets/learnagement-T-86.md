@@ -1,7 +1,7 @@
 # learnagement#T-86 · L'emploi du temps relu chaque nuit depuis les liens iCal d'ADE
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: to verify — en production avec `/etc/learnagement/ade_ical_links.json`
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `app/importers/`, `deploy/compose/` (tâche planifiée), `deploy/env.*` ; migration non ; contrat d'API non
@@ -9,9 +9,9 @@
 
 `ical2json.py fetch <URL>` lit déjà un lien, à la main.
 
-- [ ] La liste des liens par filière dans un fichier hors du dépôt : chaque lien porte un jeton,
+- [x] La liste des liens par filière dans un fichier hors du dépôt : chaque lien porte un jeton,
       c'est un secret ([SECRETS]), jamais dans un log
-- [ ] Une commande qui relit tous les liens et garde un instantané par changement
-- [ ] Planifiée la nuit ; un lien mort ou vide alerte (learnagement#T-70) sans effacer les données
+- [x] Une commande qui relit tous les liens et garde un instantané par changement
+- [x] Planifiée la nuit ; un lien mort ou vide alerte (learnagement#T-70) sans effacer les données
       de la veille
-- [ ] Une file de tâches n'est pas nécessaire (Flavien : « pas critique » ; learnagement#T-52)
+- [x] Une file de tâches n'est pas nécessaire (Flavien : « pas critique » ; learnagement#T-52)
