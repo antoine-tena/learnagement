@@ -8,6 +8,9 @@
             # dev : le code est monté ; prod : le code est dans l'image
             target: ${IMAGE_TARGET}
         restart: always
+        # Sous podman sans root, www-data (UID 33) correspond à l'utilisateur de la machine pour
+        # écrire vendor/ et log/php/ dans les dossiers montés.
+        userns_mode: keep-id:uid=33,gid=33 # si: podman
         networks:
               - learnagement_front_${INSTANCE_NAME}
         # Avec Traefik, le front n'est joignable que par lui

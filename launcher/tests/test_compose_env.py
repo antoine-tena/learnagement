@@ -48,7 +48,12 @@ def test_podman_maps_the_user_into_the_frontend() -> None:
     variables = VARIABLES | {"USERNS_MODE": compose.userns_mode("/usr/bin/podman")}
     services = yaml.safe_load(compose.render_compose(CONTAINERS["dev"], variables))["services"]
     assert services["front_nextjs_test"]["userns_mode"] == "keep-id"
+    assert services["front_php_test"]["userns_mode"] == "keep-id:uid=33,gid=33"
     assert compose.userns_mode("docker") == "host"
+    docker_services = yaml.safe_load(compose.render_compose(CONTAINERS["dev"], VARIABLES))[
+        "services"
+    ]
+    assert "userns_mode" not in docker_services["front_php_test"]
 
 
 def test_launcher_waits_as_long_as_the_health_checks() -> None:
