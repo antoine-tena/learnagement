@@ -10,5 +10,4 @@ status line counts the open boxes ("urgent N").
 - [ ] Après la release du correctif : vérifier `/.env` en 403 sur la production, lire les logs, changer les secrets (learnagement#T-57) — Flavien
 - [ ] Choisir la destination des sauvegardes en production et remplir `BACKUP_REPOSITORY` (learnagement#T-44) — Flavien
 - [ ] Faire valider par le DPO de l'USMB l'annuaire et la durée de conservation (`docs/legal/`, learnagement#T-72, learnagement#T-73) — Flavien
-- [ ] Relire et merger les PR [18](https://github.com/FlavienVernier/learnagement/pull/18) (stages), [19](https://github.com/FlavienVernier/learnagement/pull/19) (jeton dans les logs) et [20](https://github.com/FlavienVernier/learnagement/pull/20) (phpMyAdmin) — Flavien
-- [ ] Dire oui ou non à une PR sur son `dev` : absences en erreur et comparaison par responsable figée (learnagement#T-87) — Antoine
+- [ ] Répondre au mail du 2026-12-11 : colonne `type` (learnagement#T-71), PR de déplacements (learnagement#T-82), priorités, limites et rythme (learnagement#T-89) — Flavien
