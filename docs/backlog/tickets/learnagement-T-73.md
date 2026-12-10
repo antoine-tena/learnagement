@@ -20,6 +20,8 @@ statistiques (stages par entreprise, mobilité par université) sans personne de
       lien vers la personne ; le compte de learnagement#T-71 supprimé. `--dry-run` compte sans écrire
 - [ ] Planifiée chaque jour par le sidecar de sauvegarde, **après** la sauvegarde ; le nombre de
       personnes traitées dans le log, jamais leurs noms ([PERSONAL-DATA])
+- [ ] À la demande d'une personne (RGPD) : `export-personal-data <id>` (tout ce qui la concerne,
+      en JSON) et la même anonymisation sans attendre la durée
 - [ ] Les sauvegardes ne vont pas au-delà de la durée + 1 mois (learnagement#T-44)
 - [ ] Les dates comparées en `Europe/Paris` ([TIME-ZONE])
 - [ ] `docs/legal/conservation.md` : quoi, combien de temps, comment ; à transmettre au DPO avec

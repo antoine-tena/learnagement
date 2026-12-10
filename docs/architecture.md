@@ -274,7 +274,9 @@ ou non.
 - Le glossaire, et ses points à confirmer.
 - La délégation des relectures par zone.
 - Où vont les sauvegardes : ce sont des données personnelles.
-- phpMyAdmin : le retirer de la production, ou ne l'ouvrir que par un tunnel SSH (T-45).
-- Postgres avec SQLAlchemy et Alembic, à la place des migrations SQL et des conventions de
-  [database/README.md](../database/README.md) (T-39).
-- Les noms de branches : ceux de [git.md](git.md) ou ceux de la règle [BRANCHES] d'ion-repo.
+
+Tranché le 2026-12-09 :
+
+- phpMyAdmin reste en production, sur la machine ou par un tunnel SSH seulement.
+- SQLAlchemy est en cours chez Flavien ; Alembic décidé sur le fork (T-74), puis Postgres (T-39).
+- Flavien garde les noms de branches de [git.md](git.md).

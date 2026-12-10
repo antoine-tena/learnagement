@@ -1,0 +1,25 @@
+# learnagement#T-78 · Les pages de Dash en erreur sur le jeu fictif
+- **Type**: bug
+- **Priority**: 🟠 important
+- **Status**: todo
+- **Opened**: 2026-12-10
+- **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet medium
+- **Touches**: `app/dashboards/pages/`, `app/dashboards/apc_dash/`, leurs tests ; migration non ; contrat d'API non
+- **Origin**: parcours des pages dans un navigateur, instance jetable, jeu fictif `small`, 2026-12-10
+
+Les pages s'ouvrent, mais des callbacks répondent 500. Vu avec les comptes de démonstration :
+
+- enseignant : `apc20_hub`, `app11`, `app11_new`, `app3_enseignant`, `app4_enseignant`,
+  `app5_enseignant_view` ;
+- administratif (`etudes.demo`) : `apc20_hub`, `app10_administratif`, `app14_administratif`,
+  `app3_administratif`.
+
+Dans les journaux : `KeyError: 'promo'`, `KeyError: 'success'` (`/acp_kpi`),
+`KeyError: "None of ['id_module', 'code_module'] are in the [columns]"`, et des refus de l'API
+(403) que la page ne gère pas. Probable : une réponse vide ou refusée lue comme un tableau plein.
+À vérifier page par page. Après learnagement#T-77, qui en explique une partie (absences).
+
+- [ ] Une page à la fois : reproduire par un test avec une réponse vide, puis avec un refus
+- [ ] Une réponse vide affiche « Aucune donnée », un refus le dit : jamais une page muette
+- [ ] Ce qui vient du jeu fictif trop pauvre (pas de notes ?) se règle dans `launcher/fake_data/`
+- [ ] Contrôle final : le parcours de learnagement#T-79 sans aucune réponse 500

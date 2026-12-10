@@ -15,6 +15,7 @@ dans les conteneurs.
 - [ ] Des images construites en CI ; plus de tests ni d'installation au démarrage
 - [ ] Une API sans état, lancée en plusieurs copies derrière la porte d'entrée (learnagement#T-41)
 - [ ] Une file de tâches persistée pour les exports Excel, les imports et l'assistant
-  ([OUT-OF-REQUEST])
+  ([OUT-OF-REQUEST]) ; pas critique selon Flavien (2026-12-09) : pas d'import direct en base en
+  production, sauvegardes de l'ordre de la seconde
 - [ ] OpenTelemetry pour les traces et les métriques, journaux structurés (learnagement#T-13)
 - [ ] Une limite de mémoire par conteneur, des sondes de santé (learnagement#T-06)

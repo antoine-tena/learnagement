@@ -120,7 +120,7 @@ def traefik_san_entries() -> tuple[list[str], list[str]]:
         if _is_ip(host):
             addresses.add(host)
         else:
-            # le joker couvre www.<hôte>, dash.<hôte> et phpmyadmin.<hôte>
+            # le joker couvre www.<hôte> et dash.<hôte>
             dns_names.update({host, f"*.{host}"})
     if instance_ip := os.getenv("INSTANCE_IP"):
         addresses.add(instance_ip)

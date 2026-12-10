@@ -11,6 +11,9 @@
 Source figée : `git log --no-merges 5bc598af --not 44441b77 6b6d3f62` (3 commits). Après
 learnagement#T-59 et learnagement#T-61, qui touchent les mêmes dossiers.
 
+Flavien attend la proposition du groupe IDU 5 sur l'IA, annoncée pour février ou mars 2027
+(2026-12-09) : relire la leur avant de reprendre, et ne pas figer d'architecture avant.
+
 - [ ] `ai_service/` → `app/assistant/service/`, projet uv, tests portés avec les mêmes valeurs attendues ;
       la recherche FAISS existante (`learnagement_assistant`) reste à côté
 - [ ] Les conteneurs (service, Ollama, Qdrant, option GPU) en fragments compose, dans un

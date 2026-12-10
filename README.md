@@ -104,11 +104,13 @@ uv run python Learnagement.py start --env prod
 ```
 Le démarrage demande le mode de Traefik : `local` (par défaut, une autorité de certification
 locale à installer sur les postes) ou `domain` (Let's Encrypt, demande `DOMAIN` et `ACME_EMAIL`).
-Le web répond sur `www.<hôte>` et Dash sur `dash.<hôte>`, ou sur `FRONT_PHP_PORT` et
-`FRONT_DASH_PORT` en mode `local`. En production le code est dans l'image (cible `prod`), rien
-n'est monté : chaque démarrage reconstruit les images. Détail : [docs/prod.md](docs/prod.md).
-Hors terminal, les réponses se lisent dans `ANSWER_TRAEFIK_MODE`, `ANSWER_DOMAIN`,
-`ANSWER_ACME_EMAIL`, `ANSWER_PMA_USER`, `ANSWER_PMA_PASSWORD`.
+En mode `domain`, le web répond sur `www.<domaine>` et Dash sur `www.<domaine>/dash/`. En mode
+`local`, le web répond sur `www.<hôte>` et Dash sur `dash.<hôte>`, ou chacun sur son port
+(`FRONT_PHP_PORT`, `FRONT_DASH_PORT`). phpMyAdmin n'est joignable que depuis le serveur
+(`127.0.0.1:8880`). En production le code est dans l'image (cible `prod`), rien n'est monté :
+chaque démarrage reconstruit les images. Détail : [docs/prod.md](docs/prod.md).
+Hors terminal, les réponses se lisent dans `ANSWER_TRAEFIK_MODE`, `ANSWER_DOMAIN` et
+`ANSWER_ACME_EMAIL`.
 
 
 ## Utilisation
@@ -154,6 +156,14 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-10** : phpMyAdmin et Dash en production.
+  - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
+    route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH
+    (`ssh -L 8880:127.0.0.1:8880 <serveur>`, puis `http://localhost:8880`). `PMA_BASICAUTH`,
+    `ANSWER_PMA_USER` et `ANSWER_PMA_PASSWORD` ne sont plus lues.
+  - En mode `domain`, Dash passe de `dash.<domaine>` à `www.<domaine>/dash/`, pour recevoir le
+    cookie de connexion ; `FRONT_DASH_URL` d'une instance existante est mise à jour au démarrage,
+    et `FRONT_DASH_SUBDOMAIN` ne sert plus dans ce mode.
 - **2026-12-09** : reprise de `dev` (Flavien, `44441b77`), avec ses noms.
   - Variable `INTERNAL_PROXY_SECRET` (et non plus `PROXY_SHARED_SECRET`), générée au démarrage si
     elle manque ; `TRUSTED_PROXIES` n'est plus lue. Le front PHP l'envoie à l'API dans
