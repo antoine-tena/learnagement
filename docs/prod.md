@@ -19,16 +19,16 @@ Au premier démarrage en production, le lanceur demande le mode (`TRAEFIK_MODE`)
 | Mode | Adresse | Certificat |
 |---|---|---|
 | `local` (défaut) | `https://www.<hôte>`, `https://dash.<hôte>`, ou `https://<hôte>:<port>` (`FRONT_PHP_PORT`, `FRONT_DASH_PORT`) | une autorité locale (`deploy/certs/traefik/ca.pem`), à installer une fois sur chaque poste client |
-| `domain` | `https://www.<DOMAIN>`, `https://dash.<DOMAIN>` | Let's Encrypt (`ACME_EMAIL`) ; `ACME_STAGING=true` tant que le domaine n'est pas essayé |
+| `domain` | `https://www.<DOMAIN>`, Dash sous `https://www.<DOMAIN>/dash/` | Let's Encrypt (`ACME_EMAIL`) ; `ACME_STAGING=true` tant que le domaine n'est pas essayé |
 | `none` (dev) | le port de chaque front | aucun |
 
 `INSTANCE_URL`, `FRONT_PHP_URL` et `FRONT_DASH_URL` portent leur protocole (`https://…`) : ce sont
 les adresses publiques que lisent le web et Dash. Le certificat du mode local couvre `DOMAIN`,
 `INSTANCE_HOST`, leurs sous-domaines et l'adresse IP ; il est refait quand ces noms changent.
 
-**phpMyAdmin** n'est pas dans la liste `prod` (`launcher/config.py`, décision en attente,
-learnagement#T-45). L'y ajouter suffit : son routage (`phpmyadmin.<hôte>`, ou `PHPMYADMIN_PORT`)
-passe derrière un mot de passe (`PMA_BASICAUTH`, demandé par le lanceur).
+**phpMyAdmin** tourne en production, mais ne publie son port que sur `127.0.0.1`, sans route
+Traefik : sur le serveur, ou depuis un poste par un tunnel SSH
+(`ssh -L 8880:127.0.0.1:8880 <serveur>`, puis `http://localhost:8880`).
 
 **Le moteur.** docker ou podman (`DOCKER_COMMAND`). Le socket vient de son chemin réel :
 `podman info` pour podman (le service se démarre par `systemctl --user enable --now
@@ -39,9 +39,10 @@ docker.
 ses dépendances sont dans l'image, rien n'est monté, et le démarrage reconstruit l'image. Le `.env`
 n'y entre jamais (`.containerignore`, doublé de `Containerfile.dockerignore` pour docker).
 
-**Ce que le lanceur ne vérifie pas.** Il écrit la compose et refuse les réglages invalides, mais
-Traefik n'a pas été lancé de bout en bout sur une machine de production ; le premier démarrage
-d'un vrai domaine est à surveiller (`docker logs learnagement_reverse_proxy_traefik_<instance>`).
+**Ce qui n'est pas vérifié.** Le mode `domain` a été essayé sur une instance jetable (connexion,
+passage à Dash, déconnexion), sans Let's Encrypt et sur des ports hauts, jamais sur une machine de
+production ; le premier démarrage d'un vrai domaine est à surveiller
+(`docker logs learnagement_reverse_proxy_traefik_<instance>`).
 
 ## Sauvegardes
 

@@ -54,7 +54,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | filière | `program` | `LNM_filiere` |
 | promo | `cohort` | `LNM_promo` |
 | parcours | `track` | colonne `parcour` |
-| statut de la promo (étudiant ou apprenti, à confirmer) | `study_mode` | `LNM_statut` |
+| statut de la promo (étudiant ou apprenti) | `study_mode` | `LNM_statut` |
 | semestre | `semester` | `LNM_semestre` |
 | UE | `learning_unit` | `MAQUETTE_learning_unit` |
 | module | `module` | `MAQUETTE_module` |
@@ -136,8 +136,9 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | compte de test (mot de passe connu, un par rôle) | `test_account` | |
 | cours magistral (CM) | `lecture` | `MAQUETTE_module_sequencage` |
 
-## À confirmer avec Flavien
+## Confirmé par Flavien (2026-12-09)
 
-- `LNM_statut` : le statut d'une promo (sous statut étudiant ou apprenti) ?
-- `MRDBF_` : ce que veut dire le préfixe.
-- `LNM_universite` et `MOB_partner_university` : deux tables d'universités, à rapprocher ?
+- `LNM_statut` : le statut d'une promo, étudiant ou apprenti (`study_mode`).
+- `MRDBF_` : « Meta Relational Data Base Framework ».
+- `LNM_universite` et `MOB_partner_university` : Flavien fusionnera les deux tables plus tard,
+  avec les relations internationales ; le fork ne le fait pas.
