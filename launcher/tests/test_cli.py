@@ -20,11 +20,13 @@ def test_docker_option_becomes_arguments() -> None:
 def test_command_names_stay_stable() -> None:
     assert set(cli_module.cli.commands) == {
         "backupdb",
+        "export-personal-data",
         "exportinstance",
         "fake-data",
         "generate-env",
         "gui",
         "import-instance",
+        "purge-personal-data",
         "start",
         "stop",
         "structuredb",

@@ -189,6 +189,14 @@ Actuellement 4 instances en parallèle sont possibles.
     (`--docker_option`, `--docker_options`, `--from_scratch`) restent acceptées.
   - Les tableaux de bord refusent de démarrer sans `JWT_SIGNING_KEY` de 32 caractères au moins ;
     un jeton sans expiration est refusé ; le jeton vient du cookie `lnm_token`, jamais de l'URL.
+- **2026-12-10** : conservation et anonymisation RGPD des données personnelles (`learnagement#T-73`).
+  Nouvelle variable `DATA_RETENTION_DAYS=365` dans `deploy/env.skeleton` (et durée des sauvegardes
+  plafonnée à `DATA_RETENTION_DAYS + 31` jours dans `deploy/backup/backup.sh`). Migration
+  `V0.4.4__student_retention.sql` (`date_fin_scolarite`, `anonymized_at` sur `LNM_etudiant`).
+  Nouvelles commandes du lanceur :
+  `python Learnagement.py purge-personal-data [--dry-run] [--student-id ID]` et
+  `python Learnagement.py export-personal-data ID [--output FICHIER]`. Détails et politique à
+  valider par le DPO : [docs/legal/conservation.md](docs/legal/conservation.md).
 - **2026-11-18** : nouvelle commande du lanceur, `fake-data`, et nouvelle question au premier
   lancement hors production : un jeu fictif (`small` par défaut) ou vos propres fichiers
   (`none`, l'ancien comportement). La production ne change pas.
