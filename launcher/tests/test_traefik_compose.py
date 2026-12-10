@@ -272,3 +272,19 @@ def test_the_startup_wait_reads_docker_starting_timeout(monkeypatch: pytest.Monk
     assert compose.ready_timeout() == 600
     monkeypatch.setenv("DOCKER_STARTING_TIMEOUT", "vite")
     assert compose.ready_timeout() == compose.READY_TIMEOUT_SECONDS
+
+
+def test_domain_mode_with_local_tls_skips_acme_and_uses_high_ports() -> None:
+    parsed = prod(
+        "domain",
+        TRAEFIK_LOCAL_TLS="true",
+        TRAEFIK_HTTP_PORT="18080",
+        TRAEFIK_HTTPS_PORT="18443",
+    )
+    traefik_service = parsed["services"]["reverse_proxy_traefik_test"]
+    assert "18080:80" in traefik_service["ports"]
+    assert "18443:443" in traefik_service["ports"]
+    assert not any("acme" in line for line in traefik_service["command"])
+    assert "./certs/traefik:/certs:ro" in traefik_service["volumes"]
+    assert "learnagement_persistent_letsencrypt_test" not in parsed["volumes"]
+    assert not any("certresolver" in label for label in labels_of(parsed, "front_php_test"))

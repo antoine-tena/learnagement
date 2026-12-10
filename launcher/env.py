@@ -120,10 +120,16 @@ def _instance_secrets() -> EnvVars:
 def _database_settings(instance_name: str) -> EnvVars:
     return {
         "MYSQL_SERVER": f"learnagement_data_mysql_{instance_name}",
-        "MYSQL_ROOT_PASSWORD": ask("MySQL Root password: ", is_secret=True),
-        "MYSQL_USER_PASSWORD": ask("Give the MySQL User password: ", is_secret=True),
+        "MYSQL_ROOT_PASSWORD": ask(
+            "MySQL Root password: ", is_secret=True, env_key="ANSWER_MYSQL_ROOT_PASSWORD"
+        ),
+        "MYSQL_USER_PASSWORD": ask(
+            "Give the MySQL User password: ", is_secret=True, env_key="ANSWER_MYSQL_USER_PASSWORD"
+        ),
         "LEARNAGEMENT_ADMINISTRATOR_PASSWORD": ask(
-            "Give the Learnagement Administrator password: ", is_secret=True
+            "Give the Learnagement Administrator password: ",
+            is_secret=True,
+            env_key="ANSWER_ADMIN_PASSWORD",
         ),
         "BACKEND_PYTHON_DOCKER_URL": f"learnagement_backend_python_{instance_name}",
     }
@@ -234,7 +240,7 @@ def generate_env_file(env: str | None) -> None:
     """Crée .env : demande l'environnement s'il manque, puis les réponses de l'instance."""
     if not env:
         print(f"{YELLOW}env file doesn't exist and environment not specified.{NC}")
-        env = ask("Give the required environment (alpha lowercase): ").lower()
+        env = ask("Give the required environment (alpha lowercase): ", env_key="ANSWER_ENV").lower()
     _copy_env_templates()
     if not env_file_of(env).exists():
         logger.error("%sSpecific env file '%s' doesn't exist%s", RED, env_file_of(env), NC)

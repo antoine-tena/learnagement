@@ -20,6 +20,7 @@ def test_docker_option_becomes_arguments() -> None:
 def test_command_names_stay_stable() -> None:
     assert set(cli_module.cli.commands) == {
         "backupdb",
+        "e2e",
         "exportinstance",
         "fake-data",
         "generate-env",

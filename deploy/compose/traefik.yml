@@ -22,22 +22,22 @@
             - --entrypoints.ep_front_php.address=:${FRONT_PHP_PORT} # si: local
             - --entrypoints.ep_front_dashplotly.address=:${FRONT_DASH_PORT} # si: local
             # Mode domain : le certificat vient de Let's Encrypt
-            - --certificatesresolvers.myresolver.acme.email=${ACME_EMAIL} # si: domain
-            - --certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json # si: domain
-            - --certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web # si: domain
-            - --certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory # si: domain staging
+            - --certificatesresolvers.myresolver.acme.email=${ACME_EMAIL} # si: acme
+            - --certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json # si: acme
+            - --certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web # si: acme
+            - --certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory # si: acme staging
         ports:
-            - "80:80"
-            - "443:443"
+            - "${TRAEFIK_HTTP_PORT}:80"
+            - "${TRAEFIK_HTTPS_PORT}:443"
             # Le tableau de bord, depuis la machine seulement
             - "127.0.0.1:${TRAEFIK_API_PORT}:8080"
             - "${FRONT_PHP_PORT}:${FRONT_PHP_PORT}" # si: local
             - "${FRONT_DASH_PORT}:${FRONT_DASH_PORT}" # si: local
         volumes:
             - ./traefik/transports.yml:/etc/traefik/dynamic/transports.yml:ro
-            - ./traefik/local-tls.yml:/etc/traefik/dynamic/local-tls.yml:ro # si: local
-            - ./certs/traefik:/certs:ro # si: local
-            - learnagement_persistent_letsencrypt_${INSTANCE_NAME}:/letsencrypt # si: domain
+            - ./traefik/local-tls.yml:/etc/traefik/dynamic/local-tls.yml:ro # si: local-tls
+            - ./certs/traefik:/certs:ro # si: local-tls
+            - learnagement_persistent_letsencrypt_${INSTANCE_NAME}:/letsencrypt # si: acme
         networks:
             # Adresse fixe : le front PHP ne croit l'adresse du client que de cette adresse
             learnagement_front_${INSTANCE_NAME}:

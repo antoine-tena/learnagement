@@ -38,6 +38,16 @@ def resolve_mode(variables: Variables, containers: list[str], warn: bool = False
     return mode
 
 
+def uses_local_tls(variables: Variables, containers: list[str]) -> bool:
+    """Dit si Traefik sert le certificat local (mode `local`, ou `domain` sans Let's Encrypt)."""
+    mode = resolve_mode(variables, containers)
+    if mode == MODE_LOCAL:
+        return True
+    if mode == MODE_DOMAIN:
+        return variables.get("TRAEFIK_LOCAL_TLS", "").strip().lower() in ("1", "true", "yes", "on")
+    return False
+
+
 def front_network(variables: Variables) -> tuple[ipaddress.IPv4Network, ipaddress.IPv4Address]:
     """Le réseau des fronts et l'adresse fixe de Traefik, qui doit être dans sa moitié basse."""
     try:

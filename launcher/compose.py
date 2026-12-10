@@ -52,6 +52,8 @@ COMPOSE_VARIABLES = (
     "DOMAIN",
     "ACME_EMAIL",
     "TRAEFIK_API_PORT",
+    "TRAEFIK_HTTP_PORT",
+    "TRAEFIK_HTTPS_PORT",
     "TRAEFIK_FRONT_IP",
     "FRONT_SUBNET",
     "FRONT_IP_RANGE",
@@ -63,6 +65,8 @@ COMPOSE_DEFAULTS = {
     "INSTANCE_HOST": "localhost",
     "ACME_EMAIL": "",
     "TRAEFIK_API_PORT": "8080",
+    "TRAEFIK_HTTP_PORT": "80",
+    "TRAEFIK_HTTPS_PORT": "443",
     "TRAEFIK_FRONT_IP": traefik.DEFAULT_FRONT_IP,
     "FRONT_SUBNET": traefik.DEFAULT_FRONT_SUBNET,
     "FRONT_PHP_SUBDOMAIN": "www",
@@ -99,6 +103,10 @@ def compose_tags(containers: list[str], variables: dict[str, str], mode: str) ->
     tags.add("podman" if variables["USERNS_MODE"] == USERNS_MODE_PODMAN else "docker")
     if mode != traefik.MODE_NONE:
         tags.update({"traefik", mode})
+        if traefik.uses_local_tls(variables, containers):
+            tags.add("local-tls")
+        elif mode == traefik.MODE_DOMAIN:
+            tags.add("acme")
     if _is_true(variables.get("ACME_STAGING", "")):
         tags.add(STAGING_TAG)
     return tags

@@ -42,7 +42,7 @@
             - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.rule=Host(`${FRONT_DASH_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_DASH_SUBDOMAIN}.${INSTANCE_HOST}`) # si: local
             - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.entrypoints=websecure
             - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls=true
-            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain
+            - traefik.http.routers.front_dashplotly_${INSTANCE_NAME}.tls.certresolver=myresolver # si: acme
             - traefik.http.services.front_dashplotly_${INSTANCE_NAME}.loadbalancer.server.port=${FRONT_DASH_DOCKER_PORT}
             - traefik.http.services.front_dashplotly_${INSTANCE_NAME}.loadbalancer.server.scheme=${FRONT_DASH_PROTOCOL}
             - traefik.http.services.front_dashplotly_${INSTANCE_NAME}.loadbalancer.serversTransport=insecure@file

@@ -1,0 +1,79 @@
+"""Le mode E2E jetable : configuration non-interactive, ports hauts et nettoyage."""
+
+import os
+from pathlib import Path
+
+import click
+import pytest
+from click.testing import CliRunner
+
+from launcher import cli as cli_module
+from launcher import db, docker, e2e, env, instance
+from launcher.fake_data import FakeDataSize
+
+
+def test_e2e_cli_forwards_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, FakeDataSize, str, bool]] = []
+    monkeypatch.setattr(
+        e2e,
+        "run_e2e",
+        lambda mode, size, domain, keep: calls.append((mode, size, domain, keep)),
+    )
+    result = CliRunner().invoke(
+        cli_module.cli, ["e2e", "--mode", "domain", "--size", "medium", "--keep"]
+    )
+    assert result.exit_code == 0, result.output
+    assert calls == [("domain", FakeDataSize.MEDIUM, e2e.DEFAULT_E2E_DOMAIN, True)]
+
+
+def test_e2e_refuses_running_instance(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(instance, "is_running", lambda: True)
+    with pytest.raises(click.ClickException, match="already running"):
+        e2e.run_e2e("local")
+
+
+def test_e2e_refuses_existing_env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(instance, "is_running", lambda: False)
+    (tmp_path / ".env").write_text("ENV=dev\n", encoding="utf-8")
+    with pytest.raises(click.ClickException, match="Existing instance files"):
+        e2e.run_e2e("local")
+
+
+def test_e2e_domain_mode_uses_high_ports_and_cleans_up(
+    instance_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(os, "environ", os.environ.copy())
+    monkeypatch.setattr(instance, "is_running", lambda: False)
+    monkeypatch.setattr(env, "ask", lambda *args, **kwargs: "unused")
+    for app_dir in ("app/api", "app/dashboards", "app/web", "database"):
+        (instance_dir / app_dir).mkdir(parents=True, exist_ok=True)
+    (instance_dir / "database/migrations").mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(db, "DATA_DIR", instance_dir / "database/data")
+    monkeypatch.setattr(db, "INIT_DIR", instance_dir / "database/docker-entrypoint-initdb.d")
+    monkeypatch.setattr(db, "SQL_DIR", instance_dir / "database/migrations")
+
+    events: list[str] = []
+    monkeypatch.setattr(db, "prepare_initial_data", lambda: events.append("db_init"))
+    monkeypatch.setattr(e2e, "generate_traefik_local_cert", lambda: events.append("cert"))
+    monkeypatch.setattr(e2e.compose, "write_compose_file", lambda _: events.append("compose"))
+    monkeypatch.setattr(docker, "compose_up", lambda opts: events.append(f"up:{opts}"))
+
+    async def fake_wait() -> None:
+        events.append("wait")
+
+    monkeypatch.setattr(e2e, "_wait_for_stack", fake_wait)
+    monkeypatch.setattr(
+        e2e,
+        "_run_playwright",
+        lambda mode, domain, vars_: events.append(
+            f"pw:{mode}:{vars_['FRONT_PHP_URL']}:{vars_['FRONT_DASH_URL']}"
+        ),
+    )
+    monkeypatch.setattr(e2e, "_cleanup_disposable", lambda: events.append("cleanup"))
+
+    e2e.run_e2e("domain", size=FakeDataSize.SMALL, domain="e2e.example.org")
+
+    expected = "pw:domain:https://www.e2e.example.org:18443:https://www.e2e.example.org:18443/dash"
+    assert expected in events
+    assert events[-1] == "cleanup"
