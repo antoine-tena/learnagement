@@ -140,3 +140,15 @@ def test_env_never_lands_under_the_web_root(
     assert (compose_dir / ".env").is_file()
     assert not (web_dir / ".env").exists()
     assert not set(ENV_FREE_APP_DIRS) & set(CONTAINER_APP_DIRS.values())
+
+
+@pytest.mark.parametrize("env_name", sorted(CONTAINERS))
+def test_every_service_has_resource_limits_and_healthcheck(env_name: str) -> None:
+    """Chaque conteneur borne mémoire et CPU et expose une sonde de santé."""
+    variables = PROD_VARIABLES if env_name == "prod" else VARIABLES
+    services = yaml.safe_load(compose.render_compose(CONTAINERS[env_name], variables))["services"]
+    for name, service in services.items():
+        limits = service.get("deploy", {}).get("resources", {}).get("limits", {})
+        assert limits.get("memory"), f"{name} sans limite mémoire"
+        assert limits.get("cpus"), f"{name} sans limite CPU"
+        assert service.get("healthcheck", {}).get("test"), f"{name} sans sonde de santé"
