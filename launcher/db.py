@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from pwdlib.hashers.bcrypt import BcryptHasher
 from launcher.config import GREEN, NC, RED
 from launcher.docker import docker_command
 from launcher.fake_data.install import offer_fake_data
+from launcher.secondary_keys import sync_secondary_key_views as _sync_views
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +43,74 @@ def _client_env(password_variable: str = "MYSQL_USER_PASSWORD") -> dict[str, str
 
 def _exec_in_mysql() -> list[str]:
     return [*docker_command(), "exec", "-i", "-e", "MYSQL_PWD", mysql_container()]
+
+
+def _sql_quote(value: str) -> str:
+    return "'" + value.replace("\\", "\\\\").replace("'", "''") + "'"
+
+
+def _sql_ident(name: str) -> str:
+    return "`" + name.replace("`", "``") + "`"
+
+
+def _run_mysql(sql: str, *, is_root: bool = False, with_db: bool = True) -> str:
+    """Exécute du SQL via `mysql` dans le conteneur ; le SQL passe sur stdin."""
+    user = ROOT_LOGIN if is_root else os.environ["MYSQL_USER_LOGIN"]
+    password_var = "MYSQL_ROOT_PASSWORD" if is_root else "MYSQL_USER_PASSWORD"
+    command = [
+        *_exec_in_mysql(),
+        "mysql",
+        "--default-character-set=utf8mb4",
+        "-u",
+        user,
+        "-N",
+        "-B",
+    ]
+    if with_db:
+        command.append(os.environ["MYSQL_DB"])
+    result = subprocess.run(
+        command,
+        input=sql,
+        capture_output=True,
+        text=True,
+        env=_client_env(password_var),
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip())
+    return result.stdout
+
+
+def _query_rows(sql: str) -> list[list[str]]:
+    output = _run_mysql(sql)
+    return [line.split("\t") for line in output.splitlines() if line]
+
+
+def _execute_sql(sql: str) -> None:
+    _run_mysql(sql)
+
+
+def ensure_api_user() -> None:
+    """Crée ou met à jour le compte MySQL restreint de l'API (DML + EXECUTE uniquement)."""
+    api_user = _sql_quote(os.environ["MYSQL_API_USER_LOGIN"])
+    api_password = _sql_quote(os.environ["MYSQL_API_USER_PASSWORD"])
+    database = _sql_ident(os.environ["MYSQL_DB"])
+    sql = "\n".join(
+        [
+            f"CREATE USER IF NOT EXISTS {api_user}@'%' IDENTIFIED BY {api_password};",
+            f"ALTER USER {api_user}@'%' IDENTIFIED BY {api_password};",
+            f"REVOKE ALL PRIVILEGES, GRANT OPTION FROM {api_user}@'%';",
+            f"GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON {database}.* TO {api_user}@'%';",
+            "FLUSH PRIVILEGES;",
+        ]
+    )
+    _run_mysql(sql, is_root=True, with_db=False)
+    logger.info("%sAPI MySQL user ready%s", GREEN, NC)
+
+
+def sync_secondary_key_views() -> None:
+    """Crée ou met à jour les vues ExplicitSecondaryKs_* dans la base."""
+    _sync_views(os.environ["MYSQL_DB"], _query_rows, _execute_sql)
 
 
 def prepare_init_files() -> None:
@@ -119,13 +189,18 @@ async def wait_for_mysql_healthy(timeout: int = 300, poll_interval: int = 2) -> 
     raise TimeoutError(f"Timeout : {container} n'est pas devenu 'healthy' après {timeout}s")
 
 
-async def create_administrator_with_retry(max_retries: int = 10, retry_delay: int = 3) -> None:
-    """Réessaie tant que la base répond par une erreur transitoire de démarrage."""
+async def _with_retry(
+    action: Callable[[], None],
+    label: str,
+    max_retries: int = 10,
+    retry_delay: int = 3,
+) -> None:
+    """Réessaie une opération MySQL tant que la base répond par une erreur transitoire."""
     last_error: RuntimeError | None = None
     for attempt in range(1, max_retries + 1):
-        logger.info("Tentative d'ajout de l'Administrateur")
+        logger.info("%s", label)
         try:
-            await asyncio.to_thread(create_administrator)
+            await asyncio.to_thread(action)
         except RuntimeError as error:
             if not any(known in str(error).lower() for known in TRANSIENT_ERRORS):
                 raise
@@ -135,8 +210,35 @@ async def create_administrator_with_retry(max_retries: int = 10, retry_delay: in
         else:
             return
     raise RuntimeError(
-        f"Échec de l'insertion de l'administrateur après {max_retries} tentatives. "
-        f"Dernière erreur : {last_error}"
+        f"Échec ({label}) après {max_retries} tentatives. Dernière erreur : {last_error}"
+    )
+
+
+async def ensure_api_user_with_retry(max_retries: int = 10, retry_delay: int = 3) -> None:
+    await _with_retry(
+        ensure_api_user,
+        "Configuration du compte MySQL de l'API",
+        max_retries=max_retries,
+        retry_delay=retry_delay,
+    )
+
+
+async def sync_secondary_key_views_with_retry(max_retries: int = 10, retry_delay: int = 3) -> None:
+    await _with_retry(
+        sync_secondary_key_views,
+        "Mise à jour des vues ExplicitSecondaryKs",
+        max_retries=max_retries,
+        retry_delay=retry_delay,
+    )
+
+
+async def create_administrator_with_retry(max_retries: int = 10, retry_delay: int = 3) -> None:
+    """Réessaie tant que la base répond par une erreur transitoire de démarrage."""
+    await _with_retry(
+        create_administrator,
+        "Tentative d'ajout de l'Administrateur",
+        max_retries=max_retries,
+        retry_delay=retry_delay,
     )
 
 

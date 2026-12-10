@@ -17,6 +17,8 @@ TEST_ENVIRONMENT = {
     "MYSQL_DB": "learnagement_test",
     "MYSQL_USER_LOGIN": "test",
     "MYSQL_USER_PASSWORD": "test",
+    "MYSQL_API_USER_LOGIN": "test_api",
+    "MYSQL_API_USER_PASSWORD": "test_api",
     "DOCKER_SSL_INTERNAL_DIR": "/tmp",
 }
 

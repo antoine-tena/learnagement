@@ -37,6 +37,9 @@ ENV_FILE = Path(".env")
 DEFAULT_PART = Path(".env.default")
 PART_PATTERN = re.compile(r"^\.env\.([a-z]+)$")
 PROXY_SECRET_KEY = "INTERNAL_PROXY_SECRET"
+API_USER_LOGIN_KEY = "MYSQL_API_USER_LOGIN"
+API_USER_PASSWORD_KEY = "MYSQL_API_USER_PASSWORD"
+DEFAULT_API_USER_LOGIN = "learnagement_api"
 
 
 def env_file_of(env: str) -> Path:
@@ -94,6 +97,26 @@ def _new_proxy_secret() -> str:
     return generate_secret("Proxy IP authentifie l'en-tête X-Client-IP").hex()
 
 
+def _new_api_user_password() -> str:
+    return generate_secret("MySQL API User Password").hex()
+
+
+def add_missing_api_mysql_user() -> None:
+    """Complète le .env d'une ancienne instance avec le compte MySQL dédié à l'API."""
+    current = load_env_file(ENV_FILE)
+    additions: list[str] = []
+    if current.get(API_USER_LOGIN_KEY) in (None, "", API_USER_LOGIN_KEY):
+        additions.append(f"{API_USER_LOGIN_KEY}={DEFAULT_API_USER_LOGIN}")
+    if current.get(API_USER_PASSWORD_KEY) in (None, "", API_USER_PASSWORD_KEY):
+        additions.append(f"{API_USER_PASSWORD_KEY}={_new_api_user_password()}")
+    if not additions:
+        return
+    written = ENV_FILE.read_text(encoding="utf-8")
+    separator = "" if not written or written.endswith("\n") else "\n"
+    ENV_FILE.write_text(written + separator + "\n".join(additions) + "\n", encoding="utf-8")
+    logger.info("%sAdded API MySQL credentials to %s%s", GREEN, ENV_FILE, NC)
+
+
 def add_missing_proxy_secret() -> None:
     """Complète le .env d'une instance créée sans ce secret, sans toucher au reste du fichier.
 
@@ -122,6 +145,7 @@ def _database_settings(instance_name: str) -> EnvVars:
         "MYSQL_SERVER": f"learnagement_data_mysql_{instance_name}",
         "MYSQL_ROOT_PASSWORD": ask("MySQL Root password: ", is_secret=True),
         "MYSQL_USER_PASSWORD": ask("Give the MySQL User password: ", is_secret=True),
+        API_USER_PASSWORD_KEY: _new_api_user_password(),
         "LEARNAGEMENT_ADMINISTRATOR_PASSWORD": ask(
             "Give the Learnagement Administrator password: ", is_secret=True
         ),
@@ -249,6 +273,7 @@ def load_env(env: str | None = None) -> None:
     if not ENV_FILE.exists():
         generate_env_file(env)
     add_missing_proxy_secret()
+    add_missing_api_mysql_user()
     add_missing_urls()
     propagate_env()
     dotenv.load_dotenv(ENV_FILE)

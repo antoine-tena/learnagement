@@ -156,6 +156,18 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-10** : l'API n'exécute plus de DDL au démarrage et utilise un compte MySQL dédié.
+  - Nouvelles variables : `MYSQL_API_USER_LOGIN` (`learnagement_api` par défaut dans
+    `deploy/env.skeleton`) et `MYSQL_API_USER_PASSWORD` (mot de passe généré automatiquement).
+  - L'API (`app/api/db/connection.py`) se connecte désormais avec ce compte, limité à `SELECT`,
+    `INSERT`, `UPDATE`, `DELETE` et `EXECUTE` sur la base ; `MYSQL_USER_LOGIN` garde tous les droits
+    pour le lanceur, les sauvegardes et les migrations.
+  - Les vues `ExplicitSecondaryKs_*` ne sont plus créées par `app/api/app.py` au démarrage de
+    l'API, mais par le lanceur (`launcher/secondary_keys.py`) au `start` ; leurs avertissements
+    (`init.table_without_secondary_key`, `init.primary_key_misnamed`) partent avec lui.
+  - Pour une instance existante : au prochain `python Learnagement.py start`, le lanceur ajoute
+    `MYSQL_API_USER_LOGIN` et `MYSQL_API_USER_PASSWORD` dans `.env`, crée ou met à jour le compte
+    MySQL restreint, puis rafraîchit les vues `ExplicitSecondaryKs_*`, sans coupure d'accès.
 - **2026-12-10** : phpMyAdmin et Dash en production.
   - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
     route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH

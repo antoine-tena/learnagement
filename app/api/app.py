@@ -5,7 +5,6 @@ from fastapi import FastAPI
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-import init
 from auth import authenticate
 from core.logging import logger, uvicorn_log_config
 from core.rate_limit import limiter
@@ -69,8 +68,6 @@ async def root() -> object:
 
 
 if __name__ == "__main__":
-    logger.info("backend.init_database")
-    init.init()
     logger.info("backend.start")
 
     is_prod = os.getenv("ENV", "dev") == "prod"
