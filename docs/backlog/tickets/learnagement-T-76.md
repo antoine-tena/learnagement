@@ -1,7 +1,7 @@
 # learnagement#T-76 · Stages : modifier et supprimer limités à sa filière, sur le dev de Flavien
 - **Type**: bug
 - **Priority**: 🔴 critical
-- **Status**: todo
+- **Status**: to verify — [PR 18](https://github.com/FlavienVernier/learnagement/pull/18) ouverte le 2026-12-10 (`fix/stages-update-delete`), à merger par Flavien
 - **Opened**: 2026-12-10
 - **Effort**: S · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: dépôt de Flavien, `origin/dev` : `backend_python/access_control/`, routes des stages, leurs tests ; rien dans le fork ; migration non ; contrat d'API non

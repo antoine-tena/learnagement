@@ -138,7 +138,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 
 ## Confirmé par Flavien (2026-12-09)
 
-- `LNM_statut` : le statut d'une promo, étudiant ou apprenti (`study_mode`).
+- `LNM_statut` : le statut d'une promo, étudiant (FISE) ou apprenti (FISA), `study_mode`.
 - `MRDBF_` : « Meta Relational Data Base Framework ».
 - `LNM_universite` et `MOB_partner_university` : Flavien fusionnera les deux tables plus tard,
   avec les relations internationales ; le fork ne le fait pas.

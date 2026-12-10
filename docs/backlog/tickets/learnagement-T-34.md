@@ -10,7 +10,11 @@ Le jeton ne passe plus par l'URL : le PHP pose un cookie `lnm_token` (`HttpOnly`
 `Secure` en HTTPS), que Dash lit sur le même hôte ; Next ne lisait pas `?jwt_token` et ne le reçoit
 plus. `nextjs.php` force encore `http`, mais seule la connexion de Next y transite désormais.
 
-- [ ] Vérifier sur une instance lancée, en HTTP puis en HTTPS : connexion, passage du PHP à Dash,
-  navigation entre les pages de Dash, déconnexion (code modifié, pas encore lancé).
+- [x] Vérifié en HTTPS (mode `domain`, instance jetable, 2026-12-10), trois profils : connexion,
+  passage du PHP à Dash sans jeton dans l'URL, navigation, déconnexion.
+- [ ] Le même parcours en HTTP (mode `none`).
+- [ ] La page des dépendances écrit encore le jeton dans son JavaScript
+  (`app/web/views/dashboard/dependance_module.php`, `const token`), ce qui annule `HttpOnly` :
+  ses appels passent par `utils/apiProxy.php`.
 - [x] Transmettre l'authentification autrement : cookie `HttpOnly` et `Secure` sur un même domaine.
 - [ ] Servir Next en HTTPS.

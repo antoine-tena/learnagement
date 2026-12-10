@@ -12,6 +12,8 @@ Final decisions: do not propose them again, even if an audit recommends it.
 
 ## Declined for now
 
+- **2026-12-09** · Fusionner `LNM_universite` et `MOB_partner_university` : Flavien le fera, avec la vision des relations internationales (point 14), sans priorité.
+
 ## Dropped
 
 - **2026-11-18** · learnagement#T-33 · Prévenir les contributeurs du refacto du fork : Antoine fait le travail sur le fork et le montre ensuite à Flavien, qui en fait ce qu'il veut ; rien à annoncer avant.
