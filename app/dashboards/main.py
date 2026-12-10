@@ -34,6 +34,8 @@ time_out = int(os.getenv("SESSION_TIMEOUT"))
 
 registered_callbacks = set()
 
+NO_TOKEN_STATUS = "no token"
+
 apps = import_apps()
 
 environment = os.getenv("ENV")  # prod or dev
@@ -96,25 +98,25 @@ def render_page(url, pathname, token):
         jwt_token, user_id, main_role, status = check_auth_token(
             url
         )  # if token is none, check_auth_token will get it
-        page_content = render_page_content(url, pathname, jwt_token, main_role)
+        if status == NO_TOKEN_STATUS:
+            page_content = sign_in_again("No Token, session closed, connection required.")
+        else:
+            page_content = render_page_content(url, pathname, jwt_token, main_role)
         return page_content, jwt_token, user_id, main_role, status
     except Exception as e:
         logger.exception(e)
         return (
-            html.Div(
-                [
-                    html.A(
-                        href=web_url("/logout"),
-                        target="_top",
-                        children="Session closed, connection required.",
-                    )
-                ]
-            ),
+            sign_in_again("Session closed, connection required."),
             "-1",
             "none",
             "none",
-            "no token",
+            NO_TOKEN_STATUS,
         )
+
+
+def sign_in_again(message):
+    """Le lien qui ferme la session du web, d'où l'on se reconnecte."""
+    return html.Div([html.A(href=web_url("/logout"), target="_top", children=message)])
 
 
 def check_auth_token(url):
@@ -126,16 +128,7 @@ def check_auth_token(url):
 
     if not jwt_token:
         logger.info("no token")
-        app.layout = html.Div(
-            [
-                html.A(
-                    href=web_url("/logout"),
-                    target="_top",
-                    children="No Token, session closed, connection required.",
-                )
-            ]
-        )
-        return "-1", "none", "none", "no token"
+        return "-1", "none", "none", NO_TOKEN_STATUS
     payload = decode_token(jwt_token)
     logger.info("user %s connected", payload["id"])
     if "enseignant" in payload["roles"]:
