@@ -156,6 +156,11 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-10** : `GET /etudiants` (annuaire minimal, `learnagement#T-72`).
+  - Champs retirés de `GET /etudiants` : `id_etudiant` et `ExplicitSecondaryK` ; la route ne renvoie
+    plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
+  - La fiche complète (`GET /etudiants/{id_etudiant}`) est réservée à l'étudiant concerné, au
+    responsable des études et à l'enseignant responsable sur son périmètre (`403` sinon).
 - **2026-12-10** : phpMyAdmin et Dash en production.
   - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
     route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH
