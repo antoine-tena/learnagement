@@ -1,12 +1,13 @@
 """Dépendances FastAPI d'authentification et d'extraction de l'utilisateur courant."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from jwt.exceptions import InvalidTokenError
 
 from auth.authenticate_tools import decode_access_token
 from core.logging import logger
+from core.projects import allows_route, get_project
 from core.security import oauth2_scheme
 from models.token import TokenData
 from models.user import User, UserInDB
@@ -24,7 +25,40 @@ async def get_query_token(token: str) -> None:
         raise HTTPException(status_code=400, detail="No Jessica token provided")
 
 
-async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> UserInDB:
+def _enforce_project_scope(request: Request, payload: dict[str, Any], user: UserInDB) -> None:
+    """Vérifie qu'un jeton de projet correspond au projet appelant, aux rôles et à la fiche."""
+    project_name = payload.get("project")
+    if not isinstance(project_name, str) or not project_name:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid project token"
+        )
+
+    caller_project = request.headers.get("X-Project-Name")
+    if caller_project is not None and caller_project != project_name:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Project token does not match caller project",
+        )
+
+    project = get_project(project_name)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unknown project")
+
+    if not (set(user.roles) & set(project.roles)):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Role not allowed")
+
+    route = request.scope.get("route")
+    route_path = getattr(route, "path", None) or request.url.path
+    if not allows_route(project, request.method, route_path):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Route not declared in project manifest",
+        )
+
+
+async def get_current_user(
+    request: Request, token: Annotated[str, Depends(oauth2_scheme)]
+) -> UserInDB:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -44,6 +78,8 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> Use
     if user is None:
         logger.error("auth.token_unknown_user")
         raise credentials_exception
+    if payload.get("token_type") == "project":
+        _enforce_project_scope(request, payload, user)
     return user
 
 

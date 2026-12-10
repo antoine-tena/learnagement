@@ -7,6 +7,7 @@
     require __DIR__ . '/utils/session.php';
     require __DIR__ . "/utils/endpoint.php";
     require_once __DIR__ . "/utils/cas.php";
+    require_once __DIR__ . "/utils/projects.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
@@ -254,10 +255,46 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
         echo $t->render('dashboard/rendus-enseignant');
     });
 
+    $t->router->get('/projects/:name', 'project-open', function (array $params) use ($t, $user) {
+        requireAuth($user, $t->router);
+        $projectName = $params['name'] ?? '';
+        if (!preg_match('/^[a-z0-9][a-z0-9-]{0,62}$/', $projectName)) {
+            http_response_code(404);
+            echo $t->render('base/404');
+            return;
+        }
+        $headers = !empty($user['jwt_token']) ? ['Authorization: Bearer ' . $user['jwt_token']] : [];
+        $result = forwardToBackend('/projects/' . rawurlencode($projectName) . '/pass', 'POST', '', 'application/json', $headers);
+        $status = (int)($result['status'] ?? 502);
+        if ($status !== 200) {
+            http_response_code($status === 403 ? 403 : 404);
+            echo $status === 403 ? 'Accès refusé à ce projet.' : $t->render('base/404');
+            return;
+        }
+        $data = json_decode((string)($result['body'] ?? ''), true);
+        $passToken = is_array($data) ? (string)($data['pass_token'] ?? '') : '';
+        if ($passToken === '') {
+            http_response_code(502);
+            echo 'Erreur lors de la création du laissez-passer.';
+            return;
+        }
+        header('Location: ' . buildProjectUrl($projectName, $passToken));
+        exit;
+    });
+
     $t->router->get('/test', 'test', function () use ($t, $user) {
         requireAuth($user, $t->router);
         echo $t->render('dashboard/test');
     });
+
+    if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $hostHeader = $_SERVER['HTTP_HOST'] ?? '';
+        if ($origin !== '' && isCrossOriginProjectWrite($origin, $hostHeader)) {
+            http_response_code(403);
+            exit('Cross-origin write from project forbidden');
+        }
+    }
 
     getLogger()->info('PHP app start ('.getenv("ENV").')');
     $t->router->run();

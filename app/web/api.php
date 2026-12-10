@@ -7,6 +7,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . "/config.php";
 require_once __DIR__ . '/utils/auth.php';
 require_once __DIR__ . '/utils/apiProxy.php';
+require_once __DIR__ . '/utils/projects.php';
 
 loadEnv(".");
 
@@ -84,14 +85,14 @@ $authHeaders = ($user && !empty($user['jwt_token']))
     ? ["Authorization: Bearer " . $user['jwt_token']]
     : [];
 
-// CSRF : requis pour toute méthode d'écriture si auth par cookie
+// Contrôle de Origin : refuse une écriture envoyée depuis la page d'un projet
 if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
-    // ToDo adapter selon futur implémentation ou supprimer si les méthodes d'écriture sont bloquées par le proxy php :
-    // $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    // if (!verifyCsrfToken($csrf)) {
-    //     http_response_code(403);
-    //     exit(json_encode(['error' => 'Invalid CSRF token']));
-    // }
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $hostHeader = $_SERVER['HTTP_HOST'] ?? '';
+    if ($origin !== '' && isCrossOriginProjectWrite($origin, $hostHeader)) {
+        http_response_code(403);
+        exit(json_encode(['error' => 'Cross-origin write from project forbidden']));
+    }
 }
 
 // --- 6. Appel backend ---

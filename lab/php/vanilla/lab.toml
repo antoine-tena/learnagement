@@ -1,0 +1,4 @@
+level = "debutant"
+port = 8000
+run = "php -S 0.0.0.0:8000"
+test = "php tests/run.php"

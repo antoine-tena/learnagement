@@ -18,6 +18,8 @@ from launcher.docker import (
     engine_socket_path,
     is_podman,
 )
+from launcher.project_compose import inject_projects
+from launcher.projects import ProjectManifest, discover_projects
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +116,11 @@ def substitute(content: str, variables: dict[str, str]) -> str:
     return VARIABLE.sub(replacement, content)
 
 
-def render_compose(containers: list[str], variables: dict[str, str]) -> str:
+def render_compose(
+    containers: list[str],
+    variables: dict[str, str],
+    projects: list[ProjectManifest] | None = None,
+) -> str:
     """Le contenu de compose.yaml pour ces conteneurs."""
     values = {**COMPOSE_DEFAULTS, **variables}
     mode = traefik.resolve_mode(values, containers)
@@ -131,7 +137,9 @@ def render_compose(containers: list[str], variables: dict[str, str]) -> str:
     ]
     content = "".join(fragment.read_text(encoding="utf-8") for fragment in fragments)
     tags = compose_tags(active, values, mode)
-    return substitute(filter_lines(content, tags), values)
+    rendered = substitute(filter_lines(content, tags), values)
+    active_projects = discover_projects(values["ENV"]) if projects is None else projects
+    return inject_projects(rendered, active_projects, values, mode)
 
 
 def userns_mode(docker_executable: str) -> str:

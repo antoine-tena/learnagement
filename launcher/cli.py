@@ -12,7 +12,7 @@ import click
 import dotenv
 from click_default_group import DefaultGroup
 
-from launcher import compose, db, docker, instance, traefik
+from launcher import compose, db, docker, instance, lab, traefik
 from launcher.access_urls import log_access_urls
 from launcher.config import CONTAINERS, GREEN, NC, PROD_ENV, RED, YELLOW, envs
 from launcher.env import load_env
@@ -20,6 +20,7 @@ from launcher.fake_data import DEFAULT_SEED, FakeDataSize
 from launcher.fake_data.install import write_fake_data
 from launcher.git import get_branch
 from launcher.local_cert import generate_traefik_local_cert
+from launcher.projects import find_project
 from launcher.tools import protect_tty
 
 logging.basicConfig(
@@ -224,6 +225,62 @@ def fake_data(size: str, seed: int, output: Path) -> None:
 def stop() -> None:
     dotenv.load_dotenv()
     docker.compose_down()
+
+
+@cli.group(help="Créer, lancer, vérifier et promouvoir un projet du lab")
+def lab_group() -> None:
+    pass
+
+
+cli.add_command(lab_group, name="lab")
+
+
+@lab_group.command(name="new", help="Crée un projet dans lab/ depuis un modèle")
+@click.argument("model")
+@click.argument("name")
+def lab_new_cmd(model: str, name: str) -> None:
+    target = lab.lab_new(model, name)
+    click.echo(f"Projet créé dans `{target}`.")
+
+
+@lab_group.command(name="run", help="Lance le projet avec l'API et les données fictives")
+@click.argument("name")
+def lab_run_cmd(name: str) -> None:
+    if find_project(name) is None:
+        raise click.ClickException(f"Projet `{name}` introuvable dans `lab/` ou `app/projects/`.")
+    dotenv.load_dotenv()
+    load_env("dev")
+    os.environ.setdefault("TRAEFIK_MODE", traefik.MODE_LOCAL)
+    if not any(db.DATA_DIR.glob("*.sql")):
+        write_fake_data(db.DATA_DIR, FakeDataSize.SMALL, DEFAULT_SEED)
+    db.prepare_init_files()
+    db.prepare_initial_data()
+    containers = ["socket_proxy", "traefik", "data_mysql", "backend", "web"]
+    if traefik.resolve_mode(dict(os.environ), containers) == traefik.MODE_LOCAL:
+        generate_traefik_local_cert()
+    compose.write_compose_file(containers)
+    try:
+        asyncio.run(_run_instance([]))
+    finally:
+        docker.compose_down()
+
+
+@lab_group.command(name="check", help="Vérifie fiche, routes, secrets, image, tests et accueil")
+@click.argument("name")
+def lab_check_cmd(name: str) -> None:
+    errors = lab.lab_check(name)
+    if errors:
+        for line in errors:
+            click.echo(line, err=True)
+        sys.exit(1)
+    click.echo(f"Projet `{name}` : tous les contrôles sont verts.")
+
+
+@lab_group.command(name="promote", help="Déplace un projet validé vers app/projects/")
+@click.argument("name")
+def lab_promote_cmd(name: str) -> None:
+    branch = lab.lab_promote(name)
+    click.echo(f"Projet `{name}` promu dans `app/projects/{name}` sur la branche `{branch}`.")
 
 
 @cli.command()

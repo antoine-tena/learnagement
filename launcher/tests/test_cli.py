@@ -25,6 +25,7 @@ def test_command_names_stay_stable() -> None:
         "generate-env",
         "gui",
         "import-instance",
+        "lab",
         "start",
         "stop",
         "structuredb",

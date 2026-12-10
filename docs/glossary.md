@@ -126,6 +126,9 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 |---|---|---|
 | requête stockée | `stored_query` | `MRDBF_system_request` |
 | vue stockée (affichage, contrôle, modification) | `stored_view` | `VIEW_display`, `VIEW_check`, `VIEW_updatable` |
+| projet (application du lab ou promue dans `app/projects/`) | `project` | |
+| laissez-passer d'accès à un projet (30 s, usage unique) | `project_pass` | `LNM_project_pass` |
+| jeton court transmis au projet | `project_token` | |
 
 ### Données de travail
 
