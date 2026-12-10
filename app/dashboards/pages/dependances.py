@@ -7,7 +7,10 @@ import colorsys
 import matplotlib.colors as mcolors  #
 from dash import dcc, html
 from dash.dependencies import Input, Output, State
+import pandas as pd
+from requests import RequestException
 
+import app_tools
 from core.logging import logger
 from pages import dependances_tools
 from pages import modules_tools
@@ -198,10 +201,24 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_filter_sequencage_option(user_id, role, token):
-        if role == "enseignant":
-            df = modules_tools.get_moduleByEnseignantId(token, user_id)
-        elif role == "etudiant":
-            df = modules_tools.get_moduleByEtudiantId(token, user_id)
+        try:
+            if role == "enseignant":
+                df = modules_tools.get_moduleByEnseignantId(token, user_id)
+            elif role == "etudiant":
+                df = modules_tools.get_moduleByEtudiantId(token, user_id)
+            else:
+                return []
+        except RequestException:
+            return []
+
+        if (
+            df is None
+            or not isinstance(df, pd.DataFrame)
+            or df.empty
+            or not {"id_module", "code_module"}.issubset(df.columns)
+        ):
+            return []
+
         options = [
             {"label": row["code_module"], "value": row["id_module"]}
             for _, row in df[["id_module", "code_module"]].drop_duplicates().iterrows()
@@ -215,18 +232,26 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def update_graph(id_module, token):
+        if not id_module:
+            return go.Figure().update_layout(title="Aucune donnée")
 
-        (
-            node_x,
-            node_y,
-            node_text,
-            node_color_values,
-            node_hovertext,
-            node_text,
-            dark_node_color_values,
-            edge_trace,
-            annotations,
-        ) = compute_graph(token, id_module)
+        try:
+            (
+                node_x,
+                node_y,
+                node_text,
+                node_color_values,
+                node_hovertext,
+                node_text,
+                dark_node_color_values,
+                edge_trace,
+                annotations,
+            ) = compute_graph(token, id_module)
+        except RequestException as exc:
+            return go.Figure().update_layout(title=app_tools.api_error_message(exc))
+
+        if not node_x:
+            return go.Figure().update_layout(title="Aucune donnée")
 
         # tracer les noeuds avec les infos et les couleurs (contours assombris)
         node_trace = go.Scatter(

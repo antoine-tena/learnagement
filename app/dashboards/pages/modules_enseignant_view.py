@@ -1,8 +1,9 @@
 from dash import html, dcc, Input, State, Output
 import dash_bootstrap_components as dbc
-from pandas.core.interchange.dataframe_protocol import DataFrame
 import pandas as pd
+from requests import RequestException
 
+import app_tools
 from pages import modules_tools
 
 app5_enseignant_view_layout = html.Div(
@@ -65,10 +66,14 @@ def register_callbacks_view(app):
         State("token", "data"),
     )
     def update_options(user_id, token):
-        df = modules_tools.get_moduleByEnseignantId(token, user_id)[["semestre"]].drop_duplicates()
         options = [{"label": "Tous les semestres", "value": "all"}]
-        options = options + [{"label": s, "value": s} for s in df["semestre"]]
-        return options
+        try:
+            df = modules_tools.get_moduleByEnseignantId(token, user_id)
+        except RequestException:
+            return options
+        if df.empty or "semestre" not in df.columns:
+            return options
+        return options + [{"label": s, "value": s} for s in df["semestre"].drop_duplicates()]
 
     # Création de la table des modules selon l'utilisateur et le semestre sélectionné
     @app.callback(
@@ -78,30 +83,22 @@ def register_callbacks_view(app):
         State("token", "data"),
     )
     def update_table_modules(user_id, selected_semestre, token):
-        df = modules_tools.get_moduleByEnseignantId(token, user_id)[
-            [
-                "code_module",
-                "nom_module",
-                "semestre",
-                "hCM",
-                "hTD",
-                "hTP",
-                "hPROJ",
-                "hPersonnelle",
-                "commentaire",
-            ]
-        ].drop_duplicates()
+        cols = [
+            "code_module", "nom_module", "semestre",
+            "hCM", "hTD", "hTP", "hPROJ", "hPersonnelle", "commentaire",
+        ]  # fmt: skip
+        try:
+            df = modules_tools.get_moduleByEnseignantId(token, user_id)
+        except RequestException as exc:
+            return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
+        if df.empty or not set(cols).issubset(df.columns):
+            return [html.P("Aucune donnée")]
+        df = df[cols].drop_duplicates()
         if selected_semestre != "all":
             df = df[df["semestre"] == selected_semestre]
-
-        table_modules = dbc.Table.from_dataframe(
-            df,
-            # Key styling options:
-            striped=True,
-            bordered=True,
-            hover=True,
-        )
-        return [table_modules]
+        if df.empty:
+            return [html.P("Aucune donnée")]
+        return [dbc.Table.from_dataframe(df, striped=True, bordered=True, hover=True)]
 
     # Création de la table des intervenants selon l'utilisateur et le semestre sélectionné
     @app.callback(
@@ -111,35 +108,28 @@ def register_callbacks_view(app):
         State("token", "data"),
     )
     def update_table_intervenants(user_id, selected_semestre, token):
-        df = modules_tools.get_moduleByEnseignantId(token, user_id)
+        try:
+            df = modules_tools.get_moduleByEnseignantId(token, user_id)
+        except RequestException as exc:
+            return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
+        cols = ["code_module", "nom_module", "semestre", "nom"]
+        if df.empty or not set(cols).issubset(df.columns):
+            return [html.P("Aucune donnée")]
+        df = df[cols].drop_duplicates().replace([None], [""], regex=True)
+        if selected_semestre != "all":
+            df = df[df["semestre"] == selected_semestre]
         if df.empty:
-            df = pd.DataFrame(columns=["code_module", "nom_module", "semestre", "nom"])
-        else:
+            return [html.P("Aucune donnée")]
+        try:
             df = (
-                df[["code_module", "nom_module", "semestre", "nom"]]
-                .drop_duplicates()
-                .replace([None], [""], regex=True)
+                df.groupby(["code_module", "nom_module"])["nom"]
+                .apply(",".join)
+                .to_frame()
+                .reset_index(level=[0, 1])
             )
-            if selected_semestre != "all":
-                df = df[df["semestre"] == selected_semestre]
-            try:
-                df = (
-                    df.groupby(["code_module", "nom_module"])["nom"]
-                    .apply(",".join)
-                    .to_frame()
-                    .reset_index(level=[0, 1])
-                )
-            except TypeError:
-                df = pd.DataFrame(columns=["code_module", "nom_module", "nom"])
-
-        table_intervenants = dbc.Table.from_dataframe(
-            df,
-            # Key styling options:
-            striped=True,
-            bordered=True,
-            hover=True,
-        )
-        return [table_intervenants]
+        except TypeError:
+            df = pd.DataFrame(columns=["code_module", "nom_module", "nom"])
+        return [dbc.Table.from_dataframe(df, striped=True, bordered=True, hover=True)]
 
     # Création de la table résumée des interventions selon l'utilisateur et le semestre sélectionné
 
@@ -150,54 +140,34 @@ def register_callbacks_view(app):
         State("token", "data"),
     )
     def update_table_interventions_summary(user_id, selected_semestre, token):
-        df = modules_tools.get_moduleByIntervenantId(token, user_id)
-        if df.empty:
-            df = pd.DataFrame(
-                columns=[
-                    "semestre",
-                    "code_module",
-                    "nom_module",
-                    "nom_groupe",
-                    "type",
-                    "numero_ordre",
-                    "duree_h",
-                ]
-            )
+        cols = [
+            "semestre", "code_module", "nom_module", "nom_groupe",
+            "type", "numero_ordre", "duree_h",
+        ]  # fmt: skip
+        try:
+            df = modules_tools.get_moduleByIntervenantId(token, user_id)
+        except RequestException as exc:
+            return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
+        if df.empty or not set(cols).issubset(df.columns):
+            return [html.P("Aucune donnée"), html.Label("Total face à face : 0h")]
         df = (
-            df[
-                [
-                    "semestre",
-                    "code_module",
-                    "nom_module",
-                    "nom_groupe",
-                    "type",
-                    "numero_ordre",
-                    "duree_h",
-                ]
-            ]
+            df[cols]
             .drop_duplicates()
             .replace([None], [""], regex=True)
             .sort_values(by=["semestre", "code_module"])
         )
         if selected_semestre != "all":
             df = df[df["semestre"] == selected_semestre]
+        if df.empty:
+            return [html.P("Aucune donnée"), html.Label("Total face à face : 0h")]
 
-        # ToDo Compute summary
         dfs = df[["type", "duree_h"]].groupby("type").sum().reset_index()
-
         table_interventions_summary = dbc.Table.from_dataframe(
-            dfs,
-            # Key styling options:
-            striped=True,
-            bordered=True,
-            hover=True,
+            dfs, striped=True, bordered=True, hover=True
         )
-
-        sum = df["duree_h"].sum()
-
         return [
             table_interventions_summary,
-            html.Label("Total face à face : " + str(sum) + "h"),
+            html.Label(f"Total face à face : {df['duree_h'].sum()}h"),
         ]
 
     # Création de la table des interventions selon l'utilisateur et le semestre sélectionné
@@ -209,44 +179,24 @@ def register_callbacks_view(app):
         State("token", "data"),
     )
     def update_table_interventions(user_id, selected_semestre, token):
-        df = modules_tools.get_moduleByIntervenantId(token, user_id)
-        if df.empty:
-            df = pd.DataFrame(
-                columns=[
-                    "semestre",
-                    "code_module",
-                    "nom_module",
-                    "nom_groupe",
-                    "type",
-                    "numero_ordre",
-                    "duree_h",
-                ]
-            )
+        cols = [
+            "semestre", "code_module", "nom_module", "nom_groupe",
+            "type", "numero_ordre", "duree_h",
+        ]  # fmt: skip
+        try:
+            df = modules_tools.get_moduleByIntervenantId(token, user_id)
+        except RequestException as exc:
+            return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
+        if df.empty or not set(cols).issubset(df.columns):
+            return [html.P("Aucune donnée")]
         df = (
-            df[
-                [
-                    "semestre",
-                    "code_module",
-                    "nom_module",
-                    "nom_groupe",
-                    "type",
-                    "numero_ordre",
-                    "duree_h",
-                ]
-            ]
+            df[cols]
             .drop_duplicates()
             .replace([None], [""], regex=True)
             .sort_values(by=["semestre", "code_module"])
         )
         if selected_semestre != "all":
             df = df[df["semestre"] == selected_semestre]
-        # df = df.groupby(['code_module', 'nom_module']).apply(','.join).to_frame().reset_index(level=[0, 1])
-
-        table_interventions = dbc.Table.from_dataframe(
-            df,
-            # Key styling options:
-            striped=True,
-            bordered=True,
-            hover=True,
-        )
-        return [table_interventions]
+        if df.empty:
+            return [html.P("Aucune donnée")]
+        return [dbc.Table.from_dataframe(df, striped=True, bordered=True, hover=True)]

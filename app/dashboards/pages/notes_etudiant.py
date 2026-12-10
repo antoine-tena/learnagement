@@ -1,6 +1,10 @@
 from dash import dcc, html
 from dash.dependencies import Input, Output, State
+import pandas as pd
 import plotly.graph_objs as go
+from requests import RequestException
+
+import app_tools
 from pages import notes_tools
 
 app4_etudiant_layout = html.Div(
@@ -49,10 +53,22 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_choix_matiere_eleve(id_etudiant, token):
-        modules = notes_tools.get_modules_byIdEtudiant(token, id_etudiant)
+        if not id_etudiant or not token:
+            return []
+        try:
+            modules = notes_tools.get_modules_byIdEtudiant(token, id_etudiant)
+        except RequestException:
+            return []
+        if (
+            modules is None
+            or not isinstance(modules, pd.DataFrame)
+            or modules.empty
+            or not {"code_module", "nom", "id_module"}.issubset(modules.columns)
+        ):
+            return []
         return [
-            {"label": row["code_module"] + " " + row["nom"], "value": row["id_module"]}
-            for i, row in modules.iterrows()
+            {"label": f"{row['code_module']} {row['nom']}", "value": row["id_module"]}
+            for _, row in modules.iterrows()
         ]
 
     # Callback en fonction de la matière sélectionnée
@@ -64,33 +80,27 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_controles(matiere_selectionnee, user_id, token):
-
-        # on récupère les données de la matière sélectionnée
-        data_matiere = notes_tools.get_notes_eleves(token, user_id)
-        data_matiere = data_matiere[data_matiere["id_module"] == matiere_selectionnee]
-
-        # contrôles disponibles pour cette matière :
-        if len(data_matiere) > 1:  # s'il y a qu'un seul controle, pas besoin de faire la moyenne
-            options_controles = [{"label": "Moyenne", "value": "moyenne"}]
-            options_controles.extend(
-                {"label": "Eval. du " + str(row["date"]), "value": str(row["date"])}
-                for _, row in data_matiere.iterrows()
-            )
-        else:  # s'il y a qu'un seul contrôle :
-            options_controles = [
-                {"label": "Eval. du " + str(row["date"]), "value": str(row["date"])}
-                for _, row in data_matiere.iterrows()
-            ]
-
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
+        if not matiere_selectionnee or not user_id or not token:
+            return options_controles
+        try:
+            data_matiere = notes_tools.get_notes_eleves(token, user_id)
+        except RequestException:
+            return options_controles
+        if (
+            data_matiere is None
+            or not isinstance(data_matiere, pd.DataFrame)
+            or data_matiere.empty
+            or not {"id_module", "date"}.issubset(data_matiere.columns)
+        ):
+            return options_controles
+
+        data_matiere = data_matiere[data_matiere["id_module"] == matiere_selectionnee]
         options_controles.extend(
             {"label": "Eval. du " + str(row["date"]), "value": str(row["date"])}
             for _, row in data_matiere.iterrows()
         )
-
-        # controle_par_defaut=options_controles[0]['value'] # on prend la moyenne ou le seul CC (en fonction de la matière sélectionnée)
-
-        return options_controles  # , controle_par_defaut
+        return options_controles
 
     # Callback en fonction du controle sélectionné
     @app.callback(
@@ -102,33 +112,48 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_graphique(matiere_selectionnee, controle_selectionne, user_id, token):
-        # le calcul des notes de la promo est différent si on veut la moyenne de tous les contrôles ou seulement un cc
-        # data_matiere = notes_tools.get_data_promo(matiere_selectionnee)  # mettre matiere_selectionnee au format id
+        if not matiere_selectionnee:
+            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
-        data_matiere = notes_tools.get_notes_eleves(token, user_id)
+        try:
+            data_matiere = notes_tools.get_notes_eleves(token, user_id)
+        except RequestException as exc:
+            msg = app_tools.api_error_message(exc)
+            return go.Figure().update_layout(title=msg), msg
+
+        if (
+            data_matiere is None
+            or not isinstance(data_matiere, pd.DataFrame)
+            or data_matiere.empty
+            or "id_module" not in data_matiere.columns
+        ):
+            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+
         notes_eleve = data_matiere[data_matiere["id_module"] == matiere_selectionnee]
-
-        # Vérifiez si la note existe
         if notes_eleve.empty:
-            return go.Figure().update_layout(
-                title="Aucune note disponible"
-            ), "Aucune note disponible"
+            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
-        if controle_selectionne == "moyenne":
-            notes_promo = notes_tools.get_average_notes_promo(token, matiere_selectionnee)[
-                "evaluation"
-            ]
-            note_eleve = notes_eleve.loc[:, "evaluation"].mean()
-
-        elif controle_selectionne:
-            # on récupère les données correspondant à la matière et au contrôle
-            data_matiere = notes_tools.get_data_promo(token, matiere_selectionnee)
-            notes_promo = data_matiere[data_matiere["date"] == controle_selectionne]["evaluation"]
-            note_eleve = notes_eleve[notes_eleve["date"] == controle_selectionne]
-            note_eleve = note_eleve.iloc[0]["evaluation"]
-
-        else:
-            return go.Figure(), "No data for selected options"
+        try:
+            if controle_selectionne == "moyenne":
+                avg_df = notes_tools.get_average_notes_promo(token, matiere_selectionnee)
+                if avg_df.empty or "evaluation" not in avg_df.columns:
+                    return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+                notes_promo = avg_df["evaluation"]
+                note_eleve = notes_eleve.loc[:, "evaluation"].mean()
+            elif controle_selectionne:
+                promo_df = notes_tools.get_data_promo(token, matiere_selectionnee)
+                if promo_df.empty or not {"date", "evaluation"}.issubset(promo_df.columns):
+                    return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+                notes_promo = promo_df[promo_df["date"] == controle_selectionne]["evaluation"]
+                selected_note = notes_eleve[notes_eleve["date"] == controle_selectionne]
+                if notes_promo.empty or selected_note.empty:
+                    return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+                note_eleve = selected_note.iloc[0]["evaluation"]
+            else:
+                return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+        except RequestException as exc:
+            msg = app_tools.api_error_message(exc)
+            return go.Figure().update_layout(title=msg), msg
 
         # Calcul des informations
         classement, moyenne, mediane, ecart_type, X_notes, Y_notes, couleur = (

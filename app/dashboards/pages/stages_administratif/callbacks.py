@@ -1,9 +1,11 @@
 from time import sleep
 
-from pages import stages_tools
-import app_tools
 from dash.dependencies import Input, Output, State
 from dash.exceptions import PreventUpdate
+from requests import RequestException
+
+from pages import stages_tools
+import app_tools
 
 from .queries import (
     get_entreprises,
@@ -27,10 +29,17 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_options(user_id, token):
-        df = app_tools.get_promos(token)
-        promo_options = [
-            {"label": row["promo"], "value": row["promo"]} for _, row in df[["promo"]].iterrows()
-        ]
+        try:
+            df = app_tools.get_promos(token)
+        except RequestException:
+            df = None
+        if df is not None and not df.empty and "promo" in df.columns:
+            promo_options = [
+                {"label": row["promo"], "value": row["promo"]}
+                for _, row in df[["promo"]].iterrows()
+            ]
+        else:
+            promo_options = []
         etudiant_options = [
             {"label": k, "value": v} for k, v in get_students_without_internship(token).items()
         ]

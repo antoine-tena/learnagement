@@ -1,7 +1,7 @@
 # learnagement#T-78 · Les pages de Dash en erreur sur le jeu fictif
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: to verify — branch fix/t78-dash-pages-fake-data, since 2026-12-10
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet medium
 - **Touches**: `app/dashboards/pages/`, `app/dashboards/apc_dash/`, leurs tests ; migration non ; contrat d'API non
@@ -26,7 +26,7 @@ Une cause trouvée : l'API exige le rôle `responsable_etudes` (comme
 - [ ] Les comptes fictifs ont les noms de rôles que l'API vérifie (`launcher/fake_data/`) ;
       demander quels noms porte la base de production avant de toucher à l'API
 
-- [ ] Une page à la fois : reproduire par un test avec une réponse vide, puis avec un refus
-- [ ] Une réponse vide affiche « Aucune donnée », un refus le dit : jamais une page muette
-- [ ] Ce qui vient du jeu fictif trop pauvre (pas de notes ?) se règle dans `launcher/fake_data/`
+- [x] Une page à la fois : reproduire par un test avec une réponse vide, puis avec un refus
+- [x] Une réponse vide affiche « Aucune donnée », un refus le dit : jamais une page muette
+- [x] Ce qui vient du jeu fictif trop pauvre (pas de notes ?) se règle dans `launcher/fake_data/`
 - [ ] Contrôle final : le parcours de learnagement#T-79 sans aucune réponse 500
