@@ -1,6 +1,5 @@
 """Routes FastAPI de vérification de cohérence des données."""
 
-import inspect
 from typing import Annotated
 
 import structlog
@@ -20,6 +19,10 @@ router = APIRouter()
 requests = BASE_REQUESTS | SEQUENCAGE_REQUESTS
 
 
+def run_check(current_user: User, query_name: str) -> Rows:
+    return db_request(current_user, SQLRequest(**requests[query_name]))
+
+
 ##################
 # Enseignant
 ##################
@@ -33,8 +36,7 @@ requests = BASE_REQUESTS | SEQUENCAGE_REQUESTS
 def check_lnm_enseignant_sans_cours(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_checkLNM_enseignant_sans_cours")
 
 
 #########################
@@ -50,8 +52,7 @@ def check_lnm_enseignant_sans_cours(
 def check_maquette_module_without_learning_unit(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_checkMAQUETTE_moduleWithoutLearningUnit")
 
 
 @router.get(
@@ -64,8 +65,7 @@ def check_maquette_module_without_learning_unit(
 def module_sans_apprentissage_critique(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_module_sans_apprentissage_critique")
 
 
 @router.get(
@@ -78,8 +78,7 @@ def module_sans_apprentissage_critique(
 def module_detail_ects(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_module_detail_ects")
 
 
 ########################
@@ -97,8 +96,7 @@ def module_detail_ects(
 def session_sans_intervenant(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_session_sans_intervenant")
 
 
 @router.get(
@@ -111,8 +109,7 @@ def session_sans_intervenant(
 def session_reference_corruption(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_session_reference_corruption")
 
 
 # ToDo to finished
@@ -126,8 +123,7 @@ def session_reference_corruption(
 def maquette_vs_sequencage(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    return db_request(current_user, SQLRequest(**request))
+    return run_check(current_user, "get_maquette_vs_sequencage")
 
 
 @router.get(
@@ -141,13 +137,11 @@ def maquette_vs_sequencage_by_id_resp(
     id_responsable: int,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    request = requests["get_" + inspect.currentframe().f_code.co_name]
-    request["params"] = (
-        request["params"](id_responsable) if callable(request["params"]) else request["params"]
+    # La requête déclarée est partagée : ses paramètres et sa règle se résolvent dans une copie
+    declared = requests["get_maquette_vs_sequencage_by_idResp"]
+    resolved = SQLRequest(
+        request=declared["request"],
+        params=declared["params"](id_responsable),
+        allowedRolesRequester=declared["allowedRolesRequester"](id_responsable, current_user),
     )
-    request["allowedRolesRequester"] = (
-        request["allowedRolesRequester"](id_responsable, current_user)
-        if callable(request["allowedRolesRequester"])
-        else request["allowedRolesRequester"]
-    )
-    return db_request(current_user, SQLRequest(**request))
+    return db_request(current_user, resolved)
