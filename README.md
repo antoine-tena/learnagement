@@ -156,6 +156,14 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-10** : jeton de service en lecture seule pour les projets externes (`learnagement#T-42`).
+  - Nouvelle variable d'environnement optionnelle de l'API : `READONLY_SERVICE_TOKEN`
+    (désactivée si absente ou vide). Transmise en `Authorization: Bearer <jeton>`, elle donne
+    un accès en lecture seule (`GET` uniquement) aux routes de maquettes et de modules
+    (`domains/maquette_module/`, marquées `ServiceTokenBearer` dans `app/api/openapi.json`).
+  - Toute autre route (étudiants, enseignants, mobilité, administration…) ou méthode d'écriture
+    (`POST`, `PATCH`, `PUT`, `DELETE`) renvoie `403` ; un jeton absent ou invalide renvoie `401`.
+  - Décision documentée dans [docs/adr/0001-acces-externe-jeton-service.md](docs/adr/0001-acces-externe-jeton-service.md).
 - **2026-12-10** : phpMyAdmin et Dash en production.
   - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
     route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH

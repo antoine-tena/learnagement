@@ -1,12 +1,15 @@
 import os
+from typing import Any
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.openapi.utils import get_openapi
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 import init
 from auth import authenticate
+from auth.service_token import READONLY_SERVICE_ALLOWED_ROUTES
 from core.logging import logger, uvicorn_log_config
 from core.rate_limit import limiter
 from domains import (
@@ -32,7 +35,14 @@ from system import access_auth, check
 # Aucun CORS : l'API n'est appelée que par les serveurs (front PHP, tableaux de bord, proxy du front
 # Next.js), jamais par un navigateur ; une origine ouverte à tous avec les cookies ne servirait
 # qu'à un site tiers.
-app = FastAPI()
+app = FastAPI(
+    title="Learnagement API",
+    description=(
+        "API de Learnagement. Les projets externes autorisés peuvent consulter en lecture seule "
+        "les routes GET de maquettes et de modules via `Authorization: Bearer "
+        "<READONLY_SERVICE_TOKEN>` (schéma `ServiceTokenBearer`)."
+    ),
+)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -66,6 +76,46 @@ def health() -> object:
 @app.get("/", response_model=None)
 async def root() -> object:
     return {"message": "Hello, I'm Learnagement BackEnd!"}
+
+
+def custom_openapi() -> dict[str, Any]:
+    """Enrichit le schéma OpenAPI avec le contrat du jeton de service en lecture seule."""
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    components = schema.setdefault("components", {})
+    security_schemes = components.setdefault("securitySchemes", {})
+    security_schemes["ServiceTokenBearer"] = {
+        "type": "http",
+        "scheme": "bearer",
+        "description": (
+            "Jeton de service en lecture seule (`READONLY_SERVICE_TOKEN`). "
+            "Restreint aux routes GET de maquettes et de modules ; renvoie 403 sur toute autre "
+            "route ou méthode d'écriture, et 401 si absent ou invalide."
+        ),
+    }
+
+    paths: dict[str, Any] = schema.get("paths", {})
+    for path in sorted(READONLY_SERVICE_ALLOWED_ROUTES):
+        get_op = paths.get(path, {}).get("get")
+        if not isinstance(get_op, dict):
+            continue
+        security: list[dict[str, list[str]]] = get_op.setdefault("security", [])
+        if {"ServiceTokenBearer": []} not in security:
+            security.append({"ServiceTokenBearer": []})
+        get_op["x-readonly-service-token"] = True
+
+    app.openapi_schema = schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
 
 
 if __name__ == "__main__":

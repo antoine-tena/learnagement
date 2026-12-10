@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+SERVICE_READONLY_ROLE = "service_readonly"
+
 
 class User(BaseModel):
     id: int
