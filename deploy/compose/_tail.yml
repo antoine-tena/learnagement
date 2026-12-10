@@ -2,6 +2,7 @@ volumes:
     learnagement_persistent_db_${INSTANCE_NAME}:
     learnagement_persistent_backup_state_${INSTANCE_NAME}:
     learnagement_persistent_letsencrypt_${INSTANCE_NAME}: # si: domain
+    learnagement_persistent_keycloak_${INSTANCE_NAME}: # si: keycloak
 networks:
     # network to access to fronts (only fronts and backends on this network)
     learnagement_front_${INSTANCE_NAME}:

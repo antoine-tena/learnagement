@@ -23,6 +23,7 @@ CONTAINERS = {
         "backend",
         "web",
         "dashboards",
+        "keycloak",
     ],
 }
 # Le dossier où chaque conteneur lit son .env (None : il n'en lit pas)
@@ -37,6 +38,7 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "web": None,
     "dashboards": "app/dashboards",
     "frontend": "lab/javascript/nextjs",
+    "keycloak": None,
 }
 # Les dossiers servis sur le web : le .env n'y est jamais copié, et une ancienne copie y est
 # supprimée ; leur conteneur reçoit ses variables par compose (`env_file`)
@@ -54,6 +56,7 @@ COMPOSE_FRAGMENTS = {
     "web": "app/web/compose.yaml",
     "dashboards": "app/dashboards/compose.yaml",
     "frontend": "lab/javascript/nextjs/compose.yaml",
+    "keycloak": "deploy/compose/keycloak.yml",
 }
 # compose lit aussi son .env, pour les variables qu'il interpole
 COMPOSE_DIR = "deploy"

@@ -114,6 +114,8 @@ def _instance_secrets() -> EnvVars:
         "JWT_SIGNING_KEY": generate_secret("LNM Generated Encryption Key").hex(),
         PROXY_SECRET_KEY: _new_proxy_secret(),
         "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
+        "OIDC_CLIENT_SECRET": generate_secret("OIDC Client Secret").hex(),
+        "KEYCLOAK_ADMIN_PASSWORD": generate_secret("Keycloak Admin Password").hex(),
     }
 
 

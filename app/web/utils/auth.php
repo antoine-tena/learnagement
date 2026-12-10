@@ -107,10 +107,24 @@
 
     function logout() {
         if (isset($_SESSION)){
+            $jwt = $_SESSION["jwt_token"] ?? '';
+            if (is_string($jwt) && $jwt !== '' && function_exists('forwardToBackend')) {
+                forwardToBackend(
+                    path: 'logout',
+                    method: 'POST',
+                    body: null,
+                    contentType: 'application/json',
+                    extraHeaders: ["Authorization: Bearer " . $jwt]
+                );
+            }
+
             $_SESSION["connecte"] = false;
             $_SESSION["email"] = null;
             $_SESSION["type"] = null;
             $_SESSION["id"] = null;
+            $_SESSION["jwt_token"] = null;
+            $_SESSION["oidc_id_token"] = null;
+            $_SESSION["auth_method"] = null;
             setTokenCookie('', time() - 3600);
 
             $cookieFile = '/tmp/intranet_cookies_' . session_id() . '.txt';

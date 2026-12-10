@@ -1,0 +1,45 @@
+    # Fournisseur OpenID Connect (Keycloak), délégué au CAS de l'USMB en production (ADR 0001).
+    auth_keycloak_${INSTANCE_NAME}:
+        container_name: learnagement_keycloak_${INSTANCE_NAME}
+        image: quay.io/keycloak/keycloak:26.1
+        restart: unless-stopped
+        command:
+            - start-dev # si: dev
+            - start # si: prod
+            - --import-realm
+            - --http-relative-path=/auth
+        networks:
+            - learnagement_front_${INSTANCE_NAME}
+            - learnagement_back_${INSTANCE_NAME}
+        ports: # si: !traefik
+            - "${KEYCLOAK_PORT}:${KEYCLOAK_DOCKER_PORT}"
+        env_file:
+            - .env
+        environment:
+            - KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN}
+            - KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
+            - KC_HTTP_ENABLED=true
+            - KC_PROXY_HEADERS=xforwarded
+            - KC_HOSTNAME_STRICT=false
+        volumes:
+            - ../deploy/keycloak:/opt/keycloak/data/import:ro
+            - learnagement_persistent_keycloak_${INSTANCE_NAME}:/opt/keycloak/data
+        labels: # si: traefik
+            - traefik.enable=true
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}.rule=(Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`)) && PathPrefix(`/auth`) # si: domain
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}.rule=Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`) # si: local
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}.entrypoints=websecure
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}.tls=true
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain
+            - traefik.http.services.auth_keycloak_${INSTANCE_NAME}.loadbalancer.server.port=${KEYCLOAK_DOCKER_PORT}
+            - traefik.http.services.auth_keycloak_${INSTANCE_NAME}.loadbalancer.server.scheme=http
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}_port.rule=PathPrefix(`/`) # si: local
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}_port.entrypoints=ep_auth_keycloak # si: local
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}_port.tls=true # si: local
+            - traefik.http.routers.auth_keycloak_${INSTANCE_NAME}_port.service=auth_keycloak_${INSTANCE_NAME} # si: local
+        healthcheck:
+            test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/${KEYCLOAK_DOCKER_PORT} && printf 'GET /auth/realms/master HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+            start_period: 30s
+            interval: 10s
+            timeout: 5s
+            retries: 30

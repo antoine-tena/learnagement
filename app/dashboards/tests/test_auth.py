@@ -93,3 +93,49 @@ def test_decoded_token_logs_no_personal_data(
         auth.decode_token(signed_token(SIGNING_KEY))
     assert "example.org" not in caplog.text
     assert "Démo" not in caplog.text
+
+
+def test_oidc_rs256_token_accepted_when_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_key = private_key.public_key()
+    monkeypatch.setenv("OIDC_ENABLED", "true")
+    monkeypatch.setenv("OIDC_ISSUER", "https://learn.example.org/auth/realms/learnagement")
+    monkeypatch.setenv("OIDC_CLIENT_ID", "learnagement-web")
+    monkeypatch.setattr(
+        auth,
+        "_jwk_client",
+        lambda _url: SimpleNamespace(
+            get_signing_key_from_jwt=lambda _tok: SimpleNamespace(key=public_key)
+        ),
+    )
+    token = jwt.encode(
+        {
+            "sub": "user-uuid",
+            "preferred_username": "alice",
+            "iss": "https://learn.example.org/auth/realms/learnagement",
+            "aud": "learnagement-web",
+            "exp": datetime.now(UTC) + timedelta(minutes=5),
+        },
+        private_key,
+        algorithm="RS256",
+        headers={"kid": "test-kid"},
+    )
+    decoded = auth.decode_token(token)
+    assert decoded["preferred_username"] == "alice"
+
+
+def test_oidc_rs256_token_refused_when_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setenv("OIDC_ENABLED", "false")
+    token = jwt.encode(
+        {"sub": "user-uuid", "exp": datetime.now(UTC) + timedelta(minutes=5)},
+        private_key,
+        algorithm="RS256",
+    )
+    assert not auth.is_token_valid(token)

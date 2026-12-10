@@ -32,7 +32,9 @@ async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]) -> Use
     )
     try:
         payload = decode_access_token(token)
-        user_login = payload.get("login")
+        user_login = (
+            payload.get("login") or payload.get("preferred_username") or payload.get("email")
+        )
         if user_login is None:
             logger.error("auth.token_without_login")
             raise credentials_exception
