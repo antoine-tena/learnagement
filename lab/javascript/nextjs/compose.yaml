@@ -11,6 +11,8 @@
               - learnagement_front_${INSTANCE_NAME}
         ports:
             - "${FRONT_NEXTAUTH_PORT}:${FRONT_NEXTAUTH_DOCKER_PORT}"
+        env_file:
+            - .env
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}

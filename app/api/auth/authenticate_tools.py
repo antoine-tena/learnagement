@@ -1,11 +1,8 @@
 import os
 from datetime import UTC, datetime, timedelta
 
-import dotenv
 import jwt
 from fastapi import HTTPException, status
-
-dotenv.load_dotenv(".env")
 
 JWT_SIGNING_KEY = os.getenv("JWT_SIGNING_KEY")
 ALGORITHM = "HS256"

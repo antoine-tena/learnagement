@@ -2,7 +2,6 @@
 from collections.abc import Callable
 from typing import Annotated
 
-import dotenv
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -10,8 +9,6 @@ import auth.authenticate_cas as authenticate_cas
 import auth.authenticate_lnm as authenticate_lnm
 from core.rate_limit import LOGIN_RATE_LIMIT, limiter
 from models.token import Token
-
-dotenv.load_dotenv(".env")
 
 # SECRET_KEY = os.getenv("INSTANCE_SECRET")
 # ALGORITHM = "HS256"

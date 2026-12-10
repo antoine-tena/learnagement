@@ -1,10 +1,6 @@
 """Paquet d'initialisation des vues MySQL ExplicitSecondaryKs."""
 
-import dotenv
-
-dotenv.load_dotenv(".env")
-
-from .introspection import (  # noqa: E402
+from .introspection import (
     DATABASE,
     HOST,
     PASSWORD,
@@ -15,8 +11,8 @@ from .introspection import (  # noqa: E402
     get_secondary_key_fields,
     request,
 )
-from .queries import requests  # noqa: E402
-from .views import build_secondary_key_request, init  # noqa: E402
+from .queries import requests
+from .views import build_secondary_key_request, init
 
 __all__ = [
     "DATABASE",
