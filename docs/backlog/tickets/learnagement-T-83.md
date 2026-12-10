@@ -20,4 +20,5 @@ plus de connexion à coder. Remplace la partie « session » de learnagement#T-4
 - [ ] La DSI doit autoriser l'adresse du service CAS : action humaine, dans `urgent.md` quand le
       choix est fait
 
-Après learnagement#T-71 (un compte unique par personne).
+N'attend pas la table mère (learnagement#T-71, après PostgreSQL) : le compte se reconnaît par son
+login, que les triggers de `V0.4.3` tiennent unique.

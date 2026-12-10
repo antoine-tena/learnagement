@@ -17,7 +17,7 @@ statistiques (stages par entreprise, mobilité par université) sans personne de
       d'inscription (ajoutée par une migration de schéma seule si elle manque)
 - [ ] `python Learnagement.py purge-personal-data [--dry-run]` : nom, prénom, mails, téléphone,
       adresse, login remplacés ; absences supprimées ; stages et vœux de mobilité gardés sans
-      lien vers la personne ; le compte de learnagement#T-71 supprimé. `--dry-run` compte sans écrire
+      lien vers la personne. `--dry-run` compte sans écrire
 - [ ] Planifiée chaque jour par le sidecar de sauvegarde, **après** la sauvegarde ; le nombre de
       personnes traitées dans le log, jamais leurs noms ([PERSONAL-DATA])
 - [ ] À la demande d'une personne (RGPD) : `export-personal-data <id>` (tout ce qui la concerne,
@@ -39,4 +39,5 @@ statistiques (stages par entreprise, mobilité par université) sans personne de
 | `--dry-run` | les mêmes comptes, base inchangée |
 | Deuxième passage le même jour | rien de plus traité |
 
-Dernière des trois migrations : après learnagement#T-74 et learnagement#T-71.
+Migration SQL numérotée (`docs/adr/0001-flyway-pour-le-schema.md`). N'attend plus la table mère
+(learnagement#T-71, après PostgreSQL), qui devra reprendre cette anonymisation.

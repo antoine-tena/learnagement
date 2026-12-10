@@ -1,45 +1,38 @@
-# learnagement#T-71 · Un login et un mail uniques entre les trois tables de personnes
+# learnagement#T-71 · Une table mère des comptes au-dessus des trois tables
 - **Type**: improvement
-- **Priority**: 🟠 important
-- **Status**: todo
+- **Priority**: 🟡 normal
+- **Status**: blocked — waiting for learnagement#T-39 et la réponse de Flavien (colonne `type`)
 - **Opened**: 2026-12-10
-- **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
+- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `database/migrations/`, `app/api/auth/`, `app/api/api/dependencies/user_loader.py`, `launcher/fake_data/`, `docs/glossary.md` ; migration oui ; contrat d'API non
-- **Origin**: réponse de Flavien du 2026-12-09 (point 15) ; learnagement#T-25
+- **Origin**: réponse de Flavien du 2026-12-10 (`docs/adr/0002-table-mere-des-personnes.md`) ; learnagement#T-25
 
-Flavien garde trois tables (étudiants, enseignants, administratifs) : une erreur ne doit pas
-pouvoir faire d'un étudiant un administratif. Il compte régler les doublons par l'héritage, au
-passage à PostgreSQL ; or une contrainte d'unicité ne s'applique pas entre tables héritées
-(documentation de PostgreSQL, « Inheritance », section Caveats). Aujourd'hui, les triggers de
-`V0.4.3__person_in_one_table.sql` (learnagement#T-25) refusent un login ou un mail déjà pris
-ailleurs, mais ne passeront pas tels quels à PostgreSQL.
+La branche `feat/t71-unique-account-table` (2026-12-10) suit l'ancienne forme, avant PostgreSQL et
+sans clé primaire partagée : **ne pas la merger**.
 
-Décidé (plein pouvoir) : une **table commune des comptes**, qui ne porte que ce qui doit être
-unique. Les trois tables restent, chacune avec son rôle.
+En attendant, les triggers de `V0.4.3__person_in_one_table.sql` protègent le fork ; sur le `dev`
+de Flavien, rien ne le fait et la connexion cherche d'abord parmi les administratifs.
 
-- [ ] Reproduire d'abord : un test qui insère le même login dans deux tables et attend un refus
-      venu d'une contrainte `UNIQUE`, pas d'un trigger (il échoue aujourd'hui)
-- [ ] Mot du glossaire (`account` ?), ajouté à `docs/glossary.md` dans le même commit
-- [ ] Migration de schéma, seule : table des comptes (`id`, `login` UNIQUE, `mail` UNIQUE en
-      minuscules, `person_kind` `etudiant`/`enseignant`/`administratif`) ; chaque table de
-      personnes gagne une clé étrangère UNIQUE vers elle
-- [ ] Migration de données, à part : un compte par personne existante ; elle **s'arrête** et liste
-      les doublons s'il en reste (`database/tools/people_in_several_tables.sql`), sans en choisir un
-- [ ] Les triggers de `V0.4.3` retirés dans la même migration de schéma que la contrainte qui les
-      remplace
-- [ ] La connexion lit le compte, puis la table de son `person_kind` ; le rôle principal en vient
-      toujours (`user_loader.py`)
-- [ ] Données fictives et `test_account` créés par la nouvelle table
-- [ ] Essai sur une MySQL 8.4 jetable avec le jeu fictif ; jamais sur la base de prod
-- [ ] Si learnagement#T-74 (Alembic) est mergé avant : migrations Alembic, sinon `VX.Y.Z__*.sql`
+- [ ] Reproduire d'abord : le même login dans deux tables, refus attendu d'une contrainte
+- [ ] Migration de schéma, seule : table `account` (`id`, `login` UNIQUE, `mail` UNIQUE en
+      minuscules, `type` `etudiant`/`enseignant`/`administratif`, UNIQUE (`id`, `type`)) ; chaque
+      table fille a pour clé primaire `id`, une colonne `type` fixée par `CHECK` et la clé
+      étrangère (`id`, `type`)
+- [ ] Migration de données, à part : un compte par personne, numéros réattribués, toutes les
+      références suivies ; elle s'arrête et liste les doublons sans en choisir un
+- [ ] Les triggers de `V0.4.3` retirés avec la contrainte qui les remplace
+- [ ] La connexion lit le compte puis la table de son `type` (`user_loader.py`)
+- [ ] Les écrans générés par MRDBF retrouvent login et mail dans `account`
+- [ ] Données fictives et `test_account` ; mot ajouté à `docs/glossary.md`
+- [ ] Essai sur une PostgreSQL jetable avec le jeu fictif ; jamais sur la base de prod
 
 ## Tests attendus
 | Cas | Attendu |
 |---|---|
-| Étudiant `jdupont`, puis enseignant `jdupont` | refus (contrainte `UNIQUE`), rien d'écrit |
-| Mail `J.Dupont@univ-smb.fr` puis `j.dupont@univ-smb.fr` dans une autre table | refus |
-| Base avec un doublon existant | migration arrêtée, le doublon listé, schéma inchangé |
-| Connexion d'un enseignant après migration | même rôle et mêmes responsabilités qu'avant |
-| Suppression d'un étudiant | son compte supprimé aussi, login à nouveau libre |
-
-Après learnagement#T-74, avant learnagement#T-73 : trois migrations, une à la fois.
+| Compte 42 `enseignant`, puis ligne 42 dans `administratif` | refus (clé étrangère) |
+| Ligne `administratif` avec `type` = `enseignant` | refus (`CHECK`) |
+| `type` d'un compte changé alors que sa ligne fille existe | refus |
+| Même login ou même mail (casse différente) deux fois | refus (`UNIQUE`) |
+| Base avec un doublon existant | migration arrêtée, doublon listé, schéma inchangé |
+| Connexion d'un enseignant après migration | même rôle et mêmes responsabilités |
+| Références (absences, stages, rôles) après renumérotation | même personne qu'avant |
