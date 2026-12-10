@@ -14,6 +14,7 @@ dependencies = [
 [project.scripts]
 learnagement-assistant-chunks = "learnagement_assistant.build_chunks:main"
 learnagement-assistant-index = "learnagement_assistant.build_index:main"
+learnagement-assistant-server = "learnagement_assistant.server:main"
 
 [build-system]
 requires = ["hatchling"]

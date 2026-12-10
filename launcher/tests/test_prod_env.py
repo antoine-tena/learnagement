@@ -11,7 +11,7 @@ from launcher import env
 @pytest.fixture
 def prod_instance(instance_dir: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args, **kwargs: True)
-    for app_dir in ("app/api", "app/dashboards", "app/web"):
+    for app_dir in ("app/api", "app/assistant", "app/dashboards", "app/web"):
         (instance_dir / app_dir).mkdir(parents=True)
         (instance_dir / app_dir / ".env").write_text("STALE=1\n", encoding="utf-8")
     env.load_env("prod")
@@ -20,7 +20,7 @@ def prod_instance(instance_dir: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_the_production_env_is_copied_to_deploy_only(prod_instance: Path) -> None:
     assert (prod_instance / "deploy" / ".env").is_file()
-    for app_dir in ("app/api", "app/dashboards", "app/web"):
+    for app_dir in ("app/api", "app/assistant", "app/dashboards", "app/web"):
         assert not (prod_instance / app_dir / ".env").exists()
 
 
@@ -42,7 +42,13 @@ def test_the_development_env_is_copied_to_the_applications(
     instance_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args, **kwargs: True)
-    for app_dir in ("app/api", "app/dashboards", "database", "lab/javascript/nextjs"):
+    for app_dir in (
+        "app/api",
+        "app/assistant",
+        "app/dashboards",
+        "database",
+        "lab/javascript/nextjs",
+    ):
         (instance_dir / app_dir).mkdir(parents=True)
     env.load_env("dev")
     assert (instance_dir / "app/api" / ".env").is_file()
@@ -56,7 +62,14 @@ def test_switching_to_production_regenerates_the_instance(
     leftovers = ("ENV", "INSTANCE_NAME", "COMPOSE_PROJECT_NAME")  # d'un autre test
     clean = {key: value for key, value in os.environ.items() if key not in leftovers}
     monkeypatch.setattr(os, "environ", clean)
-    for app_dir in ("app/api", "app/dashboards", "app/web", "database", "lab/javascript/nextjs"):
+    for app_dir in (
+        "app/api",
+        "app/assistant",
+        "app/dashboards",
+        "app/web",
+        "database",
+        "lab/javascript/nextjs",
+    ):
         (instance_dir / app_dir).mkdir(parents=True)
     env.load_env("dev")
     assert os.environ["INSTANCE_NAME"] == "dev"

@@ -1,7 +1,7 @@
 # learnagement#T-38 · Le RAG hors de l'image Dash
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: in progress — branch feat/t38, since 2026-11-18
+- **Status**: to verify — branch feat/t38-rag-container, since 2026-12-10
 - **Opened**: 2026-10-30
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: —
 - **Origin**: revue de l'architecture ; priorité relevée le 2026-11-17 (serveur déjà surchargé)
@@ -17,5 +17,5 @@ La recherche vectorielle n'était importée par aucune page : l'assistant du tab
   torch en version CPU), avec ses tests et son job de CI
 - [x] Retirer `faiss-cpu` et `sentence-transformers` (donc torch et CUDA) de l'image Dash
 - [ ] Construire l'index sur les vrais PDF des formations (absents du repo, à demander)
-- [ ] Le conteneur de l'assistant (`Containerfile`, fragment compose, sondes) et son appel par
+- [x] Le conteneur de l'assistant (`Containerfile`, fragment compose, sondes) et son appel par
   `apc20_chatbot`, comme outil, par une file d'attente ([AI-FEATURES])

@@ -11,7 +11,7 @@ NC = "\033[0m"  # No color
 # Les conteneurs de chaque environnement, un fragment compose chacun (COMPOSE_FRAGMENTS).
 # Dans aucune liste pour l'instant : `etl` (Mage AI), premier essai.
 CONTAINERS = {
-    "dev": ["data_mysql", "phpmyadmin", "backend", "web", "dashboards", "frontend"],
+    "dev": ["data_mysql", "phpmyadmin", "backend", "web", "dashboards", "assistant", "frontend"],
     # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin ne publie son port
     # que sur la machine (deploy/compose/phpmyadmin.yml), sans passer par Traefik.
     "prod": [
@@ -23,6 +23,7 @@ CONTAINERS = {
         "backend",
         "web",
         "dashboards",
+        "assistant",
     ],
 }
 # Le dossier où chaque conteneur lit son .env (None : il n'en lit pas)
@@ -36,6 +37,7 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "backend": "app/api",
     "web": None,
     "dashboards": "app/dashboards",
+    "assistant": "app/assistant",
     "frontend": "lab/javascript/nextjs",
 }
 # Les dossiers servis sur le web : le .env n'y est jamais copié, et une ancienne copie y est
@@ -53,6 +55,7 @@ COMPOSE_FRAGMENTS = {
     "backend": "app/api/compose.yaml",
     "web": "app/web/compose.yaml",
     "dashboards": "app/dashboards/compose.yaml",
+    "assistant": "app/assistant/compose.yaml",
     "frontend": "lab/javascript/nextjs/compose.yaml",
 }
 # compose lit aussi son .env, pour les variables qu'il interpole
