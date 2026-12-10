@@ -78,21 +78,11 @@ if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
     }
 }
 
-// --- 5. Authentification + CSRF ---
+// --- 5. Authentification ---
 $user = getCurrentUser();
 $authHeaders = ($user && !empty($user['jwt_token']))
     ? ["Authorization: Bearer " . $user['jwt_token']]
     : [];
-
-// CSRF : requis pour toute méthode d'écriture si auth par cookie
-if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
-    // ToDo adapter selon futur implémentation ou supprimer si les méthodes d'écriture sont bloquées par le proxy php :
-    // $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    // if (!verifyCsrfToken($csrf)) {
-    //     http_response_code(403);
-    //     exit(json_encode(['error' => 'Invalid CSRF token']));
-    // }
-}
 
 // --- 6. Appel backend ---
 try {

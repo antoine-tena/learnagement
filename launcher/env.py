@@ -230,6 +230,11 @@ def remove_env_files() -> None:
         path.unlink(missing_ok=True)
 
 
+def _reject_cas_mock_in_prod(env_vars: EnvVars) -> None:
+    if env_vars.get("ENV") == PROD_ENV and env_vars.get("CAS_MOCK_ENABLED", "").lower() == "true":
+        raise ValueError("CAS_MOCK_ENABLED=true est interdit en production (ENV=prod).")
+
+
 def generate_env_file(env: str | None) -> None:
     """Crée .env : demande l'environnement s'il manque, puis les réponses de l'instance."""
     if not env:
@@ -241,6 +246,7 @@ def generate_env_file(env: str | None) -> None:
         sys.exit(1)
     save_env_file(generate_base_env(env), DEFAULT_PART)
     env_vars = apply_env_file(load_env_parts(), env_file_of(env))
+    _reject_cas_mock_in_prod(env_vars)
     save_env_file(without_placeholders(env_vars), ENV_FILE)
 
 

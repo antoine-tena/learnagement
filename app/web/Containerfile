@@ -10,6 +10,7 @@ WORKDIR /var/www/html
 
 RUN a2enmod rewrite
 RUN a2enmod ssl
+RUN a2enmod headers
 
 COPY container/apache.conf /etc/apache2/sites-available/000-default.conf
 

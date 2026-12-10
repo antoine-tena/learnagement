@@ -26,6 +26,7 @@ IAG generated (claude Sonnet 5.5)
 - **Requêtes SQL paramétrées** : les valeurs saisies par l'utilisateur ne sont jamais concaténées dans le SQL. Les seules interpolations restantes portent sur des entiers déjà validés ou sur des noms de colonnes issus du rôle en base.
 - **Chiffrement des échanges** : TLS en production sur les liens identifiés dans la section « Architecture réseau », qui précise aussi les liens **non chiffrés ou non vérifiés**. Les secrets sont dans des variables d'environnement.
 - **Minimisation** : seules les données listées dans les mentions sont traitées. Aucune donnée sensible au sens de l'**article 9**.
+- **Protection CSRF (`SameSite=Strict`)** : les cookies de session PHP (`PHPSESSID`) et `lnm_token` sont émis avec `SameSite=Strict`, `HttpOnly` (et `Secure` en HTTPS / `ENV=prod`). Le proxy `app/web/api.php` ne transmet que du JSON (`application/json`) et n'est appelé qu'en `fetch()` même-origine : un site tiers ne peut ni faire envoyer le cookie de session (`SameSite=Strict`), ni forger une requête `application/json` sans pré-vérification CORS (non autorisée par Apache). Un jeton `X-CSRF-Token` supplémentaire n'est donc pas nécessaire tant que `SameSite=Strict` et l'absence de CORS permissif sont conservés.
 - **Tests automatisés** du moteur de contrôle d'accès, de l'authentification CAS et des transactions. Ils sont lancés au démarrage du conteneur backend, mais **un échec n'interrompt pas le démarrage**, y compris en production.
 
 ## Architecture réseau des conteneurs
@@ -85,7 +86,7 @@ Trait plein : chiffrement en production assuré par le dépôt. Trait pointillé
 
 | # | Flux | Production | Développement | État dans le dépôt |
 |---|---|---|---|---|
-| L1 | Navigateur → front PHP (point d'entrée) | HTTPS, port 443, Apache `mod_ssl`, certificat « externe » | HTTP, port 40080 | ✅ activé par `ENV=prod`. ❌ Pas de redirection HTTP→HTTPS, ni HSTS, ni CSP configurés. |
+| L1 | Navigateur → front PHP (point d'entrée) | HTTPS, port 443, Apache `mod_ssl`, certificat « externe » | HTTP, port 40080 | ✅ activé par `ENV=prod`. HSTS (HTTPS), `X-Content-Type-Options`, `Referrer-Policy` et CSP (`Report-Only`) configurés dans Apache. ❌ Pas de redirection HTTP→HTTPS. |
 | L2 | Navigateur → Dash (APC) | HTTPS, gunicorn avec le certificat « externe » | HTTP | ✅ |
 | L3 | Navigateur → NextJS | Aucun TLS configuré | HTTP | ❌ Le conteneur lance `npm run dev` quelle que soit l'instance, port 3000 publié. |
 | L4 | Navigateur → phpMyAdmin | HTTP uniquement | HTTP | ❌ Port 8080 publié (prod), authentification MySQL transmise sur ce lien. |
@@ -134,18 +135,18 @@ Le certificat interne doit inclure, dans ses noms alternatifs (SAN), le nom du c
 - [ ] **Exposition des ports** : restreindre le backend et phpMyAdmin à `127.0.0.1` ou au pare-feu, ou ne pas déployer phpMyAdmin en production.
 - [ ] **TLS vers MySQL** : imposer `require_secure_transport=ON` et configurer le client en vérification de certificat, puis contrôler avec `SHOW SESSION STATUS LIKE 'Ssl_cipher'` depuis une session applicative.
 - [ ] **NextJS en production** : servir un build (`next build` / `next start`) derrière TLS, ou ne pas le déployer.
-- [ ] **Mode mock CAS** : `CAS_MOCK_ENABLED` doit rester à `false`. Aucune garde dans le code n'empêche son activation en production (un ticket `ST-MOCK-…` est alors accepté).
+- [x] **Mode mock CAS** : `CAS_MOCK_ENABLED` reste à `false` en production. `validateCasTicket()` (`app/web/utils/cas.php`) refuse le mode mock quand `ENV=prod`, et le lanceur (`launcher/env.py`) refuse de générer un `.env` de production avec `CAS_MOCK_ENABLED=true`.
 - [x] **Proxy CAS** : l'application est autorisée sur le CAS de l'université ; le proxy qui passait par le site de l'université n'existe plus dans le code (retiré du backend, encore lisible dans l'historique au commit `3ace3935`). `CAS_PROXY_HOST` et `CAS_PROXY_LOOK4` ne sont lus par rien ; un test du backend vérifie qu'aucun module ne les lit. Outil de développement seulement : à ne jamais remettre en production.
-- [ ] **En-têtes HTTP** : HSTS, CSP, redirection HTTP→HTTPS absents de la configuration Apache.
+- [ ] **En-têtes HTTP** : `Strict-Transport-Security` (HTTPS seulement), `X-Content-Type-Options: nosniff`, `Referrer-Policy` et `Content-Security-Policy-Report-Only` sont configurés dans Apache (`app/web/container/`) ; restent la redirection HTTP→HTTPS et le passage de la CSP en mode bloquant après observation des rapports.
 - [ ] **Scripts tiers** : les extensions de cartographie (`leaflet.markercluster`) sont chargées depuis `unpkg.com` sans empreinte d'intégrité ; la clé Google Maps est visible dans la page et doit être restreinte par référent dans la console Google.
 - [ ] **Journalisation** : le backend écrit chaque requête SQL **avec ses paramètres** dans la sortie standard (niveau INFO). Ces journaux contiennent donc des données personnelles ; la durée de conservation des journaux Docker n'est pas bornée (aucune option de rotation dans le compose).
-- [ ] **Anti brute-force** : aucune limitation de tentatives de connexion sur `/token` et `/token-cas`.
+- [x] **Anti brute-force** : `app/api/auth/login_throttle.py` et `slowapi` (`app/api/core/rate_limit.py`) limitent les tentatives de connexion sur `/token` et `/token-cas` (HTTP 429).
 - [ ] **Concurrence** : les contrôles « moins de 5 vœux » et le déplacement de vœux ne verrouillent pas les lignes ; deux requêtes simultanées d'un même étudiant peuvent produire un état incohérent.
 
 ## À confirmer côté infrastructure
 
 - [ ] Localisation et hébergeur
-- [ ] Sauvegardes et leur durée (aucune sauvegarde n'est définie dans le dépôt)
+- [ ] Sauvegardes : des sauvegardes quotidiennes MySQL sont définies dans le dépôt (`deploy/backup/backup.sh`, `Learnagement.py backupdb`), mais leur durée de conservation et leur réplication hors site restent à confirmer côté infrastructure.
 - [ ] Chiffrement au repos (volume MySQL, sauvegardes)
 - [ ] Politique de journalisation
 - [ ] Procédure d'effacement en fin de conservation (aucune purge automatisée dans le dépôt)

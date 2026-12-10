@@ -1,16 +1,25 @@
 <?php
+    function _isHttpsRequest(): bool {
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || ($_ENV['ENV'] ?? getenv('ENV')) === 'prod';
+    }
+
+    session_set_cookie_params([
+        'path' => '/',
+        'secure' => _isHttpsRequest(),
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
     session_start();
 
     // Cookie lu par Dash : le même hôte sur un autre port, donc le jeton ne passe plus par l'URL
     const TOKEN_COOKIE = "lnm_token";
 
     function setTokenCookie(string $jwt, int $expires) {
-        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || ($_ENV['ENV'] ?? getenv('ENV')) === 'prod';
         setcookie(TOKEN_COOKIE, $jwt, [
             'expires' => $expires,
             'path' => '/',
-            'secure' => $isHttps,
+            'secure' => _isHttpsRequest(),
             'httponly' => true,
             'samesite' => 'Strict',
         ]);
