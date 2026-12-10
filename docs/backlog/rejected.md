@@ -6,7 +6,8 @@ Three kinds, not to be confused.
 
 Final decisions: do not propose them again, even if an audit recommends it.
 
-- **2026-12-09** · Une seule table de personnes : refusé par Flavien (point 15), trois tables pour que les rôles restent séparés ; l'unicité passe par une table commune des comptes (learnagement#T-71).
+- **2026-12-09** · Une seule table de personnes : refusé par Flavien (point 15), trois tables pour que les rôles restent séparés ; l'unicité passe par une table mère des comptes (learnagement#T-71).
+- **2026-12-10** · learnagement#T-74 · Alembic : Flavien garde Flyway et les SQL numérotés (`docs/adr/0001-flyway-pour-le-schema.md`) ; la branche `feat/t74-alembic-migrations` ne se merge pas (learnagement#T-88).
 - **2026-12-09** · Les droits vérifiés dans la base : refusé par Flavien (question b), la gestion des droits reste hors de la base, dans l'API.
 - **2026-12-09** · Les noms de branches courts de la règle [BRANCHES] chez Flavien : il garde `feature/`, `bugfix/`… (`docs/git.md`), qu'il enseigne en S6 et S7.
 
