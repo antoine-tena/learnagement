@@ -1,37 +1,21 @@
+"""Les requêtes que les modules déclarent, retrouvées par import dynamique."""
+
 import importlib
 import pkgutil
-import sys
+from typing import Any
+
+# Les deux noms sous lesquels un module déclare ses requêtes
+QUERY_ATTRIBUTES = ("__requests", "ACCESS_QUERIES")
 
 
-def get_all_requests(package_name: str) -> dict:
-    """
-    Récupère la variable 'requests' de tous les modules d'un package.
-    Retourne un dict {nom_module: requests}
-    """
+def get_all_requests(package_name: str) -> dict[str, Any]:
+    """Les requêtes de chaque module du paquet, sous-paquets compris : {module: requêtes}."""
     package = importlib.import_module(package_name)
-    results = {}
-    for _importer, module_name, _is_pkg in pkgutil.iter_modules(package.__path__):
-        full_name = f"{package_name}.{module_name}"
-        module = importlib.import_module(full_name)
-
-        if hasattr(module, "__requests"):
-            results[module_name] = module.__requests
-
-    return results
-
-
-def get_all_local_requests() -> dict:
-    # Récupère le package parent (le dossier contenant access_auth.py)
-    package_name = __name__.rsplit(".", 1)[0]
-    package = sys.modules[package_name]
-
-    results = {}
-
-    for _importer, module_name, _is_pkg in pkgutil.iter_modules(package.__path__):
-        full_name = f"{package_name}.{module_name}"
-        module = importlib.import_module(full_name)
-
-        if hasattr(module, "__requests"):
-            results[module_name] = module.__requests
-
-    return results
+    queries_by_module = {}
+    for module_info in pkgutil.walk_packages(package.__path__, f"{package_name}."):
+        module = importlib.import_module(module_info.name)
+        for attribute in QUERY_ATTRIBUTES:
+            if hasattr(module, attribute):
+                module_name = module_info.name.removeprefix(f"{package_name}.")
+                queries_by_module[module_name] = getattr(module, attribute)
+    return queries_by_module

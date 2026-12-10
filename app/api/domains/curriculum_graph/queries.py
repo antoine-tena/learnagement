@@ -11,6 +11,9 @@ from typing import TypedDict
 
 type Relationship = tuple[str, str, str]
 
+# La route du graphe est publique : toutes ses requêtes le sont
+GRAPH_ACCESS_RULE = "anonymous"
+
 
 class GraphQuery(TypedDict):
     """Une requête du graphe et les liens qu'elle produit."""
@@ -136,4 +139,10 @@ GRAPH_QUERIES: dict[str, GraphQuery] = {
             ("MAQUETTE_module_sequencage", "HAS_SEQUENCE", "MAQUETTE_module_sequence"),
         ],
     },
+}
+
+# Lues par l'extraction des droits (`system.access_auth`)
+ACCESS_QUERIES = {
+    name: {"request": query["request"], "allowedRolesRequester": GRAPH_ACCESS_RULE}
+    for name, query in GRAPH_QUERIES.items()
 }
