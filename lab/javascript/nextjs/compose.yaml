@@ -14,6 +14,8 @@
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
+            - FRONT_NEXTAUTH_PROTOCOL=${FRONT_NEXTAUTH_PROTOCOL}
+            - DOCKER_SSL_EXTERNAL_DIR=${DOCKER_SSL_EXTERNAL_DIR}
         volumes:
             - ../lab/javascript/nextjs:/app
             - ../lab/javascript/nextjs/node_modules:/app/node_modules
@@ -23,7 +25,7 @@
             backend_python_${INSTANCE_NAME}:
                 condition: service_healthy
         healthcheck:
-            test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${FRONT_NEXTAUTH_DOCKER_PORT}/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+            test: ["CMD", "node", "-e", "const isHttps = process.env.ENV === 'prod' || process.env.FRONT_NEXTAUTH_PROTOCOL === 'https'; if (isHttps) process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'; fetch((isHttps ? 'https' : 'http') + '://127.0.0.1:${FRONT_NEXTAUTH_DOCKER_PORT}/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
             start_period: 30s
             interval: 5s
             timeout: 5s

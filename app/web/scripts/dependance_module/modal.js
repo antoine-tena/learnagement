@@ -59,8 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const response = await fetch(window.location.href, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(payload)
                     });
