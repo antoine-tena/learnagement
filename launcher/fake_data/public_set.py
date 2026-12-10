@@ -34,10 +34,15 @@ PUBLIC_COHORTS = tuple(
 class PublicRole(StrEnum):
     """Les rôles du jeu public que tiennent les comptes de test."""
 
-    STUDIES = "Responsable études"
-    COMPANY_RELATIONS = "Relation entreprises"
-    INTERNATIONAL = "Relations internationales"
     REGISTRAR = "Responsable de la scolarité"
+
+
+class ApiRole(StrEnum):
+    """Les noms de rôles vérifiés par l'API (absents du jeu public Polytech)."""
+
+    STUDIES = "responsable_etudes"
+    INTERNSHIPS = "responsable_stages"
+    INTERNATIONAL = "relations_internationales"
 
 
 def cohort_id(cohort: PublicCohort) -> Raw:
@@ -48,8 +53,8 @@ def cohort_id(cohort: PublicCohort) -> Raw:
     )
 
 
-def role_id(role: PublicRole) -> Raw:
-    """La sous-requête qui retrouve le numéro d'un rôle du jeu public."""
+def role_id(role: PublicRole | ApiRole) -> Raw:
+    """La sous-requête qui retrouve le numéro d'un rôle dans `LNM_role`."""
     return Raw(f"(SELECT `id_role` FROM `LNM_role` WHERE `role` = '{role.value}')")
 
 

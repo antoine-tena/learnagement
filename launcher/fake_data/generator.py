@@ -16,6 +16,7 @@ from launcher.fake_data.people import NamePool, Person, Student, make_students, 
 from launcher.fake_data.public_set import (
     COHORT_GROUP_TYPE,
     PUBLIC_COHORTS,
+    ApiRole,
     PublicCohort,
     cohort_id,
     role_id,
@@ -79,7 +80,13 @@ def people_sql(students: list[Student], teachers: list[Person], staff: list[Pers
 
 
 def roles_sql(teachers: list[Person], staff: list[Person]) -> str:
-    """Les rôles des comptes de test, retrouvés par leur nom dans le jeu public."""
+    """Les rôles des comptes de test, avec les noms attendus par l'API."""
+    api_roles = insert(
+        "LNM_role",
+        ("role",),
+        [[role.value] for role in ApiRole],
+        ignore=True,
+    )
     teacher_roles: list[list[SqlValue]] = [
         [teachers[index].id, role_id(account.role)]
         for index, account in enumerate(TEACHER_ACCOUNTS)
@@ -90,8 +97,10 @@ def roles_sql(teachers: list[Person], staff: list[Person]) -> str:
         for index, account in enumerate(STAFF_ACCOUNTS)
         if account.role is not None
     ]
-    return insert("LNM_enseignant_as_role", ("id_enseignant", "id_role"), teacher_roles) + insert(
-        "LNM_administratif_as_role", ("id_administratif", "id_role"), staff_roles
+    return (
+        api_roles
+        + insert("LNM_enseignant_as_role", ("id_enseignant", "id_role"), teacher_roles)
+        + insert("LNM_administratif_as_role", ("id_administratif", "id_role"), staff_roles)
     )
 
 
@@ -137,6 +146,8 @@ def generate(size: FakeDataSize, seed: int = DEFAULT_SEED) -> str:
         roles_sql(teachers, staff),
         activities.internships(rng, students, teachers),
         activities.mobility_wishes(rng, students),
+        activities.module_responsables(len(teachers)),
         activities.lectures(len(teachers)),
         activities.session_schedule_and_absences(seed),
+        activities.evaluations(seed),
     ))  # fmt: skip

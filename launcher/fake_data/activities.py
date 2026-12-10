@@ -113,3 +113,42 @@ def session_schedule_and_absences(seed: int) -> str:
         "JOIN `LNM_etudiant_as_groupe` g USING (`id_groupe`)\n"
         f"WHERE MOD(s.`id_session` * 31 + g.`id_etudiant` * 17 + {seed}, {ABSENCE_ONE_IN}) = 0;\n"
     )
+
+
+def module_responsables(teacher_count: int) -> str:
+    """Attribue un responsable à chaque module qui n'en a pas encore dans le jeu public."""
+    return (
+        "UPDATE `MAQUETTE_module` "
+        f"SET `id_responsable` = 1 + MOD(`id_module`, {teacher_count}) "
+        "WHERE `id_responsable` IS NULL;\n"
+    )
+
+
+def evaluations(seed: int) -> str:
+    """Notes classiques (/20) et évaluations APC (niveaux 1..3) pour les étudiants."""
+    return (
+        "INSERT IGNORE INTO `ETU_classical_evaluation` "
+        "(`id_etudiant`, `id_evaluation_type`, `evaluation`, `date`, `id_module`)\n"
+        "SELECT DISTINCT e.`id_etudiant`, 1,\n"
+        f"       6 + MOD(e.`id_etudiant` * 7 + m.`id_module` * 13 + {seed}, 14),\n"
+        f"       TIMESTAMP('{SCHOOL_YEAR_START.isoformat()}', '10:00:00') "
+        "+ INTERVAL MOD(m.`id_module`, 60) DAY,\n"
+        "       m.`id_module`\n"
+        "FROM `LNM_etudiant` e\n"
+        "JOIN `MAQUETTE_learning_unit` lu ON lu.`id_promo` = e.`id_promo`\n"
+        "JOIN `MAQUETTE_module_as_learning_unit` mlu "
+        "ON mlu.`id_learning_unit` = lu.`id_learning_unit`\n"
+        "JOIN `MAQUETTE_module` m ON m.`id_module` = mlu.`id_module`;\n"
+        "INSERT IGNORE INTO `ETU_competence_evaluation` "
+        "(`id_etudiant`, `id_apprentissage_critique`, `id_evaluation_type`, "
+        "`evaluation`, `date`)\n"
+        "SELECT DISTINCT e.`id_etudiant`, acm.`id_apprentissage_critique`, 1,\n"
+        f"       CAST(1 + MOD(e.`id_etudiant` + acm.`id_apprentissage_critique` + {seed}, 3) "
+        "AS CHAR),\n"
+        f"       TIMESTAMP('{SCHOOL_YEAR_START.isoformat()}', '14:00:00')\n"
+        "FROM `LNM_etudiant` e\n"
+        "JOIN `MAQUETTE_learning_unit` lu ON lu.`id_promo` = e.`id_promo`\n"
+        "JOIN `MAQUETTE_module_as_learning_unit` mlu "
+        "ON mlu.`id_learning_unit` = lu.`id_learning_unit`\n"
+        "JOIN `APC_apprentissage_critique_as_module` acm ON acm.`id_module` = mlu.`id_module`;\n"
+    )
