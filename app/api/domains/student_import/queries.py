@@ -32,3 +32,14 @@ INSERT_STUDENT = """
     INSERT INTO LNM_etudiant (nom, prenom, mail, login, intern_account, password, id_promo)
     VALUES (%(nom)s, %(prenom)s, %(mail)s, NULL, 0, NULL, %(id_promo)s)
 """
+
+# Lues par l'extraction des droits (`system.access_auth`)
+ACCESS_QUERIES = {
+    name: {"request": sql, "allowedRolesRequester": ADMIN_ROLES}
+    for name, sql in (
+        ("get_promos", GET_PROMOS),
+        ("get_students_identifiers", GET_STUDENTS_IDENTIFIERS),
+        ("get_other_people_mails", GET_OTHER_PEOPLE_MAILS),
+        ("insert_student", INSERT_STUDENT),
+    )
+}

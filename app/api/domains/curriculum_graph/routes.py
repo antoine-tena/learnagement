@@ -7,7 +7,7 @@ from fastapi import APIRouter
 from api.dependencies import Rows, db_request
 from models.request import SQLRequest
 
-from .queries import GRAPH_QUERIES, Relationship
+from .queries import GRAPH_ACCESS_RULE, GRAPH_QUERIES, Relationship
 
 router = APIRouter()
 
@@ -85,7 +85,7 @@ def get_dags_graph() -> dict[str, list[Node] | list[Link]]:
     links: dict[str, Link] = {}
     for query in GRAPH_QUERIES.values():
         rows = db_request(
-            None, SQLRequest(request=query["request"], allowedRolesRequester="anonymous")
+            None, SQLRequest(request=query["request"], allowedRolesRequester=GRAPH_ACCESS_RULE)
         )
         add_rows_to_graph(rows, query["relationships"], nodes, links)
     return {"nodes": list(nodes.values()), "relationships": list(links.values())}

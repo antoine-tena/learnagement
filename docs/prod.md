@@ -39,9 +39,9 @@ docker.
 ses dépendances sont dans l'image, rien n'est monté, et le démarrage reconstruit l'image. Le `.env`
 n'y entre jamais (`.containerignore`, doublé de `Containerfile.dockerignore` pour docker).
 
-**Ce qui n'est pas vérifié.** Le mode `domain` a été essayé sur une instance jetable (connexion,
-passage à Dash, déconnexion), sans Let's Encrypt et sur des ports hauts, jamais sur une machine de
-production ; le premier démarrage d'un vrai domaine est à surveiller
+**Ce qui n'est pas vérifié.** Les trois modes ont été essayés sur des instances jetables
+(connexion, passage à Dash, déconnexion), `domain` sans Let's Encrypt, sur des ports hauts, jamais
+sur une machine de production ; le premier démarrage d'un vrai domaine est à surveiller
 (`docker logs learnagement_reverse_proxy_traefik_<instance>`).
 
 ## Sauvegardes

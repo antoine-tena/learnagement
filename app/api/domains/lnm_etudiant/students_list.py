@@ -98,7 +98,7 @@ def get_etudiants_absences(
     }
 
     # if id_responsable filter is set
-    if current_user.mmain_role == "enseignant" and filters.id_responsable is not None:
+    if current_user.main_role == "enseignant" and filters.id_responsable is not None:
         request["request"] += """ WHERE MAQUETTE_module.id_responsable = %(id_responsable)s"""
         request["params"] = {
             "id_responsable": filters.id_responsable,
@@ -106,7 +106,7 @@ def get_etudiants_absences(
         request["allowedRolesRequester"]["owner"] = {"role": "enseignant", "id": "id_responsable"}
 
     # if id_enseignant filter is set
-    elif current_user.mmain_role == "enseignant" and filters.id_enseignant is not None:
+    elif current_user.main_role == "enseignant" and filters.id_enseignant is not None:
         request["request"] += """ WHERE CLASS_session.id_enseignant = %(id_enseignant)s"""
         request["params"] = {
             "id_enseignant": filters.id_enseignant,

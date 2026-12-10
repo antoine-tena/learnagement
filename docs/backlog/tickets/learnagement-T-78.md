@@ -9,15 +9,22 @@
 
 Les pages s'ouvrent, mais des callbacks répondent 500. Vu avec les comptes de démonstration :
 
-- enseignant : `apc20_hub`, `app11`, `app11_new`, `app3_enseignant`, `app4_enseignant`,
-  `app5_enseignant_view` ;
-- administratif (`etudes.demo`) : `apc20_hub`, `app10_administratif`, `app14_administratif`,
-  `app3_administratif`.
+- étudiant (environnement `dev` seulement) : `app2`, `app4_etudiant` ;
+- enseignant : `apc20_hub`, `app11`, `app11_new`, `app4_enseignant`, `app5_enseignant_view` ;
+- administratif (`etudes.demo`) : `apc20_hub`, `app10_administratif`, `app3_administratif`.
 
 Dans les journaux : `KeyError: 'promo'`, `KeyError: 'success'` (`/acp_kpi`),
 `KeyError: "None of ['id_module', 'code_module'] are in the [columns]"`, et des refus de l'API
 (403) que la page ne gère pas. Probable : une réponse vide ou refusée lue comme un tableau plein.
-À vérifier page par page. Après learnagement#T-77, qui en explique une partie (absences).
+À vérifier page par page.
+
+Une cause trouvée : l'API exige le rôle `responsable_etudes` (comme
+`database/open-data/small_set/`), le jeu public de Polytech donne « Responsable études » à
+`etudes.demo`. Aucun compte fictif n'a donc les droits du responsable des études (403 sur
+`GET /etudiants/absences`).
+
+- [ ] Les comptes fictifs ont les noms de rôles que l'API vérifie (`launcher/fake_data/`) ;
+      demander quels noms porte la base de production avant de toucher à l'API
 
 - [ ] Une page à la fois : reproduire par un test avec une réponse vide, puis avec un refus
 - [ ] Une réponse vide affiche « Aucune donnée », un refus le dit : jamais une page muette

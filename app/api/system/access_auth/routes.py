@@ -1,6 +1,5 @@
 """Routes FastAPI d'inspection des droits d'accès."""
 
-import inspect
 import re
 from typing import Annotated
 
@@ -9,8 +8,8 @@ from fastapi import APIRouter, Depends
 
 from api.dependencies import get_current_active_user
 from models.user import User
-from system.tools import get_all_local_requests, get_all_requests
 
+from .catalog import declared_queries
 from .sqlglot_lineage import build_lineage_tree
 from .tree import build_tree
 
@@ -30,7 +29,7 @@ def get_access_auth(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> object:
     if "administratif" in current_user.roles:
-        all_requests = get_all_requests(package_name="user") | get_all_local_requests()
+        all_requests = declared_queries()
 
         result = []
         for fichier, module_requests in all_requests.items():
@@ -46,15 +45,7 @@ def get_access_auth(
                     fields = []
 
                 # Un tuple par rôle autorisé
-                allowed = req.get("allowedRolesRequester", [])
-                if callable(allowed):
-                    # C'est un lambda : on récupère son code source
-                    source = inspect.getsource(allowed).strip()
-                    roles = ["".join(source.split(":")[1:]).strip()]
-                else:
-                    roles = allowed
-
-                for role in roles:
+                for role in req["allowedRolesRequester"]:
                     result.append(
                         {
                             "fichier": fichier,
@@ -89,7 +80,7 @@ def get_access_auth_tree(
     }
 
     if "administratif" in current_user.roles:
-        all_requests = get_all_requests(package_name="user") | get_all_local_requests()
+        all_requests = declared_queries()
 
         response["success"] = True
         response["data"] = build_tree(all_requests)
@@ -126,7 +117,7 @@ def get_access_auth_tree_sqlglot(
     }
 
     if "administratif" in current_user.roles:
-        all_requests = get_all_requests(package_name="user") | get_all_local_requests()
+        all_requests = declared_queries()
 
         response["success"] = True
         response["data"] = build_lineage_tree(all_requests)
