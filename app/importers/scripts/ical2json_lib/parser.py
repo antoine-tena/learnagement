@@ -1,9 +1,12 @@
 """Décomposition des champs d'événements ADE et construction des référentiels."""
 
+import json
 import re
 from zoneinfo import ZoneInfo
 
-from .ical_reader import norm, parse_dt, unescape
+from learnagement_scraping import _rust
+
+from .ical_reader import parse_dt, unescape
 
 # À INCRÉMENTER à chaque modification de la logique d'analyse :
 # c'est ce qui déclenche le reparsing des anciens snapshots.
@@ -75,122 +78,25 @@ TITLE_TYPE_RE = re.compile(r"^(?P<titre>.*?)\s*\((?P<type>[^()]*)\)\s*$")
 
 
 def parse_rooms(raw_location: str, known_rooms: set[str]) -> list[dict]:
-    rooms = []
-    for part in re.split(r"(?<!\\),", raw_location or ""):
-        part = unescape(part).strip()
-        if not part:
-            continue
-        m = ROOM_RE.match(part)
-        nom = m["nom"] if m else part
-        mid = ROOM_ID_RE.match(nom)
-        rooms.append(
-            {
-                "nom": nom,
-                "capacite": int(m["cap"]) if m else None,
-                "batiment": mid["bat"] if mid else None,
-                "salle": mid["salle"] if mid else None,
-                "distanciel": nom.lower().startswith("distanciel"),
-                "connue": norm(nom) in known_rooms,
-            }
-        )
-    return rooms
+    return json.loads(_rust.parse_rooms_json(raw_location or "", known_rooms))
 
 
 def parse_group(name: str, filieres: set, statuts: set, connu: bool = True) -> dict:
-    tokens = [t for t in re.split(r"[-_]", name) if t]
-    statut, annee, reste = None, None, []
-    for t in tokens[1:]:
-        if t.upper() in statuts:
-            statut = t.upper()
-        elif t.isdigit() and annee is None:
-            annee = int(t)
-        else:
-            reste.append(t)
-    return {
-        "nom": name,
-        "connu": connu,
-        "filiere": tokens[0] if tokens else None,
-        "filiere_connue": bool(tokens) and tokens[0] in filieres,
-        "statut": statut,
-        "annee": annee,
-        "sous_groupe": "-".join(reste) or None,
-    }
+    return json.loads(_rust.parse_group_json(name, filieres, statuts, connu))
 
 
 def looks_like_group(item: str, filieres: set) -> bool:
     """Groupe absent de la liste, mais dont le préfixe est une filière connue."""
-    return bool(
-        re.fullmatch(r"[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*", item)
-        and re.split(r"[-_]", item)[0] in filieres
-    )
+    return _rust.looks_like_group(item, filieres)
 
 
 def decode_uid(uid: str):
     """ADE60<hex> -> 'Savoie2026-2027-12759-0-5' -> (12759, [0, 5])"""
-    m = re.fullmatch(r"ADE60([0-9a-fA-F]+)", uid or "")
-    if not m or len(m[1]) % 2:
-        return None, None
-    try:
-        s = bytes.fromhex(m[1]).decode("ascii")
-    except (ValueError, UnicodeDecodeError):
-        return None, None
-    m = re.search(r"-(\d+)-(\d+)-(\d+)$", s)
-    return (int(m[1]), [int(m[2]), int(m[3])]) if m else (None, None)
+    return _rust.decode_uid(uid)
 
 
 def parse_description(raw: str, refs: dict) -> dict:
-    groups_idx = {g.casefold(): g for g in refs["groupes"]}
-    teachers_idx = {norm(t): t for t in refs["enseignants"]}
-    filieres = set(refs["filieres"])
-    statuts = {s.upper() for s in refs["statuts"]}
-
-    head_raw, _, tail_raw = raw.partition("(Exporté le:")
-
-    lines = [unescape(line).strip() for line in re.split(r"\\[nN]", head_raw)]
-    first = lines[0] if lines else ""
-    m = TITLE_TYPE_RE.match(first)
-    titre = m["titre"].strip() if m else first
-    type_raw = (m["type"].strip() if m else "") or None
-
-    groupes, enseignants, ressources, autres = [], [], [], []
-    for it in (line for line in lines[1:] if line):
-        if it.casefold() in groups_idx:
-            groupes.append(parse_group(groups_idx[it.casefold()], filieres, statuts))
-        elif norm(it) in teachers_idx:
-            enseignants.append(
-                {
-                    "nom": teachers_idx[norm(it)],
-                    "provisoire": bool(re.search(r"\(provisoire\)", it, re.I)),
-                }
-            )
-        elif looks_like_group(it, filieres):
-            groupes.append(parse_group(it, filieres, statuts, connu=False))
-        elif it.isdigit():
-            ressources.append(it)
-        else:
-            autres.append(it)
-
-    export_le = None
-    m = re.match(r"^([^)]*)\)", tail_raw)
-    if m:
-        export_le = m.group(1).strip()
-        tail_raw = tail_raw[m.end() :]
-    parts = [re.sub(r"(\\[nN])+", " ", p).strip() for p in re.split(r"\\,", tail_raw)]
-    parts += [""] * (3 - len(parts))
-
-    return {
-        "titre": titre or None,
-        "type_cours": type_raw,
-        "type_connu": (type_raw in refs["types_cours"]) if type_raw else None,
-        "groupes": groupes,
-        "enseignants": enseignants,
-        "ressources": ressources,
-        "non_classes": autres,
-        "export_le": export_le,
-        "nom_module": parts[0] or None,
-        "code_ue": parts[1] or None,
-        "extra": parts[2] or None,
-    }
+    return json.loads(_rust.parse_description_json(raw, json.dumps(refs, ensure_ascii=False)))
 
 
 def convert_event(ev: dict, refs: dict, known_rooms: set[str]) -> dict:

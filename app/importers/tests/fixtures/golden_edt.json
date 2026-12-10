@@ -1,0 +1,333 @@
+{
+  "meta": {
+    "filiere": "IDU",
+    "source": "sample_idu.ics",
+    "source_sha256": "fe5acaf4b01ff01d49b23147ef3625005fd0be88d3f11faec687c8620a6231fd",
+    "horodatage_export": "2026-11-03T2014Z",
+    "parser_version": "1.1.0",
+    "refs_sha256": "59f751290b4359cea41c093c781512604dbafbbfb53365f4577c4ee34cce8d5a",
+    "genere_le": "FROZEN",
+    "fuseau": "Europe/Paris",
+    "nb_evenements": 4,
+    "uid_hors_filiere": []
+  },
+  "evenements": [
+    {
+      "uid": "ADE605361766f6965323032362d323032372d31323736302d312d30",
+      "id_activite": 12760,
+      "uid_indices": [
+        1,
+        0
+      ],
+      "resume": "INFO732 TD SQL",
+      "code_matiere": "INFO732",
+      "titre": "INFO732 - SQL",
+      "nom_module": null,
+      "code_ue": "Bases de données",
+      "type_cours": "TD",
+      "type_connu": true,
+      "debut": "2026-06-15T15:00:00+02:00",
+      "fin": "2026-06-15T17:00:00+02:00",
+      "debut_utc": "2026-06-15T13:00:00+00:00",
+      "fin_utc": "2026-06-15T15:00:00+00:00",
+      "date": "2026-06-15",
+      "jour_semaine": "Monday",
+      "duree_minutes": 120,
+      "salles": [
+        {
+          "nom": "A-C215",
+          "capacite": 52,
+          "batiment": "A",
+          "salle": "C215",
+          "distanciel": false,
+          "connue": true
+        }
+      ],
+      "enseignants": [
+        {
+          "nom": "CLARK JULIE",
+          "provisoire": false
+        }
+      ],
+      "groupes": [
+        {
+          "nom": "IDU-4-A1",
+          "connu": true,
+          "filiere": "IDU",
+          "filiere_connue": true,
+          "statut": null,
+          "annee": 4,
+          "sous_groupe": "A1"
+        },
+        {
+          "nom": "IDU-4-A9",
+          "connu": false,
+          "filiere": "IDU",
+          "filiere_connue": true,
+          "statut": null,
+          "annee": 4,
+          "sous_groupe": "A9"
+        }
+      ],
+      "filieres": [
+        "IDU"
+      ],
+      "statuts": [],
+      "ressources": [],
+      "non_classes": [],
+      "extra": "UE701",
+      "export_le": "03/11/2026 20:10",
+      "cree_le": "20260901T100000Z",
+      "modifie_le": "20261102T120000Z",
+      "dtstamp": "20261103T201000Z",
+      "sequence": 0
+    },
+    {
+      "uid": "ADE605361766f6965323032362d323032372d31323735392d302d35",
+      "id_activite": 12759,
+      "uid_indices": [
+        0,
+        5
+      ],
+      "resume": "INFO732 Bases de données (CM)",
+      "code_matiere": "INFO732",
+      "titre": "INFO732 Bases de données",
+      "nom_module": null,
+      "code_ue": "Bases de données",
+      "type_cours": "CM",
+      "type_connu": true,
+      "debut": "2026-11-10T09:00:00+01:00",
+      "fin": "2026-11-10T10:30:00+01:00",
+      "debut_utc": "2026-11-10T08:00:00+00:00",
+      "fin_utc": "2026-11-10T09:30:00+00:00",
+      "date": "2026-11-10",
+      "jour_semaine": "Tuesday",
+      "duree_minutes": 90,
+      "salles": [
+        {
+          "nom": "A-B120",
+          "capacite": 150,
+          "batiment": "A",
+          "salle": "B120",
+          "distanciel": false,
+          "connue": true
+        },
+        {
+          "nom": "Distanciel Teams",
+          "capacite": null,
+          "batiment": null,
+          "salle": null,
+          "distanciel": true,
+          "connue": false
+        }
+      ],
+      "enseignants": [
+        {
+          "nom": "VIGNAND SYLVIE",
+          "provisoire": true
+        }
+      ],
+      "groupes": [
+        {
+          "nom": "IDU-4-Promo",
+          "connu": true,
+          "filiere": "IDU",
+          "filiere_connue": true,
+          "statut": null,
+          "annee": 4,
+          "sous_groupe": "Promo"
+        }
+      ],
+      "filieres": [
+        "IDU"
+      ],
+      "statuts": [],
+      "ressources": [
+        "12345"
+      ],
+      "non_classes": [
+        "Remarque diverse"
+      ],
+      "extra": "UE701",
+      "export_le": "03/11/2026 20:14",
+      "cree_le": "20260901T100000Z",
+      "modifie_le": "20261102T120000Z",
+      "dtstamp": "20261103T201415Z",
+      "sequence": 2
+    },
+    {
+      "uid": "CUSTOM-UID-NO-HEX",
+      "id_activite": null,
+      "uid_indices": null,
+      "resume": "INFO732 TP Indexation",
+      "code_matiere": "INFO732",
+      "titre": "INFO732 Indexation",
+      "nom_module": null,
+      "code_ue": "Bases de données",
+      "type_cours": "TP",
+      "type_connu": true,
+      "debut": "2026-11-12T11:00:00+01:00",
+      "fin": "2026-11-12T13:00:00+01:00",
+      "debut_utc": "2026-11-12T10:00:00+00:00",
+      "fin_utc": "2026-11-12T12:00:00+00:00",
+      "date": "2026-11-12",
+      "jour_semaine": "Thursday",
+      "duree_minutes": 120,
+      "salles": [
+        {
+          "nom": "B-102",
+          "capacite": 24,
+          "batiment": "B",
+          "salle": "102",
+          "distanciel": false,
+          "connue": false
+        }
+      ],
+      "enseignants": [
+        {
+          "nom": "FERRER ROMAIN",
+          "provisoire": false
+        }
+      ],
+      "groupes": [
+        {
+          "nom": "IDU-4-A2",
+          "connu": true,
+          "filiere": "IDU",
+          "filiere_connue": true,
+          "statut": null,
+          "annee": 4,
+          "sous_groupe": "A2"
+        }
+      ],
+      "filieres": [
+        "IDU"
+      ],
+      "statuts": [],
+      "ressources": [],
+      "non_classes": [],
+      "extra": "UE701",
+      "export_le": "03/11/2026 20:05",
+      "cree_le": null,
+      "modifie_le": null,
+      "dtstamp": "20261103T200500Z",
+      "sequence": 1
+    },
+    {
+      "uid": "ADE605361766f6965323032362d323032372d3939392d302d31",
+      "id_activite": 999,
+      "uid_indices": [
+        0,
+        1
+      ],
+      "resume": "MATH501 Algèbre (CM)",
+      "code_matiere": "MATH501",
+      "titre": "MATH501 Algèbre",
+      "nom_module": null,
+      "code_ue": "Algèbre linéaire",
+      "type_cours": "CM",
+      "type_connu": true,
+      "debut": "2026-11-13T15:00:00+01:00",
+      "fin": "2026-11-13T17:00:00+01:00",
+      "debut_utc": "2026-11-13T14:00:00+00:00",
+      "fin_utc": "2026-11-13T16:00:00+00:00",
+      "date": "2026-11-13",
+      "jour_semaine": "Friday",
+      "duree_minutes": 120,
+      "salles": [
+        {
+          "nom": "A-C214",
+          "capacite": 32,
+          "batiment": "A",
+          "salle": "C214",
+          "distanciel": false,
+          "connue": true
+        }
+      ],
+      "enseignants": [
+        {
+          "nom": "PETIT WILFRIED",
+          "provisoire": false
+        }
+      ],
+      "groupes": [
+        {
+          "nom": "IDU-4-Promo",
+          "connu": true,
+          "filiere": "IDU",
+          "filiere_connue": true,
+          "statut": null,
+          "annee": 4,
+          "sous_groupe": "Promo"
+        }
+      ],
+      "filieres": [
+        "IDU"
+      ],
+      "statuts": [],
+      "ressources": [],
+      "non_classes": [],
+      "extra": "UE501",
+      "export_le": "03/11/2026 20:00",
+      "cree_le": null,
+      "modifie_le": null,
+      "dtstamp": "20261103T200000Z",
+      "sequence": null
+    }
+  ],
+  "referentiels": {
+    "enseignants": [
+      "CLARK JULIE",
+      "FERRER ROMAIN",
+      "PETIT WILFRIED",
+      "VIGNAND SYLVIE"
+    ],
+    "salles": [
+      [
+        "A-B120",
+        150
+      ],
+      [
+        "A-C214",
+        32
+      ],
+      [
+        "A-C215",
+        52
+      ],
+      [
+        "B-102",
+        24
+      ],
+      [
+        "Distanciel Teams",
+        null
+      ]
+    ],
+    "groupes": [
+      "IDU-4-A1",
+      "IDU-4-A2",
+      "IDU-4-A9",
+      "IDU-4-Promo"
+    ],
+    "filieres": [
+      "IDU"
+    ],
+    "statuts": [],
+    "types_cours": [
+      "CM",
+      "TD",
+      "TP"
+    ],
+    "modules": [
+      [
+        "INFO732",
+        null
+      ],
+      [
+        "MATH501",
+        null
+      ]
+    ]
+  }
+}

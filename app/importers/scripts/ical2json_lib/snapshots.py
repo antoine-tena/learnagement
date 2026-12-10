@@ -7,6 +7,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from learnagement_scraping import _rust
+
 from .ical_reader import ErreurImport, norm, valider_ics
 from .parser import PARSER_VERSION, ROOM_RE, build_referentiels, convert_event
 
@@ -51,15 +53,16 @@ def detecter_filiere(events: list[dict], attendue: str | None, tolerance: int):
 
 
 def analyser(text: str, refs: dict, filiere_attendue: str | None, tolerance: int):
-    raw = valider_ics(text)
-    known_rooms = {
-        norm(ROOM_RE.match(r)["nom"] if ROOM_RE.match(r) else r) for r in refs["salles"]
-    }
-    events = sorted(
-        (convert_event(e, refs, known_rooms) for e in raw), key=lambda e: e["debut_utc"]
-    )
-    filiere, hors = detecter_filiere(events, filiere_attendue, tolerance)
-    return raw, events, filiere, hors
+    try:
+        res = json.loads(
+            _rust.analyser_ics_json(
+                text, json.dumps(refs, ensure_ascii=False), filiere_attendue, tolerance
+            )
+        )
+    except ValueError as e:
+        payload = json.loads(str(e))
+        raise ErreurImport(payload["message"], payload.get("details")) from None
+    return res["raw"], res["events"], res["filiere"], res["hors"]
 
 
 def sha256(data: bytes) -> str:

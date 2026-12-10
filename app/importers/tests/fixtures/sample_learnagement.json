@@ -1,0 +1,63 @@
+[
+  {
+    "type": "header",
+    "version": "5.2.1"
+  },
+  {
+    "type": "table",
+    "name": "LNM_enseignant",
+    "data": [
+      {"id_enseignant": "8", "prenom": "Sylvie", "nom": "Vignand"},
+      {"id_enseignant": "16", "prenom": "Julie", "nom": "Clark"}
+    ]
+  },
+  {
+    "type": "table",
+    "name": "MAQUETTE_module",
+    "data": [
+      {"id_module": "101", "code_module": "INFO732", "hCM": "1.5", "hTD": "4.0", "hTP": "2.0"},
+      {"id_module": "102", "code_module": "INFO731_IDU", "hCM": "10", "hTD": "10", "hTP": "10"}
+    ]
+  },
+  {
+    "type": "table",
+    "name": "LNM_seance_type",
+    "data": [
+      {"id_seance_type": "1", "type": "CM"},
+      {"id_seance_type": "2", "type": "TD"},
+      {"id_seance_type": "3", "type": "TP"}
+    ]
+  },
+  {
+    "type": "table",
+    "name": "MAQUETTE_module_sequencage",
+    "data": [
+      {"id_module_sequencage": "201", "id_module": "101", "id_seance_type": "1", "duree_h": "1.5"},
+      {"id_module_sequencage": "202", "id_module": "101", "id_seance_type": "2", "duree_h": "2.0"},
+      {"id_module_sequencage": "203", "id_module": "101", "id_seance_type": "3", "duree_h": "2.0"},
+      {"id_module_sequencage": "204", "id_module": "102", "id_seance_type": "1", "duree_h": "4.0"}
+    ]
+  },
+  {
+    "type": "table",
+    "name": "MAQUETTE_module_sequence",
+    "data": [
+      {"id_module_sequence": "301", "id_module_sequencage": "201"},
+      {"id_module_sequence": "302", "id_module_sequencage": "202"},
+      {"id_module_sequence": "303", "id_module_sequencage": "203"},
+      {"id_module_sequence": "304", "id_module_sequencage": "204"}
+    ]
+  },
+  {
+    "type": "table",
+    "name": "CLASS_session",
+    "data": [
+      {"id_session": "1", "id_enseignant": "8", "id_module_sequence": "301"},
+      {"id_session": "2", "id_enseignant": "8", "id_module_sequence": "302"},
+      {"id_session": "3", "id_enseignant": "8", "id_module_sequence": "302"},
+      {"id_session": "4", "id_enseignant": "16", "id_module_sequence": "303"},
+      {"id_session": "5", "id_enseignant": "8", "id_module_sequence": "304"},
+      {"id_session": "6", "id_enseignant": "8", "id_module_sequence": "999"}
+    ]
+  }
+]

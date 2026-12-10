@@ -1,10 +1,13 @@
 """Lecture, décodage et validation structurelle des fichiers iCal ADE."""
 
+import json
 import re
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+
+from learnagement_scraping import _rust
 
 
 class ErreurImport(Exception):
@@ -41,25 +44,15 @@ def decoder(data: bytes) -> str:
 
 
 def unfold(text: str) -> str:
-    return re.sub(r"\r?\n[ \t]", "", text)
+    return _rust.unfold(text)
 
 
 def unescape(s: str) -> str:
-    return re.sub(r"\\(.)", lambda m: "\n" if m.group(1) in "nN" else m.group(1), s)
+    return _rust.unescape(s)
 
 
 def parse_vevents(text: str) -> list[dict]:
-    events, cur = [], None
-    for line in unfold(text).splitlines():
-        if line == "BEGIN:VEVENT":
-            cur = {}
-        elif line == "END:VEVENT":
-            events.append(cur)
-            cur = None
-        elif cur is not None and ":" in line:
-            name, value = line.split(":", 1)
-            cur[name.split(";")[0].upper()] = value
-    return events
+    return _rust.parse_vevents(text)
 
 
 def parse_dt(value: str) -> datetime:
@@ -67,31 +60,11 @@ def parse_dt(value: str) -> datetime:
 
 
 def valider_ics(text: str) -> list[dict]:
-    t = text.strip()
-    if not t.startswith("BEGIN:VCALENDAR") or not t.endswith("END:VCALENDAR"):
-        raise ErreurImport(
-            "Le contenu reçu n'est pas un calendrier iCal (BEGIN/END:VCALENDAR absent). "
-            "Page de connexion ou d'erreur ?",
-            {"debut_du_contenu": t[:300]},
-        )
-    raw = parse_vevents(text)
-    if not raw:
-        raise ErreurImport("Le calendrier ne contient aucun événement (VEVENT).")
-    problemes = []
-    for i, e in enumerate(raw):
-        for champ in ("UID", "SUMMARY", "DTSTART", "DTEND"):
-            if not e.get(champ):
-                problemes.append(f"événement #{i} ({e.get('UID', '?')}) : champ {champ} manquant")
-        try:
-            if parse_dt(e["DTEND"]) <= parse_dt(e["DTSTART"]):
-                problemes.append(f"événement #{i} ({e.get('UID', '?')}) : fin <= début")
-        except (KeyError, ValueError) as ex:
-            problemes.append(f"événement #{i} ({e.get('UID', '?')}) : date invalide ({ex})")
-    if problemes:
-        raise ErreurImport(
-            f"{len(problemes)} problème(s) de structure iCal", {"problemes": problemes[:50]}
-        )
-    return raw
+    try:
+        return json.loads(_rust.valider_ics_json(text))
+    except ValueError as e:
+        payload = json.loads(str(e))
+        raise ErreurImport(payload["message"], payload.get("details")) from None
 
 
 def horodatage(raw_events: list[dict]) -> str:
@@ -103,5 +76,4 @@ def horodatage(raw_events: list[dict]) -> str:
 
 
 def norm(s: str) -> str:
-    s = re.sub(r"\(provisoire\)", "", s, flags=re.I)
-    return re.sub(r"\s+", " ", s).strip().casefold()
+    return _rust.norm(s)

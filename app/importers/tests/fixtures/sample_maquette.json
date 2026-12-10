@@ -1,0 +1,57 @@
+{
+  "parcours": [
+    {
+      "code": "IDU",
+      "semestres": [
+        {
+          "code": "S7",
+          "ue": [
+            {
+              "code": "UE701",
+              "modules": [
+                {
+                  "type": "module",
+                  "code": "INFO732_IDU",
+                  "titre": "Bases de données",
+                  "heures": {
+                    "cm": 1.5,
+                    "td": 4.0,
+                    "tp": 2.0,
+                    "contact_total": 7.5
+                  }
+                },
+                {
+                  "type": "module",
+                  "code": "INFO731_IDU",
+                  "titre": "Systèmes",
+                  "heures": {
+                    "cm": 10.0,
+                    "td": 10.0,
+                    "tp": 10.0,
+                    "contact_total": 30.0
+                  }
+                }
+              ]
+            },
+            {
+              "code": "UE501",
+              "modules": [
+                {
+                  "type": "module",
+                  "code": "MATH501_PACY",
+                  "titre": "Algèbre",
+                  "heures": {
+                    "cm": 2.0,
+                    "td": 0.0,
+                    "tp": 0.0,
+                    "contact_total": 2.0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
