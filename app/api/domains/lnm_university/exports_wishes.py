@@ -31,7 +31,7 @@ def export_admin_wishes(current_user: Annotated[User, Depends(get_current_active
                 e.mail AS Email,
                 f.nom_filiere AS Filiere,
                 s.nom_statut AS Statut,
-                IFNULL(e.mobility_note, 'N/A') AS Note,
+                COALESCE(e.mobility_note, 'N/A') AS Note,
                 w.priority AS Priorite,
                 u.name AS Universite_Partenaire,
                 u.country AS Pays,
@@ -121,23 +121,23 @@ def export_admin_assignments(
                 e.mail AS Email,
                 f.nom_filiere AS Filiere,
                 s.nom_statut AS Statut,
-                IFNULL(e.mobility_note, 'N/A') AS Note,
-                IFNULL(e.mobility_z_score, 'N/A') AS Moyenne_Centree_Reduite,
+                COALESCE(e.mobility_note, 'N/A') AS Note,
+                COALESCE(e.mobility_z_score, 'N/A') AS Moyenne_Centree_Reduite,
                 CASE
                     WHEN u.name IS NOT NULL THEN u.name
                     WHEN (SELECT COUNT(*) FROM MOB_wishes w
                         WHERE w.id_etudiant = e.id_etudiant) = 0 THEN 'Aucun vœu'
                     ELSE 'Non affecté'
                 END AS Universite_Affectee,
-                IFNULL((
+                COALESCE((
                     SELECT mw.priority
                     FROM MOB_wishes mw
                     WHERE mw.id_etudiant = e.id_etudiant
                       AND mw.id_partner_university = a.id_partner_university
                     LIMIT 1
                 ), 'N/A') AS Ordre_Voeu,
-                IFNULL(u.country, 'N/A') AS Pays,
-                IFNULL(sem.semestre, 'N/A') AS Semestre_Affecte,
+                COALESCE(u.country, 'N/A') AS Pays,
+                COALESCE(sem.semestre, 'N/A') AS Semestre_Affecte,
                 CASE
                     WHEN a.status IS NOT NULL THEN a.status
                     WHEN (SELECT COUNT(*) FROM MOB_wishes w

@@ -57,8 +57,9 @@ def _security_check() -> None:
 
 
 async def _setup_administrator() -> None:
-    """Ajoute l'administrateur dès que la base répond, puis attend tous les conteneurs."""
+    """Migre la base, ajoute l'administrateur, puis attend tous les conteneurs."""
     await db.wait_for_mysql_healthy()
+    await asyncio.to_thread(db.migrate_database)
     await db.create_administrator_with_retry()
     await compose.wait_for_all_ready()
     await asyncio.to_thread(log_access_urls)

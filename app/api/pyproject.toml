@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "API FastAPI de Learnagement."
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi==0.143.0",
     "httpx==0.28.1",
     "mysql-connector-python==26.7.0",
@@ -37,6 +38,9 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*.py" = ["E501", "I001", "UP007", "UP035", "W291"]
 
 [tool.mypy]
 strict = true
@@ -74,8 +78,6 @@ module = [
     "domains.lnm_university.exports_wishes",
     "domains.lnm_university.wishes",
     "domains.maquette_module._db",
-    "init.introspection",
-    "init.queries",
     "models.request",
     "models.user",
     "repositories.lnm_filiere_requests",
@@ -124,7 +126,8 @@ layers = [
     "api",
     "auth.authenticate_tools | access_control",
     "repositories",
-    "db | init",
+    "init",
+    "db",
     "core | models",
 ]
 ignore_imports = [
