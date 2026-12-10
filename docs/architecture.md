@@ -248,7 +248,7 @@ Le reste est déplacé tel quel, puis découpé et renommé sans changer ce qu'i
 ## Une production prête pour la charge (T-52, T-39)
 
 - API sans état, lancée en plusieurs copies derrière la porte d'entrée.
-- Postgres, un schéma par domaine, SQLAlchemy et Alembic ([ORM], [MIGRATIONS]).
+- Postgres, un schéma par domaine, SQLAlchemy et Flyway ([ORM], [MIGRATIONS]).
 - Une file de tâches persistée pour les exports, les imports et l'assistant ([OUT-OF-REQUEST]).
 - OpenTelemetry pour les traces et les métriques, le même standard dans tous les langages.
 - Des images construites en CI, des sondes de santé, des sauvegardes testées (T-44).
@@ -278,5 +278,6 @@ ou non.
 Tranché le 2026-12-09 :
 
 - phpMyAdmin reste en production, sur la machine ou par un tunnel SSH seulement.
-- SQLAlchemy est en cours chez Flavien ; Alembic décidé sur le fork (T-74), puis Postgres (T-39).
+- Schéma : Flyway, pas Alembic ([ADR 0001](adr/0001-flyway-pour-le-schema.md), 2026-12-10) ; puis Postgres
+  à l'identique (T-39), puis la table mère des personnes ([ADR 0002](adr/0002-table-mere-des-personnes.md)).
 - Flavien garde les noms de branches de [git.md](git.md).

@@ -33,7 +33,8 @@ instance arrêtée) ; un volume déjà rempli n'est jamais relu.
   est dans le [glossaire](../docs/glossary.md).
 - `V0.99.0__trigger_init.sql` passe après toutes les autres : les triggers en dernier.
 
-Le passage à Postgres, SQLAlchemy et Alembic est à l'étude (learnagement#T-39).
+Le passage à Postgres est à l'étude (learnagement#T-39) ; les migrations seront appliquées par
+Flyway (learnagement#T-88).
 
 ## `tools/`
 
