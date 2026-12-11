@@ -14,8 +14,8 @@ def get_eligible_students(current_user: User) -> list[dict]:
         id_filiere et submission_date.
     """
     query = """
-        SELECT e.id_etudiant, e.mobility_z_score as z_score, e.id_promo, p.id_filiere, p.annee,
-            MAX(w.submission_date) as submission_date
+        SELECT e.id_etudiant, e.mobility_z_score AS "z_score", e.id_promo, p.id_filiere, p.annee,
+            MAX(w.submission_date) AS "submission_date"
         FROM LNM_etudiant e
         JOIN LNM_promo p ON e.id_promo = p.id_promo
         JOIN MOB_wish w ON e.id_etudiant = w.id_etudiant

@@ -33,16 +33,16 @@ def get_maquette_filiere(
     request = SQLRequest(
         request="""
             SELECT
-                LNM_filiere.nom_filiere AS filiere,
-                LNM_statut.nom_statut AS statut,
+                LNM_filiere.nom_filiere AS "filiere",
+                LNM_statut.nom_statut AS "statut",
                 LNM_promo.annee,
                 LNM_promo.site,
                 LNM_promo.parcour,
-                MAQUETTE_learning_unit.learning_unit_code AS ue_code,
-                MAQUETTE_learning_unit.learning_unit_name AS ue_nom,
+                MAQUETTE_learning_unit.learning_unit_code AS "ue_code",
+                MAQUETTE_learning_unit.learning_unit_name AS "ue_nom",
                 MAQUETTE_module.id_module,
                 MAQUETTE_module.code_module,
-                MAQUETTE_module.nom AS nom_module,
+                MAQUETTE_module.nom AS "nom_module",
                 MAQUETTE_module.id_semestre,
                 MAQUETTE_module.hCM,
                 MAQUETTE_module.hTD,

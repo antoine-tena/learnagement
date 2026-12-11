@@ -7,22 +7,22 @@ SEQUENCAGE_REQUESTS = {
         "request": """
                         SELECT hMaquette.ExplicitSecondaryK,
                                hMaquette.code_module,
-                               hMaquette.hCM - hSession.hCM AS hCM_maquette_vs_sequencage,
-                            hMaquette.hTD - hSession.hTD AS hTD_maquette_vs_sequencage,
-                            hMaquette.hTP - hSession.hTP AS hTP_maquette_vs_sequencage,
-                            hMaquette.hProj - hSession.hProj AS hProj_maquette_vs_sequencage
+                               hMaquette.hCM - hSession.hCM AS "hCM_maquette_vs_sequencage",
+                            hMaquette.hTD - hSession.hTD AS "hTD_maquette_vs_sequencage",
+                            hMaquette.hTP - hSession.hTP AS "hTP_maquette_vs_sequencage",
+                            hMaquette.hProj - hSession.hProj AS "hProj_maquette_vs_sequencage"
                         FROM
                             (SELECT ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK,
                                    MAQUETTE_module.code_module,
-                                   SUM(LNM_promo.nbGroupeCM * IFNULL(MAQUETTE_module.hCM,
-                                       0)) AS hCM,
-                                   SUM(LNM_promo.nbGroupeTD * IFNULL(MAQUETTE_module.hTD,
-                                       0)) AS hTD,
-                                   SUM(LNM_promo.nbGroupeTP * IFNULL(MAQUETTE_module.hTP,
-                                       0)) AS hTP,
-                                   SUM(LNM_promo.nbGroupeCM * IFNULL(MAQUETTE_module.hProj,
-                                       0)) AS hProj
-                            FROM `MAQUETTE_module`
+                                   SUM(LNM_promo.nbGroupeCM * COALESCE(MAQUETTE_module.hCM,
+                                       0)) AS "hCM",
+                                   SUM(LNM_promo.nbGroupeTD * COALESCE(MAQUETTE_module.hTD,
+                                       0)) AS "hTD",
+                                   SUM(LNM_promo.nbGroupeTP * COALESCE(MAQUETTE_module.hTP,
+                                       0)) AS "hTP",
+                                   SUM(LNM_promo.nbGroupeCM * COALESCE(MAQUETTE_module.hProj,
+                                       0)) AS "hProj"
+                            FROM MAQUETTE_module
                             JOIN MAQUETTE_module_as_learning_unit
                                 ON MAQUETTE_module_as_learning_unit.id_module
                                     = MAQUETTE_module.id_module
@@ -41,17 +41,17 @@ SEQUENCAGE_REQUESTS = {
                                     LNM_seance_type.type,
                                     SUM(CASE
                                         WHEN type = 'CM' THEN MAQUETTE_module_sequencage.duree_h
-                                        ELSE 0 END) AS hCM,
+                                        ELSE 0 END) AS "hCM",
                                     SUM(CASE
                                         WHEN type = 'TD' THEN MAQUETTE_module_sequencage.duree_h
-                                        ELSE 0 END) AS hTD,
+                                        ELSE 0 END) AS "hTD",
                                     SUM(CASE
                                         WHEN type = 'TP' THEN MAQUETTE_module_sequencage.duree_h
-                                        ELSE 0 END) AS hTP,
+                                        ELSE 0 END) AS "hTP",
                                     SUM(CASE
                                         WHEN type = 'PROJ' THEN MAQUETTE_module_sequencage.duree_h
-                                        ELSE 0 END) AS hPROJ
-                            FROM `MAQUETTE_module`
+                                        ELSE 0 END) AS "hPROJ"
+                            FROM MAQUETTE_module
                             JOIN MAQUETTE_module_as_learning_unit
                                 ON MAQUETTE_module_as_learning_unit.id_module
                                     = MAQUETTE_module.id_module
@@ -86,17 +86,17 @@ SEQUENCAGE_REQUESTS = {
                     SELECT DISTINCT
                         MAQUETTE_module.id_module,
                         MAQUETTE_module.code_module,
-                        CONCAT(IFNULL(hCM,0) - IFNULL(hCMCequenced,0), " / ",
-                            IFNULL(hCM,0))  AS 'CM_to_plan',
-                        CONCAT(IFNULL(hTD,0)  - IFNULL(hTDCequenced,0), " / ",
-                            IFNULL(hTD,0)) AS 'TD_to_plan',
-                        CONCAT(IFNULL(hTP,0)  - IFNULL(hTPCequenced,0), " / ",
-                            IFNULL(hTP,0)) AS 'TP_to_plan',
-                        CONCAT(IFNULL(hPROJ,0)  - IFNULL(hPROJCequenced,0), " / ",
-                            IFNULL(hPROJ,0)) AS 'Proj_to_plan'
+                        CONCAT(COALESCE(hCM,0) - COALESCE(hCMCequenced,0), ' / ',
+                            COALESCE(hCM,0))  AS "CM_to_plan",
+                        CONCAT(COALESCE(hTD,0)  - COALESCE(hTDCequenced,0), ' / ',
+                            COALESCE(hTD,0)) AS "TD_to_plan",
+                        CONCAT(COALESCE(hTP,0)  - COALESCE(hTPCequenced,0), ' / ',
+                            COALESCE(hTP,0)) AS "TP_to_plan",
+                        CONCAT(COALESCE(hPROJ,0)  - COALESCE(hPROJCequenced,0), ' / ',
+                            COALESCE(hPROJ,0)) AS "Proj_to_plan"
                     FROM MAQUETTE_module
                     LEFT JOIN (
-                        SELECT code_module, SUM(nombre * duree_h) as hCMCequenced
+                        SELECT code_module, SUM(nombre * duree_h) AS "hCMCequenced"
                         FROM MAQUETTE_module_sequencage
                         JOIN MAQUETTE_module
                             ON MAQUETTE_module.id_module = MAQUETTE_module_sequencage.id_module
@@ -112,7 +112,7 @@ SEQUENCAGE_REQUESTS = {
                         GROUP BY code_module) CMsequenced
                             ON  CMsequenced.code_module = MAQUETTE_module.code_module
                     LEFT JOIN (
-                        SELECT code_module, SUM(nombre * duree_h) as hTDCequenced
+                        SELECT code_module, SUM(nombre * duree_h) AS "hTDCequenced"
                         FROM MAQUETTE_module_sequencage
                         JOIN MAQUETTE_module
                             ON MAQUETTE_module.id_module = MAQUETTE_module_sequencage.id_module
@@ -126,7 +126,7 @@ SEQUENCAGE_REQUESTS = {
                         GROUP BY code_module) TDsequenced
                             ON  TDsequenced.code_module = MAQUETTE_module.code_module
                     LEFT JOIN (
-                        SELECT code_module, SUM(nombre * duree_h) as hTPCequenced
+                        SELECT code_module, SUM(nombre * duree_h) AS "hTPCequenced"
                         FROM MAQUETTE_module_sequencage
                         JOIN MAQUETTE_module
                             ON MAQUETTE_module.id_module = MAQUETTE_module_sequencage.id_module
@@ -140,7 +140,7 @@ SEQUENCAGE_REQUESTS = {
                         GROUP BY code_module) TPsequenced
                             ON  TPsequenced.code_module = MAQUETTE_module.code_module
                     LEFT JOIN (
-                        SELECT code_module, SUM(nombre * duree_h) as hPROJCequenced
+                        SELECT code_module, SUM(nombre * duree_h) AS "hPROJCequenced"
                         FROM MAQUETTE_module_sequencage
                         JOIN MAQUETTE_module
                             ON MAQUETTE_module.id_module = MAQUETTE_module_sequencage.id_module

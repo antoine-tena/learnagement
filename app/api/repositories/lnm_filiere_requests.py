@@ -73,17 +73,17 @@ __requests = {
         "description": "Return the DAGs",
         "auth": False,  # ← endpoint anonyme
         "request": """SELECT
-            `APC_competence`.`id_competence` AS `id_competence`,
-            `APC_competence`.`code_competence` AS `code_competence`,
-            `APC_competence`.`libelle_competence` AS `libelle_competence`,
-            `APC_competence`.`description` AS `description_competence`
-            FROM `APC_competence_as_filiere_as_statut`
-            JOIN `APC_competence`
-                ON `APC_competence_as_filiere_as_statut`.`id_competence`
-                    = `APC_competence`.`id_competence`
-            JOIN `LNM_filiere`
-                ON `APC_competence_as_filiere_as_statut`.`id_filiere` = `LNM_filiere`.`id_filiere`
-            WHERE `nom_filiere` = %(nom_filiere)s""",
+            APC_competence.id_competence AS "id_competence",
+            APC_competence.code_competence AS "code_competence",
+            APC_competence.libelle_competence AS "libelle_competence",
+            APC_competence.description AS "description_competence"
+            FROM APC_competence_as_filiere_as_statut
+            JOIN APC_competence
+                ON APC_competence_as_filiere_as_statut.id_competence
+                    = APC_competence.id_competence
+            JOIN LNM_filiere
+                ON APC_competence_as_filiere_as_statut.id_filiere = LNM_filiere.id_filiere
+            WHERE nom_filiere = %(nom_filiere)s""",
         "params": lambda nom_filiere: {"nom_filiere": nom_filiere},
         "allowedRolesRequester": "anonymous",
     },
@@ -94,7 +94,7 @@ __requests = {
         "description": "Return the DAGs",
         "auth": False,  # ← endpoint anonyme
         "request": """
-            SELECT * FROM `APC_composante_essentielle` WHERE `id_competence` = %(id_competence)s""",
+            SELECT * FROM APC_composante_essentielle WHERE id_competence = %(id_competence)s""",
         "params": lambda id_competence: {"id_competence": id_competence},
         "allowedRolesRequester": "anonymous",
     },
@@ -153,9 +153,9 @@ __requests = {
         "description": "Return the list of promos",
         "auth": True,
         "request": """
-                        SELECT LNM_promo.`id_promo`,
-                            ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS promo
-                        FROM `LNM_promo`
+                        SELECT LNM_promo.id_promo,
+                            ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
+                        FROM LNM_promo
                         JOIN ExplicitSecondaryKs_LNM_promo
                             ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo;
                     """,
@@ -171,25 +171,25 @@ __requests = {
         "request": """
             SELECT
                 LNM_stage.id_stage,
-                LNM_stage.`entreprise`,
+                LNM_stage.entreprise,
                 LNM_stage.intitule,
-                LNM_stage.`description`,
-                LNM_stage.`ville`,
-                DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%d') AS date_debut,
-                DATE_FORMAT(LNM_stage.`date_fin`, '%Y-%m-%d') AS date_fin,
-                LNM_stage.`nature`,
-                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS student_fullname,
+                LNM_stage.description,
+                LNM_stage.ville,
+                DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut",
+                DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin",
+                LNM_stage.nature,
+                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "student_fullname",
                 LNM_etudiant.mail,
                 LNM_etudiant.id_etudiant,
-                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS filiere,
-                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS teacher_fullname,
+                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "filiere",
+                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "teacher_fullname",
                 LNM_enseignant.id_enseignant,
-                LNM_enseignant.mail AS teacher_mail,
+                LNM_enseignant.mail AS "teacher_mail",
                 CASE
                     WHEN LNM_stage.id_stage IS NULL THEN 'no-internship'
                     WHEN LNM_enseignant.id_enseignant IS NULL THEN 'pending'
                     ELSE 'completed'
-                END AS status
+                END AS "status"
             FROM LNM_etudiant
             JOIN ExplicitSecondaryKs_LNM_etudiant
                 ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant = LNM_etudiant.id_etudiant
