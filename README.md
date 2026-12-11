@@ -192,7 +192,7 @@ Actuellement 4 instances en parallèle sont possibles.
 - **2026-12-10** : conservation et anonymisation RGPD des données personnelles (`learnagement#T-73`).
   Nouvelle variable `DATA_RETENTION_DAYS=365` dans `deploy/env.skeleton` (et durée des sauvegardes
   plafonnée à `DATA_RETENTION_DAYS + 31` jours dans `deploy/backup/backup.sh`). Migration
-  `V0.4.4__student_retention.sql` (`date_fin_scolarite`, `anonymized_at` sur `LNM_etudiant`).
+  `V0.4.6__student_retention.sql` (`date_fin_scolarite`, `anonymized_at` sur `LNM_etudiant`).
   Nouvelles commandes du lanceur :
   `python Learnagement.py purge-personal-data [--dry-run] [--student-id ID]` et
   `python Learnagement.py export-personal-data ID [--output FICHIER]`. Détails et politique à
