@@ -267,3 +267,32 @@ def test_launcher_generates_and_backfills_backup_password(
 
     launcher_env.add_missing_backup_password()
     assert launcher_env.load_env_file(env_path)["BACKUP_PASSWORD"] == loaded
+
+
+def test_backup_restore_subcommand_reloads_flyway_schema_history(tmp_path: Path) -> None:
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    sql = (
+        "CREATE TABLE `flyway_schema_history` (`installed_rank` INT PRIMARY KEY);\n"
+        "INSERT INTO `flyway_schema_history` VALUES (1);\n"
+    )
+    _write_fake_mysqldump(bin_dir, sql)
+    received_sql = tmp_path / "restored.sql"
+    mysql_mock = bin_dir / "mysql"
+    mysql_mock.write_text(f"#!/usr/bin/env bash\ncat > '{received_sql}'\n", encoding="utf-8")
+    mysql_mock.chmod(0o755)
+
+    (tmp_path / "backup").mkdir()
+    (tmp_path / "state").mkdir()
+    env = _backup_env(tmp_path, bin_dir)
+
+    ok = subprocess.run(
+        ["bash", str(BACKUP_SCRIPT), "once"], env=env, capture_output=True, text=True
+    )
+    assert ok.returncode == 0, ok.stderr + ok.stdout
+
+    restored = subprocess.run(
+        ["bash", str(BACKUP_SCRIPT), "restore"], env=env, capture_output=True, text=True
+    )
+    assert restored.returncode == 0, restored.stderr + restored.stdout
+    assert received_sql.read_text(encoding="utf-8") == sql

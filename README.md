@@ -166,6 +166,17 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-11** : les migrations SQL sont désormais appliquées par **Flyway** (`learnagement#T-88`).
+  - Nouveau service `flyway_<instance>` (`flyway/flyway:11-alpine` épinglé par digest dans
+    `deploy/compose/flyway.yml`) exécuté avant `backend_python_<instance>` ; `Learnagement.py start`
+    s'arrête si Flyway échoue (doublon de version, somme de contrôle modifiée, erreur SQL).
+  - Les doublons `V0.2.0__*` ont été renumérotés (`V0.2.0__add_loggin4ldap.sql`,
+    `V0.2.1__calendar_init.sql`, `V0.2.2__update_mobility.sql`) et `V0.99.0__trigger_init.sql`
+    est devenu la migration répétable `R__trigger_init.sql`.
+  - Une base existante sans table `flyway_schema_history` reçoit automatiquement une `baseline` à
+    sa dernière version appliquée avant `migrate`.
+  - `deploy/backup/backup.sh restore` et `launcher/db.py` (`backup` / `restore`) conservent et
+    rechargent `flyway_schema_history`.
 - **2026-12-11** : service IA (`learnagement#T-64`).
   - Nouvel environnement `--env ia` du lanceur (`ollama`, `ollama_init`, `qdrant`, `ai_service` sur
     `127.0.0.1:${AI_SERVICE_PORT}` uniquement ; option GPU NVIDIA `OLLAMA_GPU=true`). Ni `dev` ni

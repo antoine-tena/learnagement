@@ -92,11 +92,12 @@ def register_extra_commands(
             write_fake_data(db.DATA_DIR, FakeDataSize.SMALL, DEFAULT_SEED)
         db.prepare_init_files()
         db.prepare_initial_data()
-        containers = ["socket_proxy", "traefik", "data_mysql", "backend", "web"]
+        containers = ["socket_proxy", "traefik", "data_mysql", "flyway", "backend", "web"]
         if traefik.resolve_mode(dict(os.environ), containers) == traefik.MODE_LOCAL:
             generate_traefik_local_cert()
         compose.write_compose_file(containers)
         try:
+            asyncio.run(db.migrate_and_seed())
             asyncio.run(run_instance([]))
         finally:
             docker.compose_down()

@@ -3,7 +3,6 @@
 import asyncio
 import logging
 import os
-import shutil
 import subprocess
 import sys
 from collections.abc import Callable
@@ -13,7 +12,17 @@ from pathlib import Path
 from pwdlib import PasswordHash
 from pwdlib.hashers.bcrypt import BcryptHasher
 
+from launcher import docker, flyway
 from launcher.config import GREEN, NC, RED
+from launcher.db_client import (
+    ROOT_LOGIN,
+    client_env,
+    exec_in_mysql,
+    execute_sql,
+    mysql_container,
+    query_rows,
+    run_mysql,
+)
 from launcher.docker import docker_command
 from launcher.fake_data.install import offer_fake_data
 from launcher.secondary_keys import sync_secondary_key_views as _sync_views
@@ -26,23 +35,9 @@ SQL_DIR = DB_DIR / "migrations"
 DATA_DIR = DB_DIR / "data"
 TRANSIENT_ERRORS = ("doesn't exist", "unknown database", "can't connect", "access denied")
 STRUCTURE_OPTIONS = ("--skip-comments", "--no-tablespaces")
-ROOT_LOGIN = "root"
 DUMP_OPTIONS = (*STRUCTURE_OPTIONS, "--ignore-views", "--skip-extended-insert")
 
 password_hash = PasswordHash((BcryptHasher(),))
-
-
-def mysql_container() -> str:
-    return os.environ["MYSQL_SERVER"]
-
-
-def _client_env(password_variable: str = "MYSQL_USER_PASSWORD") -> dict[str, str]:
-    """L'environnement du client : `podman exec -e MYSQL_PWD` y lit le mot de passe."""
-    return {**os.environ, "MYSQL_PWD": os.environ[password_variable]}
-
-
-def _exec_in_mysql() -> list[str]:
-    return [*docker_command(), "exec", "-i", "-e", "MYSQL_PWD", mysql_container()]
 
 
 def _sql_quote(value: str) -> str:
@@ -51,43 +46,6 @@ def _sql_quote(value: str) -> str:
 
 def _sql_ident(name: str) -> str:
     return "`" + name.replace("`", "``") + "`"
-
-
-def _run_mysql(sql: str, *, is_root: bool = False, with_db: bool = True) -> str:
-    """Exécute du SQL via `mysql` dans le conteneur ; le SQL passe sur stdin."""
-    user = ROOT_LOGIN if is_root else os.environ["MYSQL_USER_LOGIN"]
-    password_var = "MYSQL_ROOT_PASSWORD" if is_root else "MYSQL_USER_PASSWORD"
-    command = [
-        *_exec_in_mysql(),
-        "mysql",
-        "--default-character-set=utf8mb4",
-        "-u",
-        user,
-        "-N",
-        "-B",
-    ]
-    if with_db:
-        command.append(os.environ["MYSQL_DB"])
-    result = subprocess.run(
-        command,
-        input=sql,
-        capture_output=True,
-        text=True,
-        env=_client_env(password_var),
-        check=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip())
-    return result.stdout
-
-
-def _query_rows(sql: str) -> list[list[str]]:
-    output = _run_mysql(sql)
-    return [line.split("\t") for line in output.splitlines() if line]
-
-
-def _execute_sql(sql: str) -> None:
-    _run_mysql(sql)
 
 
 def ensure_api_user() -> None:
@@ -104,24 +62,18 @@ def ensure_api_user() -> None:
             "FLUSH PRIVILEGES;",
         ]
     )
-    _run_mysql(sql, is_root=True, with_db=False)
+    run_mysql(sql, is_root=True, with_db=False)
     logger.info("%sAPI MySQL user ready%s", GREEN, NC)
 
 
 def sync_secondary_key_views() -> None:
     """Crée ou met à jour les vues ExplicitSecondaryKs_* dans la base."""
-    _sync_views(os.environ["MYSQL_DB"], _query_rows, _execute_sql)
+    _sync_views(os.environ["MYSQL_DB"], query_rows, execute_sql)
 
 
 def prepare_init_files() -> None:
-    """Copie les migrations dans le dossier lu par MySQL à sa première initialisation."""
-    if INIT_DIR.exists():
-        logger.info("%sDB already exist initialized!%s", GREEN, NC)
-        return
-    INIT_DIR.mkdir()
-    for source in SQL_DIR.iterdir():
-        if source.is_file():
-            shutil.copy(source, INIT_DIR / source.name)
+    """Prépare le dossier des données initiales privées ; le schéma passe par Flyway."""
+    INIT_DIR.mkdir(exist_ok=True)
 
 
 def prepare_initial_data() -> None:
@@ -145,7 +97,7 @@ def create_administrator() -> None:
     )
     result = subprocess.run(
         [
-            *_exec_in_mysql(),
+            *exec_in_mysql(),
             "mysql",
             "-u",
             os.environ["MYSQL_USER_LOGIN"],
@@ -155,7 +107,7 @@ def create_administrator() -> None:
         ],
         capture_output=True,
         text=True,
-        env=_client_env(),
+        env=client_env(),
         check=False,
     )
     if result.returncode == 0:
@@ -254,7 +206,7 @@ def _dump(
         with part.open("wb") as file:
             subprocess.run(
                 [
-                    *_exec_in_mysql(),
+                    *exec_in_mysql(),
                     "mysqldump",
                     "-u",
                     ROOT_LOGIN if is_root else os.environ["MYSQL_USER_LOGIN"],
@@ -263,7 +215,7 @@ def _dump(
                     os.environ["MYSQL_DB"],
                 ],
                 stdout=file,
-                env=_client_env("MYSQL_ROOT_PASSWORD" if is_root else "MYSQL_USER_PASSWORD"),
+                env=client_env("MYSQL_ROOT_PASSWORD" if is_root else "MYSQL_USER_PASSWORD"),
                 check=True,
             )
         part.replace(target)
@@ -283,6 +235,34 @@ def backup(folder: Path) -> None:
     _dump(folder / f"0_struct_{stamp}.sql", "--no-data", "--skip-triggers")
     _dump(folder / f"5_data_{stamp}.sql", "--no-create-info", "--skip-triggers")
     _dump(folder / f"99_trigger_{stamp}.sql", "--no-create-info", "--no-data")
+
+
+def _run_sql_folder(folder: Path) -> None:
+    """Exécute les scripts `.sql` d'un dossier dans l'ordre alphabétique (en root)."""
+    if not folder.exists():
+        return
+    for sql_file in sorted(folder.glob("*.sql")):
+        logger.info("Exécution SQL : %s", sql_file.name)
+        run_mysql(sql_file.read_text(encoding="utf-8"), is_root=True)
+
+
+def restore(folder: Path) -> None:
+    """Restaure une sauvegarde (`0_struct_*`, `5_data_*`, `99_trigger_*`) avec l'historique."""
+    logger.info("%sRestore DB%s <- %s", GREEN, NC, folder)
+    _run_sql_folder(folder)
+
+
+async def migrate_and_seed() -> None:
+    """Démarre MySQL, applique Flyway et charge les données initiales si neuve."""
+    await asyncio.to_thread(docker.compose_up, ["-d", f"data_mysql_{os.environ['INSTANCE_NAME']}"])
+    await wait_for_mysql_healthy()
+    was_empty = await asyncio.to_thread(
+        flyway.apply_migrations,
+        lambda sql: query_rows(sql, is_root=True),
+        lambda sql: run_mysql(sql, is_root=True),
+    )
+    if was_empty:
+        await asyncio.to_thread(_run_sql_folder, INIT_DIR)
 
 
 def extract_structure(target: Path) -> None:

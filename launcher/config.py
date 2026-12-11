@@ -11,10 +11,20 @@ NC = "\033[0m"  # No color
 # Les conteneurs de chaque environnement, un fragment compose chacun (COMPOSE_FRAGMENTS).
 # Dans aucune liste pour l'instant : `etl` (Mage AI), premier essai.
 CONTAINERS = {
-    "dev": ["data_mysql", "phpmyadmin", "backend", "web", "dashboards", "assistant", "frontend"],
+    "dev": [
+        "data_mysql",
+        "flyway",
+        "phpmyadmin",
+        "backend",
+        "web",
+        "dashboards",
+        "assistant",
+        "frontend",
+    ],
     # Environnement de dev augmenté de GlitchTip pour essayer les alertes, traces et sondes.
     "monitoring": [
         "data_mysql",
+        "flyway",
         "phpmyadmin",
         "backend",
         "web",
@@ -46,6 +56,7 @@ CONTAINERS = {
         "socket_proxy",
         "traefik",
         "data_mysql",
+        "flyway",
         "data_mysql_backup",
         "ade_ical_sync",
         "phpmyadmin",
@@ -65,6 +76,7 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "socket_proxy": None,
     "traefik": None,
     "data_mysql": "database",
+    "flyway": None,
     "data_mysql_backup": None,
     "ade_ical_sync": None,
     "etl": None,
@@ -93,6 +105,7 @@ COMPOSE_FRAGMENTS = {
     "socket_proxy": "deploy/compose/socket_proxy.yml",
     "traefik": "deploy/compose/traefik.yml",
     "data_mysql": "deploy/compose/data_mysql.yml",
+    "flyway": "deploy/compose/flyway.yml",
     "data_mysql_backup": "deploy/compose/data_mysql_backup.yml",
     "ade_ical_sync": "deploy/compose/ade_ical_sync.yml",
     "etl": "deploy/compose/etl.yml",

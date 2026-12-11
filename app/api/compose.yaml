@@ -27,6 +27,8 @@
         depends_on:
             data_mysql_${INSTANCE_NAME}:
                 condition: service_healthy
+            flyway_${INSTANCE_NAME}:
+                condition: service_completed_successfully
         healthcheck:
             test: ["CMD", "curl", "-fk", "${INSTANCE_PROTOCOL}://127.0.0.1:${BACKEND_PYTHON_DOCKER_PORT}/health"]
             start_period: 10s

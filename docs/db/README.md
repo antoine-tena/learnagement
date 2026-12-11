@@ -27,13 +27,17 @@ Nous avons donc 3 types de table:
 
 ### DB Files organisation
 
-L'ensemble des fichiers de BD se placent dans les répertoires <GIT Repo>/freeData/ et <GIT Repo>/sql/.
-The "freeData" directory contains free data used as examples or to texture the application. This directory is provided by git
-The "sql" directory contains all sql scripts used to start the application, including links to data.
-A "data" directory contains the data used to start the application is automatically created at start-up. This directory is private and must never be published.
+L'ensemble des fichiers de BD se placent dans les répertoires `<GIT Repo>/database/open-data/`, `<GIT Repo>/database/migrations/` et `<GIT Repo>/database/data/`.
+The `database/open-data` directory contains free data used as examples or to texture the application. This directory is provided by git.
+The `database/migrations` directory contains all SQL migrations applied by **Flyway** before the API starts.
+A `database/data` directory contains the private initial data used at first start-up (staged by `insertPrivateData.py`). This directory is private and must never be published.
 Le nom des fichiers respecte la convention Flyway :
 
 ```V<version>__<description>.sql```
+
+Les triggers récurrents utilisent une migration répétable Flyway :
+
+```R__<description>.sql``` (ex. `R__trigger_init.sql`)
 
 Le numéro de version se décompose en :
 
@@ -45,6 +49,6 @@ La description débute par :
 * trigger_ : pour les triggers
 * trim_ : pour supprimer, nettoyer et déprécier définitivement
 
-**ATTENTION** : un fichier ```.sql``` ne doit **jamais** être modifié, toute modification de la BD implique un nouveau fichier ```.sql```
+**ATTENTION** : un fichier `.sql` versionné (`V*`) ne doit **jamais** être modifié après application (somme de contrôle vérifiée par Flyway), toute modification de la BD implique un nouveau fichier `.sql` avec une version unique. Une base existante sans `flyway_schema_history` reçoit automatiquement une `baseline` à sa dernière version lors du `start`.
 
 [Back](../README.md)

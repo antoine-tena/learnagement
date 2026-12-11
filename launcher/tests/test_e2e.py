@@ -62,6 +62,10 @@ def test_e2e_domain_mode_uses_high_ports_and_cleans_up(
     async def fake_wait() -> None:
         events.append("wait")
 
+    async def fake_migrate() -> None:
+        events.append("migrate")
+
+    monkeypatch.setattr(db, "migrate_and_seed", fake_migrate)
     monkeypatch.setattr(e2e, "_wait_for_stack", fake_wait)
     monkeypatch.setattr(
         e2e,
