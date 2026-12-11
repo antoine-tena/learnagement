@@ -33,7 +33,8 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `app/` : ce qui tourne en production, une application par dossier (`docs/architecture.md`) ;
   chacune porte son `Containerfile`, son `container/` (entrypoint, configuration copiée dans
   l'image), son `.containerignore` et son `compose.yaml`, un fragment que le lanceur assemble
-  (chemins relatifs à `deploy/`). Les anciens chemins : `docs/moved.md`. `app/portal/` : la
+  (chemins relatifs à `deploy/`). Les anciens chemins : `docs/moved.md`. `app/projects/` : les
+  projets promus depuis le lab (`learnagement#T-65`). `app/portal/` : la
   porte d'entrée, à construire (learnagement#T-41), un README seulement.
 - `lab/` : pour apprendre, rien n'y part en production ; `README.md` (le tableau pour choisir),
   un dossier par langage (`php/`, `python/`, `javascript/`, `java/`, `csharp/`, `go/`, `rust/`,

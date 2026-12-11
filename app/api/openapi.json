@@ -378,6 +378,25 @@
         "title": "ModuleCreation",
         "type": "object"
       },
+      "ProjectPassResponse": {
+        "description": "Laissez-passer à usage unique (30 s) vers un projet.",
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "pass_token": {
+            "title": "Pass Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pass_token",
+          "expires_at"
+        ],
+        "title": "ProjectPassResponse",
+        "type": "object"
+      },
       "StudentDecisionPayload": {
         "properties": {
           "decision": {
@@ -4264,6 +4283,74 @@
         "summary": "Update sequencage",
         "tags": [
           "module"
+        ]
+      }
+    },
+    "/projects/auth": {
+      "get": {
+        "description": "Validation Traefik `forwardAuth` : échange le laissez-passer ou émet `X-Project-Token`.",
+        "operationId": "forward_auth_projects_auth_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Forward Auth",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/projects/{project_name}/pass": {
+      "post": {
+        "description": "Délivre un laissez-passer à usage unique (30 s) pour ouvrir un projet.",
+        "operationId": "create_project_pass_projects__project_name__pass_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_name",
+            "required": true,
+            "schema": {
+              "title": "Project Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPassResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Project Pass",
+        "tags": [
+          "Projects"
         ]
       }
     },

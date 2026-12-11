@@ -1,0 +1,7 @@
+name = "{{name}}"
+title = "{{title}}"
+roles = ["etudiant"]
+api = ["GET /etudiants/{id_etudiant}/absences"]
+port = 8000
+test = "php tests/run.php"
+owner = ""

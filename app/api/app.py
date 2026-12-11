@@ -1,13 +1,16 @@
 import os
+from collections.abc import Awaitable, Callable
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 import init
 from auth import authenticate
 from core.logging import logger, uvicorn_log_config
+from core.projects import is_project_origin
 from core.rate_limit import limiter
 from domains import (
     account_activation,
@@ -25,6 +28,7 @@ from domains import (
     lnm_university,
     maquette_module,
     maquette_module_creation,
+    projects,
     student_import,
 )
 from system import access_auth, check
@@ -36,9 +40,24 @@ app = FastAPI()
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+@app.middleware("http")
+async def reject_project_write_origin(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Refuse toute écriture envoyée depuis la page d'un projet (contrôle de `Origin`)."""
+    origin = request.headers.get("origin")
+    if request.method in WRITE_METHODS and origin and is_project_origin(origin):
+        return JSONResponse(status_code=403, content={"detail": "Project origin write forbidden"})
+    return await call_next(request)
+
+
 app.include_router(authenticate.router)
 app.include_router(check.router)
 app.include_router(access_auth.router)
+app.include_router(projects.router)
 app.include_router(lnm_enseignant.router)
 app.include_router(lnm_etudiant.router)
 app.include_router(lnm_university.router)

@@ -84,6 +84,16 @@ For any help
 uv run python Learnagement.py --help
 ```
 
+### Projets du lab (`lab`)
+```bash
+uv run python Learnagement.py lab new <modèle> <nom>
+uv run python Learnagement.py lab run <nom>
+uv run python Learnagement.py lab check <nom>
+uv run python Learnagement.py lab promote <nom>
+```
+Les modèles disponibles sont `php/vanilla` et `python/dash` ([détails](lab/README.md)).
+La fiche `learnagement.toml` déclare `name`, `title`, `roles`, `api`, `port`, `test` et `owner`.
+
 ### Production Mode
 
 Generate self certificate:

@@ -50,6 +50,20 @@
     if ($user && $user['type'] !== 'administratif') {
         $urls[1]['items'][] = ["type" => "item", "label" => "Dépendance Module",    "url" => $t->router->href('dashboard-dependance-module'), "icon" => $t->asset('icons/dependance_module.svg')];
     }
+
+    $visibleProjects = function_exists('getVisibleProjects') ? getVisibleProjects($user) : [];
+    if (!empty($visibleProjects)) {
+        $projectItems = [];
+        foreach ($visibleProjects as $project) {
+            $projectItems[] = [
+                "type" => "item",
+                "label" => $project['title'],
+                "url" => $t->router->href('project-open', ['name' => $project['name']]),
+                "icon" => $t->asset('icons/console.svg'),
+            ];
+        }
+        $urls[] = ["type" => "section", "label" => "Projets", "items" => $projectItems];
+    }
 ?>
 <?= $t->slot('script.top') ?>
 <main class="min-h-screen flex flex-col">
