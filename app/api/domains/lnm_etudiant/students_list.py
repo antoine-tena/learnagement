@@ -35,11 +35,11 @@ def get_etudiants(
     request = {
         "request": """
                         SELECT
-                            LNM_etudiant.`nom`,
-                            LNM_etudiant.`prenom`,
-                            LNM_filiere.`nom_filiere` AS `formation`,
-                            ExplicitSecondaryKs_LNM_promo.`ExplicitSecondaryK` AS `promo`,
-                            LNM_etudiant.`mail`
+                            LNM_etudiant.nom,
+                            LNM_etudiant.prenom,
+                            LNM_filiere.nom_filiere AS "formation",
+                            ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
+                            LNM_etudiant.mail
                         FROM LNM_etudiant
                         LEFT JOIN LNM_promo
                             ON LNM_promo.id_promo = LNM_etudiant.id_promo
@@ -47,7 +47,7 @@ def get_etudiants(
                             ON LNM_filiere.id_filiere = LNM_promo.id_filiere
                         LEFT JOIN ExplicitSecondaryKs_LNM_promo
                             ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_etudiant.id_promo
-                        ORDER BY LNM_etudiant.`nom`, LNM_etudiant.`prenom`;
+                        ORDER BY LNM_etudiant.nom, LNM_etudiant.prenom;
                     """,
         "allowedRolesRequester": ["connected_user"],
     }
@@ -66,11 +66,11 @@ def get_etudiants_absences(
     filters: Annotated[AbsencesFilters, Depends()],
 ) -> Rows:
     request = {
-        "request": """SELECT ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK as etudiant,
-                              ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK as promo,
+        "request": """SELECT ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "etudiant",
+                              ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
                               MAQUETTE_module.code_module,
-                              DATE_FORMAT(CLASS_session.schedule, '%Y-%m-%dT%H:%i') AS schedule
-                       FROM `CLASS_absence`
+                              DATE_FORMAT(CLASS_session.schedule, '%Y-%m-%dT%H:%i') AS "schedule"
+                       FROM CLASS_absence
                                 JOIN CLASS_session
                                     ON CLASS_session.id_session = CLASS_absence.id_session
                                 JOIN MAQUETTE_module_sequence
@@ -129,11 +129,11 @@ def get_etudiant(
     request = {
         "request": """
                         SELECT
-                            LNM_etudiant.`id_etudiant`,
-                            LNM_etudiant.`nom`,
-                            LNM_etudiant.`prenom`,
-                            LNM_etudiant.`mail`,
-                            LNM_etudiant.`password_updated`,
+                            LNM_etudiant.id_etudiant,
+                            LNM_etudiant.nom,
+                            LNM_etudiant.prenom,
+                            LNM_etudiant.mail,
+                            LNM_etudiant.password_updated,
                             ExplicitSecondaryK,
                             LNM_filiere.nom_filiere,
                             LNM_statut.nom_statut
@@ -171,8 +171,8 @@ def get_etudiant_absences(
     # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = {
         "request": """SELECT MAQUETTE_module.code_module,
-                              DATE_FORMAT(CLASS_session.schedule, '%Y-%m-%dT%H:%i') AS schedule
-                       FROM `CLASS_absence`
+                              DATE_FORMAT(CLASS_session.schedule, '%Y-%m-%dT%H:%i') AS "schedule"
+                       FROM CLASS_absence
                                 JOIN CLASS_session
                                     ON CLASS_session.id_session = CLASS_absence.id_session
                                 JOIN MAQUETTE_module_sequence
@@ -186,7 +186,7 @@ def get_etudiant_absences(
                                         = MAQUETTE_module_sequencage.id_module
                                 JOIN LNM_etudiant
                                     ON LNM_etudiant.id_etudiant = CLASS_absence.id_etudiant
-                       WHERE LNM_etudiant.`id_etudiant` = %(id_etudiant)s
+                       WHERE LNM_etudiant.id_etudiant = %(id_etudiant)s
         """,
         "params": {
             "id_etudiant": id_etudiant,

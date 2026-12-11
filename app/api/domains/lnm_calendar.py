@@ -155,9 +155,9 @@ def update_user_calendar_url(
 
     request = {
         "request": f"""
-            UPDATE `LNM_calendar`
-            SET `url_name` = %(url_name)s,
-                `url` = %(url)s
+            UPDATE LNM_calendar
+            SET url_name = %(url_name)s,
+                url = %(url)s
             WHERE id_calendar = %(id_calendar)s
                 AND {fields} = %(user_id)s
         """,

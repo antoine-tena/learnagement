@@ -27,25 +27,25 @@ def get_etudiants_stages(
         "request": """
             SELECT
                 LNM_stage.id_stage,
-                LNM_stage.`entreprise`,
+                LNM_stage.entreprise,
                 LNM_stage.intitule,
-                LNM_stage.`description`,
-                LNM_stage.`ville`,
-                DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%d') AS date_debut,
-                DATE_FORMAT(LNM_stage.`date_fin`, '%Y-%m-%d') AS date_fin,
-                LNM_stage.`nature`,
-                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS student_fullname,
+                LNM_stage.description,
+                LNM_stage.ville,
+                DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut",
+                DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin",
+                LNM_stage.nature,
+                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "student_fullname",
                 LNM_etudiant.mail,
                 LNM_etudiant.id_etudiant,
-                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS filiere,
-                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS teacher_fullname,
+                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "filiere",
+                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "teacher_fullname",
                 LNM_enseignant.id_enseignant,
-                LNM_enseignant.mail AS teacher_mail,
+                LNM_enseignant.mail AS "teacher_mail",
                 CASE
                     WHEN LNM_stage.id_stage IS NULL THEN 'no-internship'
                     WHEN LNM_enseignant.id_enseignant IS NULL THEN 'pending'
                     ELSE 'completed'
-                END AS status
+                END AS "status"
             FROM LNM_etudiant
             JOIN ExplicitSecondaryKs_LNM_etudiant
                 ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant = LNM_etudiant.id_etudiant
@@ -75,15 +75,15 @@ def get_etudiants_without_stage(
 ) -> Rows:
     request = {
         "request": """
-            SELECT `LNM_etudiant`.`id_etudiant`,
-                   `LNM_etudiant`.`nom`,
-                   `LNM_etudiant`.`prenom`,
+            SELECT LNM_etudiant.id_etudiant,
+                   LNM_etudiant.nom,
+                   LNM_etudiant.prenom,
                    ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
-            FROM `LNM_etudiant`
+            FROM LNM_etudiant
                      JOIN ExplicitSecondaryKs_LNM_promo
                          ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_etudiant.id_promo
-            WHERE `LNM_etudiant`.`id_etudiant`
-                      NOT IN ( SELECT `LNM_stage`.`id_etudiant` FROM `LNM_stage` WHERE 1)
+            WHERE LNM_etudiant.id_etudiant
+                      NOT IN ( SELECT LNM_stage.id_etudiant FROM LNM_stage WHERE 1=1)
                     """,
         "allowedRolesRequester": ["responsable_etudes", "responsable_stages"],
     }
@@ -107,18 +107,18 @@ def get_etudiant_stages(
 ) -> Rows:
     request = {
         "request": """
-            SELECT LNM_stage.`id_stage`,
+            SELECT LNM_stage.id_stage,
                    ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "étudiant",
                    ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
-                   LNM_stage.`entreprise`,
+                   LNM_stage.entreprise,
                    LNM_stage.intitule,
-                   LNM_stage.`description`,
-                   LNM_stage.`ville`,
-                   DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%d') AS date_debut,
-                   DATE_FORMAT(LNM_stage.`date_fin`, '%Y-%m-%d') AS date_fin,
-                   LNM_stage.`nature`,
+                   LNM_stage.description,
+                   LNM_stage.ville,
+                   DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut",
+                   DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin",
+                   LNM_stage.nature,
                    ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "enseignant"
-            FROM `LNM_stage`
+            FROM LNM_stage
                      JOIN LNM_etudiant ON LNM_etudiant.id_etudiant = LNM_stage.id_etudiant
                      LEFT JOIN LNM_enseignant
                          ON LNM_enseignant.id_enseignant = LNM_stage.id_enseignant

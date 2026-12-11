@@ -15,7 +15,7 @@ router = APIRouter()
 
 # Un rendu par promotion concernée, du plus proche au plus lointain.
 UPCOMING_RENDUS = """
-    SELECT DISTINCT rm.id_rendu_module, rm.date, rm.description, promo.parcour AS promo
+    SELECT DISTINCT rm.id_rendu_module, rm.date, rm.description, promo.parcour AS "promo"
     FROM LNM_rendu_module AS rm
         JOIN LNM_rendu_module_as_enseignant AS rm_ens
             ON rm_ens.id_rendu_module = rm.id_rendu_module

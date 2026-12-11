@@ -33,7 +33,7 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
     row = (
         conn.execute(
             text("""
-        SELECT LNM_administratif.id_administratif AS id,
+        SELECT LNM_administratif.id_administratif AS "id",
                LNM_administratif.*,
                ExplicitSecondaryKs_LNM_administratif.ExplicitSecondaryK
         FROM LNM_administratif
@@ -83,7 +83,7 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
     row = (
         conn.execute(
             text("""
-        SELECT LNM_enseignant.id_enseignant AS id,
+        SELECT LNM_enseignant.id_enseignant AS "id",
                LNM_enseignant.*,
                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK
         FROM LNM_enseignant
@@ -156,7 +156,7 @@ def _fetch_etudiant(conn: Connection, user_login: str) -> UserInDB | None:
     row = (
         conn.execute(
             text("""
-        SELECT LNM_etudiant.id_etudiant AS id,
+        SELECT LNM_etudiant.id_etudiant AS "id",
                LNM_etudiant.*,
                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK
         FROM LNM_etudiant
