@@ -9,6 +9,8 @@ on:
     branches: [ "release/**" ]
   # Callable from another workflow of the repo.
   workflow_call:
+  # Manual trigger on a branch without publishing a release.
+  workflow_dispatch:
 
 # [WORKFLOW-PERMISSIONS]: the token reads the repo, nothing more; ion-repo's workflows need no more.
 permissions:
