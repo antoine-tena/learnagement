@@ -229,8 +229,9 @@ enlever son dossier et redéployer.
 - La CI poste un seul commentaire par PR : zone, règles, tests, routes cassées ou non, migrations
   avec leur SQL, nouvelles dépendances, captures des pages modifiées sur données fictives.
 - Une PR approuvée et verte se merge seule.
-- La restructuration se prépare sur la branche `antoine-tena` du fork et sera proposée à `dev` en
-  une PR, faite de commits atomiques dans l'ordre des phases, pour se relire commit par commit.
+- La restructuration se prépare sur la branche `develop` du fork et sera proposée à `dev` en deux
+  temps : une première PR qui ne fait que déplacer les fichiers (learnagement#T-82), puis de
+  petites PR, chacune avec sa notice (learnagement#T-89).
 
 ## Ce qui est réécrit, et ce qui est seulement découpé (T-49)
 
