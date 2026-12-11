@@ -3,6 +3,7 @@ from typing import Annotated, Self
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, model_validator
 
+from access_control.predicates import is_current_user_responsible_for_student
 from api.dependencies import Rows, db_request, get_current_active_user
 from models.request import SQLRequest
 from models.user import User
@@ -34,19 +35,19 @@ def get_etudiants(
     request = {
         "request": """
                         SELECT
-                            LNM_etudiant.`id_etudiant`,
                             LNM_etudiant.`nom`,
                             LNM_etudiant.`prenom`,
-                            LNM_etudiant.`mail`,
-                            ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK,
-                            ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK as 'promo'
+                            LNM_filiere.`nom_filiere` AS `formation`,
+                            ExplicitSecondaryKs_LNM_promo.`ExplicitSecondaryK` AS `promo`,
+                            LNM_etudiant.`mail`
                         FROM LNM_etudiant
-                        JOIN ExplicitSecondaryKs_LNM_etudiant
-                            ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant
-                                = LNM_etudiant.id_etudiant
+                        LEFT JOIN LNM_promo
+                            ON LNM_promo.id_promo = LNM_etudiant.id_promo
+                        LEFT JOIN LNM_filiere
+                            ON LNM_filiere.id_filiere = LNM_promo.id_filiere
                         LEFT JOIN ExplicitSecondaryKs_LNM_promo
                             ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_etudiant.id_promo
-                        ORDER BY ExplicitSecondaryK;
+                        ORDER BY LNM_etudiant.`nom`, LNM_etudiant.`prenom`;
                     """,
         "allowedRolesRequester": ["connected_user"],
     }
@@ -151,9 +152,10 @@ def get_etudiant(
             "id_etudiant": id_etudiant,
         },
         "allowedRolesRequester": {
-            "roles": [],
+            "roles": ["responsable_etudes"],
+            "owner": {"role": "etudiant", "id": "id_etudiant"},
+            "predicate": is_current_user_responsible_for_student,
         },
-        "owner": {"role": "etudiant", "id": "id_etudiant"},
     }
     return db_request(current_user, SQLRequest(**request))
 

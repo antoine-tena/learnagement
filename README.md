@@ -166,6 +166,11 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-10** : `GET /etudiants` (annuaire minimal, `learnagement#T-72`).
+  - Champs retirés de `GET /etudiants` : `id_etudiant` et `ExplicitSecondaryK` ; la route ne renvoie
+    plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
+  - La fiche complète (`GET /etudiants/{id_etudiant}`) est réservée à l'étudiant concerné, au
+    responsable des études et à l'enseignant responsable sur son périmètre (`403` sinon).
 - **2026-12-10** : suivi de production GlitchTip (`learnagement#T-70`).
   - Nouvel environnement `--env monitoring` (dev + GlitchTip) et ajout de GlitchTip (`glitchtip`,
     `glitchtip_worker`, `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.

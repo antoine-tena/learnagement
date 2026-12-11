@@ -166,3 +166,51 @@ def is_current_user_filiere_responsible(user: User | None, params: dict | None) 
         return False
 
     return filiere_responsibility_covers(user, program)
+
+
+def is_current_user_responsible_for_student(user: User | None, params: dict | None) -> bool:
+    """L'enseignant connecté est-il responsable du périmètre de l'étudiant
+    (responsable de la filière ou de la promo en base, ou responsabilité filière/stage) ?
+    """
+    id_student = (params or {}).get("id_etudiant")
+    if user is None or user.main_role != "enseignant" or id_student is None:
+        return False
+
+    # imports locaux : dependencies -> checker -> rules -> predicates -> dependencies
+    from access_control.responsibilities import has_any_of_responsibilities
+    from access_control.types import Responsibility
+    from api.dependencies import db_request
+    from models.request import SQLRequest
+
+    rows = db_request(
+        user,
+        SQLRequest(
+            request="""
+            SELECT f.nom_filiere AS filiere,
+                   p.annee AS annee,
+                   f.id_responsable AS id_filiere_responsable,
+                   p.id_responsable AS id_promo_responsable
+            FROM LNM_etudiant e
+            JOIN LNM_promo p   ON p.id_promo   = e.id_promo
+            JOIN LNM_filiere f ON f.id_filiere = p.id_filiere
+            WHERE e.id_etudiant = %(id_etudiant)s
+        """,
+            params={"id_etudiant": id_student},
+            allowedRolesRequester="connected_user",  # règle string : pas de récursion
+        ),
+    )
+    if not rows:
+        return False
+
+    row = rows[0]
+    if user.id in (row["id_filiere_responsable"], row["id_promo_responsable"]):
+        return True
+
+    scope = {"filiere": str(row["filiere"]), "annee": str(row["annee"])}
+    return has_any_of_responsibilities(
+        user,
+        [
+            Responsibility(type_objet="filiere", dimensions=scope),
+            Responsibility(type_objet="stage", dimensions=scope),
+        ],
+    )
