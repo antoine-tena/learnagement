@@ -107,6 +107,7 @@ def _start(options: list[str]) -> None:
     compose.write_compose_file(CONTAINERS[os.environ["ENV"]])
     _security_check()
     try:
+        asyncio.run(db.migrate_and_seed())
         asyncio.run(_run_instance(_production_options(options)))
     finally:
         docker.compose_down()

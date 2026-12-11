@@ -87,6 +87,14 @@ dump_and_backup() {
         "$MYSQL_DB" | restic backup --stdin --stdin-filename "learnagement.sql" >/dev/null
 }
 
+restore_backup() {
+    local snapshot="${1:-latest}"
+    ensure_repository || return 1
+    log "restauration du snapshot restic '$snapshot'"
+    restic dump "$snapshot" "/learnagement.sql" | MYSQL_PWD="$MYSQL_USER_PASSWORD" mysql \
+        -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" "$MYSQL_DB"
+}
+
 prune_old_snapshots() {
     restic forget --prune \
         --keep-daily 7 \
@@ -231,13 +239,14 @@ run_forever() {
 mkdir -p "$STATE_DIRECTORY"
 case "${1:-}" in
     once) backup_once ;;
+    restore) restore_backup "${2:-latest}" ;;
     check)
         ensure_repository && check_repository
         ;;
     health) health ;;
     "") run_forever ;;
     *)
-        echo "usage : backup.sh [once|check|health]" >&2
+        echo "usage : backup.sh [once|check|health|restore [snapshot]]" >&2
         exit 2
         ;;
 esac

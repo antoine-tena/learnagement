@@ -1,0 +1,29 @@
+    flyway_${INSTANCE_NAME}:
+        container_name: learnagement_flyway_${INSTANCE_NAME}
+        image: flyway/flyway:11-alpine@sha256:df06535dfd6559ae5f0628c4761013dfa4ea6a30cf6e34294931d8091f55a18f
+        restart: "no"
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        depends_on:
+            data_mysql_${INSTANCE_NAME}:
+                condition: service_healthy
+        env_file:
+            - .env
+        environment:
+            - FLYWAY_URL=jdbc:mysql://${MYSQL_SERVER}:3306/${MYSQL_DB}?allowPublicKeyRetrieval=true&useSSL=false
+            - FLYWAY_USER=root
+            - FLYWAY_PASSWORD=${MYSQL_ROOT_PASSWORD}
+            - FLYWAY_LOCATIONS=filesystem:/flyway/sql
+        volumes:
+            - ../database/migrations:/flyway/sql:ro
+        command: migrate
+        healthcheck:
+            test: ["CMD", "flyway", "-v"]
+            interval: 5s
+            timeout: 5s
+            retries: 1
+        deploy:
+            resources:
+                limits:
+                    cpus: "0.5"
+                    memory: 512M

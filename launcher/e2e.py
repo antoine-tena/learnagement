@@ -115,6 +115,7 @@ def run_e2e(
 
     try:
         logger.info("%sStarting disposable E2E instance (%s mode)%s", GREEN, mode, NC)
+        asyncio.run(db.migrate_and_seed())
         docker.compose_up(["-d", "--build"])
         asyncio.run(_wait_for_stack())
         _run_playwright(mode, domain, env_vars)

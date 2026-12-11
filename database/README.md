@@ -10,19 +10,19 @@ Le schéma MySQL et les données qui le remplissent au premier lancement.
 | `tools/` | oui | Scripts ponctuels d'import et d'entretien (ci-dessous). |
 | `data/` | **non, privé** | Les données de départ de l'instance. Ne jamais publier. |
 | `backup/` | **non, privé** | Les sauvegardes locales. Ne jamais publier. |
-| `docker-entrypoint-initdb.d/` | non | Généré par le lanceur, lu par MySQL. |
+| `docker-entrypoint-initdb.d/` | non | Données privées préparées par `insertPrivateData.py` pour le premier lancement. |
 
 ## Comment la base naît
 
-Au premier `python Learnagement.py start`, le lanceur (`launcher/db.py`) :
+Au `python Learnagement.py start`, le lanceur (`launcher/db.py`, `launcher/flyway.py`) :
 
-1. copie `migrations/` dans `docker-entrypoint-initdb.d/` ;
-2. crée `data/` s'il manque et propose le jeu fictif (hors production) ;
-3. lance `insertPrivateData.py`, qui lie les fichiers de `data/` dans `docker-entrypoint-initdb.d/` ;
-4. démarre MySQL, qui exécute tout dans l'ordre des noms de fichiers, une seule fois.
+1. crée `data/` s'il manque et propose le jeu fictif (hors production) ;
+2. lance `insertPrivateData.py`, qui copie les fichiers de `data/` dans `docker-entrypoint-initdb.d/` ;
+3. démarre MySQL, pose une `baseline` Flyway si la base existait sans `flyway_schema_history`, puis exécute le service `flyway` (`migrate`) avant l'API ;
+4. charge les fichiers de `docker-entrypoint-initdb.d/` si la base était neuve.
 
 Pour rejouer l'initialisation : `python Learnagement.py start --from_scratch` (irréversible,
-instance arrêtée) ; un volume déjà rempli n'est jamais relu.
+instance arrêtée). Les migrations suivantes de `migrations/` sont appliquées à chaque `start`.
 
 ## Les migrations
 
@@ -31,9 +31,9 @@ instance arrêtée) ; un volume déjà rempli n'est jamais relu.
 - Un commit de migration ne mélange jamais schéma et logique métier.
 - Les tables gardent leur préfixe et leur casse (`LNM_`, `MAQUETTE_`, `APC_`, `MOB_`…) ; leur sens
   est dans le [glossaire](../docs/glossary.md).
-- `V0.99.0__trigger_init.sql` passe après toutes les autres : les triggers en dernier.
+- `R__trigger_init.sql` (migration répétable) passe après toutes les migrations versionnées : les triggers en dernier.
 
-Le passage à Postgres est à l'étude (learnagement#T-39) ; les migrations seront appliquées par
+Le passage à Postgres est à l'étude (learnagement#T-39) ; les migrations sont appliquées par
 Flyway (learnagement#T-88).
 
 ## `tools/`
