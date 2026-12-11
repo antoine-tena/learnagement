@@ -1,0 +1,24 @@
+    glitchtip_worker_${INSTANCE_NAME}:
+        container_name: learnagement_glitchtip_worker_${INSTANCE_NAME}
+        image: glitchtip/glitchtip:7.0.1@sha256:21e73ff06844268d9410c5bf3585fe125452608d1ff88f98d9a0405b9d9d2876
+        restart: unless-stopped
+        command: ["./bin/run-celery-with-beat.sh"]
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        environment:
+            - DATABASE_URL=postgres://glitchtip:${GLITCHTIP_DB_PASSWORD}@glitchtip_postgres_${INSTANCE_NAME}:5432/glitchtip
+            - REDIS_URL=redis://glitchtip_valkey_${INSTANCE_NAME}:6379/0
+            - SECRET_KEY=${GLITCHTIP_SECRET_KEY}
+            - GLITCHTIP_DOMAIN=${GLITCHTIP_DOMAIN:-http://127.0.0.1:${GLITCHTIP_PORT}}
+            - EMAIL_URL=${GLITCHTIP_EMAIL_URL:-consolemail://}
+            - DEFAULT_FROM_EMAIL=${GLITCHTIP_DEFAULT_FROM_EMAIL:-learnagement-monitoring@localhost}
+            - ENABLE_OPEN_USER_REGISTRATION=${GLITCHTIP_ENABLE_OPEN_USER_REGISTRATION:-false}
+        depends_on:
+            glitchtip_${INSTANCE_NAME}:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "python3", "-c", "import pathlib; assert any('celery' in p.read_text(errors='ignore') for p in pathlib.Path('/proc').glob('[0-9]*/cmdline'))"]
+            start_period: 15s
+            interval: 15s
+            timeout: 5s
+            retries: 10

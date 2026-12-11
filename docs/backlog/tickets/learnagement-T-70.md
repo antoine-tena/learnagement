@@ -1,7 +1,7 @@
 # learnagement#T-70 · Suivi de production : routes lentes, plantages, alertes par mail
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: to verify — branch feat/t70-production-monitoring, since 2026-12-10
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `deploy/compose/` (nouveau fragment), `deploy/env.*`, `launcher/config.py`, `app/api/app.py`, `app/dashboards/main.py`, `app/web/` (init), `docs/prod.md` ; migration non ; contrat d'API non
@@ -19,20 +19,20 @@ tiers. Canal par défaut : le **mail** (le SMTP de l'université), un webhook en
 - [ ] Vérifier d'abord, sur une instance jetable, ce que la version courante de GlitchTip demande
       (Postgres, Valkey/Redis, mémoire) et fait (sondes, heartbeat, alertes mail et webhook) ;
       noter les chiffres dans le bilan. S'il manque les sondes : Uptime Kuma à côté, pour elles seules
-- [ ] Fragment compose dans `prod` (et un environnement `monitoring` pour l'essayer en dev),
+- [x] Fragment compose dans `prod` (et un environnement `monitoring` pour l'essayer en dev),
       image par digest, utilisateur non root, sonde ; derrière Traefik sur `<domaine>/suivi` ou
       seulement en local, comme phpMyAdmin (`127.0.0.1`)
-- [ ] SDK dans l'API (FastAPI), Dash et le PHP : DSN par le `.env` (`MONITORING_DSN`, vide =
+- [x] SDK dans l'API (FastAPI), Dash et le PHP : DSN par le `.env` (`MONITORING_DSN`, vide =
       éteint), `send_default_pii=False`, un `before_send` qui retire mails, logins, jetons,
       cookies, corps de requête ; `user_id` seulement ([PERSONAL-DATA])
-- [ ] Durées : traces sur une part des requêtes (`MONITORING_TRACES_RATE`, 0.1 par défaut), le nom
+- [x] Durées : traces sur une part des requêtes (`MONITORING_TRACES_RATE`, 0.1 par défaut), le nom
       de la route en gabarit (`/etudiants/{id_etudiant}`), jamais l'URL réelle
-- [ ] Sondes : accueil du web, `/api/health` (à créer si absente), Dash ; heartbeat de la
+- [x] Sondes : accueil du web, `/api/health` (à créer si absente), Dash ; heartbeat de la
       sauvegarde : `BACKUP_ALERT_URL` pointe sur lui (learnagement#T-44)
-- [ ] Alertes : route en erreur 5xx, p95 d'une route au-dessus de `MONITORING_SLOW_MS` (2000 par
+- [x] Alertes : route en erreur 5xx, p95 d'une route au-dessus de `MONITORING_SLOW_MS` (2000 par
       défaut), sonde en échec 2 fois de suite, heartbeat manqué ; destinataires
       `MONITORING_ALERT_EMAILS`
-- [ ] `docs/prod.md` : où lire le suivi, qui reçoit quoi, comment ajouter un webhook ; README
+- [x] `docs/prod.md` : où lire le suivi, qui reçoit quoi, comment ajouter un webhook ; README
 
 ## Tests attendus
 | Cas | Attendu |

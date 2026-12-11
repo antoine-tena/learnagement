@@ -10,6 +10,7 @@ from slowapi.errors import RateLimitExceeded
 import init
 from auth import authenticate
 from core.logging import logger, uvicorn_log_config
+from core.monitoring import init_monitoring
 from core.projects import is_project_origin
 from core.rate_limit import limiter
 from domains import (
@@ -32,6 +33,8 @@ from domains import (
     student_import,
 )
 from system import access_auth, check
+
+init_monitoring()
 
 # Aucun CORS : l'API n'est appelée que par les serveurs (front PHP, tableaux de bord, proxy du front
 # Next.js), jamais par un navigateur ; une origine ouverte à tous avec les cookies ne servirait
@@ -78,6 +81,7 @@ app.include_router(student_import.router)
 
 # Classical health
 @app.get("/health", response_model=None)
+@app.get("/api/health", response_model=None)
 def health() -> object:
     return {"status": "ok"}
 

@@ -24,7 +24,7 @@ def test_each_environment_gets_a_valid_compose(env_name: str) -> None:
     variables = PROD_VARIABLES if env_name == "prod" else VARIABLES
     services = yaml.safe_load(compose.render_compose(CONTAINERS[env_name], variables))["services"]
     assert len(services) == len(CONTAINERS[env_name])
-    assert ("front_nextjs_test" in services) is (env_name == "dev")
+    assert ("front_nextjs_test" in services) is (env_name != "prod")
 
 
 def test_every_fragment_is_valid_and_known() -> None:
@@ -128,6 +128,19 @@ def test_production_has_phpmyadmin_on_the_machine_only() -> None:
         "services"
     ]
     assert services["phpmyadmin_test"]["ports"][0].startswith("127.0.0.1:")
+
+
+@pytest.mark.parametrize("env_name", ["monitoring", "prod"])
+def test_monitoring_and_prod_include_glitchtip_with_pinned_digests(env_name: str) -> None:
+    variables = PROD_VARIABLES if env_name == "prod" else VARIABLES
+    rendered = compose.render_compose(CONTAINERS[env_name], variables)
+    services = yaml.safe_load(rendered)["services"]
+    for prefix in ("glitchtip", "glitchtip_worker", "glitchtip_postgres", "glitchtip_valkey"):
+        service = services[f"{prefix}_test"]
+        assert "@sha256:" in service["image"]
+    assert services["glitchtip_test"]["ports"][0].startswith("127.0.0.1:")
+    assert "${GLITCHTIP_SECRET_KEY}" in rendered
+    assert "${GLITCHTIP_DB_PASSWORD}" in rendered
 
 
 def test_env_never_lands_under_the_web_root(

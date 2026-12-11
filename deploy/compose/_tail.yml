@@ -2,6 +2,8 @@ volumes:
     learnagement_persistent_db_${INSTANCE_NAME}:
     learnagement_persistent_backup_state_${INSTANCE_NAME}:
     learnagement_persistent_letsencrypt_${INSTANCE_NAME}: # si: domain
+    learnagement_persistent_glitchtip_db_${INSTANCE_NAME}: # si: glitchtip_postgres
+    learnagement_persistent_glitchtip_valkey_${INSTANCE_NAME}: # si: glitchtip_valkey
 networks:
     # network to access to fronts (only fronts and backends on this network)
     learnagement_front_${INSTANCE_NAME}:

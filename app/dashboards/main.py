@@ -2,6 +2,7 @@ import os
 
 import dash_bootstrap_components as dbc
 from core.logging import logger
+from core.monitoring import init_monitoring
 from core.urls import base_path, web_url
 from auth import SECRET_KEY, FlaskAuth, decode_token, token_from_cookie
 from dash import Input, Output, State, dcc, html
@@ -18,6 +19,7 @@ from main_app import (
 
 
 load_dotenv()
+init_monitoring()
 
 
 # Utilisation

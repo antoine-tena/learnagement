@@ -26,5 +26,17 @@
         <?php endforeach; ?>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.js"></script>
+<?php
+    $monitoringDsn = trim((string) (getenv('MONITORING_DSN') ?: ''));
+    if ($monitoringDsn !== '') :
+        $monitoringConfig = [
+            'dsn' => $monitoringDsn,
+            'environment' => (string) (getenv('ENV') ?: 'dev'),
+            'userId' => $_SESSION['user']['id'] ?? null,
+        ];
+?>
+    <script>window.__LEARNAGEMENT_MONITORING__ = <?= json_encode($monitoringConfig, JSON_UNESCAPED_SLASHES) ?>;</script>
+    <script type="module" src="/scripts/monitoring.js"></script>
+<?php endif; ?>
 </body>
 </html>

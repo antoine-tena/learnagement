@@ -7,6 +7,7 @@
     require __DIR__ . '/utils/session.php';
     require __DIR__ . "/utils/endpoint.php";
     require_once __DIR__ . "/utils/cas.php";
+    require_once __DIR__ . "/utils/monitoring.php";
     require_once __DIR__ . "/utils/projects.php";
     require_once __DIR__ . "/config.php";
 
@@ -14,6 +15,7 @@
     use Firebase\JWT\Key;
 
     loadEnv(".");
+    monitoring_init();
 
     create_session();
     $r = new Router('');

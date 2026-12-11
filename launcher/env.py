@@ -114,6 +114,8 @@ def _instance_secrets() -> EnvVars:
         "JWT_SIGNING_KEY": generate_secret("LNM Generated Encryption Key").hex(),
         PROXY_SECRET_KEY: _new_proxy_secret(),
         "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
+        "GLITCHTIP_SECRET_KEY": generate_secret("GlitchTip Generated Secret Key").hex(),
+        "GLITCHTIP_DB_PASSWORD": generate_secret("GlitchTip Database Password").hex(),
     }
 
 
@@ -187,7 +189,7 @@ def _add_instance_protocol() -> None:
 
 
 def _copy_env_templates() -> None:
-    for name in ("dev", "prod"):
+    for name in ("dev", "prod", "monitoring"):
         if not env_file_of(name).exists():
             shutil.copy(f"deploy/env.{name}", env_file_of(name))
 
@@ -226,7 +228,13 @@ def remove_env_files() -> None:
     if ENV_FILE.exists():
         for directory in _env_dirs():
             (directory / ".env").unlink(missing_ok=True)
-    for path in (ENV_FILE, DEFAULT_PART, env_file_of("dev"), env_file_of("prod")):
+    for path in (
+        ENV_FILE,
+        DEFAULT_PART,
+        env_file_of("dev"),
+        env_file_of("prod"),
+        env_file_of("monitoring"),
+    ):
         path.unlink(missing_ok=True)
 
 

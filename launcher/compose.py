@@ -60,6 +60,7 @@ COMPOSE_VARIABLES = (
     "FRONT_SUBNET",
     "FRONT_IP_RANGE",
     "DOCKER_SOCKET_PATH",
+    "GLITCHTIP_PORT",
 )
 # Ce qu'un .env d'avant Traefik ne dit pas
 COMPOSE_DEFAULTS = {
@@ -71,6 +72,7 @@ COMPOSE_DEFAULTS = {
     "FRONT_SUBNET": traefik.DEFAULT_FRONT_SUBNET,
     "FRONT_PHP_SUBDOMAIN": "www",
     "FRONT_DASH_SUBDOMAIN": "dash",
+    "GLITCHTIP_PORT": "8090",
 }
 # Sous podman sans root, keep-id fait de l'utilisateur de la machine celui du conteneur : un
 # conteneur non root écrit alors dans le code monté (node_modules du front). docker : host.
