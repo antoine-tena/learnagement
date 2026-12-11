@@ -79,7 +79,7 @@ if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
     }
 }
 
-// --- 5. Authentification + CSRF ---
+// --- 5. Authentification ---
 $user = getCurrentUser();
 $authHeaders = ($user && !empty($user['jwt_token']))
     ? ["Authorization: Bearer " . $user['jwt_token']]

@@ -10,6 +10,7 @@ WORKDIR /var/www/html
 
 RUN a2enmod rewrite
 RUN a2enmod ssl
+RUN a2enmod headers
 
 # Ports non privilégiés pour tourner sans root (www-data)
 RUN sed -i 's/\b80\b/8080/g; s/\b443\b/8443/g' /etc/apache2/ports.conf \

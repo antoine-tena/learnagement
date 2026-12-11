@@ -50,8 +50,11 @@ function _mockCasResponse(string $ticket): ?array
 }
 function validateCasTicket(string $ticket, string $serviceUrl): ?array
 {
-    // Mode mock pour les tests sans serveur CAS
+    // Mode mock pour les tests sans serveur CAS, interdit en production
     if (getenv("CAS_MOCK_ENABLED") === "true") {
+        if (($_ENV['ENV'] ?? getenv('ENV')) === 'prod') {
+            return null;
+        }
         return _mockCasResponse($ticket);
     }
 

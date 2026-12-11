@@ -80,3 +80,15 @@ def test_switching_to_production_regenerates_the_instance(
     assert switched["INSTANCE_URL"] == "https://test.invalid:8443"
     assert os.environ["INSTANCE_NAME"] == "prod"
     assert not (instance_dir / "app/api/.env").exists()
+
+
+def test_production_rejects_cas_mock_enabled(
+    instance_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args, **kwargs: True)
+    (instance_dir / "deploy" / "env.prod").write_text(
+        "ENV=prod\nCAS_MOCK_ENABLED=true\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="CAS_MOCK_ENABLED"):
+        env.generate_env_file("prod")
+    assert not (instance_dir / ".env").exists()
