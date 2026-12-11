@@ -54,3 +54,9 @@ un module est un module d'enseignement (`docs/glossary.md`, à compléter).
 
 Limite connue : il faut un nom par projet, donc le mode Traefik `domain` et une entrée DNS `*` sur
 le domaine ; le mode `local`, par ports, ne sert pas les projets.
+
+## Vérification locale (2026-12-11)
+- `launcher/tests/test_lab_projects.py` : 5 passed
+- `app/api/tests/test_projects_auth.py` : 7 passed (dans les 454 tests de `app/api/tests/`)
+- `app/web/tests/projects.test.mjs` : 3 passed (dans les 30 tests de `app/web`)
+- Reste à vérifier : essai réel en conteneurs et navigateur de « Mes absences » avant et après `lab promote`.

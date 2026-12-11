@@ -41,3 +41,9 @@ tiers. Canal par défaut : le **mail** (le SMTP de l'université), un webhook en
 | Erreur dont le message contient `alice@example.org` | le mail est remplacé avant l'envoi |
 | `MONITORING_DSN` vide | aucun envoi, l'application démarre comme avant |
 | Sauvegarde ratée | heartbeat manqué, un mail dans la boîte de test (Mailpit jetable) |
+
+## Vérification locale (2026-12-11)
+- `app/api/tests/test_monitoring.py` : 3 passed
+- `app/dashboards/tests/test_monitoring.py` : 3 passed (dans les 128 tests de `app/dashboards/tests/`)
+- `app/web/tests/monitoring.test.mjs` : 4 passed (dans les 30 tests de `app/web`)
+- Reste à vérifier : essai sur une instance jetable avec GlitchTip et Mailpit (ressources, sondes, heartbeat, alertes mail/webhook).
