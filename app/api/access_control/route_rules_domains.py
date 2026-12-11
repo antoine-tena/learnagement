@@ -50,6 +50,7 @@ ROUTE_RULES_DOMAINS: dict[tuple[str, str], AccessRule] = {
         "predicate": is_current_user_module_responsible,
     },
     ("GET", "/modules/{id_module}/sequence_dependencies"): ["connected_user"],
+    ("GET", "/modules/{id_module}/sequences"): ["connected_user"],
     ("PATCH", "/modules/{id_module}/sequences/{id_sequence}"): {
         "roles": [],
         "predicate": is_current_user_module_responsible,
