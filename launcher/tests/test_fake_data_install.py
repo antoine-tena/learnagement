@@ -38,3 +38,21 @@ def test_production_never_gets_fake_data(tmp_path: Path) -> None:
     with CliRunner().isolation(input="\n"):
         offer_fake_data(tmp_path, "prod")
     assert written_files(tmp_path) == set()
+
+
+def test_non_interactive_fake_data_skips_prompts(tmp_path: Path, monkeypatch: object) -> None:
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    monkeypatch.setenv("ANSWER_FAKE_DATA", "small")
+    offer_fake_data(tmp_path, "dev")
+    assert "taille small" in (tmp_path / FAKE_DATA_FILE_NAME).read_text(encoding="utf-8")
+
+
+def test_non_interactive_none_skips_enter_prompt(tmp_path: Path, monkeypatch: object) -> None:
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    monkeypatch.setenv("ANSWER_FAKE_DATA", "none")
+    offer_fake_data(tmp_path, "dev")
+    assert written_files(tmp_path) == set()

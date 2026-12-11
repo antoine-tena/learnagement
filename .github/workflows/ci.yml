@@ -142,3 +142,19 @@ jobs:
         run: podman build --target prod --file ${{ matrix.context }}/Containerfile --tag learnagement/${{ matrix.name }}:ci-${{ github.sha }} ${{ matrix.context }}
       - name: Verify no .env and preinstalled dependencies
         run: podman run --rm --entrypoint sh learnagement/${{ matrix.name }}:ci-${{ github.sha }} -c 'test ! -e .env && ${{ matrix.check_deps }}'
+
+  # Parcours Playwright de bout en bout sur une instance jetable avec jeu fictif (release uniquement, [FAST-CI]).
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [local, domain]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+      - run: sudo apt-get update && sudo apt-get install -y podman podman-compose
+      - run: uv sync --locked
+      - run: uv sync --locked --project tests/e2e
+      - run: uv run --project tests/e2e playwright install chromium --with-deps
+      - run: uv run python Learnagement.py e2e --mode ${{ matrix.mode }}

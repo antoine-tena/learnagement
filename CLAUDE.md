@@ -23,12 +23,12 @@ supprime un dossier, un domaine ou un point d'entrée.
   pas branchée), `env.py` (génération et propagation des `.env`), `git.py` (commit dans `.env.git`),
   `config.py` (conteneurs par environnement), `traefik.py` (mode et réglages de Traefik),
   `local_cert.py` (son certificat en mode local), `public_urls.py` et `access_urls.py` (adresses de
-  l'instance), `prod_questions.py` (questions de la production), `compose_tags.py` (lignes
+  l'instance), `prod_questions.py` (questions de la production), `e2e.py` (instance jetable), `compose_tags.py` (lignes
   `# si:` des fragments compose), `dev_hooks.py` (hooks de pré-commit, posés par
   `bootstrap.py`), `security.py` (certificats :
   `python -m launcher.security`), `tools.py`, `tests/`.
   `bootstrap.py` lance `Learnagement.py` avec `uv run`. Chaque composant Python (la racine pour
-  le lanceur, `app/api/`, `app/dashboards/`, `app/importers/`, `app/assistant/`, `deploy/kubernetes/`, `tests/integration/`) a son
+  le lanceur, `app/api/`, `app/dashboards/`, `app/importers/`, `app/assistant/`, `deploy/kubernetes/`, `tests/integration/`, `tests/e2e/`) a son
   `pyproject.toml` et son `uv.lock`.
 - `app/` : ce qui tourne en production, une application par dossier (`docs/architecture.md`) ;
   chacune porte son `Containerfile`, son `container/` (entrypoint, configuration copiée dans
@@ -80,6 +80,7 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `docs/backlog/` : le travail à faire ; `charter.toml` : les règles vérifiées ;
   `.claude/rules/ion-repo/` : les règles d'ion-repo pour Claude.
 - `tests/integration/` : les contrats entre services, sans base ni conteneur.
+- `tests/e2e/` : le parcours Playwright de bout en bout sur une instance jetable (`Learnagement.py e2e`).
 - `.github/` : `workflows/ci.yml` (la CI d'une release), `workflows/kubernetes-images.yml` (images
   Kubernetes, à la main seulement), `pr-report.yml` et `pr-comment.yml` (le
   rapport commenté sur chaque PR), `scripts/` (le calcul de ce rapport), `CODEOWNERS`,

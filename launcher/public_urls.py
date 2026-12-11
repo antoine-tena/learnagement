@@ -52,7 +52,9 @@ def public_urls(env_vars: EnvVars, env: str) -> EnvVars:
     protocol = "https" if env == PROD_ENV else "http"
     is_domain = is_domain_mode(env_vars, env)
     host = require(env_vars, "DOMAIN" if is_domain else "INSTANCE_HOST")
-    instance_port = None if is_domain else env_vars.get("INSTANCE_PORT")
+    https_port = env_vars.get("TRAEFIK_HTTPS_PORT")
+    domain_port = https_port if https_port and https_port != DEFAULT_PORTS["https"] else None
+    instance_port = domain_port if is_domain else env_vars.get("INSTANCE_PORT")
     urls = {
         "INSTANCE_PROTOCOL": protocol,
         "INSTANCE_URL": build_url(protocol, host, instance_port),
@@ -62,7 +64,7 @@ def public_urls(env_vars: EnvVars, env: str) -> EnvVars:
         if not is_domain:
             urls[url_key] = build_url(protocol, host, require(env_vars, port_key))
     if is_domain:
-        web = build_url(protocol, f"{require(env_vars, 'FRONT_PHP_SUBDOMAIN')}.{host}")
+        web = build_url(protocol, f"{require(env_vars, 'FRONT_PHP_SUBDOMAIN')}.{host}", domain_port)
         urls |= {"FRONT_PHP_URL": web, "FRONT_DASH_URL": web + DASHBOARDS_PATH}
     return urls
 

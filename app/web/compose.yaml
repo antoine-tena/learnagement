@@ -42,7 +42,7 @@
             - traefik.http.routers.front_php_${INSTANCE_NAME}.rule=Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`)
             - traefik.http.routers.front_php_${INSTANCE_NAME}.entrypoints=websecure
             - traefik.http.routers.front_php_${INSTANCE_NAME}.tls=true
-            - traefik.http.routers.front_php_${INSTANCE_NAME}.tls.certresolver=myresolver # si: domain
+            - traefik.http.routers.front_php_${INSTANCE_NAME}.tls.certresolver=myresolver # si: acme
             - traefik.http.services.front_php_${INSTANCE_NAME}.loadbalancer.server.port=${FRONT_PHP_DOCKER_PORT}
             - traefik.http.services.front_php_${INSTANCE_NAME}.loadbalancer.server.scheme=${FRONT_PHP_PROTOCOL}
             - traefik.http.services.front_php_${INSTANCE_NAME}.loadbalancer.serversTransport=insecure@file

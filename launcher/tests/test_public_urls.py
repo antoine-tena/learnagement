@@ -107,3 +107,17 @@ def test_a_dashboards_address_chosen_by_hand_is_left_alone(old_env: Path) -> Non
     old_env.write_text(current, encoding="utf-8")
     env.add_missing_urls()
     assert old_env.read_text(encoding="utf-8") == current
+
+
+def test_domain_mode_includes_custom_https_port(
+    generate: Generator, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ANSWER_TRAEFIK_MODE", "domain")
+    urls = generate("prod")
+    urls["TRAEFIK_HTTPS_PORT"] = "18443"
+    from launcher.public_urls import public_urls
+
+    updated = public_urls(urls, "prod")
+    assert updated["INSTANCE_URL"] == "https://learn.example.org:18443"
+    assert updated["FRONT_PHP_URL"] == "https://www.learn.example.org:18443"
+    assert updated["FRONT_DASH_URL"] == "https://www.learn.example.org:18443/dash"

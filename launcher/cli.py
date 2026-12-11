@@ -12,7 +12,7 @@ import click
 import dotenv
 from click_default_group import DefaultGroup
 
-from launcher import compose, db, docker, instance, lab, traefik
+from launcher import compose, db, docker, e2e, instance, lab, traefik
 from launcher.access_urls import log_access_urls
 from launcher.config import CONTAINERS, GREEN, NC, PROD_ENV, RED, YELLOW, envs
 from launcher.env import load_env
@@ -88,7 +88,7 @@ def _production_options(options: list[str]) -> list[str]:
 def _prepare_traefik_certificate() -> None:
     """Le certificat de Traefik en mode local, signé par l'autorité locale de l'instance."""
     containers = CONTAINERS[os.environ["ENV"]]
-    if traefik.resolve_mode(dict(os.environ), containers) == traefik.MODE_LOCAL:
+    if traefik.uses_local_tls(dict(os.environ), containers):
         generate_traefik_local_cert()
 
 
@@ -219,6 +219,24 @@ def import_instance(archive: Path) -> None:
 def fake_data(size: str, seed: int, output: Path) -> None:
     fake_file = write_fake_data(output, FakeDataSize(size), seed)
     click.echo(f"Fictitious data written to '{fake_file}'; test accounts: see README.")
+
+
+@cli.command(name="e2e", help="Run Playwright E2E walkthrough on a disposable fake-data instance")
+@click.option(
+    "--mode",
+    type=click.Choice([traefik.MODE_LOCAL, traefik.MODE_DOMAIN]),
+    default=traefik.MODE_LOCAL,
+    help="Traefik mode for the disposable instance",
+)
+@click.option(
+    "--size",
+    type=click.Choice([size.value for size in FakeDataSize]),
+    default=FakeDataSize.SMALL.value,
+)
+@click.option("--domain", default=e2e.DEFAULT_E2E_DOMAIN, help="Domain name used in domain mode")
+@click.option("--keep", is_flag=True, help="Keep the disposable instance running after tests")
+def e2e_command(mode: str, size: str, domain: str, keep: bool) -> None:
+    e2e.run_e2e(mode=mode, size=FakeDataSize(size), domain=domain, keep=keep)
 
 
 @cli.command(help="Stop application")
