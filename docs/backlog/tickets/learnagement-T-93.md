@@ -1,7 +1,7 @@
 # learnagement#T-93 · Reprendre les 53 commits de `upstream/dev` dans la structure du fork
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch chore/t93-upstream-sync, since 2026-12-12
 - **Opened**: 2026-12-12
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high, chore/t93-upstream-sync
 - **Touches**: tous les dossiers (`launcher/`, `app/api/`, `app/web/`, `app/dashboards/`, `app/importers/`, `database/migrations/`, `deploy/`) ; migration oui ; contrat d'API oui (nouvelles routes de Flavien)
