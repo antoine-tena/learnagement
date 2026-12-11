@@ -25,6 +25,12 @@ from launcher.config import (
     RED,
     YELLOW,
 )
+from launcher.env_propagation import (
+    parse_dotenv,
+    propagate_container_envs,
+    remove_container_env_files,
+    write_env_file,
+)
 from launcher.env_secrets import (
     API_USER_PASSWORD_KEY,
     BACKUP_PASSWORD_KEY,
@@ -61,30 +67,12 @@ def env_file_of(env: str) -> Path:
 
 def load_env_file(filepath: str | Path) -> EnvVars:
     """Lit un fichier env, sans ses lignes vides, ses commentaires et ses guillemets."""
-    env_vars: EnvVars = {}
-    for raw_line in Path(filepath).read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
-            value = value[1:-1]
-        env_vars[key.strip()] = value
-    return env_vars
-
-
-def _quoted(value: str) -> str:
-    """La valeur telle que compose et dotenv la relisent : un `$` (hash bcrypt) reste littéral."""
-    if "$" in value:
-        return f"'{value}'"
-    return f'"{value}"' if " " in value else value
+    return parse_dotenv(filepath)
 
 
 def save_env_file(env_vars: EnvVars, filepath: str | Path) -> None:
     """Écrit un fichier .env, avec des guillemets autour des valeurs qui ont des espaces."""
-    lines = [f"{key}={_quoted(value)}" for key, value in env_vars.items()]
-    Path(filepath).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_env_file(env_vars, filepath)
 
 
 def apply_env_file(env_vars: EnvVars, filepath: str | Path) -> EnvVars:
@@ -231,10 +219,13 @@ def _stale_env_dirs() -> list[Path]:
 
 
 def propagate_env() -> None:
-    """Recopie .env dans le dossier de chaque conteneur, et retire les copies de trop."""
-    for directory in _env_dirs():
-        shutil.copy(ENV_FILE, directory / ".env")
-        logger.info("%sCopied: .env -> %s%s", GREEN, directory / ".env", NC)
+    """Copie `.env` dans `deploy/` et écrit l'environnement minimal de chaque conteneur."""
+    env_name = dotenv.dotenv_values(ENV_FILE).get("ENV") or "dev"
+    compose_dir = Path(COMPOSE_DIR)
+    compose_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ENV_FILE, compose_dir / ".env")
+    logger.info("%sCopied: .env -> %s%s", GREEN, compose_dir / ".env", NC)
+    propagate_container_envs(ENV_FILE, env_name, compose_dir=compose_dir)
     for directory in _stale_env_dirs():
         (directory / ".env").unlink(missing_ok=True)
 
@@ -244,6 +235,7 @@ def remove_env_files() -> None:
     if ENV_FILE.exists():
         for directory in _env_dirs():
             (directory / ".env").unlink(missing_ok=True)
+    remove_container_env_files()
     for path in (
         ENV_FILE,
         DEFAULT_PART,

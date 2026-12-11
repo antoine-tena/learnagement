@@ -13,9 +13,9 @@
         # Avec Traefik, le front n'est joignable que par lui
         ports: # si: !traefik
             - "${FRONT_DASH_PORT}:${FRONT_DASH_DOCKER_PORT}"
-        # Les variables viennent du .env de deploy/ : en production, le code de l'image n'en a pas
+        # Variables filtrées pour `dashboards` par env_manifest
         env_file:
-            - .env
+            - .env.dashboards
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}

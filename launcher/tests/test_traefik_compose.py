@@ -122,7 +122,7 @@ def test_production_builds_the_prod_target_and_mounts_no_code() -> None:
 def test_the_web_gets_the_proxy_secret_and_the_trusted_proxy() -> None:
     web = prod("local")["services"]["front_php_test"]
     assert "INTERNAL_PROXY_SECRET=${INTERNAL_PROXY_SECRET}" in web["environment"]
-    assert web["env_file"] == [".env"]
+    assert web["env_file"] == [".env.web"]
     api = prod("local")["services"]["backend_python_test"]
     assert "INTERNAL_PROXY_SECRET=${INTERNAL_PROXY_SECRET}" in api["environment"]
 
@@ -133,7 +133,7 @@ def test_dashboards_get_the_public_urls_and_keep_the_older_variables() -> None:
         assert "INSTANCE_URL=${INSTANCE_URL}" in dash["environment"]
         assert "FRONT_PHP_URL=${FRONT_PHP_URL}" in dash["environment"]
         assert "FRONT_DASH_URL=${FRONT_DASH_URL}" in dash["environment"]
-        assert dash["env_file"] == [".env"]  # INSTANCE_PROTOCOL et FRONT_PHP_PORT y sont
+        assert dash["env_file"] == [".env.dashboards"]  # INSTANCE_PROTOCOL et FRONT_PHP_PORT y sont
 
 
 def test_production_keeps_the_daily_backup() -> None:
