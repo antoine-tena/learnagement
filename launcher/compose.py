@@ -46,6 +46,8 @@ COMPOSE_VARIABLES = (
     "FRONT_DASH_SUBDOMAIN",
     "ASSISTANT_PORT",
     "ASSISTANT_DOCKER_PORT",
+    "AI_SERVICE_PORT",
+    "AI_SERVICE_DOCKER_PORT",
     "FRONT_NEXTAUTH_PORT",
     "FRONT_NEXTAUTH_DOCKER_PORT",
     "KEYCLOAK_PORT",
@@ -81,6 +83,8 @@ COMPOSE_DEFAULTS = {
     "GLITCHTIP_PORT": "8090",
     "KEYCLOAK_PORT": "8082",
     "KEYCLOAK_DOCKER_PORT": "8080",
+    "AI_SERVICE_PORT": "45000",
+    "AI_SERVICE_DOCKER_PORT": "8000",
 }
 # Sous podman sans root, keep-id fait de l'utilisateur de la machine celui du conteneur : un
 # conteneur non root écrit alors dans le code monté (node_modules du front). docker : host.
@@ -119,6 +123,8 @@ def compose_tags(containers: list[str], variables: dict[str, str], mode: str) ->
             tags.add("acme")
     if _is_true(variables.get("ACME_STAGING", "")):
         tags.add(STAGING_TAG)
+    if _is_true(variables.get("OLLAMA_GPU", "")):
+        tags.add("gpu")
     return tags
 
 

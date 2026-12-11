@@ -14,3 +14,5 @@ app/web/composer.lock linguist-generated=true
 app/web/pnpm-lock.yaml linguist-generated=true
 app/web/phpstan-baseline.neon linguist-generated=true
 app/api/openapi.json linguist-generated=true
+app/assistant/service/uv.lock linguist-generated=true
+app/assistant/service/eval/routing/results/*.json linguist-generated=true

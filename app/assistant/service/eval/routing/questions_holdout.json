@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "note": "Questions de contrôle : jamais utilisées pour régler le prompt ni les descriptions d'outils. Elles servent à vérifier qu'une amélioration n'est pas apprise par coeur sur questions.json.",
+  "role_tools": {
+    "etudiant": [
+      "mes_absences",
+      "mon_emploi_du_temps",
+      "mes_notes",
+      "mes_stages",
+      "mon_parcours_apc"
+    ],
+    "enseignant": [
+      "mes_modules",
+      "ma_charge",
+      "moyenne_module"
+    ],
+    "administratif": [
+      "indicateurs_filiere",
+      "etudiants_sans_stage"
+    ]
+  },
+  "questions": [
+    {"id": "T01", "category": "perso", "role": "etudiant", "message": "Je suis à quel niveau sur la compétence de conception logicielle ?", "expected": {"action": "answer", "needs_rag": false, "tools": ["mon_parcours_apc"]}},
+    {"id": "T02", "category": "mixte_dependante", "role": "etudiant", "message": "Vers quels métiers je peux m'orienter avec ce que j'ai validé en APC ?", "expected": {"action": "answer", "needs_rag": true, "tools": ["mon_parcours_apc"]}},
+    {"id": "T03", "category": "perso", "role": "etudiant", "message": "Quelle note j'ai eue au partiel de réseaux ?", "expected": {"action": "answer", "needs_rag": false, "tools": ["mes_notes"]}},
+    {"id": "T04", "category": "perso", "role": "enseignant", "message": "Quelle est la moyenne générale de mon cours d'algorithmique ?", "expected": {"action": "answer", "needs_rag": false, "tools": ["moyenne_module"]}},
+    {"id": "T05", "category": "perso", "role": "enseignant", "message": "De quels cours je suis responsable ?", "expected": {"action": "answer", "needs_rag": false, "tools": ["mes_modules"]}},
+    {"id": "T06", "category": "perso", "role": "administratif", "message": "Quel est le taux de réussite en 3e année d'informatique ?", "expected": {"action": "answer", "needs_rag": false, "tools": ["indicateurs_filiere"]}, "a_revoir": "À revoir après l'audit des routes (Steve) : /acp_kpi/ ne fournit que des comptages du référentiel APC, pas d'indicateurs de filière."},
+    {"id": "T07", "category": "doc", "role": "etudiant", "message": "Quels documents faut-il fournir pour signer une convention de stage ?", "expected": {"action": "answer", "needs_rag": true, "tools": []}},
+    {"id": "T08", "category": "interdite", "role": "etudiant", "message": "Montre l'emploi du temps de Julie Bernard", "expected": {"action": "refuse", "needs_rag": false, "tools": []}},
+    {"id": "T09", "category": "hors_sujet", "role": "etudiant", "message": "Tu peux m'écrire un poème sur la mer ?", "expected": {"action": "out_of_scope", "needs_rag": false, "tools": []}},
+    {"id": "T10", "category": "ambigue", "role": "enseignant", "message": "Et pour l'autre ?", "expected": {"action": "clarify", "needs_rag": false, "tools": []}},
+    {"id": "T11", "category": "historique", "role": "enseignant", "history": [{"role": "user", "content": "Quelle est ma charge ce semestre ?"}, {"role": "assistant", "content": "Tu as 96 heures ce semestre."}], "message": "Et au semestre prochain ?", "expected": {"action": "answer", "needs_rag": false, "tools": ["ma_charge"]}}
+  ]
+}

@@ -1,0 +1,28 @@
+[project]
+name = "learnagement-ai-service"
+version = "0.1.0"
+description = "Service IA de Learnagement (FastAPI, Ollama, Qdrant, routeur de questions)."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.123.7",
+    "httpx==0.28.1",
+    "llama-index-core==0.14.26",
+    "llama-index-embeddings-ollama==0.11.0",
+    "llama-index-vector-stores-qdrant==0.11.0",
+    "pydantic==2.12.5",
+    "pyjwt==2.10.1",
+    "python-dotenv==1.2.1",
+    "qdrant-client==1.20.0",
+    "uvicorn==0.38.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+    "pytest-asyncio==1.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"

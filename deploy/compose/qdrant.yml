@@ -1,0 +1,22 @@
+    # Base vectorielle du RAG (environnement ia). Version figée : la changer volontairement.
+    qdrant_${INSTANCE_NAME}:
+        container_name: learnagement_qdrant_${INSTANCE_NAME}
+        image: qdrant/qdrant:v1.20.0
+        restart: unless-stopped
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        environment:
+            - QDRANT__SERVICE__API_KEY=${QDRANT_API_KEY}
+            - QDRANT__TELEMETRY_DISABLED=true
+        volumes:
+            - learnagement_qdrant_data_${INSTANCE_NAME}:/qdrant/storage
+        healthcheck:
+            test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+        deploy:
+            resources:
+                limits:
+                    cpus: "1.0"
+                    memory: 1G

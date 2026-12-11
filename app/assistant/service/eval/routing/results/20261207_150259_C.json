@@ -1,0 +1,148 @@
+{
+  "approach": "C",
+  "model": "qwen3.5:4b",
+  "date": "2026-12-07T15:04:10",
+  "n": 5,
+  "metrics": {
+    "json_valide_1er_essai_%": 100.0,
+    "plan_valide_%": 100.0,
+    "bonne_action_%": 100.0,
+    "bonne_decision_rag_%": 100.0,
+    "bons_outils_%": 100.0,
+    "plan_exact_%": 100.0,
+    "temps_1re_question_s": 40.78,
+    "temps_median_a_chaud_s": 7.8,
+    "temps_max_s": 40.78
+  },
+  "plan_exact_par_categorie_%": {
+    "doc": 100.0
+  },
+  "erreurs": [],
+  "rows": [
+    {
+      "id": "D01",
+      "category": "doc",
+      "role": "etudiant",
+      "message": "Quelles sont les conditions pour partir un semestre à l'étranger ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 40.78,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true
+    },
+    {
+      "id": "D02",
+      "category": "doc",
+      "role": "etudiant",
+      "message": "Comment se déroule la validation du stage de fin d'études ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 8.09,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true
+    },
+    {
+      "id": "D03",
+      "category": "doc",
+      "role": "enseignant",
+      "message": "Comment saisir les notes d'un module dans Learnagement ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 6.89,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true
+    },
+    {
+      "id": "D04",
+      "category": "doc",
+      "role": "administratif",
+      "message": "Quelle est la procédure pour modifier la maquette d'une filière ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.39,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true
+    },
+    {
+      "id": "D05",
+      "category": "doc",
+      "role": "etudiant",
+      "message": "Quels métiers sont accessibles après la filière informatique ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.8,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true
+    }
+  ]
+}
