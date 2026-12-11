@@ -22,12 +22,19 @@ export default function ListCardsCharge(){
 
     useEffect(() => {
         if (session){
-            const form_data = new FormData()
-            form_data.append("user_id", session.user.id)
-            axios.post("/api/proxy/select/selectChargeEnseignant", form_data,{withCredentials: true})
+            axios.get(`/api/proxy/enseignants/${session.user.id}/charge`, {withCredentials: true})
                 .then(response => {
                     if (response.status == 200){
-                        setCharges(response.data)
+                        const rows: Array<{ duree_h: number; type: string }> = Array.isArray(response.data) ? response.data : [];
+                        const totals: ChargeState = { Charge: 0, CM: 0, TD: 0, TP: 0 };
+                        for (const row of rows) {
+                            const hours = Number(row.duree_h) || 0;
+                            totals.Charge += hours;
+                            if (row.type === 'CM' || row.type === 'TD' || row.type === 'TP') {
+                                totals[row.type] += hours;
+                            }
+                        }
+                        setCharges(totals)
                         setIsLoading(false)
                     }else{
                         console.log('erreur')

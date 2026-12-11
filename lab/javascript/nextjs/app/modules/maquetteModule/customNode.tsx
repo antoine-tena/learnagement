@@ -1,6 +1,5 @@
 import { memo, type MouseEvent } from "react";
 import { Handle, Position } from "@xyflow/react";
-import axios from "axios";
 import { useInfosModuleStore } from "@/app/store/useInfosModuleStore";
 import type { CourseData, ModuleSequenceNodeData } from "@/app/modules/maquetteModule/types";
 
@@ -10,26 +9,21 @@ function CustomNode({data, setDisplayCardCourse}: { data: ModuleSequenceNodeData
   const handleClick = (e: MouseEvent) => {
     e.stopPropagation();
 
-    const formData = new FormData();
-    formData.append("input", data.label);
-    formData.append("module", module.code_module);
+    const info = data.sequenceInfo;
+    if (!info) {
+      return;
+    }
 
-    axios.post("/api/proxy/select/selectSeance", formData, {withCredentials: true})
-        .then((response) => {
-          setDisplayCardCourse({
-            label: data.label,
-            moduleCode: response.data.moduleCode,
-            session: data.session,
-            duration: response.data.duree_h,
-            color: data.color,
-            typeCourse: response.data.typeCourse,
-            currentNumber: response.data.currentNumber,
-            totalNumber: response.data.totalNumber,
-          });
-      })
-      .catch((error) => {
-        console.error("API Error:", error);
-      });
+    setDisplayCardCourse({
+      label: data.label,
+      moduleCode: info.code_module ?? module.code_module,
+      session: data.session,
+      duration: info.duree_h,
+      color: data.color,
+      typeCourse: info.type,
+      currentNumber: info.numero_ordre,
+      totalNumber: info.nombre,
+    });
   };
 
   return (
