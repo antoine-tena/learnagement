@@ -3,7 +3,6 @@ import os
 from collections.abc import Callable
 from typing import Annotated
 
-import dotenv
 import jwt
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -17,8 +16,6 @@ from core.oidc import decode_oidc_token, is_oidc_enabled
 from core.rate_limit import LOGIN_RATE_LIMIT, limiter
 from core.security import oauth2_scheme_optional
 from models.token import Token
-
-dotenv.load_dotenv(".env")
 
 # SECRET_KEY = os.getenv("INSTANCE_SECRET")
 # ALGORITHM = "HS256"

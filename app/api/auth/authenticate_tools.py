@@ -2,14 +2,11 @@ import os
 import uuid
 from datetime import UTC, datetime, timedelta
 
-import dotenv
 import jwt
 from fastapi import HTTPException, status
 
 from core.oidc import decode_oidc_token, is_oidc_enabled
 from repositories.revoked_tokens import is_token_revoked, revoke_token
-
-dotenv.load_dotenv(".env")
 
 JWT_SIGNING_KEY = os.getenv("JWT_SIGNING_KEY")
 ALGORITHM = "HS256"

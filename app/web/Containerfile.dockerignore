@@ -1,13 +1,24 @@
 # Ce que l'image copie (COPY . dans l'étape prod) : jamais le .env de l'instance, ni ses copies.
 # podman lit ce fichier, docker lit Containerfile.dockerignore : les deux restent identiques
 # (test launcher/tests/test_image_context.py).
+# Ne jamais utiliser un motif générique ".*" ici : il exclurait .htaccess.
 **/.env
 **/.env.*
 .git
+**/.git
+**/.gitignore
+**/.idea
+**/.vscode
+**/*~
+**/*.swp
+**/.DS_Store
+.containerignore
+Containerfile.dockerignore
 **/*.pem
 **/*.key
 # Le front vérifie et teste son code sur la machine : l'image n'en a pas besoin
 node_modules
+**/node_modules
 vendor
 tests
 tools
@@ -18,3 +29,9 @@ deptrac.yaml
 phpstan.neon.dist
 phpstan-baseline.neon
 .php-cs-fixer*
+**/data
+**/backup
+**/logs
+**/*.log
+**/tmp
+**/*.md
