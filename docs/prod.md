@@ -36,8 +36,18 @@ podman.socket`, le lanceur le rappelle s'il manque), `DOCKER_HOST` ou `/var/run/
 docker.
 
 **Les images.** Les cibles `dev` et `prod` de chaque `Containerfile` : en production, le code et
-ses dépendances sont dans l'image, rien n'est monté, et le démarrage reconstruit l'image. Le `.env`
-n'y entre jamais (`.containerignore`, doublé de `Containerfile.dockerignore` pour docker).
+ses dépendances sont dans l'image, rien n'est monté, et le démarrage reconstruit l'image sans
+relancer `uv sync`, `composer install` ni `pytest` (`entrypoint.sh`). Le `.env` n'y entre jamais
+(`.containerignore`, doublé de `Containerfile.dockerignore` pour docker). La CI construit les
+trois images de production (`images` dans `.github/workflows/ci.yml`).
+
+**Limites mémoire et processeur.** Chaque fragment compose (`deploy/compose/*.yml` et
+`app/*/compose.yaml`) borne ses ressources via `deploy.resources.limits` (`memory` et `cpus`,
+alignés sur `deploy/kubernetes/base/`). Pour mesurer la consommation réelle sur le serveur :
+
+```bash
+podman stats --no-stream   # ou docker stats --no-stream
+```
 
 **Ce qui n'est pas vérifié.** Les trois modes ont été essayés sur des instances jetables
 (connexion, passage à Dash, déconnexion), `domain` sans Let's Encrypt, sur des ports hauts, jamais

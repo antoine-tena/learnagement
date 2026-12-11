@@ -116,3 +116,29 @@ jobs:
     with:
       uv: "app/api"
       pnpm: "lab/javascript/nextjs"
+
+  # Construction des images de production (`target: prod`), sans .env ni installation au démarrage.
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            context: app/api
+            check_deps: test -x /opt/docker_venv/bin/python
+          - name: dashboards
+            context: app/dashboards
+            check_deps: test -x /opt/docker_venv/bin/python
+          - name: web
+            context: app/web
+            check_deps: test -f /var/www/html/vendor/autoload.php
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build prod image
+        run: podman build --target prod --file ${{ matrix.context }}/Containerfile --tag learnagement/${{ matrix.name }}:ci-${{ github.sha }} ${{ matrix.context }}
+      - name: Verify no .env and preinstalled dependencies
+        run: podman run --rm --entrypoint sh learnagement/${{ matrix.name }}:ci-${{ github.sha }} -c 'test ! -e .env && ${{ matrix.check_deps }}'

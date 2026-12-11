@@ -87,3 +87,15 @@ def test_the_dev_stage_copies_no_code(app_dir: str) -> None:
     containerfile = (ROOT / app_dir / "Containerfile").read_text(encoding="utf-8")
     dev_stage = containerfile.split("AS dev")[1].split("AS prod")[0]
     assert "COPY" not in dev_stage
+
+
+@pytest.mark.parametrize("app_dir", ["app/api", "app/dashboards"])
+def test_python_entrypoint_skips_sync_and_tests_in_prod(app_dir: str) -> None:
+    """En production, uv sync et pytest ne tournent pas au démarrage ; exec passe les signaux."""
+    entrypoint = (ROOT / app_dir / "container/entrypoint.sh").read_text(encoding="utf-8")
+    assert 'if [ "$ENV" != "prod" ]' in entrypoint
+    assert "exec python " in entrypoint
+    # Rien après le bloc dev/prod ne lance uv sync ni pytest
+    after_fi = entrypoint.split("\nfi\n", 1)[1]
+    assert "uv sync" not in after_fi
+    assert "pytest" not in after_fi
