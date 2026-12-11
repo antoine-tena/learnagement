@@ -1,0 +1,4 @@
+level = "debutant"
+port = 5000
+run = "uv run python app.py"
+test = "uv run pytest"

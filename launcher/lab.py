@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import time
+import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -228,3 +229,61 @@ def lab_promote(
     if commit.returncode != 0:
         raise LabError(f"Impossible de créer le commit : {commit.stderr.strip()}")
     return branch
+
+
+REQUIRED_KIT_FILES = ("README.md", "lab.toml")
+REQUIRED_KIT_DIRS = ("example", "template", "projects")
+REQUIRED_LAB_TOML_KEYS = ("level", "port", "run", "test")
+NON_FRAMEWORK_LAB_DIRS = frozenset({"tools", "generated"})
+
+
+def _validate_single_kit(fw_dir: Path, rel_name: str) -> list[str]:
+    """Vérifie qu'un dossier `lab/<lang>/<framework>/` possède un kit complet."""
+    errors: list[str] = []
+    for filename in REQUIRED_KIT_FILES:
+        if not (fw_dir / filename).is_file():
+            errors.append(f"{rel_name} : fichier `{filename}` manquant.")
+    for dirname in REQUIRED_KIT_DIRS:
+        if not (fw_dir / dirname).is_dir():
+            errors.append(f"{rel_name} : dossier `{dirname}/` manquant.")
+
+    lab_toml = fw_dir / "lab.toml"
+    if lab_toml.is_file():
+        try:
+            data = tomllib.loads(lab_toml.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError as err:
+            errors.append(f"{rel_name} : `lab.toml` invalide ({err}).")
+        else:
+            missing = [k for k in REQUIRED_LAB_TOML_KEYS if k not in data]
+            if missing:
+                keys = ", ".join(missing)
+                errors.append(f"{rel_name} : clés manquantes dans `lab.toml` ({keys}).")
+
+    example_dir = fw_dir / "example"
+    if example_dir.is_dir() and not any(example_dir.iterdir()):
+        errors.append(f"{rel_name} : le dossier `example/` est vide.")
+
+    template_dir = fw_dir / "template"
+    if template_dir.is_dir():
+        for req in ("learnagement.toml", "Containerfile"):
+            if not (template_dir / req).is_file():
+                errors.append(f"{rel_name} : `template/{req}` manquant.")
+    return errors
+
+
+def validate_lab_kits(repo_root: Path = Path(".")) -> list[str]:
+    """Refuse tout dossier `lab/<lang>/<framework>/` sans kit complet."""
+    lab_root = repo_root / LAB_DIR
+    if not lab_root.is_dir():
+        return [f"Dossier `{LAB_DIR}` introuvable."]
+    errors: list[str] = []
+    for lang_dir in sorted(lab_root.iterdir()):
+        if not lang_dir.is_dir() or lang_dir.name.startswith("."):
+            continue
+        if lang_dir.name in NON_FRAMEWORK_LAB_DIRS:
+            continue
+        for fw_dir in sorted(lang_dir.iterdir()):
+            if not fw_dir.is_dir() or fw_dir.name.startswith("."):
+                continue
+            errors.extend(_validate_single_kit(fw_dir, f"{lang_dir.name}/{fw_dir.name}"))
+    return errors

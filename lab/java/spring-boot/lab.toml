@@ -1,0 +1,4 @@
+level = "intermediaire"
+port = 8080
+run = "mvn spring-boot:run"
+test = "mvn test"
