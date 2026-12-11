@@ -57,7 +57,16 @@ def _groq_tools():
     ]
 
 
+def is_assistant_enabled() -> bool:
+    """Retourne True si l'assistant APC est activé via APC_ASSISTANT_ENABLED."""
+    raw = os.getenv("APC_ASSISTANT_ENABLED", "true").strip().lower()
+    return raw in ("1", "true", "yes", "on")
+
+
 def process_message(message: str, history: list, token: str) -> str:
+    if not is_assistant_enabled():
+        return "⚠️ L'assistant APC est actuellement indisponible sur cette instance."
+
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         return (

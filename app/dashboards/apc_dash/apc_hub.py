@@ -8,6 +8,8 @@ Architecture :
 - Routing par URL : /<role>/apc_hub/<subpage_key>
 """
 
+import os
+
 from dash import html, dcc, Input, Output, State, no_update
 from dash import get_relative_path, strip_relative_path
 import dash_bootstrap_components as dbc
@@ -17,14 +19,8 @@ from apc_dash.polytech_rag.app.ui.layout import create_layout as create_rag_layo
 from apc_dash.polytech_rag.app.ui.callbacks import register_callbacks as reg_rag_orientation
 
 # ── Imports des sous-pages APC ────────────────────────────────────────────────
-from apc_dash.apc20_heatmap_apc import (
-    heatmap_apc_layout,
-    register_callbacks as reg_heatmap,
-)
-from apc_dash.apc20_KPI import (
-    apc_layout as kpi_layout,
-    register_callbacks as reg_kpi,
-)
+from apc_dash.apc20_heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
+from apc_dash.apc20_KPI import apc_layout as kpi_layout, register_callbacks as reg_kpi
 from apc_dash.apc20_competence_ac import (
     apc20_competence_ac_layout,
     register_callbacks as reg_competence,
@@ -33,10 +29,7 @@ from apc_dash.app_reseaupolytech_etudiant import (
     polytech_analysis_layout,
     register_reseau_polytech_callbacks,
 )
-from apc_dash.apc20_trajectoire import (
-    trajectoire_layout,
-    register_trajectoire_callbacks,
-)
+from apc_dash.apc20_trajectoire import trajectoire_layout, register_trajectoire_callbacks
 from apc_dash.apc20_poids_modules import (
     audit_poids_modules_layout,
     register_poids_modules_callbacks,
@@ -46,14 +39,8 @@ from apc_dash.apc20_metier_orientation import (
     register_callbacks as reg_orientation,
 )
 
-from apc_dash.apc20_ens_fiche_module import (
-    fiche_module_content,
-    register_callbacks as reg_fiche,
-)
-from apc_dash.apc20_ens_couverture import (
-    couverture_content,
-    register_callbacks as reg_couverture,
-)
+from apc_dash.apc20_ens_fiche_module import fiche_module_content, register_callbacks as reg_fiche
+from apc_dash.apc20_ens_couverture import couverture_content, register_callbacks as reg_couverture
 from apc_dash.apc20_ens_reseau_gaps import (
     reseau_gaps_content,
     register_callbacks as reg_reseau_gaps,
@@ -176,6 +163,32 @@ DEFAULT_SUBPAGE_BY_ROLE = {
     "administratif": "competence",
 }
 
+ASSISTANT_SUBPAGES = frozenset({"orientation_rag", "chatbot"})
+
+PREVIEW_BANNER = dbc.Alert(
+    [
+        html.Strong("Préversion — "),
+        "les données APC présentées ici sont en cours de validation ; "
+        "l'assistant IA est désactivé sur cette instance.",
+    ],
+    color="info",
+    className="mb-3",
+    style={"margin": "12px 24px 0 24px"},
+)
+
+
+def is_assistant_enabled() -> bool:
+    """Retourne True si l'assistant APC est activé via APC_ASSISTANT_ENABLED."""
+    raw = os.getenv("APC_ASSISTANT_ENABLED", "true").strip().lower()
+    return raw in ("1", "true", "yes", "on")
+
+
+def _allowed_subpages(role: str) -> list[str]:
+    pages = ROLE_SUBPAGES.get(role, [])
+    if is_assistant_enabled():
+        return pages
+    return [key for key in pages if key not in ASSISTANT_SUBPAGES]
+
 
 # ── Styles de la navbar interne ───────────────────────────────────────────────
 NAVBAR_STYLE = {
@@ -227,12 +240,52 @@ apc_hub_layout = html.Div(
 )
 
 
+def _render_apc_hub(pathname, search):
+    """Calcule la navbar et le contenu d'une sous-page APC pour l'URL courante."""
+    if not pathname:
+        return no_update, no_update
+
+    parts = (strip_relative_path(pathname) or "").split("/")
+    # On attend au moins ['<role>', 'apc20_hub']
+    if len(parts) < 2 or parts[1] != "apc20_hub":
+        return no_update, no_update
+
+    role = parts[0]
+    allowed_pages = _allowed_subpages(role)
+    if not allowed_pages:
+        return [], html.Div("Aucune page APC disponible pour ce rôle.")
+
+    default_subpage = DEFAULT_SUBPAGE_BY_ROLE.get(role, allowed_pages[0])
+    if default_subpage not in allowed_pages:
+        default_subpage = allowed_pages[0]
+
+    requested_subpage = parts[2] if len(parts) >= 3 else default_subpage
+    subpage_key = requested_subpage if requested_subpage in allowed_pages else default_subpage
+
+    query = search or ""
+    navbar_children = [
+        dcc.Link(
+            children=[html.I(className=page["icon"], style={"marginRight": "8px"}), page["label"]],
+            href=get_relative_path(f"/{role}/apc20_hub/{key}") + query,
+            style=TAB_ACTIVE if key == subpage_key else TAB_INACTIVE,
+        )
+        for key, page in SUBPAGES.items()
+        if key in allowed_pages
+    ]
+
+    content = SUBPAGES[subpage_key]["layout"]
+    if not is_assistant_enabled():
+        content = html.Div([PREVIEW_BANNER, content])
+
+    return navbar_children, content
+
+
 # ── Callbacks ─────────────────────────────────────────────────────────────────
 def register_apc_hub_callbacks(app):
     reg_kpi(app)
     register_ens_data_loader(app)
     # 1) Enregistrer les callbacks de toutes les sous-pages, une seule fois
-    for key, page in SUBPAGES.items():
+    for page in SUBPAGES.values():
         if page["register"]:
             page["register"](app)
 
@@ -244,47 +297,4 @@ def register_apc_hub_callbacks(app):
         Input("url", "search"),
     )
     def render_apc_hub(pathname, search):
-        if not pathname:
-            return no_update, no_update
-
-        parts = (strip_relative_path(pathname) or "").split("/")
-        # On attend au moins ['<role>', 'apc20_hub']
-        if len(parts) < 2 or parts[1] != "apc20_hub":
-            return no_update, no_update
-
-        role = parts[0]
-        # parts[2] = sous-page choisie, sinon défaut
-        allowed_pages = ROLE_SUBPAGES.get(role, [])
-
-        if not allowed_pages:
-            return [], html.Div("Aucune page APC disponible pour ce rôle.")
-
-        default_subpage = DEFAULT_SUBPAGE_BY_ROLE.get(role, allowed_pages[0])
-
-        requested_subpage = parts[2] if len(parts) >= 3 else default_subpage
-
-        if requested_subpage in allowed_pages:
-            subpage_key = requested_subpage
-        else:
-            subpage_key = default_subpage
-
-        # Construire la navbar avec dcc.Link (pas de rechargement de page)
-        # On préserve la query string des liens
-        query = search or ""
-        navbar_children = [
-            dcc.Link(
-                children=[
-                    html.I(className=page["icon"], style={"marginRight": "8px"}),
-                    page["label"],
-                ],
-                href=get_relative_path(f"/{role}/apc20_hub/{key}") + query,
-                style=TAB_ACTIVE if key == subpage_key else TAB_INACTIVE,
-            )
-            for key, page in SUBPAGES.items()
-            if key in allowed_pages
-        ]
-
-        # Contenu de la sous-page
-        content = SUBPAGES[subpage_key]["layout"]
-
-        return navbar_children, content
+        return _render_apc_hub(pathname, search)

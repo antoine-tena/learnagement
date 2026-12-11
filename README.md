@@ -215,6 +215,9 @@ Actuellement 4 instances en parallèle sont possibles.
   - En mode `domain`, Dash passe de `dash.<domaine>` à `www.<domaine>/dash/`, pour recevoir le
     cookie de connexion ; `FRONT_DASH_URL` d'une instance existante est mise à jour au démarrage,
     et `FRONT_DASH_SUBDOMAIN` ne sert plus dans ce mode.
+  - Pages APC : `APC_ASSISTANT_ENABLED` (`false` en production, `true` en développement) coupe
+    l'assistant IA et ses appels Groq tout en laissant les onglets de données en préversion ;
+    `GROQ_API_KEY` est déclarée vide dans `deploy/env.skeleton` et absente de `deploy/env.prod`.
 - **2026-12-09** : reprise de `dev` (Flavien, `44441b77`), avec ses noms.
   - Variable `INTERNAL_PROXY_SECRET` (et non plus `PROXY_SHARED_SECRET`), générée au démarrage si
     elle manque ; `TRUSTED_PROXIES` n'est plus lue. Le front PHP l'envoie à l'API dans
