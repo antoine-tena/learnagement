@@ -2,7 +2,7 @@
 name = "learnagement-e2e-tests"
 version = "0.1.0"
 description = "Parcours Playwright de bout en bout sur une instance Learnagement jetable."
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "playwright>=1.50.0",
     "pytest>=9.0.0",
@@ -24,4 +24,4 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py314"

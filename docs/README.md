@@ -8,6 +8,8 @@
 
 ## [Architecture cible](architecture.md)
 
+## [Versions de la pile](versions.md)
+
 ## [Glossaire](glossary.md)
 
 ## Useful tools

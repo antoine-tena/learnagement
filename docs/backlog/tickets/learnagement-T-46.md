@@ -20,7 +20,6 @@ les phases suivantes se relisent vite. Rien n'est déplacé ici.
   proposer à ion-repo s'il ne le fait pas ([REPORT-TO-ION-REPO]) : oasdiff tourne ici (job
   `api-breaking`, rapport de PR), la proposition à ion-repo reste à faire
 - [x] Les hooks de pré-commit installés par `bootstrap.py`
-- [ ] `no-commit-to-branch` protège `main` et `develop`, qui n'existe pas ici, mais ni `dev` ni
-  `prerelease` : défaut d'un fichier généré, à corriger dans ion-repo ([REPORT-TO-ION-REPO])
+- [x] `no-commit-to-branch` protège `main`, `develop`, `dev` et `prerelease` via `ion repo set protected_branches=develop,dev,prerelease` (fait dans learnagement#T-94)
 - [x] La CI poste un commentaire par PR : règles, tests, routes cassées ou non, migrations,
   nouvelles dépendances
