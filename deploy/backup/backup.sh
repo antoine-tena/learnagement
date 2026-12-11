@@ -15,6 +15,7 @@ umask 077 # les sauvegardes contiennent des données personnelles
 
 BACKUP_DIRECTORY="${BACKUP_DIRECTORY:-/backup}"
 STATE_DIRECTORY="${STATE_DIRECTORY:-/state}"
+DEFAULT_DATA_RETENTION_DAYS=365
 DEFAULT_MAX_AGE_HOURS=26
 DEFAULT_CHECK_INTERVAL_SECONDS=$((7 * 24 * 3600))
 SECONDS_PER_HOUR=3600
@@ -127,6 +128,52 @@ backup_once() {
     fi
     date +%s >"$STATE_DIRECTORY/last_success"
     rm -f "$STATE_DIRECTORY/last_error"
+    purge_personal_data || log "ÉCHEC : purge des données personnelles"
+}
+
+purge_personal_data() {
+    local data_days="${DATA_RETENTION_DAYS:-$DEFAULT_DATA_RETENTION_DAYS}"
+    if [[ ! "$data_days" =~ ^[0-9]+$ ]]; then
+        log "DATA_RETENTION_DAYS invalide : '$data_days'"
+        return 1
+    fi
+    local today count
+    today="$(TZ=Europe/Paris date '+%Y-%m-%d')"
+    count="$(
+        MYSQL_PWD="$MYSQL_USER_PASSWORD" mysql \
+            -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" -N -B "$MYSQL_DB" <<SQL
+START TRANSACTION;
+CREATE TEMPORARY TABLE _purge_targets (id_etudiant INT PRIMARY KEY);
+INSERT INTO _purge_targets (id_etudiant)
+SELECT id_etudiant
+FROM LNM_etudiant
+WHERE anonymized_at IS NULL
+  AND date_fin_scolarite IS NOT NULL
+  AND date_fin_scolarite < DATE_SUB('$today', INTERVAL $data_days DAY);
+
+DELETE a FROM CLASS_absence a
+INNER JOIN _purge_targets t ON a.id_etudiant = t.id_etudiant;
+
+DELETE c FROM LNM_calendar c
+INNER JOIN _purge_targets t ON c.id_etudiant = t.id_etudiant;
+
+UPDATE LNM_etudiant e
+INNER JOIN _purge_targets t ON e.id_etudiant = t.id_etudiant
+SET e.nom = 'ANONYME',
+    e.prenom = CONCAT('ETU-', e.id_etudiant),
+    e.mail = CONCAT('anonyme-', e.id_etudiant, '@anonymized.invalid'),
+    e.login = NULL,
+    e.password = NULL,
+    e.password_updated = 0,
+    e.intern_account = 0,
+    e.anonymized_at = UTC_TIMESTAMP();
+
+SELECT COUNT(*) FROM _purge_targets;
+DROP TEMPORARY TABLE _purge_targets;
+COMMIT;
+SQL
+    )" || return 1
+    log "purge données personnelles : ${count:-0} étudiant(s) anonymisé(s)"
 }
 
 seconds_until_next_run() {

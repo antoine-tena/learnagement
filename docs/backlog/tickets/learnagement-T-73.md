@@ -1,7 +1,7 @@
 # learnagement#T-73 · Les données personnelles effacées après une durée paramétrable (1 an)
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: to verify — branch feat/t73-purge-personal-data, prêt pour validation DPO
 - **Opened**: 2026-12-10
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `launcher/` (nouvelle commande), `deploy/env.*`, `deploy/backup/`, `database/migrations/`, `app/api/` (lecture seule), `docs/legal/` ; migration oui (date de fin de scolarité si absente) ; contrat d'API non
@@ -11,22 +11,22 @@ Rien n'efface aujourd'hui un étudiant parti. Flavien veut une durée paramétra
 défaut. Décidé (plein pouvoir) : on **anonymise** plutôt que supprimer, pour garder les
 statistiques (stages par entreprise, mobilité par université) sans personne derrière.
 
-- [ ] Reproduire d'abord : un test sur le jeu fictif, un étudiant sorti depuis plus d'un an
+- [x] Reproduire d'abord : un test sur le jeu fictif, un étudiant sorti depuis plus d'un an
       encore lisible en clair (il échoue une fois la commande écrite)
-- [ ] `DATA_RETENTION_DAYS=365` dans `deploy/env.*` ; la date de départ : fin de la dernière année
+- [x] `DATA_RETENTION_DAYS=365` dans `deploy/env.*` ; la date de départ : fin de la dernière année
       d'inscription (ajoutée par une migration de schéma seule si elle manque)
-- [ ] `python Learnagement.py purge-personal-data [--dry-run]` : nom, prénom, mails, téléphone,
+- [x] `python Learnagement.py purge-personal-data [--dry-run]` : nom, prénom, mails, téléphone,
       adresse, login remplacés ; absences supprimées ; stages et vœux de mobilité gardés sans
       lien vers la personne. `--dry-run` compte sans écrire
-- [ ] Planifiée chaque jour par le sidecar de sauvegarde, **après** la sauvegarde ; le nombre de
+- [x] Planifiée chaque jour par le sidecar de sauvegarde, **après** la sauvegarde ; le nombre de
       personnes traitées dans le log, jamais leurs noms ([PERSONAL-DATA])
-- [ ] À la demande d'une personne (RGPD) : `export-personal-data <id>` (tout ce qui la concerne,
+- [x] À la demande d'une personne (RGPD) : `export-personal-data <id>` (tout ce qui la concerne,
       en JSON) et la même anonymisation sans attendre la durée
-- [ ] Les sauvegardes ne vont pas au-delà de la durée + 1 mois (learnagement#T-44)
-- [ ] Les dates comparées en `Europe/Paris` ([TIME-ZONE])
-- [ ] `docs/legal/conservation.md` : quoi, combien de temps, comment ; à transmettre au DPO avec
+- [x] Les sauvegardes ne vont pas au-delà de la durée + 1 mois (learnagement#T-44)
+- [x] Les dates comparées en `Europe/Paris` ([TIME-ZONE])
+- [x] `docs/legal/conservation.md` : quoi, combien de temps, comment ; à transmettre au DPO avec
       `docs/legal/annuaire.md` (learnagement#T-72) ; README
-- [ ] Essai sur une MySQL 8.4 jetable avec le jeu fictif, `--dry-run` puis réel ; jamais sur la
+- [x] Essai sur une MySQL 8.4 jetable avec le jeu fictif, `--dry-run` puis réel ; jamais sur la
       base de prod (le premier passage en prod : un ticket `Post-release`)
 
 ## Tests attendus

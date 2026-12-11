@@ -1,0 +1,56 @@
+# Politique de conservation et d'effacement des données personnelles
+
+Ce document décrit les données personnelles conservées dans Learnagement, leur durée de conservation et les mécanismes d'anonymisation et d'exercice des droits RGPD. Il est destiné à être transmis au Délégué à la Protection des Données (DPO) pour validation.
+
+## Quoi : données concernées
+
+Learnagement conserve des données relatives aux étudiants (`LNM_etudiant`) :
+
+- **Données nominatives et d'accès** : nom (`nom`), prénom (`prenom`), adresse e-mail (`mail`), identifiant de connexion (`login`), mot de passe haché pour les comptes internes (`password`), liens de calendrier personnel (`LNM_calendar`).
+- **Données de suivi de scolarité** : absences aux séances (`CLASS_absence`), groupes (`LNM_etudiant_as_groupe`), évaluations (`ETU_classical_evaluation`, `ETU_competence_evaluation`, `ETU_polypoint`), rendus (`LNM_rendu_module_as_etudiant`).
+- **Données conservées à des fins statistiques sans personne identifiable** : stages (`LNM_stage` : entreprise, intitulé, ville, dates, nature) et vœux/affectations de mobilité internationale (`MOB_wishes`, `MOB_assignment`).
+
+Les comptes enseignants (`LNM_enseignant`) et administratifs (`LNM_administratif`) ne sont pas concernés par la purge automatique des anciens étudiants.
+
+## Combien de temps
+
+- **Durée de conservation active** : définie par la variable d'environnement `DATA_RETENTION_DAYS` (par défaut **365 jours**, soit 1 an, à valider par le DPO).
+- **Point de départ** : la date de fin de la dernière année d'inscription de l'étudiant (`LNM_etudiant.date_fin_scolarite`, comparée en fuseau `Europe/Paris`). Tant que cette date est `NULL` (étudiant en cours de scolarité) ou que `date_fin_scolarite >= aujourd'hui - DATA_RETENTION_DAYS`, les données sont conservées en clair.
+- **Sauvegardes** : la durée de conservation des sauvegardes (`BACKUP_RETENTION_DAYS`, 30 jours par défaut) est plafonnée à `DATA_RETENTION_DAYS + 31 jours` (1 mois maximum au-delà de la durée de conservation des données) dans `deploy/backup/backup.sh`.
+
+## Comment : purge automatique et droits RGPD
+
+### 1. Purge automatique quotidienne
+
+Chaque jour, **après** l'exécution et la vérification de la sauvegarde (`deploy/backup/backup.sh`), le conteneur `data_mysql_backup` lance l'anonymisation des étudiants dont `date_fin_scolarite < aujourd'hui - DATA_RETENTION_DAYS` (en `Europe/Paris`) et qui n'ont pas encore été anonymisés (`anonymized_at IS NULL`) :
+
+- `nom` est remplacé par `'ANONYME'` ;
+- `prenom` est remplacé par `'ETU-<id_etudiant>'` ;
+- `mail` est remplacé par `'anonyme-<id_etudiant>@anonymized.invalid'` ;
+- `login` et `password` sont mis à `NULL`, `password_updated` et `intern_account` à `0` ;
+- `anonymized_at` reçoit l'horodatage UTC de l'opération ;
+- les lignes de `CLASS_absence` et `LNM_calendar` de l'étudiant sont supprimées ;
+- les stages (`LNM_stage`) et vœux/affectations de mobilité (`MOB_wishes`, `MOB_assignment`) sont conservés pour les statistiques, rattachés uniquement à l'identifiant technique anonymisé.
+
+Seul le **nombre d'étudiants anonymisés** est écrit dans les journaux ; aucun nom, prénom, mail ou identifiant n'est journalisé.
+
+### 2. Exécution manuelle et simulation
+
+```bash
+# Compter les étudiants éligibles sans modifier la base
+uv run python Learnagement.py purge-personal-data --dry-run
+
+# Exécuter l'anonymisation immédiatement
+uv run python Learnagement.py purge-personal-data
+```
+
+### 3. Exercice des droits RGPD (accès et effacement à la demande)
+
+- **Droit d'accès** : exporter en JSON l'ensemble des données concernant un étudiant :
+  ```bash
+  uv run python Learnagement.py export-personal-data <id_etudiant> [--output fichier.json]
+  ```
+- **Droit à l'effacement** : anonymiser immédiatement un étudiant sans attendre l'expiration de `DATA_RETENTION_DAYS` :
+  ```bash
+  uv run python Learnagement.py purge-personal-data --student-id <id_etudiant>
+  ```

@@ -1,6 +1,7 @@
 """Les commandes du lanceur : `python Learnagement.py <commande>`."""
 
 import asyncio
+import json
 import logging
 import os
 import signal
@@ -12,7 +13,7 @@ import click
 import dotenv
 from click_default_group import DefaultGroup
 
-from launcher import compose, db, docker, e2e, instance, lab, traefik
+from launcher import compose, db, docker, e2e, instance, lab, personal_data, traefik
 from launcher.access_urls import log_access_urls
 from launcher.config import CONTAINERS, GREEN, NC, PROD_ENV, RED, YELLOW, envs
 from launcher.env import load_env
@@ -239,6 +240,50 @@ def fake_data(size: str, seed: int, output: Path) -> None:
 @click.option("--keep", is_flag=True, help="Keep the disposable instance running after tests")
 def e2e_command(mode: str, size: str, domain: str, keep: bool) -> None:
     e2e.run_e2e(mode=mode, size=FakeDataSize(size), domain=domain, keep=keep)
+
+
+@cli.command(
+    name="purge-personal-data",
+    help="Anonymise les étudiants sortis depuis plus de DATA_RETENTION_DAYS jours",
+)
+@click.option("--dry-run", is_flag=True, help="Compte les étudiants sans modifier la base")
+@click.option(
+    "--student-id",
+    type=int,
+    default=None,
+    help="Anonymise immédiatement cet étudiant (droit à l'effacement RGPD)",
+)
+def purge_personal_data_cmd(dry_run: bool, student_id: int | None) -> None:
+    dotenv.load_dotenv()
+    try:
+        count = personal_data.purge_personal_data(dry_run=dry_run, student_id=student_id)
+    except (ValueError, RuntimeError) as error:
+        raise click.ClickException(str(error)) from error
+    if dry_run:
+        click.echo(f"{count} étudiant(s) éligible(s) à l'anonymisation (dry-run).")
+    else:
+        click.echo(f"{count} étudiant(s) anonymisé(s).")
+
+
+@cli.command(
+    name="export-personal-data",
+    help="Exporte en JSON toutes les données d'un étudiant (droit d'accès RGPD)",
+)
+@click.argument("student_id", type=int)
+@click.option("--output", type=click.Path(path_type=Path), default=None)
+def export_personal_data_cmd(student_id: int, output: Path | None) -> None:
+    dotenv.load_dotenv()
+    try:
+        payload = personal_data.export_personal_data(student_id)
+    except (LookupError, RuntimeError) as error:
+        raise click.ClickException(str(error)) from error
+    rendered = json.dumps(payload, ensure_ascii=False, indent=2)
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(rendered + "\n", encoding="utf-8")
+        click.echo(f"Export écrit dans '{output}'.")
+    else:
+        click.echo(rendered)
 
 
 @cli.command(help="Stop application")
