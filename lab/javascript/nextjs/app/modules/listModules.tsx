@@ -31,12 +31,10 @@ export default function ListModule(){
     const moduleClicked = id_module != undefined ? parseInt(id_module) : -1
 
     useEffect(() => {
-        const form_data = new FormData
-        form_data.append("indexBy", "id_module")
-        axios.post("/api/proxy/list/listModulesOfAllAPC", form_data, {withCredentials: true})
+        axios.get("/api/proxy/apc/ac_modules", {withCredentials: true})
             .then(response => {
-                const data = response.data
-                setIdModulesHasApc(Object.keys(data))
+                const rows: Array<{ id_module: number }> = Array.isArray(response.data) ? response.data : [];
+                setIdModulesHasApc(Array.from(new Set(rows.map((r) => String(r.id_module)))))
             })
     }, []);
 

@@ -6,10 +6,22 @@ export interface SequenceDependency {
   "séance suivante": string;
 }
 
+/** Détail d'une séquence de module renvoyé par `/modules/{id_module}/sequences`. */
+export interface ModuleSequenceInfo {
+  id_sequence: number;
+  numero_ordre: number;
+  commentaire?: string | null;
+  nombre: number;
+  duree_h: number;
+  code_module: string;
+  type: string;
+}
+
 export interface ModuleSequenceNodeData extends Record<string, unknown> {
   label: string;
   color: string;
   session?: string;
+  sequenceInfo?: ModuleSequenceInfo;
 }
 
 export type ModuleSequenceNode = Node<ModuleSequenceNodeData, "customNode">;

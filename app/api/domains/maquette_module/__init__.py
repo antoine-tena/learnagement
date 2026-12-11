@@ -46,6 +46,7 @@ from .program_curriculum import (
     router as program_curriculum_router,
 )
 from .sequencing_read import (
+    get_module_sequences,
     get_sequencages_responsable,
     get_sequences_responsable,
     get_sessions_responsable,
@@ -88,6 +89,7 @@ __all__ = [
     "get_module_apc",
     "get_module_dependencies",
     "get_module_sequence_dependencies",
+    "get_module_sequences",
     "get_modules_etudiant",
     "get_modules_intervenant",
     "get_modules_intervenants",

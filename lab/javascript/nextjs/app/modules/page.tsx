@@ -29,9 +29,7 @@ function ModulesContent() {
 
     useEffect(() => {
         if (id_module){
-            const form_data = new FormData()
-            form_data.append("id_module", id_module)
-            axios.post('/api/proxy/list/listAPCbyIdModule',form_data,{withCredentials: true})
+            axios.get(`/api/proxy/module/${id_module}/apc`, {withCredentials: true})
                 .then(response => {
                     setListApc(response.data)
                 })
@@ -64,7 +62,7 @@ function ModulesContent() {
                                     )}
                                 </ul>
                             </div>
-                            {module.nom != null && <Maquette code_module={module.code_module}/>}
+                            {module.nom != null && <Maquette id_module={module.id_module} code_module={module.code_module}/>}
                         </>
                         ):(
                             <div className={"w-fulll h-screen flex flex-col justify-center items-center gap-3"}>

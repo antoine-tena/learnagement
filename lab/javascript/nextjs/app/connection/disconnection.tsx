@@ -11,7 +11,7 @@ export default function Disconnection(){
     const router = useRouter()
 
     function sendDeconnection() {
-        axios.get("/api/proxy/connection/logout", { withCredentials: true })
+        axios.post("/api/proxy/logout", {}, { withCredentials: true })
         resetStore()
         signOut()
     }

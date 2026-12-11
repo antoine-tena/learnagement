@@ -6,7 +6,11 @@ import { MarkerType, Position, ReactFlowProvider, type Edge } from "@xyflow/reac
 
 import MaquetteFlow from "@/app/modules/maquetteModule/maquetteFlow";
 import Loader from "@/app/indicators/loading";
-import type { ModuleSequenceNode, SequenceDependency } from "@/app/modules/maquetteModule/types";
+import type {
+  ModuleSequenceInfo,
+  ModuleSequenceNode,
+  SequenceDependency,
+} from "@/app/modules/maquetteModule/types";
 
 const PREVIOUS = "séance précédente";
 const NEXT = "séance suivante";
@@ -24,6 +28,7 @@ const NO_MAQUETTE: SequenceDependency[] = [];
 interface LoadedMaquette {
   code_module: string;
   maquette: SequenceDependency[];
+  sequencesByLabel: Record<string, ModuleSequenceInfo>;
 }
 
 /* liste des séances de cours dans le bon ordre (selon les liens) */
@@ -48,7 +53,11 @@ function getSeances(maquette: SequenceDependency[]): string[] {
 }
 
 /* placement des nœuds en lignes, selon la largeur d'écran (-1 : pas encore mesurée) */
-function createNodes(maquette: SequenceDependency[], width: number): ModuleSequenceNode[] {
+function createNodes(
+  maquette: SequenceDependency[],
+  width: number,
+  sequencesByLabel: Record<string, ModuleSequenceInfo>,
+): ModuleSequenceNode[] {
   let x = 0;
   let y = 0;
 
@@ -57,7 +66,11 @@ function createNodes(maquette: SequenceDependency[], width: number): ModuleSeque
       id: seance,
       type: "customNode",
       position: { x: x, y: y },
-      data: { label: seance, color: SESSION_TYPE_COLORS[seance.slice(0, 2)] ?? DEFAULT_COLOR },
+      data: {
+        label: seance,
+        color: SESSION_TYPE_COLORS[seance.slice(0, 2)] ?? DEFAULT_COLOR,
+        sequenceInfo: sequencesByLabel[seance],
+      },
       sourcePosition: Position.Right, // Les liens sortent par la droite
       targetPosition: Position.Left, // Les liens entrent par la gauche
     };
@@ -87,35 +100,70 @@ function createEdges(maquette: SequenceDependency[]): Edge[] {
   }));
 }
 
-export default function MaquetteModule({code_module}: {code_module: string; }) {
+export default function MaquetteModule({
+  id_module,
+  code_module,
+}: {
+  id_module: number;
+  code_module: string;
+}) {
   const [loaded, setLoaded] = useState<LoadedMaquette | null>(null);
   const [width, setWidth] = useState(-1);
   const isLoading = loaded?.code_module !== code_module;
   const maquette = loaded?.maquette ?? NO_MAQUETTE;
+  const sequencesByLabel = useMemo(() => loaded?.sequencesByLabel ?? {}, [loaded]);
 
   useEffect(() => {
-    const showEmptyLater = () => setTimeout(() => setLoaded({ code_module, maquette: [] }), ERROR_DELAY_MS);
+    const showEmptyLater = () =>
+      setTimeout(() => setLoaded({ code_module, maquette: [], sequencesByLabel: {} }), ERROR_DELAY_MS);
     const loadMaquette = async () => {
-      const form_data = new FormData();
-      form_data.append("code_module", code_module);
       try {
-        const response = await axios.post("/api/proxy/select/selectMaquette", form_data, {withCredentials: true});
-        if (response.status == 200) {
-          setLoaded({ code_module, maquette: response.data });
-        } else {
-          console.error(response.data);
-          showEmptyLater();
+        const [depsRes, seqDepsRes, seqsRes] = await Promise.all([
+          axios.get(`/api/proxy/modules/${id_module}/dependencies`, { withCredentials: true }),
+          axios.get(`/api/proxy/modules/${id_module}/sequence_dependencies`, { withCredentials: true }),
+          axios.get(`/api/proxy/modules/${id_module}/sequences`, { withCredentials: true }),
+        ]);
+
+        const seqDeps: Array<{ id_module_sequence: number; numero_ordre: number; type: string }> =
+          Array.isArray(seqDepsRes.data) ? seqDepsRes.data : [];
+        const labelById = new Map<number, string>(
+          seqDeps.map((s) => [s.id_module_sequence, `${s.type} ${s.numero_ordre}`])
+        );
+
+        const deps: Array<{ id_sequence_prev: number; id_sequence_next: number }> =
+          Array.isArray(depsRes.data) ? depsRes.data : [];
+        const mappedMaquette: SequenceDependency[] = [];
+        for (const dep of deps) {
+          const prevLabel = labelById.get(dep.id_sequence_prev);
+          const nextLabel = labelById.get(dep.id_sequence_next);
+          if (prevLabel && nextLabel) {
+            mappedMaquette.push({
+              [PREVIOUS]: prevLabel,
+              [NEXT]: nextLabel,
+            });
+          }
         }
+
+        const seqs: ModuleSequenceInfo[] = Array.isArray(seqsRes.data) ? seqsRes.data : [];
+        const byLabel: Record<string, ModuleSequenceInfo> = {};
+        for (const seq of seqs) {
+          byLabel[`${seq.type} ${seq.numero_ordre}`] = seq;
+        }
+
+        setLoaded({ code_module, maquette: mappedMaquette, sequencesByLabel: byLabel });
       } catch (error) {
-        console.error("selectMaquette :", axios.isAxiosError(error) ? error.response?.status : error);
+        console.error("maquetteModule :", axios.isAxiosError(error) ? error.response?.status : error);
         showEmptyLater();
       }
     };
     loadMaquette();
-  }, [code_module]);
+  }, [id_module, code_module]);
 
   /* création des nodes des edges (besoins de la largeur d'écran pour placer les nodes) */
-  const nodes = useMemo(() => (maquette.length > 0 ? createNodes(maquette, width) : []), [maquette, width]);
+  const nodes = useMemo(
+    () => (maquette.length > 0 ? createNodes(maquette, width, sequencesByLabel) : []),
+    [maquette, width, sequencesByLabel]
+  );
   const edges = useMemo(() => createEdges(maquette), [maquette]);
 
   return (

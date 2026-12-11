@@ -34,34 +34,86 @@ export default function ListApprentissagesCritiques({idCompetence}:{idCompetence
 
 
     useEffect(() => {
-        const form_data = new FormData
-        form_data.append("idCompetence", idCompetence.toString())
-        axios.post("/api/proxy/list/listApprentissagesCritiques", form_data, {withCredentials: true})
-            .then(response => {
-                const data = response.data
-                setApprentissagesCritiques(data)
-                const dataLevels = Object.keys(data)
-                setLevels(dataLevels)
-                if (dataLevels.length > 0) {
-                    setLevelClicked(parseInt(dataLevels[0]))
+        Promise.all([
+            axios.get("/api/proxy/apc/niveaux", {withCredentials: true}),
+            axios.get("/api/proxy/apc/apprentissages", {withCredentials: true}),
+        ]).then(([niveauxRes, apprentissagesRes]) => {
+            const niveauxRows: Array<{ id_niveau: number; id_competence: number; niveau: number }> =
+                Array.isArray(niveauxRes.data) ? niveauxRes.data : []
+            const apprentissagesRows: Array<{
+                id_apprentissage_critique: number;
+                id_niveau: number;
+                libelle_apprentissage: string;
+            }> = Array.isArray(apprentissagesRes.data) ? apprentissagesRes.data : []
+
+            const niveauById = new Map<number, number>()
+            for (const row of niveauxRows) {
+                if (row.id_competence === idCompetence) {
+                    niveauById.set(row.id_niveau, row.niveau)
                 }
-            })
+            }
+
+            const grouped: apprentissagesCritiquesStruct = {}
+            for (const row of apprentissagesRows) {
+                const niveau = niveauById.get(row.id_niveau)
+                if (niveau === undefined) continue
+                if (!grouped[niveau]) grouped[niveau] = []
+                grouped[niveau].push({
+                    id_competence: idCompetence,
+                    niveau,
+                    id_apprentissage_critique: row.id_apprentissage_critique,
+                    libelle_apprentissage: row.libelle_apprentissage,
+                })
+            }
+
+            setApprentissagesCritiques(grouped)
+            const dataLevels = Object.keys(grouped)
+            setLevels(dataLevels)
+            if (dataLevels.length > 0) {
+                setLevelClicked(parseInt(dataLevels[0]))
+            }
+        })
     }, [idCompetence]);
 
     useEffect(() => {
-        const form_data = new FormData
-        form_data.append("indexBy", "id_apprentissage_critique")
-        axios.post("/api/proxy/list/listModulesOfAllAPC", form_data, {withCredentials: true})
-            .then(response => {
-                setApcAsModule(response.data)
-            })
+        Promise.all([
+            axios.get("/api/proxy/apc/ac_modules", {withCredentials: true}),
+            axios.get("/api/proxy/apc/modules", {withCredentials: true}),
+        ]).then(([acModulesRes, modulesRes]) => {
+            const acModulesRows: Array<{ id_apprentissage_critique: number; id_module: number }> =
+                Array.isArray(acModulesRes.data) ? acModulesRes.data : []
+            const modulesRows: Array<{
+                id_module: number;
+                code_module: string;
+                nom: string;
+                id_responsable: number;
+            }> = Array.isArray(modulesRes.data) ? modulesRes.data : []
+
+            const moduleById = new Map(modulesRows.map((m) => [m.id_module, m]))
+            const grouped: ModulesOfAPC = {}
+            for (const link of acModulesRows) {
+                const mod = moduleById.get(link.id_module)
+                if (!mod) continue
+                if (!grouped[link.id_apprentissage_critique]) {
+                    grouped[link.id_apprentissage_critique] = []
+                }
+                grouped[link.id_apprentissage_critique].push({
+                    id_apprentissage_critique: link.id_apprentissage_critique,
+                    id_module: mod.id_module,
+                    code_module: mod.code_module,
+                    nom: mod.nom,
+                    id_responsable: mod.id_responsable,
+                })
+            }
+            setApcAsModule(grouped)
+        })
     }, []);
 
     function showModules(idApc: number){
 
         if (idApcClicked == idApc){
             setApcClicked(-1)
-        }else if(idApc in Object.keys(apcAsModule)){
+        }else if(idApc in apcAsModule){
             setApcClicked(idApc)
         }
     }
@@ -88,7 +140,7 @@ export default function ListApprentissagesCritiques({idCompetence}:{idCompetence
                         <div key={apc.id_apprentissage_critique}>
                             <div id={apc.id_apprentissage_critique.toString()}
                                  className={`flex justify-between items-center p-2 shadow-md font-medium bg-white
-                                 ${(apc.id_apprentissage_critique in Object.keys(apcAsModule)) ?
+                                 ${(apc.id_apprentissage_critique in apcAsModule) ?
                                      'cursor-pointer' : 'cursor-not-allowed'
                                  }
                                  ${idApcClicked === apc.id_apprentissage_critique ? 'rounded-t-lg' : 'rounded-lg'}
@@ -97,7 +149,7 @@ export default function ListApprentissagesCritiques({idCompetence}:{idCompetence
                                  onClick={() => {showModules(apc.id_apprentissage_critique)}}
                             >
                                 <p className={"max-w-[90%]"}>{apc.libelle_apprentissage}</p>
-                                {(apc.id_apprentissage_critique in Object.keys(apcAsModule)) && (
+                                {(apc.id_apprentissage_critique in apcAsModule) && (
                                     <>
                                         {idApcClicked > -1 && idApcClicked === apc.id_apprentissage_critique ? (
                                             <Image src={moins} alt={"icon moins"} width={24} className={"w-6 h-6"} />
