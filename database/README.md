@@ -40,10 +40,6 @@ Flyway (learnagement#T-88).
 
 | Fichier | Rôle |
 | --- | --- |
-| `ade2sql.py` | Les séances d'un export ADE vers la base. |
-| `mobilitymap2sql.py` | Le CSV des universités partenaires vers un SQL de `open-data/`. |
-| `createDB.py`, `config.skeleton` | Créer une base hors conteneur (copier `config.skeleton` en `config.py`). |
-| `dumpDB.sh` | Un export ponctuel de la base. |
 | `people_in_several_tables.sql` | Les personnes présentes dans plusieurs tables, sans données personnelles affichées. |
 
 La sauvegarde quotidienne de la prod n'est pas ici : [deploy/backup/](../deploy/README.md).
