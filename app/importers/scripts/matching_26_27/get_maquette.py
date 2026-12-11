@@ -7,6 +7,8 @@ Renvoie un json de format : {"cm", "td", "tp", "contact_total"}
 import json
 from pathlib import Path
 
+from learnagement_scraping import _rust
+
 # exemple d'utilisation : donner le code d'un module à l'une des versions des fonctions
 # name_module = "MATH501_PACY"
 
@@ -16,25 +18,13 @@ path_h_json = dossier_json / "h_maquette.json"
 
 #### version 1 : chercher une maquette à partir du fichier json complet des maquettes idu_maquette.json
 def get_maquette_verDirect(name_maq):
-    maquette = json.loads(path_maq_json.read_text(encoding="utf-8"))
-    for parcours in maquette.get("parcours", []):
-            for semestre in parcours.get("semestres", []):
-                for ue in semestre.get("ue", []):
-                    for module in ue.get("modules", []):
-                        if module.get("type") == "module" and module.get("code") == name_maq:
-                            return module.get("heures", {})
-    return None
+    return json.loads(_rust.get_maquette_direct_json(path_maq_json.read_text(encoding="utf-8"), name_maq))
 
 #print(get_maquette_verDirect(name_module))
 
 
 #### version 2 : chercher une maquette à partir du fichier json simplifié par visu_edt_maquette.py
 def get_maquette_verCompiled(name_maq):
-
-    maquette = json.loads(path_h_json.read_text(encoding="utf-8"))
-    for module in maquette:
-        if module.get("module") == name_maq:
-            return module.get("heures")
-    return None
+    return json.loads(_rust.get_maquette_compiled_json(path_h_json.read_text(encoding="utf-8"), name_maq))
 
 #print(get_maquette_verCompiled(name_module))

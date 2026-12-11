@@ -1,0 +1,42 @@
+FROM rust:1-slim@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS rust-toolchain
+
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS builder
+
+COPY --from=ghcr.io/astral-sh/uv:0.12.21 /uv /usr/local/bin/uv
+COPY --from=rust-toolchain /usr/local/cargo /usr/local/cargo
+COPY --from=rust-toolchain /usr/local/rustup /usr/local/rustup
+
+ENV CARGO_HOME=/usr/local/cargo \
+    RUSTUP_HOME=/usr/local/rustup \
+    PATH=/usr/local/cargo/bin:$PATH \
+    UV_CONCURRENT_DOWNLOADS=4 \
+    UV_PROJECT_ENVIRONMENT=/opt/docker_venv
+
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY pyproject.toml uv.lock Cargo.toml ./
+COPY rust ./rust
+COPY src ./src
+
+RUN uv sync --frozen --no-dev
+
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS runtime
+
+ENV VIRTUAL_ENV=/opt/docker_venv \
+    PATH=/opt/docker_venv/bin:$PATH
+
+RUN useradd --system --create-home --shell /usr/sbin/nologin app \
+    && install -d -o app -g app /app
+
+WORKDIR /app
+COPY --from=builder --chown=app:app /opt/docker_venv /opt/docker_venv
+COPY --chown=app:app scripts ./scripts
+
+USER app
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD ["python", "-c", "import learnagement_scraping._rust"]
+
+ENTRYPOINT ["learnagement-scraping"]
+CMD ["--help"]
