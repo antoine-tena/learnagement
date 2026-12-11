@@ -6,10 +6,13 @@
 #   backup.sh check    vérifie l'intégrité du dépôt restic
 #   backup.sh health   la sonde de santé : échoue si la dernière sauvegarde a raté
 #                      ou date de plus de BACKUP_MAX_AGE_HOURS
+#   backup.sh restore [snap]        charge un snapshot dans MySQL
+#   backup.sh dump [snap]           écrit le SQL d'un snapshot sur stdout
+#   backup.sh schema-version [snap] affiche la version Flyway du snapshot
 #
 # Chaque sauvegarde est un instantané restic chiffré et dédupliqué depuis mysqldump
-# (--single-transaction), envoyé vers BACKUP_REPOSITORY (défaut : BACKUP_DIRECTORY).
-# L'état est dans /state : last_success, last_check (epoch), last_error.
+# (--single-transaction), étiqueté par la version Flyway (schema:<version>), envoyé
+# vers BACKUP_REPOSITORY (défaut : BACKUP_DIRECTORY).
 set -euo pipefail
 umask 077 # les sauvegardes contiennent des données personnelles
 
@@ -21,6 +24,9 @@ BACKUP_MAX_EXTRA_DAYS=31
 DEFAULT_MAX_AGE_HOURS=26
 DEFAULT_CHECK_INTERVAL_SECONDS=$((7 * 24 * 3600))
 SECONDS_PER_HOUR=3600
+SCHEMA_TAG_PREFIX="schema:"
+UNKNOWN_SCHEMA_VERSION="unknown"
+BACKUP_TAG="learnagement"
 
 RESTIC_REPOSITORY="${BACKUP_REPOSITORY:-$BACKUP_DIRECTORY}"
 RESTIC_PASSWORD="${BACKUP_PASSWORD:-}"
@@ -30,22 +36,17 @@ export RESTIC_REPOSITORY RESTIC_PASSWORD RESTIC_CACHE_DIR
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [backup] $*"; }
 
 is_enabled() {
-    case "${BACKUP:-false}" in
-        1 | true | yes | y | on | oui) return 0 ;;
-        *) return 1 ;;
-    esac
+    case "${BACKUP:-false}" in 1 | true | yes | y | on | oui) return 0 ;; *) return 1 ;; esac
 }
 
 warn_deprecated_env() {
-    if [[ -n "${BACKUP_OFFSITE:-}" && "${BACKUP_OFFSITE}" != "false" ]]; then
+    [[ -n "${BACKUP_OFFSITE:-}" && "${BACKUP_OFFSITE}" != "false" ]] && \
         log "AVERTISSEMENT : BACKUP_OFFSITE est obsolète (utilisez BACKUP_REPOSITORY) et sera retirée à la prochaine version."
-    fi
-    if [[ -n "${BACKUP_OFFSITE_DIRECTORY:-}" && "${BACKUP_OFFSITE_DIRECTORY}" != "../database/backup-offsite" ]]; then
+    [[ -n "${BACKUP_OFFSITE_DIRECTORY:-}" && "${BACKUP_OFFSITE_DIRECTORY}" != "../database/backup-offsite" ]] && \
         log "AVERTISSEMENT : BACKUP_OFFSITE_DIRECTORY est obsolète (utilisez BACKUP_REPOSITORY) et sera retirée à la prochaine version."
-    fi
-    if [[ -n "${BACKUP_RETENTION_DAYS:-}" ]]; then
+    [[ -n "${BACKUP_RETENTION_DAYS:-}" ]] && \
         log "AVERTISSEMENT : BACKUP_RETENTION_DAYS est obsolète (rétention restic : 7j / 4sem / 12mois) et sera retirée à la prochaine version."
-    fi
+    return 0
 }
 
 alert() {
@@ -54,25 +55,37 @@ alert() {
     log "ÉCHEC : $message"
     if [[ -n "${BACKUP_ALERT_URL:-}" ]]; then
         curl -fsS -m 30 --data-urlencode "message=Learnagement : $message" \
-            "$BACKUP_ALERT_URL" >/dev/null || log "alerte non envoyée à BACKUP_ALERT_URL"
+            "$BACKUP_ALERT_URL" >/dev/null 2>&1 || log "alerte non envoyée à BACKUP_ALERT_URL"
     fi
 }
 
+validate_repository() {
+    local repo_lower="${RESTIC_REPOSITORY,,}"
+    case "$repo_lower" in
+        ftp:* | rclone::ftp* | rclone:ftp:*)
+            alert "protocole FTP en clair interdit pour BACKUP_REPOSITORY (utilisez sftp: ou un montage sécurisé)"
+            return 1 ;;
+        scp:*)
+            alert "protocole scp non géré directement par restic : utilisez sftp: (même canal SSH)"
+            return 1 ;;
+        rclone:*)
+            command -v rclone >/dev/null 2>&1 || {
+                alert "backend rclone demandé pour BACKUP_REPOSITORY mais rclone est absent"
+                return 1
+            } ;;
+    esac
+}
+
 ensure_repository() {
-    if [[ -z "$RESTIC_PASSWORD" ]]; then
-        alert "BACKUP_PASSWORD manquant"
-        return 1
-    fi
+    validate_repository || return 1
+    [[ -n "$RESTIC_PASSWORD" ]] || { alert "BACKUP_PASSWORD manquant"; return 1; }
     local rc=0
     timeout "${BACKUP_CONNECT_TIMEOUT:-30}" restic cat config >/dev/null 2>&1 || rc=$?
     if ((rc == 0)); then
         return 0
     elif ((rc == 10)); then
         log "initialisation du dépôt restic"
-        if ! restic init >/dev/null; then
-            alert "initialisation du dépôt restic impossible"
-            return 1
-        fi
+        restic init >/dev/null 2>&1 || { alert "initialisation du dépôt restic impossible"; return 1; }
         return 0
     else
         alert "dépôt restic inaccessible ou mot de passe incorrect"
@@ -80,31 +93,58 @@ ensure_repository() {
     fi
 }
 
+current_schema_version() {
+    local version
+    version="$(MYSQL_PWD="$MYSQL_USER_PASSWORD" mysql \
+        -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" -N -B "$MYSQL_DB" \
+        -e "SELECT version FROM flyway_schema_history WHERE success = 1 AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1;" \
+        </dev/null 2>/dev/null || true)"
+    version="$(printf '%s' "$version" | tr -d '[:space:]')"
+    if [[ -z "$version" || "$version" == "NULL" ]]; then
+        echo "$UNKNOWN_SCHEMA_VERSION"
+        return 0
+    fi
+    echo "$version"
+}
+
 dump_and_backup() {
+    local version
+    version="$(current_schema_version)"
+    if [[ "$version" == "$UNKNOWN_SCHEMA_VERSION" ]]; then
+        log "AVERTISSEMENT : table flyway_schema_history absente ou vide, étiquette ${SCHEMA_TAG_PREFIX}${version}"
+    fi
     MYSQL_PWD="$MYSQL_USER_PASSWORD" mysqldump \
         -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" \
         --single-transaction --triggers --no-tablespaces --skip-comments \
-        "$MYSQL_DB" | restic backup --stdin --stdin-filename "learnagement.sql" >/dev/null
+        "$MYSQL_DB" | restic backup --stdin --stdin-filename "learnagement.sql" \
+        --tag "${SCHEMA_TAG_PREFIX}${version}" --tag "$BACKUP_TAG" >/dev/null 2>&1
+}
+
+snapshot_schema_version() {
+    local snapshot="${1:-latest}" raw tag
+    ensure_repository || return 1
+    raw="$(restic snapshots "$snapshot" --json 2>/dev/null)" || return 1
+    tag="$(printf '%s\n' "$raw" | grep -oE "\"${SCHEMA_TAG_PREFIX}[^\"]+\"" | tail -n 1 | tr -d '"' || true)"
+    [[ -n "$tag" ]] && echo "${tag#"$SCHEMA_TAG_PREFIX"}" || echo "$UNKNOWN_SCHEMA_VERSION"
+}
+
+dump_snapshot() {
+    local snapshot="${1:-latest}"
+    ensure_repository || return 1
+    restic dump "$snapshot" "/learnagement.sql" 2>/dev/null
 }
 
 restore_backup() {
-    local snapshot="${1:-latest}"
+    local snapshot="${1:-latest}" version
     ensure_repository || return 1
-    log "restauration du snapshot restic '$snapshot'"
-    restic dump "$snapshot" "/learnagement.sql" | MYSQL_PWD="$MYSQL_USER_PASSWORD" mysql \
+    version="$(snapshot_schema_version "$snapshot")"
+    log "restauration du snapshot restic '$snapshot' (schéma : $version)"
+    restic dump "$snapshot" "/learnagement.sql" 2>/dev/null | MYSQL_PWD="$MYSQL_USER_PASSWORD" mysql \
         -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" "$MYSQL_DB"
 }
 
-prune_old_snapshots() {
-    restic forget --prune \
-        --keep-daily 7 \
-        --keep-weekly 4 \
-        --keep-monthly 12 >/dev/null
-}
-
-check_repository() {
-    restic check >/dev/null
-}
+prune_old_snapshots() { restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 12 >/dev/null 2>&1; }
+check_repository() { restic check >/dev/null 2>&1; }
 
 maybe_check_repository() {
     local now last_check interval
@@ -240,13 +280,12 @@ mkdir -p "$STATE_DIRECTORY"
 case "${1:-}" in
     once) backup_once ;;
     restore) restore_backup "${2:-latest}" ;;
-    check)
-        ensure_repository && check_repository
-        ;;
+    dump) dump_snapshot "${2:-latest}" ;;
+    schema-version) snapshot_schema_version "${2:-latest}" ;;
+    check) ensure_repository && check_repository ;;
     health) health ;;
     "") run_forever ;;
     *)
-        echo "usage : backup.sh [once|check|health|restore [snapshot]]" >&2
-        exit 2
-        ;;
+        echo "usage : backup.sh [once|check|health|restore [snap]|dump [snap]|schema-version [snap]]" >&2
+        exit 2 ;;
 esac

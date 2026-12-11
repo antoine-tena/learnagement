@@ -61,8 +61,10 @@ chaque jour à `BACKUP_AT` (02:00 par défaut, heure de Paris), avec `deploy/bac
 `restic` :
 
 - `mysqldump --single-transaction` est envoyé directement dans `restic backup --stdin` : chaque
-  sauvegarde est **dédupliquée** (seuls les blocs modifiés sont envoyés) et **chiffrée** avant de
-  quitter le conteneur ;
+  sauvegarde est **dédupliquée** (seuls les blocs modifiés sont envoyés), **chiffrée** avant de
+  quitter le conteneur et **étiquetée** avec la dernière version Flyway réussie
+  (`--tag schema:<version>` lue dans `flyway_schema_history`, ou `schema:unknown` si absente,
+  plus `--tag learnagement`) ;
 - rétention par `restic forget --prune` : **7 quotidiennes, 4 hebdomadaires, 12 mensuelles** (rien
   au-delà d'un an) ;
 - vérification hebdomadaire automatique par `restic check` (un échec compte comme une sauvegarde
@@ -95,13 +97,22 @@ docker exec learnagement_data_mysql_backup_<instance> /bin/bash /opt/backup.sh o
 Par défaut (`BACKUP_REPOSITORY` vide), le dépôt restic est créé dans `BACKUP_DIRECTORY`
 (`../database/backup`, monté sur `/backup`). Pour envoyer les sauvegardes hors du serveur :
 
-1. **Destination gérée par restic** : renseigner `BACKUP_REPOSITORY` dans le `.env` de l'instance
-   (`sftp:user@serveur:/chemin`, `rest:https://...`, `s3:s3.amazonaws.com/bucket`, ou
-   `rclone:remote:chemin` pour FTP/WebDAV/etc.).
+1. **Destination gérée par restic** : renseigner `BACKUP_REPOSITORY` dans le `.env` de l'instance :
+   - **Répertoire local ou monté** : laisser `BACKUP_REPOSITORY` vide (utilise `BACKUP_DIRECTORY`,
+     monté sur `/backup`) ou indiquer un chemin absolu dans le conteneur ;
+   - **`sftp:user@serveur:/chemin`** (natif restic, `openssh-clients` inclus dans l'image) :
+     remplace `scp` sur le même canal SSH chiffré (`scp:` n'est pas géré directement par restic car
+     le dépôt exige listage et lectures aléatoires) ;
+   - **`rclone:remote:chemin`**, **`rest:https://...`**, **`s3:...`** : backends distants chiffrés
+     (`rclone:` requiert le binaire `rclone` et ses variables `RCLONE_CONFIG_*`).
+   - **FTP en clair (`ftp://`, `ftp:`, `rclone::ftp`) écarté et refusé** : le protocole FTP
+     transmet identifiant et mot de passe en clair sur le réseau (contraire à la politique
+     `[SECRETS]`). Utiliser `sftp:` ou un montage chiffré côté hôte.
 2. **Identifiants de la destination** : les poser uniquement dans le `.env` (ex. `AWS_ACCESS_KEY_ID`,
    `AWS_SECRET_ACCESS_KEY`, `RESTIC_REST_USERNAME`, `RESTIC_REST_PASSWORD`, `RCLONE_CONFIG_*`) ;
-   le conteneur les lit via `env_file` sans jamais les journaliser. Pour `sftp:`, monter la clé SSH
-   ou la configurer pour l'utilisateur du conteneur.
+   le conteneur les lit via `env_file` sans jamais les journaliser (y compris en cas d'échec ou de
+   destination injoignable). Pour `sftp:`, monter la clé SSH en lecture seule dans le conteneur ou
+   configurer `RESTIC_SFTP_COMMAND` / `~/.ssh`.
 3. **Montage côté hôte (`cifs`, `nfs`, `sshfs`)** : si le stockage universitaire est un partage
    réseau, le monter **côté hôte** (ex. sur `/mnt/learnagement-backup` via `/etc/fstab` avec un
    fichier `credentials=` en `0600` pour `cifs`, un export `nfs`, ou `sshfs`), jamais dans le
@@ -128,32 +139,54 @@ docker exec -it learnagement_data_mysql_backup_<instance> restic key passwd
 Reporter ensuite le nouveau mot de passe dans `BACKUP_PASSWORD` du `.env` de l'instance et
 relancer (`python Learnagement.py start --env prod`).
 
-### Restaurer
+### Restaurer (y compris une sauvegarde ancienne)
 
 La restauration se fait en `root` : les triggers ne peuvent pas être créés par l'utilisateur
 `learnagement` (erreur 1419, `SUPER privilege`). Le mot de passe est lu dans le conteneur, il
 n'est pas tapé.
 
+Chaque instantané porte l'étiquette `schema:<version>` (ex. `schema:0.4.6`). Pour recharger une
+sauvegarde ancienne sur un code plus récent, la séquence est :
+**base vide → Flyway jusqu'à la version du snapshot → chargement du dump → Flyway jusqu'à la
+dernière version**.
+
 1. Arrêter ce qui écrit dans la base (`backend`, `web`, `dashboards`), en gardant `data_mysql` et
    `data_mysql_backup`.
-2. Lister les instantanés disponibles (`latest` ou un identifiant précis) :
+2. Lister les instantanés disponibles (`latest` ou un identifiant précis) et vérifier leur version
+   de schéma :
 
 ```bash
 docker exec learnagement_data_mysql_backup_<instance> restic snapshots
+docker exec learnagement_data_mysql_backup_<instance> /bin/bash /opt/backup.sh schema-version latest
 ```
 
-3. Repartir d'une base vide, puis charger l'instantané choisi :
+3. **Commande automatisée** (recommandée : enchaîne base vide, `flyway migrate -target=<version>`,
+   chargement du dump en `root`, puis `flyway migrate`) :
+
+```bash
+python Learnagement.py restore-backup latest        # ou un identifiant de snapshot (ex. 81c47f6e)
+```
+
+4. **Équivalent manuel** (base vide → Flyway cible → dump → Flyway dernière version) :
 
 ```bash
 MYSQL=learnagement_data_mysql_<instance>
 BACKUP=learnagement_data_mysql_backup_<instance>
+SNAP=latest
+SCHEMA_VERSION=$(docker exec $BACKUP /bin/bash /opt/backup.sh schema-version "$SNAP")
+
 docker exec -i $MYSQL sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e \
-  "DROP DATABASE $MYSQL_DATABASE; CREATE DATABASE $MYSQL_DATABASE;"'
-docker exec $BACKUP restic dump latest /learnagement.sql \
+  "DROP DATABASE IF EXISTS $MYSQL_DATABASE; CREATE DATABASE $MYSQL_DATABASE;"'
+if [ "$SCHEMA_VERSION" != "unknown" ]; then
+  podman compose -f deploy/docker-compose.yml run --rm --no-deps flyway_<instance> \
+    migrate "-target=$SCHEMA_VERSION"
+fi
+docker exec $BACKUP /bin/bash /opt/backup.sh dump "$SNAP" \
   | docker exec -i $MYSQL sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"'
+podman compose -f deploy/docker-compose.yml run --rm --no-deps flyway_<instance> migrate
 ```
 
-3. Relancer l'application (`python Learnagement.py start`).
+5. Relancer l'application (`python Learnagement.py start`).
 
 Une restauration jamais essayée ne compte pas : la refaire sur une instance de test à chaque
 rentrée, et noter ici sa date et sa durée.
