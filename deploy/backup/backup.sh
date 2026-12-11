@@ -3,27 +3,26 @@
 #
 #   backup.sh          tourne sans fin : une sauvegarde par jour à BACKUP_AT
 #   backup.sh once     une sauvegarde tout de suite, puis s'arrête
+#   backup.sh check    vérifie l'intégrité du dépôt restic
 #   backup.sh health   la sonde de santé : échoue si la dernière sauvegarde a raté
 #                      ou date de plus de BACKUP_MAX_AGE_HOURS
 #
-# Chaque sauvegarde est un seul fichier, cohérent (--single-transaction) et compressé :
-# /backup/learnagement_<AAAAMMJJ-HHMMSS>.sql.gz, écrit sous un nom temporaire puis renommé.
-# L'état est dans /state : last_success (epoch de la dernière réussite), last_error.
-#
-# Copie hors du serveur : si /offsite est monté (BACKUP_OFFSITE_DIRECTORY, un partage de
-# l'université, un stockage monté par rclone…), chaque sauvegarde y est recopiée et vérifiée,
-# avec la même durée de conservation ; une copie ratée compte comme une sauvegarde ratée.
+# Chaque sauvegarde est un instantané restic chiffré et dédupliqué depuis mysqldump
+# (--single-transaction), envoyé vers BACKUP_REPOSITORY (défaut : BACKUP_DIRECTORY).
+# L'état est dans /state : last_success, last_check (epoch), last_error.
 set -euo pipefail
 umask 077 # les sauvegardes contiennent des données personnelles
 
-BACKUP_DIRECTORY=/backup
-STATE_DIRECTORY=/state
-OFFSITE_DIRECTORY=/offsite
-OFFSITE_MARKER=.learnagement-offsite
-BACKUP_PREFIX=learnagement_
-DEFAULT_RETENTION_DAYS=30
+BACKUP_DIRECTORY="${BACKUP_DIRECTORY:-/backup}"
+STATE_DIRECTORY="${STATE_DIRECTORY:-/state}"
 DEFAULT_MAX_AGE_HOURS=26
+DEFAULT_CHECK_INTERVAL_SECONDS=$((7 * 24 * 3600))
 SECONDS_PER_HOUR=3600
+
+RESTIC_REPOSITORY="${BACKUP_REPOSITORY:-$BACKUP_DIRECTORY}"
+RESTIC_PASSWORD="${BACKUP_PASSWORD:-}"
+RESTIC_CACHE_DIR="${RESTIC_CACHE_DIR:-$STATE_DIRECTORY/restic-cache}"
+export RESTIC_REPOSITORY RESTIC_PASSWORD RESTIC_CACHE_DIR
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [backup] $*"; }
 
@@ -34,38 +33,16 @@ is_enabled() {
     esac
 }
 
-dump_database() {
-    local target="$1"
-    MYSQL_PWD="$MYSQL_USER_PASSWORD" mysqldump \
-        -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" \
-        --single-transaction --triggers --no-tablespaces --skip-comments \
-        "$MYSQL_DB" | gzip -9 >"$target"
-}
-
-purge_old_backups() {
-    local directory="$1" days="${BACKUP_RETENTION_DAYS:-$DEFAULT_RETENTION_DAYS}"
-    find "$directory" -maxdepth 1 -name "${BACKUP_PREFIX}*.sql.gz" \
-        -mtime "+$days" -print -delete | sed 's/^/[backup] supprimée : /'
-}
-
-# Le dossier hors du serveur n'est utilisé que s'il porte le fichier OFFSITE_MARKER, posé par
-# celui qui le branche : un montage absent ne laisse alors qu'un dossier vide, sans marqueur,
-# et la copie échoue au lieu d'écrire sur le disque du serveur.
-has_offsite() {
-    [[ "${BACKUP_OFFSITE:-false}" == true ]]
-}
-
-copy_offsite() {
-    local source="$1" name copy
-    name="$(basename "$source")"
-    copy="$OFFSITE_DIRECTORY/$name"
-    [[ -f "$OFFSITE_DIRECTORY/$OFFSITE_MARKER" ]] || return 1
-    cp "$source" "$copy.part" && gzip -t "$copy.part" && mv "$copy.part" "$copy" || {
-        rm -f "$copy.part"
-        return 1
-    }
-    log "copie hors du serveur écrite : $name"
-    purge_old_backups "$OFFSITE_DIRECTORY"
+warn_deprecated_env() {
+    if [[ -n "${BACKUP_OFFSITE:-}" && "${BACKUP_OFFSITE}" != "false" ]]; then
+        log "AVERTISSEMENT : BACKUP_OFFSITE est obsolète (utilisez BACKUP_REPOSITORY) et sera retirée à la prochaine version."
+    fi
+    if [[ -n "${BACKUP_OFFSITE_DIRECTORY:-}" && "${BACKUP_OFFSITE_DIRECTORY}" != "../database/backup-offsite" ]]; then
+        log "AVERTISSEMENT : BACKUP_OFFSITE_DIRECTORY est obsolète (utilisez BACKUP_REPOSITORY) et sera retirée à la prochaine version."
+    fi
+    if [[ -n "${BACKUP_RETENTION_DAYS:-}" ]]; then
+        log "AVERTISSEMENT : BACKUP_RETENTION_DAYS est obsolète (rétention restic : 7j / 4sem / 12mois) et sera retirée à la prochaine version."
+    fi
 }
 
 alert() {
@@ -78,21 +55,74 @@ alert() {
     fi
 }
 
+ensure_repository() {
+    if [[ -z "$RESTIC_PASSWORD" ]]; then
+        alert "BACKUP_PASSWORD manquant"
+        return 1
+    fi
+    local rc=0
+    timeout "${BACKUP_CONNECT_TIMEOUT:-30}" restic cat config >/dev/null 2>&1 || rc=$?
+    if ((rc == 0)); then
+        return 0
+    elif ((rc == 10)); then
+        log "initialisation du dépôt restic"
+        if ! restic init >/dev/null; then
+            alert "initialisation du dépôt restic impossible"
+            return 1
+        fi
+        return 0
+    else
+        alert "dépôt restic inaccessible ou mot de passe incorrect"
+        return 1
+    fi
+}
+
+dump_and_backup() {
+    MYSQL_PWD="$MYSQL_USER_PASSWORD" mysqldump \
+        -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" \
+        --single-transaction --triggers --no-tablespaces --skip-comments \
+        "$MYSQL_DB" | restic backup --stdin --stdin-filename "learnagement.sql" >/dev/null
+}
+
+prune_old_snapshots() {
+    restic forget --prune \
+        --keep-daily 7 \
+        --keep-weekly 4 \
+        --keep-monthly 12 >/dev/null
+}
+
+check_repository() {
+    restic check >/dev/null
+}
+
+maybe_check_repository() {
+    local now last_check interval
+    now="$(date +%s)"
+    last_check="$(cat "$STATE_DIRECTORY/last_check" 2>/dev/null || echo 0)"
+    interval="${BACKUP_CHECK_INTERVAL_SECONDS:-$DEFAULT_CHECK_INTERVAL_SECONDS}"
+    if ((now - last_check >= interval)); then
+        log "vérification hebdomadaire du dépôt restic"
+        check_repository || return 1
+        echo "$now" >"$STATE_DIRECTORY/last_check"
+    fi
+}
+
 backup_once() {
-    local stamp target part
+    local stamp
     stamp="$(date '+%Y%m%d-%H%M%S')"
-    target="$BACKUP_DIRECTORY/${BACKUP_PREFIX}${stamp}.sql.gz"
-    part="$target.part"
-    if ! dump_database "$part" || ! gzip -t "$part"; then
-        rm -f "$part"
+    warn_deprecated_env
+    ensure_repository || return 1
+    if ! dump_and_backup; then
         alert "sauvegarde du $stamp ratée"
         return 1
     fi
-    mv "$part" "$target"
-    log "sauvegarde écrite : $(basename "$target") ($(du -h "$target" | cut -f1))"
-    purge_old_backups "$BACKUP_DIRECTORY"
-    if has_offsite && ! copy_offsite "$target"; then
-        alert "copie hors du serveur du $stamp ratée (montage $OFFSITE_DIRECTORY, marqueur $OFFSITE_MARKER)"
+    log "sauvegarde restic effectuée ($stamp)"
+    if ! prune_old_snapshots; then
+        alert "purge restic du $stamp ratée"
+        return 1
+    fi
+    if ! maybe_check_repository; then
+        alert "vérification du dépôt restic du $stamp ratée"
         return 1
     fi
     date +%s >"$STATE_DIRECTORY/last_success"
@@ -123,6 +153,7 @@ run_forever() {
         log "désactivée (BACKUP n'est pas à true)"
         exec sleep infinity
     fi
+    warn_deprecated_env
     date -d "today ${BACKUP_AT:-00:00}" >/dev/null || {
         log "BACKUP_AT invalide : '${BACKUP_AT:-}' (attendu HH:MM)"
         exit 1
@@ -140,10 +171,13 @@ run_forever() {
 mkdir -p "$STATE_DIRECTORY"
 case "${1:-}" in
     once) backup_once ;;
+    check)
+        ensure_repository && check_repository
+        ;;
     health) health ;;
     "") run_forever ;;
     *)
-        echo "usage : backup.sh [once|health]" >&2
+        echo "usage : backup.sh [once|check|health]" >&2
         exit 2
         ;;
 esac

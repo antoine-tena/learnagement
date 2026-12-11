@@ -36,9 +36,10 @@ relatifs à `deploy/`.
 
 ## La sauvegarde
 
-`backup.sh` fait une sauvegarde par jour à `BACKUP_AT`, cohérente et compressée, garde
-`BACKUP_RETENTION_DAYS` jours, et sa sonde de santé échoue si la dernière a raté ou date de plus de
-`BACKUP_MAX_AGE_HOURS`. `backup.sh once` en fait une tout de suite. Les fichiers contiennent des
-données personnelles : on les traite comme telles.
+`backup.sh` fait une sauvegarde incrémentale et chiffrée (`restic`) par jour à `BACKUP_AT`,
+cohérente (`--single-transaction`), garde 7 quotidiennes, 4 hebdomadaires et 12 mensuelles,
+vérifie le dépôt chaque semaine (`restic check`), et sa sonde de santé échoue si la dernière a
+raté ou date de plus de `BACKUP_MAX_AGE_HOURS`. `backup.sh once` en fait une tout de suite. Les
+sauvegardes contiennent des données personnelles : on les traite comme telles.
 
 Mise en production : [docs/prod.md](../docs/prod.md).

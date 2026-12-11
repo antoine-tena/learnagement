@@ -1,8 +1,10 @@
-    # Sauvegarde quotidienne de la base (deploy/backup/backup.sh) ; sonde en échec si la
+    # Sauvegarde quotidienne de la base (deploy/backup/backup.sh, restic) ; sonde en échec si la
     # dernière sauvegarde a raté ou a plus de BACKUP_MAX_AGE_HOURS heures.
     data_mysql_backup_${INSTANCE_NAME}:
         container_name: learnagement_data_mysql_backup_${INSTANCE_NAME}
-        image: mysql:8.4@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
+        build:
+            context: ./backup/
+            dockerfile: Containerfile
         restart: unless-stopped
         init: true
         networks:
@@ -10,15 +12,16 @@
         depends_on:
             data_mysql_${INSTANCE_NAME}:
                 condition: service_healthy
-        entrypoint: ["/bin/bash", "/opt/backup.sh"]
+        env_file:
+            - .env
         environment:
             TZ: ${TZ:-Europe/Paris}
             BACKUP: ${BACKUP:-true}
             BACKUP_AT: ${BACKUP_AT:-02:00}
-            BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+            BACKUP_REPOSITORY: ${BACKUP_REPOSITORY:-}
+            BACKUP_PASSWORD: ${BACKUP_PASSWORD}
             BACKUP_MAX_AGE_HOURS: ${BACKUP_MAX_AGE_HOURS:-26}
             BACKUP_ALERT_URL: ${BACKUP_ALERT_URL:-}
-            BACKUP_OFFSITE: ${BACKUP_OFFSITE:-false}
             MYSQL_SERVER: ${MYSQL_SERVER}
             MYSQL_DB: ${MYSQL_DB}
             MYSQL_USER_LOGIN: ${MYSQL_USER_LOGIN}
@@ -26,8 +29,6 @@
         volumes:
             - ./backup/backup.sh:/opt/backup.sh:ro
             - ${BACKUP_DIRECTORY:-../database/backup}:/backup
-            # Copie hors du serveur : monté seulement si BACKUP_OFFSITE=true (docs/prod.md).
-            - ${BACKUP_OFFSITE_DIRECTORY:-../database/backup-offsite}:/offsite
             - learnagement_persistent_backup_state_${INSTANCE_NAME}:/state
         healthcheck:
             test: ["CMD", "/bin/bash", "/opt/backup.sh", "health"]

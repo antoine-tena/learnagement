@@ -1,0 +1,11 @@
+FROM mysql:8.4@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
+
+COPY --from=docker.io/restic/restic:0.18.0@sha256:4cf4a61ef9786f4de53e9de8c8f5c040f33830eb0a10bf3d614410ee2fcb6120 /usr/bin/restic /usr/local/bin/restic
+
+RUN microdnf install -y openssh-clients \
+    && microdnf clean all
+
+COPY backup.sh /opt/backup.sh
+RUN chmod +x /opt/backup.sh
+
+ENTRYPOINT ["/bin/bash", "/opt/backup.sh"]

@@ -10,6 +10,7 @@ import logging
 import re
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import dotenv
@@ -37,6 +38,7 @@ ENV_FILE = Path(".env")
 DEFAULT_PART = Path(".env.default")
 PART_PATTERN = re.compile(r"^\.env\.([a-z]+)$")
 PROXY_SECRET_KEY = "INTERNAL_PROXY_SECRET"
+BACKUP_PASSWORD_KEY = "BACKUP_PASSWORD"
 
 
 def env_file_of(env: str) -> Path:
@@ -94,18 +96,32 @@ def _new_proxy_secret() -> str:
     return generate_secret("Proxy IP authentifie l'en-tête X-Client-IP").hex()
 
 
-def add_missing_proxy_secret() -> None:
+def _new_backup_password() -> str:
+    return generate_secret("Restic Backup Repository Password").hex()
+
+
+def _add_missing_secret(key: str, generator: Callable[[], str]) -> None:
     """Complète le .env d'une instance créée sans ce secret, sans toucher au reste du fichier.
 
     La valeur du squelette (le nom de la clé) est publique : elle compte comme absente.
     """
-    if load_env_file(ENV_FILE).get(PROXY_SECRET_KEY) not in (None, "", PROXY_SECRET_KEY):
+    if load_env_file(ENV_FILE).get(key) not in (None, "", key):
         return
     written = ENV_FILE.read_text(encoding="utf-8")
     separator = "" if not written or written.endswith("\n") else "\n"
-    line = f"{separator}{PROXY_SECRET_KEY}={_new_proxy_secret()}\n"
+    line = f"{separator}{key}={generator()}\n"
     ENV_FILE.write_text(written + line, encoding="utf-8")
-    logger.info("%sAdded %s to %s%s", GREEN, PROXY_SECRET_KEY, ENV_FILE, NC)
+    logger.info("%sAdded %s to %s%s", GREEN, key, ENV_FILE, NC)
+
+
+def add_missing_proxy_secret() -> None:
+    """Complète le .env d'une instance créée sans INTERNAL_PROXY_SECRET."""
+    _add_missing_secret(PROXY_SECRET_KEY, _new_proxy_secret)
+
+
+def add_missing_backup_password() -> None:
+    """Complète le .env d'une instance créée sans BACKUP_PASSWORD."""
+    _add_missing_secret(BACKUP_PASSWORD_KEY, _new_backup_password)
 
 
 def _instance_secrets() -> EnvVars:
@@ -113,6 +129,7 @@ def _instance_secrets() -> EnvVars:
         "CAS_SERVICE_TOKEN": generate_secret("CAS Generated Encryption Key").hex(),
         "JWT_SIGNING_KEY": generate_secret("LNM Generated Encryption Key").hex(),
         PROXY_SECRET_KEY: _new_proxy_secret(),
+        BACKUP_PASSWORD_KEY: _new_backup_password(),
         "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
         "GLITCHTIP_SECRET_KEY": generate_secret("GlitchTip Generated Secret Key").hex(),
         "GLITCHTIP_DB_PASSWORD": generate_secret("GlitchTip Database Password").hex(),
@@ -263,6 +280,7 @@ def load_env(env: str | None = None) -> None:
     if not ENV_FILE.exists():
         generate_env_file(env)
     add_missing_proxy_secret()
+    add_missing_backup_password()
     add_missing_urls()
     propagate_env()
     dotenv.load_dotenv(ENV_FILE)

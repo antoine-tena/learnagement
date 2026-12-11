@@ -15,9 +15,9 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 >   `phpbackend/`, servis tels quels par Apache, et rien ne bloque `/.env`. Dès la release qui
 >   contient le correctif : ouvrir `/.env` sur les deux ports web de la production (`…0080`,
 >   `…0081`) pour confirmer un 403. S'il était lisible avant, **changer tous les secrets du `.env`**.
-> - **Les sauvegardes restent sur le serveur (learnagement#T-44).** Choisir un stockage accepté pour
->   des données personnelles, puis le brancher en 4 étapes (`docs/prod.md`, « La copie hors du
->   serveur ») ; choisir aussi où arrive l'alerte d'un échec (`BACKUP_ALERT_URL`).
+> - **Les sauvegardes restent sur le serveur (learnagement#T-44).** Choisir une destination acceptée pour
+>   des données personnelles (`BACKUP_REPOSITORY` ou montage hôte), puis la brancher (`docs/prod.md`,
+>   « Brancher une destination ») ; choisir aussi où arrive l'alerte d'un échec (`BACKUP_ALERT_URL`).
 
 ## Prérequis
 OS X, Unix or Windows,
@@ -188,6 +188,13 @@ Actuellement 4 instances en parallèle sont possibles.
     `GLITCHTIP_DEFAULT_FROM_EMAIL`, `GLITCHTIP_ENABLE_OPEN_USER_REGISTRATION`.
   - Route `GET /api/health` ajoutée à l'API (en complément de `GET /health`). Détail :
     [docs/prod.md](docs/prod.md).
+- **2026-12-10** : sauvegardes incrémentales et chiffrées (`restic`, learnagement#T-44).
+  - `deploy/backup/backup.sh` utilise `restic` (`BACKUP_REPOSITORY`, défaut `BACKUP_DIRECTORY`, et
+    `BACKUP_PASSWORD` généré par le lanceur). Rétention : 7 quotidiennes, 4 hebdomadaires,
+    12 mensuelles ; `restic check` hebdomadaire.
+  - Les anciennes variables `BACKUP_OFFSITE`, `BACKUP_OFFSITE_DIRECTORY` et `BACKUP_RETENTION_DAYS`
+    sont dépréciées : elles restent lues une version encore avec un avertissement dans les journaux,
+    puis seront retirées.
 - **2026-12-10** : phpMyAdmin et Dash en production.
   - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
     route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH
