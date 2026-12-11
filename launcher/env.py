@@ -156,6 +156,8 @@ def _instance_secrets() -> EnvVars:
         "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
         "GLITCHTIP_SECRET_KEY": generate_secret("GlitchTip Generated Secret Key").hex(),
         "GLITCHTIP_DB_PASSWORD": generate_secret("GlitchTip Database Password").hex(),
+        "OIDC_CLIENT_SECRET": generate_secret("OIDC Client Secret").hex(),
+        "KEYCLOAK_ADMIN_PASSWORD": generate_secret("Keycloak Admin Password").hex(),
     }
 
 

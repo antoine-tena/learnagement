@@ -66,6 +66,22 @@ def public_urls(env_vars: EnvVars, env: str) -> EnvVars:
     if is_domain:
         web = build_url(protocol, f"{require(env_vars, 'FRONT_PHP_SUBDOMAIN')}.{host}", domain_port)
         urls |= {"FRONT_PHP_URL": web, "FRONT_DASH_URL": web + DASHBOARDS_PATH}
+    realm = env_vars.get("OIDC_REALM") or "learnagement"
+    kc_docker_port = env_vars.get("KEYCLOAK_DOCKER_PORT") or "8080"
+    instance_name = env_vars.get("INSTANCE_NAME") or env
+    oidc_internal = (
+        f"http://learnagement_keycloak_{instance_name}:{kc_docker_port}/auth/realms/{realm}"
+    )
+    if is_domain:
+        oidc_issuer = f"{urls['FRONT_PHP_URL']}/auth/realms/{realm}"
+    else:
+        kc_port = env_vars.get("KEYCLOAK_PORT") or "8082"
+        oidc_issuer = f"{build_url(protocol, host, kc_port)}/auth/realms/{realm}"
+    urls |= {
+        "OIDC_ISSUER": oidc_issuer,
+        "OIDC_INTERNAL_URL": oidc_internal,
+        "OIDC_REDIRECT_URI": f"{urls['FRONT_PHP_URL']}/oidc-callback",
+    }
     return urls
 
 

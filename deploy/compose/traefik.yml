@@ -19,8 +19,8 @@
             - --entrypoints.web.http.redirections.entrypoint.to=websecure
             - --entrypoints.web.http.redirections.entrypoint.scheme=https
             # Mode local : chaque front reste joignable par son port, sans DNS
-            - --entrypoints.ep_front_php.address=:${FRONT_PHP_PORT} # si: local
             - --entrypoints.ep_front_dashplotly.address=:${FRONT_DASH_PORT} # si: local
+            - --entrypoints.ep_auth_keycloak.address=:${KEYCLOAK_PORT} # si: local keycloak
             # Mode domain : le certificat vient de Let's Encrypt
             - --certificatesresolvers.myresolver.acme.email=${ACME_EMAIL} # si: acme
             - --certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json # si: acme
@@ -33,6 +33,7 @@
             - "127.0.0.1:${TRAEFIK_API_PORT}:8080"
             - "${FRONT_PHP_PORT}:${FRONT_PHP_PORT}" # si: local
             - "${FRONT_DASH_PORT}:${FRONT_DASH_PORT}" # si: local
+            - "${KEYCLOAK_PORT}:${KEYCLOAK_PORT}" # si: local keycloak
         volumes:
             - ./traefik/transports.yml:/etc/traefik/dynamic/transports.yml:ro
             - ./traefik/local-tls.yml:/etc/traefik/dynamic/local-tls.yml:ro # si: local-tls

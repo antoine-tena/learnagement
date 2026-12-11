@@ -1,0 +1,35 @@
+{
+  "realm": "learnagement",
+  "enabled": true,
+  "displayName": "Learnagement",
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "clients": [
+    {
+      "clientId": "learnagement-web",
+      "name": "Learnagement Web & Dashboards",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:40080/oidc-callback",
+        "https://*/oidc-callback"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
+      "clientId": "learnagement-api",
+      "name": "Learnagement API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true
+    }
+  ]
+}

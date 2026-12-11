@@ -7,7 +7,7 @@ from pwdlib.hashers.bcrypt import BcryptHasher
 
 from api.dependencies import get_user, logger
 from auth import login_throttle
-from auth.authenticate_tools import create_access_token
+from auth.authenticate_tools import create_access_token, revoke_access_token
 from core.client_address import get_client_ip
 from models.token import Token
 from models.user import UserInDB
@@ -62,5 +62,6 @@ async def login_for_access_token(
     return Token(access_token=access_token, token_type="bearer")
 
 
-def logout() -> dict[str, str]:
-    return {"message": "Logout page in construction"}
+def logout(token: str | None = None) -> dict[str, str]:
+    revoke_access_token(token)
+    return {"message": "Logged out"}

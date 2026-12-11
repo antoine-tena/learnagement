@@ -43,6 +43,7 @@ CONTAINERS = {
         "glitchtip_valkey",
         "glitchtip",
         "glitchtip_worker",
+        "keycloak",
     ],
 }
 # Le dossier où chaque conteneur lit son .env (None : il n'en lit pas)
@@ -63,6 +64,7 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "glitchtip_valkey": None,
     "glitchtip": None,
     "glitchtip_worker": None,
+    "keycloak": None,
 }
 # Les dossiers servis sur le web : le .env n'y est jamais copié, et une ancienne copie y est
 # supprimée ; leur conteneur reçoit ses variables par compose (`env_file`)
@@ -86,6 +88,7 @@ COMPOSE_FRAGMENTS = {
     "glitchtip_valkey": "deploy/compose/glitchtip_valkey.yml",
     "glitchtip": "deploy/compose/glitchtip.yml",
     "glitchtip_worker": "deploy/compose/glitchtip_worker.yml",
+    "keycloak": "deploy/compose/keycloak.yml",
 }
 # compose lit aussi son .env, pour les variables qu'il interpole
 COMPOSE_DIR = "deploy"

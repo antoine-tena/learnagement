@@ -48,6 +48,8 @@ COMPOSE_VARIABLES = (
     "ASSISTANT_DOCKER_PORT",
     "FRONT_NEXTAUTH_PORT",
     "FRONT_NEXTAUTH_DOCKER_PORT",
+    "KEYCLOAK_PORT",
+    "KEYCLOAK_DOCKER_PORT",
     "SSL_INTERNAL_DIR",
     "SSL_EXTERNAL_DIR",
     "DOCKER_SSL_INTERNAL_DIR",
@@ -77,6 +79,8 @@ COMPOSE_DEFAULTS = {
     "FRONT_PHP_SUBDOMAIN": "www",
     "FRONT_DASH_SUBDOMAIN": "dash",
     "GLITCHTIP_PORT": "8090",
+    "KEYCLOAK_PORT": "8082",
+    "KEYCLOAK_DOCKER_PORT": "8080",
 }
 # Sous podman sans root, keep-id fait de l'utilisateur de la machine celui du conteneur : un
 # conteneur non root écrit alors dans le code monté (node_modules du front). docker : host.
