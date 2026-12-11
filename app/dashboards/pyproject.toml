@@ -31,6 +31,7 @@ package = false
 dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0,<8.0.0",
     "ruff>=0.17.5",
 ]
 
@@ -38,6 +39,14 @@ dev = [
 testpaths = ["tests"]
 # Les modules des tableaux de bord s'importent depuis la racine de dashboards/ (`import auth`).
 pythonpath = ["."]
+addopts = "--cov --cov-fail-under=42"
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", ".venv/*"]
+
+[tool.coverage.report]
+fail_under = 42
 
 [tool.ruff]
 line-length = 100
