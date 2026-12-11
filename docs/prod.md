@@ -46,7 +46,7 @@ trois images de production (`images` dans `.github/workflows/ci.yml`).
 alignés sur `deploy/kubernetes/base/`). Pour mesurer la consommation réelle sur le serveur :
 
 ```bash
-podman stats --no-stream   # ou docker stats --no-stream
+python -m launcher.perf     # enveloppe podman/docker stats --no-stream
 ```
 
 **Ce qui n'est pas vérifié.** Les trois modes ont été essayés sur des instances jetables
@@ -260,3 +260,10 @@ erreurs, les temps de réponse, la disponibilité des services et le heartbeat d
   `glitchtip_valkey`) consomme typiquement ~400–600 Mo de RAM au repos. Il couvre les erreurs,
   traces de performance, sondes de disponibilité, heartbeats et alertes mail/webhook sans service
   tiers.
+- **Travailleurs API et télémétrie** : `API_WORKERS` règle le nombre de processus uvicorn de
+  l'API derrière Traefik (`2` en production, `1` en développement). Si
+  `OTEL_EXPORTER_OTLP_ENDPOINT` est renseigné, l'API émet des traces et métriques OTLP/HTTP
+  sans données personnelles (désactivé par défaut lorsqu'il est vide).
+- **File de tâches en arrière-plan** : une file de tâches persistée (exports Excel, imports,
+  assistant) n'est pas critique en production (Flavien, 2026-12-09) : aucun import direct en
+  base n'y est fait et les opérations courantes restent de l'ordre de la seconde.

@@ -15,6 +15,7 @@ from core.logging import logger, uvicorn_log_config
 from core.monitoring import init_monitoring
 from core.projects import is_project_origin
 from core.rate_limit import limiter
+from core.telemetry import init_telemetry
 from domains import (
     account_activation,
     apc_competence,
@@ -51,6 +52,7 @@ app = FastAPI(
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+init_telemetry(app)
 
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
@@ -140,22 +142,34 @@ def custom_openapi() -> dict[str, Any]:
 app.openapi = custom_openapi
 
 
+def _parse_workers(raw: str | None) -> int:
+    """Lit API_WORKERS (>= 1, 1 par défaut)."""
+    if not raw or not raw.strip():
+        return 1
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return 1
+
+
 if __name__ == "__main__":
     logger.info("backend.start")
 
     is_prod = os.getenv("ENV", "dev") == "prod"
     ssl_dir = os.getenv("DOCKER_SSL_INTERNAL_DIR")
+    workers = _parse_workers(os.getenv("API_WORKERS"))
 
-    uvicorn_kwargs = {
+    uvicorn_kwargs: dict[str, Any] = {
         "host": "0.0.0.0",
         "port": 4000,
         # `core.client_address` est le seul à lire l'adresse du client (X-Client-IP, avec le
         # secret) : uvicorn croirait X-Forwarded-For, sans secret, de toute requête venue de
         # 127.0.0.1 ou de `forwarded_allow_ips`.
         "proxy_headers": False,
+        "workers": workers,
     }
 
-    if is_prod:
+    if is_prod and ssl_dir:
         uvicorn_kwargs.update(
             {
                 "ssl_certfile": os.path.join(ssl_dir, "cert.pem"),
@@ -163,4 +177,5 @@ if __name__ == "__main__":
             }
         )
 
-    uvicorn.run(app, log_config=uvicorn_log_config(), **uvicorn_kwargs)
+    target: Any = "app:app" if workers > 1 else app
+    uvicorn.run(target, log_config=uvicorn_log_config(), **uvicorn_kwargs)

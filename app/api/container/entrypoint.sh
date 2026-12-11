@@ -20,4 +20,5 @@ fi
 
 . /opt/docker_venv/bin/activate
 
+export API_WORKERS="${API_WORKERS:-1}"
 exec python app.py
