@@ -66,3 +66,16 @@ def test_a_partial_selection_renders_only_its_services() -> None:
 
     assert set(render(["data_mysql"])["services"]) == {mysql}
     assert set(render(["data_mysql", "backend"])["services"]) == {mysql, backend}
+
+
+def test_nextjs_dev_container_configuration() -> None:
+    nextjs = render(CONTAINERS["dev"])["services"][f"front_nextjs_{INSTANCE}"]
+    nextjs_dir = REPOSITORY_ROOT / "lab" / "javascript" / "nextjs"
+
+    assert nextjs["build"]["context"] == "../lab/javascript/nextjs"
+    assert nextjs["build"]["dockerfile"] == "Containerfile"
+    assert "/health" in " ".join(nextjs["healthcheck"]["test"])
+    assert (nextjs_dir / "Containerfile").is_file()
+    entrypoint = (nextjs_dir / "container" / "entrypoint.sh").read_text(encoding="utf-8")
+    assert "set -e" in entrypoint
+    assert "exec pnpm dev" in entrypoint
