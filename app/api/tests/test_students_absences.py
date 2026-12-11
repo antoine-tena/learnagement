@@ -28,7 +28,7 @@ def user(main_role: str, *extra_roles: str) -> User:
 def sent(monkeypatch: pytest.MonkeyPatch) -> list[SQLRequest]:
     allowed_requests: list[SQLRequest] = []
 
-    def check_then_record(requester: User, request: SQLRequest) -> list:
+    def check_then_record(requester: User, request: SQLRequest) -> list[dict[str, object]]:
         check_access(request=request, user=requester)
         allowed_requests.append(request)
         return []

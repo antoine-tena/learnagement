@@ -1,6 +1,7 @@
 """L'extraction des droits : toutes les requêtes déclarées, avec des règles lisibles."""
 
 from collections.abc import Callable, Iterator
+from typing import Any, cast
 
 import pytest
 
@@ -25,7 +26,7 @@ ADMINISTRATIVE = User(
 )
 
 
-def role_names(node: dict) -> Iterator[str]:
+def role_names(node: dict[str, Any]) -> Iterator[str]:
     if node["type"] == "role":
         yield node["name"]
     for child in node["children"]:
@@ -33,7 +34,7 @@ def role_names(node: dict) -> Iterator[str]:
 
 
 def test_the_table_lists_every_collection_with_whole_rules() -> None:
-    rows = get_access_auth(ADMINISTRATIVE)
+    rows = cast("list[dict[str, str]]", get_access_auth(ADMINISTRATIVE))
 
     assert COLLECTIONS.issubset(row["fichier"] for row in rows)
     assert "anonymous" in {row["allowed_access"] for row in rows}
@@ -42,7 +43,7 @@ def test_the_table_lists_every_collection_with_whole_rules() -> None:
 
 @pytest.mark.parametrize("route", [get_access_auth_tree, get_access_auth_tree_sqlglot])
 def test_the_trees_list_every_collection_with_whole_rules(
-    route: Callable[[User], dict],
+    route: Callable[[User], dict[str, Any]],
 ) -> None:
     response = route(ADMINISTRATIVE)
 

@@ -38,7 +38,7 @@ def sent(monkeypatch: pytest.MonkeyPatch) -> list[SQLRequest]:
     """Les requêtes qui passent le contrôle des droits, sans base."""
     allowed_requests: list[SQLRequest] = []
 
-    def check_then_record(user: User, request: SQLRequest) -> list:
+    def check_then_record(user: User, request: SQLRequest) -> list[dict[str, object]]:
         check_access(request=request, user=user)
         allowed_requests.append(request)
         return []

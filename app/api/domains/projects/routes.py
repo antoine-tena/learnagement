@@ -27,21 +27,26 @@ def create_project_pass(
     return ProjectPassResponse(pass_token=created.token, expires_at=created.expires_at.isoformat())
 
 
+def _forwarded_uri(request: Request) -> str:
+    uri = request.headers.get("X-Forwarded-Uri") or str(request.url.path)
+    if not request.headers.get("X-Forwarded-Uri") and request.url.query:
+        return f"{uri}?{request.url.query}"
+    return uri
+
+
+def _forwarded_host(request: Request) -> str:
+    return request.headers.get("X-Forwarded-Host") or request.headers.get("Host", "")
+
+
 @router.get("/projects/auth", tags=["Projects"], response_model=None)
 def forward_auth(request: Request) -> Response:
     """Validation Traefik `forwardAuth` : échange le laissez-passer ou émet `X-Project-Token`."""
-    forwarded_host = request.headers.get("X-Forwarded-Host") or request.headers.get("Host", "")
-    forwarded_uri = request.headers.get("X-Forwarded-Uri") or str(request.url.path)
-    if not request.headers.get("X-Forwarded-Uri") and request.url.query:
-        forwarded_uri = f"{forwarded_uri}?{request.url.query}"
-    forwarded_proto = request.headers.get("X-Forwarded-Proto", "")
-    session_cookie = request.cookies.get(PROJECT_SESSION_COOKIE)
     with get_connection() as conn:
         return service.authorize_forward_request(
             conn=conn,
-            forwarded_host=forwarded_host,
-            forwarded_uri=forwarded_uri,
-            forwarded_proto=forwarded_proto,
-            session_cookie=session_cookie,
+            forwarded_host=_forwarded_host(request),
+            forwarded_uri=_forwarded_uri(request),
+            forwarded_proto=request.headers.get("X-Forwarded-Proto", ""),
+            session_cookie=request.cookies.get(PROJECT_SESSION_COOKIE),
             now=datetime.now(UTC),
         )

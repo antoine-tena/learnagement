@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 import jwt
@@ -102,11 +102,11 @@ def test_logout_revokes_jwt_until_expiration(revocation_db: None) -> None:
 
 
 def test_expired_revoked_tokens_are_purged(revocation_db: None) -> None:
-    past = datetime.now(UTC) - timedelta(minutes=5)
+    past = datetime(2020, 1, 1, tzinfo=UTC)
     revoked_repo.revoke_token("old-jti", past)
     assert not revoked_repo.is_token_revoked("old-jti")
 
-    future = datetime.now(UTC) + timedelta(minutes=10)
+    future = datetime(2099, 1, 1, tzinfo=UTC)
     revoked_repo.revoke_token("active-jti", future)
     assert revoked_repo.is_token_revoked("active-jti")
 

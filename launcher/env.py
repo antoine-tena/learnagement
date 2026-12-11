@@ -10,7 +10,6 @@ import logging
 import re
 import shutil
 import sys
-from collections.abc import Callable
 from pathlib import Path
 
 import dotenv
@@ -26,9 +25,24 @@ from launcher.config import (
     RED,
     YELLOW,
 )
+from launcher.env_secrets import (
+    API_USER_PASSWORD_KEY,
+    BACKUP_PASSWORD_KEY,
+    PROXY_SECRET_KEY,
+    _new_api_user_password,
+    _new_backup_password,
+    _new_proxy_secret,
+    add_missing_secret,
+)
+from launcher.env_secrets import (
+    add_missing_api_mysql_user as _add_api_user_impl,
+)
+from launcher.env_secrets import (
+    instance_secrets as _instance_secrets,
+)
 from launcher.prod_questions import ask_prod_settings
 from launcher.public_urls import former_dashboards_url, is_domain_mode, public_urls
-from launcher.tools import ask, generate_secret, get_local_ip_and_hostname
+from launcher.tools import ask, get_local_ip_and_hostname
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +51,6 @@ type EnvVars = dict[str, str]
 ENV_FILE = Path(".env")
 DEFAULT_PART = Path(".env.default")
 PART_PATTERN = re.compile(r"^\.env\.([a-z]+)$")
-PROXY_SECRET_KEY = "INTERNAL_PROXY_SECRET"
-BACKUP_PASSWORD_KEY = "BACKUP_PASSWORD"
-API_USER_LOGIN_KEY = "MYSQL_API_USER_LOGIN"
-API_USER_PASSWORD_KEY = "MYSQL_API_USER_PASSWORD"
-DEFAULT_API_USER_LOGIN = "learnagement_api"
 
 
 def env_file_of(env: str) -> Path:
@@ -95,70 +104,19 @@ def load_env_parts(directory: Path = Path(".")) -> EnvVars:
     return env_vars
 
 
-def _new_proxy_secret() -> str:
-    return generate_secret("Proxy IP authentifie l'en-tête X-Client-IP").hex()
-
-
-def _new_backup_password() -> str:
-    return generate_secret("Restic Backup Repository Password").hex()
-
-
-def _new_api_user_password() -> str:
-    return generate_secret("MySQL API User Password").hex()
-
-
 def add_missing_api_mysql_user() -> None:
     """Complète le .env d'une ancienne instance avec le compte MySQL dédié à l'API."""
-    current = load_env_file(ENV_FILE)
-    additions: list[str] = []
-    if current.get(API_USER_LOGIN_KEY) in (None, "", API_USER_LOGIN_KEY):
-        additions.append(f"{API_USER_LOGIN_KEY}={DEFAULT_API_USER_LOGIN}")
-    if current.get(API_USER_PASSWORD_KEY) in (None, "", API_USER_PASSWORD_KEY):
-        additions.append(f"{API_USER_PASSWORD_KEY}={_new_api_user_password()}")
-    if not additions:
-        return
-    written = ENV_FILE.read_text(encoding="utf-8")
-    separator = "" if not written or written.endswith("\n") else "\n"
-    ENV_FILE.write_text(written + separator + "\n".join(additions) + "\n", encoding="utf-8")
-    logger.info("%sAdded API MySQL credentials to %s%s", GREEN, ENV_FILE, NC)
-
-
-def _add_missing_secret(key: str, generator: Callable[[], str]) -> None:
-    """Complète le .env d'une instance créée sans ce secret, sans toucher au reste du fichier.
-
-    La valeur du squelette (le nom de la clé) est publique : elle compte comme absente.
-    """
-    if load_env_file(ENV_FILE).get(key) not in (None, "", key):
-        return
-    written = ENV_FILE.read_text(encoding="utf-8")
-    separator = "" if not written or written.endswith("\n") else "\n"
-    line = f"{separator}{key}={generator()}\n"
-    ENV_FILE.write_text(written + line, encoding="utf-8")
-    logger.info("%sAdded %s to %s%s", GREEN, key, ENV_FILE, NC)
+    _add_api_user_impl(ENV_FILE, load_env_file)
 
 
 def add_missing_proxy_secret() -> None:
     """Complète le .env d'une instance créée sans INTERNAL_PROXY_SECRET."""
-    _add_missing_secret(PROXY_SECRET_KEY, _new_proxy_secret)
+    add_missing_secret(ENV_FILE, load_env_file, PROXY_SECRET_KEY, _new_proxy_secret)
 
 
 def add_missing_backup_password() -> None:
     """Complète le .env d'une instance créée sans BACKUP_PASSWORD."""
-    _add_missing_secret(BACKUP_PASSWORD_KEY, _new_backup_password)
-
-
-def _instance_secrets() -> EnvVars:
-    return {
-        "CAS_SERVICE_TOKEN": generate_secret("CAS Generated Encryption Key").hex(),
-        "JWT_SIGNING_KEY": generate_secret("LNM Generated Encryption Key").hex(),
-        PROXY_SECRET_KEY: _new_proxy_secret(),
-        BACKUP_PASSWORD_KEY: _new_backup_password(),
-        "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
-        "GLITCHTIP_SECRET_KEY": generate_secret("GlitchTip Generated Secret Key").hex(),
-        "GLITCHTIP_DB_PASSWORD": generate_secret("GlitchTip Database Password").hex(),
-        "OIDC_CLIENT_SECRET": generate_secret("OIDC Client Secret").hex(),
-        "KEYCLOAK_ADMIN_PASSWORD": generate_secret("Keycloak Admin Password").hex(),
-    }
+    add_missing_secret(ENV_FILE, load_env_file, BACKUP_PASSWORD_KEY, _new_backup_password)
 
 
 def _database_settings(instance_name: str) -> EnvVars:

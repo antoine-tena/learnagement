@@ -1,6 +1,6 @@
 """Tests de l'authentification OpenID Connect (learnagement#T-83)."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -43,7 +43,7 @@ def _sign_oidc_jwt(
     payload = {
         "iss": "https://learn.example.org/auth/realms/learnagement",
         "aud": "learnagement-web",
-        "exp": datetime.now(UTC) + timedelta(minutes=10),
+        "exp": datetime(2099, 1, 1, tzinfo=UTC),
         "preferred_username": "alice",
         "email": "alice@univ-smb.fr",
         **claims,
