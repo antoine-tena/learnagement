@@ -58,8 +58,10 @@ def _security_check() -> None:
 
 
 async def _setup_administrator() -> None:
-    """Ajoute l'administrateur dès que la base répond, puis attend tous les conteneurs."""
+    """Prépare la base (compte API, vues, administrateur) dès qu'elle répond, puis attend."""
     await db.wait_for_mysql_healthy()
+    await db.ensure_api_user_with_retry()
+    await db.sync_secondary_key_views_with_retry()
     await db.create_administrator_with_retry()
     await compose.wait_for_all_ready()
     await asyncio.to_thread(log_access_urls)

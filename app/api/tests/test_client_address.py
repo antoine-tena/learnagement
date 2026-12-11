@@ -74,7 +74,7 @@ def login_statuses(client: TestClient, headers: dict[str, str], count: int) -> l
 
 def test_the_server_leaves_the_forwarded_header_to_the_api() -> None:
     # Sinon uvicorn croit X-Forwarded-For de toute requête locale, sans le secret.
-    with patch("init.init"), patch("uvicorn.run") as serve:
+    with patch("uvicorn.run") as serve:
         runpy.run_path(str(APP_FILE), run_name="__main__")
     assert serve.call_args.kwargs["proxy_headers"] is False
 

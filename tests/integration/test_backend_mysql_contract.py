@@ -35,8 +35,8 @@ def backend_connection(monkeypatch):
 def test_mysql_engine_uses_documented_environment_names(monkeypatch, backend_connection):
     environment = {
         "DB_DRIVER": "mysql+mysqlconnector",
-        "MYSQL_USER_LOGIN": "contract-user",
-        "MYSQL_USER_PASSWORD": "contract-password",
+        "MYSQL_API_USER_LOGIN": "contract-user",
+        "MYSQL_API_USER_PASSWORD": "contract-password",
         "MYSQL_SERVER": "learnagement_data_mysql_contract",
         "MYSQL_PORT": "3306",
         "MYSQL_DB": "learnagement_contract",
@@ -76,8 +76,8 @@ def test_mysql_engine_uses_documented_environment_names(monkeypatch, backend_con
         "MYSQL_SERVER",
         "MYSQL_PORT",
         "MYSQL_DB",
-        "MYSQL_USER_LOGIN",
-        "MYSQL_USER_PASSWORD",
+        "MYSQL_API_USER_LOGIN",
+        "MYSQL_API_USER_PASSWORD",
     ],
 )
 def test_missing_mysql_configuration_is_not_silently_defaulted(
@@ -85,8 +85,8 @@ def test_missing_mysql_configuration_is_not_silently_defaulted(
 ):
     values = {
         "DB_DRIVER": "mysql+mysqlconnector",
-        "MYSQL_USER_LOGIN": "contract-user",
-        "MYSQL_USER_PASSWORD": "contract-password",
+        "MYSQL_API_USER_LOGIN": "contract-user",
+        "MYSQL_API_USER_PASSWORD": "contract-password",
         "MYSQL_SERVER": "learnagement_data_mysql_contract",
         "MYSQL_PORT": "3306",
         "MYSQL_DB": "learnagement_contract",
@@ -123,15 +123,15 @@ def test_missing_mysql_configuration_is_not_silently_defaulted(
         expected_field = {
             "MYSQL_SERVER": "host",
             "MYSQL_DB": "database",
-            "MYSQL_USER_LOGIN": "username",
-            "MYSQL_USER_PASSWORD": "password",
+            "MYSQL_API_USER_LOGIN": "username",
+            "MYSQL_API_USER_PASSWORD": "password",
         }[missing_name]
         assert getattr(url, expected_field) is None
 
 
 def test_invalid_mysql_port_does_not_connect(monkeypatch, backend_connection):
-    monkeypatch.setenv("MYSQL_USER_LOGIN", "contract-user")
-    monkeypatch.setenv("MYSQL_USER_PASSWORD", "contract-password")
+    monkeypatch.setenv("MYSQL_API_USER_LOGIN", "contract-user")
+    monkeypatch.setenv("MYSQL_API_USER_PASSWORD", "contract-password")
     monkeypatch.setenv("MYSQL_SERVER", "learnagement_data_mysql_contract")
     monkeypatch.setenv("MYSQL_PORT", "not-a-port")
     monkeypatch.setenv("MYSQL_DB", "learnagement_contract")

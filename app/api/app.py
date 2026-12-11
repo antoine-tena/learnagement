@@ -9,7 +9,6 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-import init
 from auth import authenticate
 from auth.service_token import READONLY_SERVICE_ALLOWED_ROUTES
 from core.logging import logger, uvicorn_log_config
@@ -142,8 +141,6 @@ app.openapi = custom_openapi
 
 
 if __name__ == "__main__":
-    logger.info("backend.init_database")
-    init.init()
     logger.info("backend.start")
 
     is_prod = os.getenv("ENV", "dev") == "prod"

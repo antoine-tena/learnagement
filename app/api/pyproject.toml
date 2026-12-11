@@ -75,8 +75,6 @@ module = [
     "domains.lnm_university.exports_wishes",
     "domains.lnm_university.wishes",
     "domains.maquette_module._db",
-    "init.introspection",
-    "init.queries",
     "models.request",
     "models.user",
     "repositories.lnm_filiere_requests",
@@ -112,7 +110,7 @@ omit = ["tests/*"]
 # du dessous. ignore_imports : la dette d'aujourd'hui, un import quitte la liste une fois corrigé.
 [tool.importlinter]
 root_packages = [
-    "access_control", "api", "auth", "core", "db", "domains", "init", "models", "repositories",
+    "access_control", "api", "auth", "core", "db", "domains", "models", "repositories",
     "system",
 ]
 
@@ -125,7 +123,7 @@ layers = [
     "api",
     "auth.authenticate_tools | access_control",
     "repositories",
-    "db | init",
+    "db",
     "core | models",
 ]
 ignore_imports = [
