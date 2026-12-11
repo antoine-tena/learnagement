@@ -13,3 +13,8 @@
             interval: 10s
             timeout: 5s
             retries: 10
+        deploy:
+            resources:
+                limits:
+                    cpus: "0.25"
+                    memory: 128M

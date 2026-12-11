@@ -32,3 +32,8 @@
             interval: 10m
             timeout: 10s
             retries: 1
+        deploy:
+            resources:
+                limits:
+                    cpus: "0.5"
+                    memory: 256M

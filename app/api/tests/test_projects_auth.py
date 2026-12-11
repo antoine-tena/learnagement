@@ -103,6 +103,7 @@ def client(engine: Engine) -> Iterator[TestClient]:
         patch("api.dependencies.auth_deps.get_project", side_effect=MANIFESTS.get),
         patch("domains.projects.service.get_project", side_effect=MANIFESTS.get),
         patch("api.dependencies.auth_deps.get_user", side_effect=USERS.get),
+        patch("auth.authenticate_tools.is_token_revoked", return_value=False),
         patch("domains.projects.service.get_user", side_effect=USERS.get),
         patch.object(students_list, "db_request", side_effect=fake_db_request),
     ):
@@ -180,6 +181,7 @@ def test_pass_exchange_and_replay_and_expiry(engine: Engine) -> None:
         patch("api.dependencies.auth_deps.get_project", side_effect=MANIFESTS.get),
         patch("domains.projects.service.get_project", side_effect=MANIFESTS.get),
         patch("api.dependencies.auth_deps.get_user", side_effect=USERS.get),
+        patch("auth.authenticate_tools.is_token_revoked", return_value=False),
         patch("domains.projects.service.get_user", side_effect=USERS.get),
     ):
         client = TestClient(app)

@@ -15,7 +15,9 @@ umask 077 # les sauvegardes contiennent des données personnelles
 
 BACKUP_DIRECTORY="${BACKUP_DIRECTORY:-/backup}"
 STATE_DIRECTORY="${STATE_DIRECTORY:-/state}"
+DEFAULT_RETENTION_DAYS=30
 DEFAULT_DATA_RETENTION_DAYS=365
+BACKUP_MAX_EXTRA_DAYS=31
 DEFAULT_MAX_AGE_HOURS=26
 DEFAULT_CHECK_INTERVAL_SECONDS=$((7 * 24 * 3600))
 SECONDS_PER_HOUR=3600
@@ -129,6 +131,17 @@ backup_once() {
     date +%s >"$STATE_DIRECTORY/last_success"
     rm -f "$STATE_DIRECTORY/last_error"
     purge_personal_data || log "ÉCHEC : purge des données personnelles"
+}
+
+effective_backup_retention_days() {
+    local days="${BACKUP_RETENTION_DAYS:-$DEFAULT_RETENTION_DAYS}"
+    local data_days="${DATA_RETENTION_DAYS:-$DEFAULT_DATA_RETENTION_DAYS}"
+    local max_days=$((data_days + BACKUP_MAX_EXTRA_DAYS))
+    if ((days > max_days)); then
+        log "BACKUP_RETENTION_DAYS ($days) plafonné à DATA_RETENTION_DAYS + 1 mois ($max_days)" >&2
+        days="$max_days"
+    fi
+    echo "$days"
 }
 
 purge_personal_data() {
