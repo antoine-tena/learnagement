@@ -11,7 +11,7 @@ from typing import Any
 import click
 import dotenv
 
-from launcher import compose, db, docker, lab, personal_data, traefik
+from launcher import backup_restore, compose, db, docker, lab, personal_data, traefik
 from launcher.env import load_env
 from launcher.fake_data import DEFAULT_SEED, FakeDataSize
 from launcher.fake_data.install import write_fake_data
@@ -19,11 +19,28 @@ from launcher.local_cert import generate_traefik_local_cert
 from launcher.projects import find_project
 
 
+def _register_restore_command(cli_group: click.Group) -> None:
+    @cli_group.command(
+        name="restore-backup",
+        help="Restaure un instantané restic du sidecar avec migration Flyway par étapes",
+    )
+    @click.argument("snapshot", default=backup_restore.DEFAULT_SNAPSHOT)
+    def restore_backup_cmd(snapshot: str) -> None:
+        dotenv.load_dotenv()
+        try:
+            version = backup_restore.restore_sidecar_snapshot(snapshot)
+        except (ValueError, RuntimeError) as error:
+            raise click.ClickException(str(error)) from error
+        suffix = f" (schéma {version} -> dernière version)" if version else " (schéma non étiqueté)"
+        click.echo(f"Instantané '{snapshot}' restauré{suffix}.")
+
+
 def register_extra_commands(
     cli_group: click.Group,
     run_instance: Callable[[list[str]], Coroutine[Any, Any, None]],
 ) -> None:
-    """Enregistre les commandes `lab` et RGPD sur le groupe CLI principal."""
+    """Enregistre les commandes `lab`, RGPD et restauration sur le groupe CLI principal."""
+    _register_restore_command(cli_group)
 
     @cli_group.command(
         name="purge-personal-data",
