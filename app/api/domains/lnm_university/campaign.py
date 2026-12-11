@@ -29,9 +29,9 @@ def get_mobility_diagnostics(
                 e.id_etudiant,
                 e.mobility_completed,
                 (SELECT COUNT(w.id_partner_university) FROM MOB_wish w
-                    WHERE w.id_etudiant = e.id_etudiant) as wish_count,
+                    WHERE w.id_etudiant = e.id_etudiant) AS "wish_count",
                 (SELECT MAX(w.submission_date) FROM MOB_wish w
-                    WHERE w.id_etudiant = e.id_etudiant) as last_submission_date
+                    WHERE w.id_etudiant = e.id_etudiant) AS "last_submission_date"
             FROM LNM_etudiant e
             JOIN LNM_promo p ON e.id_promo = p.id_promo
             WHERE p.annee = 4
@@ -166,8 +166,8 @@ def launch_mobility_campaign(
             doublant_filter = f"AND e.id_etudiant NOT IN ({','.join(map(str, doublant_ids))})"
 
         stats_query = f"""
-            SELECT p.id_filiere, AVG(e.mobility_note) as mean_note,
-                STDDEV(e.mobility_note) as std_note
+            SELECT p.id_filiere, AVG(e.mobility_note) AS "mean_note",
+                STDDEV(e.mobility_note) AS "std_note"
             FROM LNM_etudiant e
             JOIN LNM_promo p ON e.id_promo = p.id_promo
             WHERE p.annee = 4 AND e.mobility_note IS NOT NULL {doublant_filter}

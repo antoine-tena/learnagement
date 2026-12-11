@@ -28,9 +28,9 @@ def submit_university_wishes(
     request = {
         "request": """
                         SELECT
-                            COUNT(*) AS wishes_count,
+                            COUNT(*) AS "wishes_count",
                             MAX(CASE WHEN submission_date IS NOT NULL THEN 1 ELSE 0
-                                END) AS is_submitted
+                                END) AS "is_submitted"
                         FROM MOB_wish
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
@@ -119,20 +119,20 @@ def list_all_wishes_ri(
         "request": """
                         SELECT
                             e.id_etudiant,
-                            e.nom AS etudiant_nom,
-                            e.prenom AS etudiant_prenom,
-                            e.mail AS etudiant_mail,
+                            e.nom AS "etudiant_nom",
+                            e.prenom AS "etudiant_prenom",
+                            e.mail AS "etudiant_mail",
                             w.id_wish,
                             w.id_semestre,
                             w.priority,
                             w.submission_date,
                             u.id_partner_university,
-                            u.name AS university_name,
-                            u.country AS university_country,
-                            u.code AS university_code,
+                            u.name AS "university_name",
+                            u.country AS "university_country",
+                            u.code AS "university_code",
                             a.id_assignment,
-                            a.status AS assignment_status,
-                            f.nom_filiere AS filiere_nom
+                            a.status AS "assignment_status",
+                            f.nom_filiere AS "filiere_nom"
                         FROM LNM_etudiant e
                         JOIN LNM_promo p ON e.id_promo = p.id_promo
                         LEFT JOIN LNM_filiere f ON p.id_filiere = f.id_filiere

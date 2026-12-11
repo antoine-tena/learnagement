@@ -45,7 +45,7 @@ def list_universities_etudiant(
     request = {
         "request": """
                         SELECT u.*, pl.number_of_places, pl.annee, CASE WHEN pl.annee = 4 THEN 8
-                            ELSE 9 END as id_semestre
+                            ELSE 9 END AS "id_semestre"
                         FROM MOB_partner_university_places pl
                         JOIN MOB_partner_university u
                             ON u.id_partner_university = pl.id_partner_university
@@ -56,14 +56,14 @@ def list_universities_etudiant(
                             WHERE e.id_etudiant = %(id_etudiant)s
                         )
                         UNION
-                        SELECT u.*, 999 as number_of_places,
+                        SELECT u.*, 999 AS "number_of_places",
                                (SELECT p.annee FROM LNM_etudiant e JOIN LNM_promo p
                                    ON e.id_promo = p.id_promo
-                                   WHERE e.id_etudiant = %(id_etudiant)s) as annee,
+                                   WHERE e.id_etudiant = %(id_etudiant)s) AS "annee",
                                CASE WHEN (SELECT p.annee FROM LNM_etudiant e JOIN LNM_promo p
                                    ON e.id_promo = p.id_promo
                                    WHERE e.id_etudiant = %(id_etudiant)s) = 4 THEN 8 ELSE 9
-                                   END as id_semestre
+                                   END AS "id_semestre"
                         FROM MOB_partner_university u
                         WHERE u.type = 'stage'
                     """,
@@ -113,8 +113,8 @@ def list_university_catalog_ri(
     request_semesters = {
         "request": """
                         SELECT DISTINCT
-                            annee AS id,
-                            CASE WHEN annee = 4 THEN 'S8' ELSE 'S9' END AS label
+                            annee AS "id",
+                            CASE WHEN annee = 4 THEN 'S8' ELSE 'S9' END AS "label"
                         FROM LNM_promo
                         WHERE annee IN (4, 5)
                         ORDER BY annee ASC

@@ -128,13 +128,13 @@ def add_university_to_wishes(
     request = {
         "request": """
                         SELECT
-                            COUNT(*) AS wishes_count,
-                            COALESCE(MAX(priority), 0) AS max_priority,
+                            COUNT(*) AS "wishes_count",
+                            COALESCE(MAX(priority), 0) AS "max_priority",
                             COALESCE(SUM(CASE WHEN id_partner_university = %(id_partner_university)s
                                 AND id_semestre = %(id_semestre)s THEN 1 ELSE 0
-                                END), 0) AS already_exists,
+                                END), 0) AS "already_exists",
                             MAX(CASE WHEN submission_date IS NOT NULL THEN 1 ELSE 0
-                                END) AS is_submitted
+                                END) AS "is_submitted"
                         FROM MOB_wish
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
