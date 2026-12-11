@@ -1,5 +1,7 @@
 """Requêtes SQL de comparaison maquette vs séquençage."""
 
+from access_control.rules import get_route_rule
+
 SEQUENCAGE_REQUESTS = {
     "get_maquette_vs_sequencage": {
         "request": """
@@ -155,10 +157,6 @@ SEQUENCAGE_REQUESTS = {
                     WHERE MAQUETTE_module.id_responsable = %(id_responsable)s
                     """,
         "params": lambda id_responsable: {"id_responsable": id_responsable},
-        "allowedRolesRequester": lambda id_responsable, current_user: (
-            [current_user.ExplicitSecondaryK]
-            if id_responsable and current_user.id == id_responsable
-            else ["administratif", "responsable_etudes"]
-        ),
+        "allowedRolesRequester": get_route_rule("GET", "/maquette_vs_sequencage/{id_responsable}"),
     },
 }

@@ -1,8 +1,9 @@
 """Les requêtes d'un ajout d'étudiants, toutes dans la même transaction (`db.connection`)."""
 
+from access_control.rules import get_route_rule
+
 # Le rôle de l'administrateur est le nom explicite de son compte.
-ADMINISTRATOR_ROLE = "Administrator Administrator"
-ADMIN_ROLES = [ADMINISTRATOR_ROLE]
+ADMIN_ROLES = get_route_rule("POST", "/admin/etudiants/")
 
 GET_PROMOS = """
     SELECT LNM_promo.id_promo,

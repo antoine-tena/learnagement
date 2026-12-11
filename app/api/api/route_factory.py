@@ -6,6 +6,7 @@ from typing import Annotated
 import structlog
 from fastapi import APIRouter, Depends
 
+from access_control.rules import get_route_rule
 from api.dependencies import Rows, db_request, get_current_active_user
 from models.request import SQLRequest
 from models.user import User
@@ -38,8 +39,10 @@ def register_auto_routes(router: APIRouter, all_requests: dict) -> None:
             logger.warning("api.route_definition_without_route", key=key)
             continue
 
-        # Construit le dict SQLRequest sans les métadonnées
+        # Construit le dict SQLRequest sans les métadonnées (règle depuis access_control.rules)
+        openapi_path = re.sub(r":\w+\}", "}", route)
         sql_def = {k: v for k, v in definition.items() if k not in _META_KEYS}
+        sql_def["allowedRolesRequester"] = get_route_rule("GET", openapi_path)
 
         # Noms des paramètres attendus par la route (ex: ["nom_filiere"])
         path_param_names = _PATH_PARAM_RE.findall(route)

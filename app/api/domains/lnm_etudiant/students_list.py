@@ -3,7 +3,7 @@ from typing import Annotated, Self
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, model_validator
 
-from access_control.predicates import is_current_user_responsible_for_student
+from access_control.rules import get_route_rule
 from api.dependencies import Rows, db_request, get_current_active_user
 from models.request import SQLRequest
 from models.user import User
@@ -93,9 +93,7 @@ def get_etudiants_absences(
                                 JOIN ExplicitSecondaryKs_LNM_promo
                                     ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo
                     """,
-        "allowedRolesRequester": {
-            "roles": ["responsable_etudes"],
-        },
+        "allowedRolesRequester": dict(get_route_rule("GET", "/etudiants/absences")),
     }
 
     # if id_responsable filter is set
@@ -151,11 +149,7 @@ def get_etudiant(
         "params": {
             "id_etudiant": id_etudiant,
         },
-        "allowedRolesRequester": {
-            "roles": ["responsable_etudes"],
-            "owner": {"role": "etudiant", "id": "id_etudiant"},
-            "predicate": is_current_user_responsible_for_student,
-        },
+        "allowedRolesRequester": get_route_rule("GET", "/etudiants/{id_etudiant}"),
     }
     return db_request(current_user, SQLRequest(**request))
 

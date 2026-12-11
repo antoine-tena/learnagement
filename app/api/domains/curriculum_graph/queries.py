@@ -9,10 +9,12 @@ Convention : chaque colonne est aliasée en `<TABLE>__<colonne>`.
 
 from typing import TypedDict
 
+from access_control.rules import get_route_rule
+
 type Relationship = tuple[str, str, str]
 
 # La route du graphe est publique : toutes ses requêtes le sont
-GRAPH_ACCESS_RULE = "anonymous"
+GRAPH_ACCESS_RULE = get_route_rule("GET", "/filieres/dags/graph")
 
 
 class GraphQuery(TypedDict):

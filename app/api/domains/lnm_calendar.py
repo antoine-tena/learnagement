@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from access_control.rules import get_route_rule
 from api.dependencies import Rows, db_request, get_current_active_user
 from models.request import SQLRequest
 from models.user import User
@@ -93,10 +94,7 @@ def get_user_calendar_urls(
         "params": {
             "user_id": id,
         },
-        "allowedRolesRequester": {
-            "roles": [],
-            "owner": {"role": current_user.main_role, "id": "user_id"},
-        },
+        "allowedRolesRequester": get_route_rule("GET", "/user/{id}/calendars"),
     }
 
     return db_request(current_user, SQLRequest(**request))
@@ -134,10 +132,7 @@ def add_user_calendar_url(
             "user_id": id,
             "url": data.url,
         },
-        "allowedRolesRequester": {
-            "roles": [],
-            "owner": {"role": current_user.main_role, "id": "user_id"},
-        },
+        "allowedRolesRequester": get_route_rule("GET", "/user/{id}/calendars"),
     }
 
     return db_request(current_user, SQLRequest(**request))
@@ -172,10 +167,7 @@ def update_user_calendar_url(
             "id_calendar": id_calendar,
             "user_id": id,  # To check ownership
         },
-        "allowedRolesRequester": {
-            "roles": [],
-            "owner": {"role": current_user.main_role, "id": "user_id"},
-        },
+        "allowedRolesRequester": get_route_rule("GET", "/user/{id}/calendars"),
     }
 
     return db_request(current_user, SQLRequest(**request))
