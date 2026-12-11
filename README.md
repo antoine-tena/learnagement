@@ -166,6 +166,11 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-11** : service IA (`learnagement#T-64`).
+  - Nouvel environnement `--env ia` du lanceur (`ollama`, `ollama_init`, `qdrant`, `ai_service` sur
+    `127.0.0.1:${AI_SERVICE_PORT}` uniquement ; option GPU NVIDIA `OLLAMA_GPU=true`). Ni `dev` ni
+    `prod` ne lancent ces conteneurs.
+  - Documentation : [docs/assistant.md](docs/assistant.md).
 - **2026-12-11** : révocation des jetons JWT à la déconnexion (`learnagement#T-68`).
   - `POST /logout` renvoie désormais `{"message": "Logged out"}` (au lieu de
     `{"message": "Logout page in construction"}`) et inscrit le `jti` du jeton dans

@@ -62,7 +62,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   `apc20_chatbot_tools/`, `apc20_competence_ac/`, `apc20_heatmap_apc/`, `apc20_ens_contribution/`, `apc20_ens_fiche_module/`, `apc20_ens_reseau_gaps/`, `apc20_metier_orientation/`, `app_reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
 - `app/assistant/` : le paquet `learnagement_assistant`, la recherche vectorielle de l'assistant APC
   (RAG : PDF → morceaux → vecteurs → index FAISS ; commandes `learnagement-assistant-chunks` et
-  `-index`), hors de l'image Dash ; pas encore en production.
+  `-index`), hors de l'image Dash ; pas encore en production. `app/assistant/service/` : API IA
+  FastAPI (`learnagement-ai-service`, projet `uv`, Ollama + Qdrant + routeur JSON + `eval/routing/`).
 - `app/importers/` : le paquet `learnagement_scraping` (commande `learnagement-scraping`) : `parsers.py`
   (HTML vers données), `browser.py` (Selenium), `db.py` (écritures), `cli.py` ; `out/` est ignoré.
   `app/importers/scripts/` : les scripts autonomes de l'équipe (`ical2json.py` + `ical2json_lib/`
