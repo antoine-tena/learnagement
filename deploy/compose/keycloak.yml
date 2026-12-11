@@ -14,7 +14,7 @@
         ports: # si: !traefik
             - "${KEYCLOAK_PORT}:${KEYCLOAK_DOCKER_PORT}"
         env_file:
-            - .env
+            - .env.keycloak
         environment:
             - KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN}
             - KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}

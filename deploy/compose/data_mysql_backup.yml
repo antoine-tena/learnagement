@@ -13,7 +13,7 @@
             data_mysql_${INSTANCE_NAME}:
                 condition: service_healthy
         env_file:
-            - .env
+            - .env.data_mysql_backup
         environment:
             TZ: ${TZ:-Europe/Paris}
             BACKUP: ${BACKUP:-true}
