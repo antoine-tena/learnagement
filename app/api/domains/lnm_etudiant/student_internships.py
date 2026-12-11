@@ -28,7 +28,7 @@ def get_etudiants_stages(
             SELECT
                 LNM_stage.id_stage,
                 LNM_stage.`entreprise`,
-                LNM_stage.`intitulé`,
+                LNM_stage.intitule,
                 LNM_stage.`description`,
                 LNM_stage.`ville`,
                 DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%d') AS date_debut,
@@ -111,7 +111,7 @@ def get_etudiant_stages(
                    ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "étudiant",
                    ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
                    LNM_stage.`entreprise`,
-                   LNM_stage.`intitulé`,
+                   LNM_stage.intitule,
                    LNM_stage.`description`,
                    LNM_stage.`ville`,
                    DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%d') AS date_debut,

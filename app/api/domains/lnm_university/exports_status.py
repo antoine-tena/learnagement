@@ -106,7 +106,7 @@ def export_unassigned_students(
         request="""
             SELECT DISTINCT e.id_etudiant, e.nom, e.prenom, e.mail, e.mobility_z_score,
                    f.nom_filiere, s.nom_statut
-            FROM MOB_wishes w
+            FROM MOB_wish w
             JOIN LNM_etudiant e ON w.id_etudiant = e.id_etudiant
             JOIN LNM_promo p ON e.id_promo = p.id_promo
             JOIN LNM_filiere f ON p.id_filiere = f.id_filiere

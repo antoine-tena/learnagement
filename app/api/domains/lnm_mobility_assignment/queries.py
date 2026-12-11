@@ -18,7 +18,7 @@ def get_eligible_students(current_user: User) -> list[dict]:
             MAX(w.submission_date) as submission_date
         FROM LNM_etudiant e
         JOIN LNM_promo p ON e.id_promo = p.id_promo
-        JOIN MOB_wishes w ON e.id_etudiant = w.id_etudiant
+        JOIN MOB_wish w ON e.id_etudiant = w.id_etudiant
         WHERE p.annee = 4
           AND w.submission_date IS NOT NULL
           AND e.mobility_z_score IS NOT NULL
@@ -40,7 +40,7 @@ def get_mobility_quotas_from_db(annee_scolaire: str, current_user: User) -> list
     """
     query = """
         SELECT id_filiere, id_semestre, places
-        FROM MOB_filiere_quotas
+        FROM MOB_filiere_quota
         WHERE annee_scolaire = %(annee_scolaire)s
     """
     request = {
@@ -82,7 +82,7 @@ def get_student_wishes(current_user: User) -> list[dict]:
     """
     query = """
         SELECT w.id_etudiant, w.id_partner_university, w.id_semestre, w.priority
-        FROM MOB_wishes w
+        FROM MOB_wish w
         JOIN LNM_etudiant e ON w.id_etudiant = e.id_etudiant
         JOIN LNM_promo p ON e.id_promo = p.id_promo
         WHERE w.submission_date IS NOT NULL

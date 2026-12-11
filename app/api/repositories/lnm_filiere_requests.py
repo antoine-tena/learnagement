@@ -172,7 +172,7 @@ __requests = {
             SELECT
                 LNM_stage.id_stage,
                 LNM_stage.`entreprise`,
-                LNM_stage.`intitulé`,
+                LNM_stage.intitule,
                 LNM_stage.`description`,
                 LNM_stage.`ville`,
                 DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%d') AS date_debut,

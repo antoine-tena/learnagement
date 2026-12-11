@@ -31,7 +31,7 @@ def submit_university_wishes(
                             COUNT(*) AS wishes_count,
                             MAX(CASE WHEN submission_date IS NOT NULL THEN 1 ELSE 0
                                 END) AS is_submitted
-                        FROM MOB_wishes
+                        FROM MOB_wish
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
         "params": {
@@ -59,7 +59,7 @@ def submit_university_wishes(
     # Update the submission date for all submitted wishes
     request = {
         "request": """
-                        UPDATE MOB_wishes
+                        UPDATE MOB_wish
                         SET submission_date = NOW()
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
@@ -92,7 +92,7 @@ def force_submit_wishes(
 ) -> object:
     update_request = {
         "request": """
-                        UPDATE MOB_wishes
+                        UPDATE MOB_wish
                         SET submission_date = NOW()
                         WHERE submission_date IS NULL
                     """,
@@ -136,7 +136,7 @@ def list_all_wishes_ri(
                         FROM LNM_etudiant e
                         JOIN LNM_promo p ON e.id_promo = p.id_promo
                         LEFT JOIN LNM_filiere f ON p.id_filiere = f.id_filiere
-                        LEFT JOIN MOB_wishes w ON e.id_etudiant = w.id_etudiant
+                        LEFT JOIN MOB_wish w ON e.id_etudiant = w.id_etudiant
                         LEFT JOIN MOB_partner_university u
                             ON u.id_partner_university = w.id_partner_university
                         LEFT JOIN MOB_assignment a ON a.id_etudiant = e.id_etudiant
@@ -165,7 +165,7 @@ def get_submitted_students(
             JOIN LNM_filiere f ON p.id_filiere = f.id_filiere
             WHERE p.annee = 4
               AND EXISTS (
-                  SELECT 1 FROM MOB_wishes w
+                  SELECT 1 FROM MOB_wish w
                   WHERE w.id_etudiant = e.id_etudiant
                     AND w.submission_date IS NOT NULL
               )
@@ -201,7 +201,7 @@ def reset_student_wishes(
 
     sql_request = SQLRequest(
         request="""
-            UPDATE MOB_wishes
+            UPDATE MOB_wish
             SET submission_date = NULL
             WHERE id_etudiant = %(id)s
         """,

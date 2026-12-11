@@ -27,7 +27,7 @@ INTERNSHIP_TAGS: list[str | Enum] = ["administratif", "student", "internship"]
 ANY_INTERNSHIP_RESPONSIBILITY = {"type_objet": "stage", "filiere": "any", "annee": "any"}
 
 INSERT_INTERNSHIP = """
-    INSERT INTO `LNM_stage` (`entreprise`, `intitulé`, `description`, `ville`,
+    INSERT INTO `LNM_stage` (`entreprise`, intitule, `description`, `ville`,
         `date_debut`, `date_fin`, `nature`, `id_etudiant`{teacher_column})
     VALUES (%(entreprise)s, %(intitule)s, %(description)s, %(ville)s,
         %(date_debut)s, %(date_fin)s, %(nature)s, %(id_etudiant)s{teacher_value})

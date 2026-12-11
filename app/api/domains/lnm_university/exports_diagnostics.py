@@ -35,9 +35,9 @@ def export_mobility_diagnostics(
                 s.nom_statut,
                 e.mobility_note,
                 e.mobility_completed,
-                (SELECT COUNT(w.id_partner_university) FROM MOB_wishes w
+                (SELECT COUNT(w.id_partner_university) FROM MOB_wish w
                     WHERE w.id_etudiant = e.id_etudiant) as wish_count,
-                (SELECT MAX(w.submission_date) FROM MOB_wishes w
+                (SELECT MAX(w.submission_date) FROM MOB_wish w
                     WHERE w.id_etudiant = e.id_etudiant) as last_submission_date
             FROM LNM_etudiant e
             JOIN LNM_promo p ON e.id_promo = p.id_promo

@@ -176,7 +176,7 @@ def get_etudiants_stages(
                    ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "étudiant",
                    ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
                    LNM_stage.`entreprise`,
-                   LNM_stage.`intitulé`,
+                   LNM_stage.intitule,
                    LNM_stage.`description`,
                    LNM_stage.`ville`,
                    DATE_FORMAT(LNM_stage.`date_debut`, '%Y-%m-%dT%H:%i') AS date_debut,

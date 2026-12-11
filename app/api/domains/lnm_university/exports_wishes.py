@@ -37,7 +37,7 @@ def export_admin_wishes(current_user: Annotated[User, Depends(get_current_active
                 u.country AS Pays,
                 sem.semestre AS Semestre_Demande,
                 w.submission_date AS Date_Soumission
-            FROM MOB_wishes w
+            FROM MOB_wish w
             JOIN LNM_etudiant e ON e.id_etudiant = w.id_etudiant
             JOIN LNM_promo p ON p.id_promo = e.id_promo
             JOIN LNM_filiere f ON f.id_filiere = p.id_filiere
@@ -125,13 +125,13 @@ def export_admin_assignments(
                 IFNULL(e.mobility_z_score, 'N/A') AS Moyenne_Centree_Reduite,
                 CASE
                     WHEN u.name IS NOT NULL THEN u.name
-                    WHEN (SELECT COUNT(*) FROM MOB_wishes w
+                    WHEN (SELECT COUNT(*) FROM MOB_wish w
                         WHERE w.id_etudiant = e.id_etudiant) = 0 THEN 'Aucun vœu'
                     ELSE 'Non affecté'
                 END AS Universite_Affectee,
                 IFNULL((
                     SELECT mw.priority
-                    FROM MOB_wishes mw
+                    FROM MOB_wish mw
                     WHERE mw.id_etudiant = e.id_etudiant
                       AND mw.id_partner_university = a.id_partner_university
                     LIMIT 1
@@ -140,7 +140,7 @@ def export_admin_assignments(
                 IFNULL(sem.semestre, 'N/A') AS Semestre_Affecte,
                 CASE
                     WHEN a.status IS NOT NULL THEN a.status
-                    WHEN (SELECT COUNT(*) FROM MOB_wishes w
+                    WHEN (SELECT COUNT(*) FROM MOB_wish w
                         WHERE w.id_etudiant = e.id_etudiant) = 0 THEN 'Retardataire'
                     ELSE 'Non affecté'
                 END AS Statut_Affectation
