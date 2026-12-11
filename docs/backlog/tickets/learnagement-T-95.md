@@ -1,31 +1,33 @@
-# learnagement#T-95 · Plus aucun jeton dans les liens
+# learnagement#T-95 · Chez Flavien : plus aucun jeton dans les liens
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: todo — à proposer dès que ses tests de recette passent
 - **Opened**: 2026-12-12
-- **Effort**: S · **Owner**: — · **Due**: — · **Session**: claude sonnet medium, fix/t95-token-links
-- **Touches**: `app/web/` (vues des tableaux de bord, `utils/auth.php`), `app/dashboards/` (`main.py`, barre latérale), `lab/javascript/nextjs/` ; migration non ; contrat d'API non
-- **Origin**: synchro learnagement#T-93 ; `upstream/dev` passe encore `?jwt_token=` (`front_PHP/views/dashboard/python.php:15`, `nextjs.php:16`) et `?token…` dans les liens de la barre latérale de Dash (`front_DashPlotly/main.py:158`)
+- **Effort**: S · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet medium, bugfix/token-links-pr
+- **Touches**: dépôt de Flavien, `dev` : `front_PHP/views/dashboard/python.php`, `nextjs.php`, `utils/auth.php`, `front_DashPlotly/main.py` ; fork : vérification après learnagement#T-93 ; migration non ; contrat d'API non
+- **Origin**: mail de Flavien du 2026-12-11 (« dès que les tests recettes passent, le point à régler est le token dans les liens ») ; fait dans le fork par learnagement#T-34
 
 Un jeton dans une URL fuit : historique du navigateur, journaux d'Apache et de Traefik, en-tête
-`Referer`, copier-coller d'un lien. Le fork lit déjà le jeton de Dash dans le cookie `lnm_token`
-(`app/web/utils/auth.php`), mais la reprise de `upstream/dev` peut en ramener, et la barre
-latérale de Dash recopiait l'argument dans chaque lien.
+`Referer`. Sur `dev`, le PHP ouvre Dash et Next avec `?jwt_token=` (`python.php:15`,
+`nextjs.php:16`) et la barre latérale de Dash recopie l'argument dans chaque lien
+(`main.py:158`). Le fork l'a réglé (learnagement#T-34) : cookie `lnm_token` `HttpOnly`,
+`SameSite=Strict`, `Secure` en HTTPS. C'est le premier sujet que Flavien veut traiter : la PR doit
+être prête quand il s'y met, pour qu'il ne le refasse pas.
 
-- [ ] Après learnagement#T-93 : relever chaque lien, redirection ou `iframe` qui porte un jeton
-      (`jwt_token`, `token`, `Authorization` en paramètre), dans le PHP, Dash et Next.js
-- [ ] Dash et Next.js lisent le jeton du cookie `HttpOnly`, `Secure`, `SameSite=Strict` ;
-      les liens de la barre latérale n'en portent plus
-- [ ] Un jeton encore reçu en paramètre (ancien favori) : refusé ou retiré de l'URL par une
-      redirection, jamais journalisé ([PERSONAL-DATA])
-- [ ] Les journaux masquent déjà `?token=` (`test_monitoring.py`, `test_telemetry.py`) : le
-      vérifier pour `jwt_token`
-- [ ] Le changement est proposé à Flavien dans la file de learnagement#T-89
+- [ ] Fork, après learnagement#T-93 : `grep -rnE "[?&](jwt_)?token=" app lab` hors tests ne
+      trouve rien (la reprise de `dev` n'a rien ramené)
+- [ ] Branche depuis `upstream/dev` à jour, suffixe `-pr`, à ses noms (`bugfix/`, `docs/git.md`) :
+      le changement de learnagement#T-34 porté sur ses chemins, rien d'autre
+- [ ] Le cookie ne passe pas d'un sous-domaine à l'autre : Dash servi sur un chemin du web
+      (`<domaine>/dash`, point 11 du mail du 2026-12-08) ou cookie limité aux seuls hôtes de
+      l'application, jamais aux projets des étudiants ; le choix écrit dans la notice
+- [ ] Notice : ce qui change, comment vérifier, retour arrière ; texte soumis à l'utilisateur
+      avant ouverture (learnagement#T-89)
 
 ## Tests attendus
 | Cas | Attendu |
 |---|---|
-| `grep -rnE "[?&](jwt_)?token=" app/web app/dashboards lab --include=*.php --include=*.py --include=*.ts*` hors tests | rien |
-| Ouverture d'un tableau de bord Dash après connexion | page servie, aucun jeton dans l'URL ni dans les liens de la barre |
-| Requête `/dash/...?jwt_token=abc` | jeton ignoré ou URL nettoyée ; le journal montre `jwt_token=***` |
+| Ouverture de Dash depuis le PHP, connecté | page servie, aucun jeton dans l'URL ni dans les liens de la barre |
+| Requête Dash avec `?jwt_token=abc` | jeton ignoré ; le journal ne contient pas `abc` |
 | Cookie absent ou expiré | renvoi vers la connexion, pas d'erreur 500 |
+| Projet étudiant sur `*.<domaine>` | ne reçoit pas le cookie |
