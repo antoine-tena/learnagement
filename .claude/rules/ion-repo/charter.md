@@ -8,7 +8,6 @@ Norm for new code, humans and agents. Stack rules sit beside this file, loaded o
 - Conflict order: security and data integrity > published API contract > readability > form.
 - **[WAIVERS]** Deliberate deviation: `ion repo waive <RULE> --reason "…"` (`waivers.toml`), never silent. Lasts a week, then 1, 3, 6 months per renewal; expired covers nothing. Generated file frozen: `ion repo waive <file>`. Never add or renew without the user's explicit agreement, nor to pass a check. Not waivable: [PERSONAL-DATA], [SECRETS], [NO-COMMIT-ON-MAIN], [LOCKED-DEPENDENCIES].
 - **[REPORT-TO-ION-REPO]** Defect in what ion-repo provides (generated file, charter rule, plugin skill or hook, reusable workflow): not fixed here, `ion repo update` would undo it. `/repo:report`: PR if fix clear and local, else issue. Public under the user's account: only with explicit agreement, in English, nothing private.
-
 ## Size
 - **[FILE-SIZE]** Max 300 lines per file (ratchet). Growing React component: directory (entry point + sub-components). Growing Python module: package whose `__init__.py` re-exports the public API. Exempt: generated files, those `.gitattributes` marks `linguist-generated` (only list).
 - **[FUNCTION-SIZE]** One responsibility, max 30 lines (excluding component templates, docstrings); test max 40 if splitting hides the scenario.
@@ -19,6 +18,13 @@ Norm for new code, humans and agents. Stack rules sit beside this file, loaded o
 - **[VOCABULARY]** Code in English, domain words; user-read text in project language. URLs are public, may differ from code.
 - **[BOOLEANS]** Prefix: `is`, `has`, `should`, `can` in TypeScript (`isLoading`); `is_`, `has_`, `should_`, `can_` in Python (`is_active`). Published API fields stay ([FROZEN-CONTRACT]).
 - **[CASE]** Classes PascalCase; constants `UPPER_SNAKE_CASE`; Python functions/variables snake_case; components PascalCase prefixed by domain (`ChartLegend`, `MapTooltip`); files per language convention.
+- **[CONSTANTS]** Understood where read, definition closed; the further away it is read, the more the name says.
+  - `UPPER_SNAKE_CASE`: module value fixed when written, never changed. Not: state, run-time value, name a framework imposes, generated code. Name it only if the name teaches something; closed set of codes: enum.
+  - Read in its own file: subject + qualifier (`SWIPE_MIN_PX`). Read elsewhere: domain first (`RANKING_PODIUM_SIZE`), never two shared homonyms (checked). Front and back: one source, through the contract.
+  - New code: `DOMAIN_SUBJECT_BOUND_UNIT` (`CART_HOLD_MAX_MINUTES`; `MIN`, `MAX`, `DEFAULT`, `FALLBACK` after the subject), except imposed keys, `…_MAX_LENGTH`.
+  - Unit last unless the type carries it: `_MS`, `_SECONDS`, `_DAYS`, `_CENTS`, `_PX`, `_BYTES`, `_PERCENT` (0-100), `_RATIO` (0-1), `_AT` instant, `_DATE` day, `_COUNT` (durations checked).
+  - Suffix tells the shape: plural collection, `X_BY_Y` table, `_PATTERN`, `_PATH`, `_URL`, `_KEY`, `_CLASS`, `_MESSAGE`, `_LABEL`; never the technical type (`_LIST`), never a bare word (`LABEL`, `W`), even private (checked).
+  - Role, not value (`ERROR_COLOR`, not `RED`), except palettes, physical facts. A switch is named after its effect (`IS_…`, `…_STARTS_AT`, `…_ENDS_AT`). Same meaning: one definition; values equal by chance stay apart. Renaming never changes a stored value.
 
 ## Values
 - **[NO-MAGIC-VALUES]** No business literal (status, role, threshold, delay, price, colour, repeated column name): front: `lib/constants.ts` or TS enums; Python: `enum.StrEnum` or named module constant. Allowed: `0`, `1`, `-1`, `""`, `None`, indexes, test literals.
@@ -35,6 +41,7 @@ Norm for new code, humans and agents. Stack rules sit beside this file, loaded o
 - **[AUDIT-REFERENCES]** Comments state the constraint in present tense, no history, no audit or finding reference ("audit H36", "(CART-06)"); history goes in the commit message (checked).
 
 ## Dependencies, tools
+- **[VERSIONS]** One version per stack component (Python, Node.js, PostgreSQL, Redis), the same in Containerfiles, compose files, CI, `.nvmrc`, `.python-version`, `engines` and the table of `docs/versions.md`; raise it everywhere in one commit (checked, pre-commit and CI).
 - **[UV-PODMAN]** Python via uv (`uv add`, `uv run`, `uv tool install`), never pip, pipx, `requirements.txt`. Containers via podman (`Containerfile`, `compose.yaml`, `podman-compose`), never docker, `Dockerfile`, `docker-compose.yml` (checked).
 - **[LOCKED-DEPENDENCIES]** Committed lockfile (`uv.lock`, `pnpm-lock.yaml`); CI installs frozen, fails on drift.
 - **[NEW-DEPENDENCY]** Justify in its commit: maintained (release under a year old), compatible licence, no existing equivalent, name not close to a known package (typosquatting). Upgrades: `ion repo update` (`--major` for majors), one branch per pass; Dependabot only proposes security fixes.

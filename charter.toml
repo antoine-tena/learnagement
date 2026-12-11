@@ -23,6 +23,12 @@ files = ["app/api/*.py", "app/api/**/*.py"]
 [bans.forbidden-tools]
 id = "UV-PODMAN"
 
+# One version per component of the stack (Python, Node.js, PostgreSQL, Redis), the same in
+# Containerfiles, compose files, CI, `.nvmrc`, `.python-version`, `engines` and docs/versions.md.
+[bans.stack-versions]
+id = "VERSIONS"
+doc = "docs/versions.md"
+
 # References to an audit report ("audit H36", "(CART-06)") rot with it. Add to `prefixes` the
 # prefixes of the project's audit findings as they come.
 [bans.audit-references]
@@ -34,6 +40,22 @@ exclude = '(^docs/|^charter\.toml$|/migrations/|-lock\.yaml$|\.lock$)'
 id = "FILE-SIZE"
 files = []
 suffixes = [".py", ".ts", ".tsx", ".vue", ".astro", ".css", ".mjs"]
+budget = 0
+
+# Names of module constants: no bare word, durations with their unit, no two shared homonyms.
+[ratchets.constant-names]
+id = "CONSTANTS"
+files = ["app/api/*.py", "app/api/**/*.py", "lab/javascript/nextjs/app/**", "lab/javascript/nextjs/components/**", "lab/javascript/nextjs/lib/**"]
+budget = 0
+
+[ratchets.constant-units]
+id = "CONSTANTS"
+files = ["app/api/*.py", "app/api/**/*.py", "lab/javascript/nextjs/app/**", "lab/javascript/nextjs/components/**", "lab/javascript/nextjs/lib/**"]
+budget = 0
+
+[ratchets.constant-homonyms]
+id = "CONSTANTS"
+files = ["app/api/*.py", "app/api/**/*.py", "lab/javascript/nextjs/app/**", "lab/javascript/nextjs/components/**", "lab/javascript/nextjs/lib/**"]
 budget = 0
 
 [ratchets.long-routes]
