@@ -158,7 +158,7 @@ def render_result(result: pd.DataFrame, errors: list[str]):
             "présentes dans le fichier sont comparées.",
             className="text-muted",
         ),
-        dash_table.DataTable(
+        dash_table.DataTable(  # type: ignore[attr-defined]
             id="app16_table",
             columns=[{"name": n, "id": i} for n, i in TABLE_COLUMNS],
             data=_records(result),

@@ -50,7 +50,7 @@ def _fmt_ues(ues: dict) -> str:
 
 def _db_index(db: pd.DataFrame) -> dict:
     """{(filiere, statut, annee): {cle: module}} ; un module peut être lié à plusieurs UE/promos (sites)."""
-    index = {}
+    index: dict[tuple[str, str, int], dict[str, dict]] = {}
     if db is None or db.empty:
         return index
     for r in db.to_dict("records"):

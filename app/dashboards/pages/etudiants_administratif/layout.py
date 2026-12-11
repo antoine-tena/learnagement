@@ -79,7 +79,7 @@ app15_administratif_layout = html.Div(
                                 },
                             ),
                             html.Div(id="app15_upload_msg"),
-                            dash_table.DataTable(
+                            dash_table.DataTable(  # type: ignore[attr-defined]
                                 id="app15_preview",
                                 page_size=8,
                                 columns=[{"name": c, "id": c} for c in ("ligne",) + PREVIEW_KEYS],

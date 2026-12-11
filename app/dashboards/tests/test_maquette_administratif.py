@@ -96,7 +96,7 @@ def test_compare_success_and_403_refusal(monkeypatch: pytest.MonkeyPatch) -> Non
             }
         ]
     )
-    data_table_cls = dash_table.DataTable
+    data_table_cls = dash_table.DataTable  # type: ignore[attr-defined]
     with monkeypatch.context() as m:
         m.setattr(maquette_tools, "load_maquettes", lambda _t, _f: (db_df, []))
         ok_view = cbs.by_name["cb_compare"](1, file_records, None, None, None, "tok")

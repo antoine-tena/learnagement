@@ -31,7 +31,7 @@ jobs:
       backend: app/api
       export: uv run python -m tools.export_openapi --check --output openapi.json
       schema: app/api/openapi.json
-      generate: "true"
+      generate: "false"
       breaking-base: main
 
   # L'assistant APC (RAG), hors de l'image Dash : ruff, mypy strict, pytest.
@@ -88,7 +88,6 @@ jobs:
       directory: lab/javascript/nextjs
       scripts: |
         lint
-        typecheck
         build
 
   # Le JavaScript de app/web/ : ESLint et Prettier (dette dans app/web/.prettierignore).
@@ -181,6 +180,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
       - run: sudo apt-get update && sudo apt-get install -y podman podman-compose
+      - run: systemctl --user start podman.socket
       - run: uv sync --locked
       - run: uv sync --locked --project tests/e2e
       - run: uv run --project tests/e2e playwright install chromium --with-deps

@@ -66,7 +66,8 @@ def parse_file(data) -> tuple[pd.DataFrame, list[str]]:
             errors.append(f"Entrée {i} : année ou volume horaire non numérique.")
             continue
         code, nom = split_module(item["module"])
-        ue_code, ue_nom = split_ue(item.get("ue"))
+        ue_raw = item.get("ue")
+        ue_code, ue_nom = split_ue(ue_raw if isinstance(ue_raw, str) else "")
         rows.append(
             {
                 "ligne": i,
