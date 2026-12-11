@@ -12,13 +12,13 @@ SEQUENCAGE_REQUESTS = {
                         FROM
                             (SELECT ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK,
                                    MAQUETTE_module.code_module,
-                                   SUM(LNM_promo.nbGroupeCM * IFNULL(MAQUETTE_module.hCM,
+                                   SUM(LNM_promo.nbGroupeCM * COALESCE(MAQUETTE_module.hCM,
                                        0)) AS hCM,
-                                   SUM(LNM_promo.nbGroupeTD * IFNULL(MAQUETTE_module.hTD,
+                                   SUM(LNM_promo.nbGroupeTD * COALESCE(MAQUETTE_module.hTD,
                                        0)) AS hTD,
-                                   SUM(LNM_promo.nbGroupeTP * IFNULL(MAQUETTE_module.hTP,
+                                   SUM(LNM_promo.nbGroupeTP * COALESCE(MAQUETTE_module.hTP,
                                        0)) AS hTP,
-                                   SUM(LNM_promo.nbGroupeCM * IFNULL(MAQUETTE_module.hProj,
+                                   SUM(LNM_promo.nbGroupeCM * COALESCE(MAQUETTE_module.hProj,
                                        0)) AS hProj
                             FROM `MAQUETTE_module`
                             JOIN MAQUETTE_module_as_learning_unit
@@ -84,14 +84,14 @@ SEQUENCAGE_REQUESTS = {
                     SELECT DISTINCT
                         MAQUETTE_module.id_module,
                         MAQUETTE_module.code_module,
-                        CONCAT(IFNULL(hCM,0) - IFNULL(hCMCequenced,0), " / ",
-                            IFNULL(hCM,0))  AS 'CM_to_plan',
-                        CONCAT(IFNULL(hTD,0)  - IFNULL(hTDCequenced,0), " / ",
-                            IFNULL(hTD,0)) AS 'TD_to_plan',
-                        CONCAT(IFNULL(hTP,0)  - IFNULL(hTPCequenced,0), " / ",
-                            IFNULL(hTP,0)) AS 'TP_to_plan',
-                        CONCAT(IFNULL(hPROJ,0)  - IFNULL(hPROJCequenced,0), " / ",
-                            IFNULL(hPROJ,0)) AS 'Proj_to_plan'
+                        CONCAT(COALESCE(hCM,0) - COALESCE(hCMCequenced,0), " / ",
+                            COALESCE(hCM,0))  AS 'CM_to_plan',
+                        CONCAT(COALESCE(hTD,0)  - COALESCE(hTDCequenced,0), " / ",
+                            COALESCE(hTD,0)) AS 'TD_to_plan',
+                        CONCAT(COALESCE(hTP,0)  - COALESCE(hTPCequenced,0), " / ",
+                            COALESCE(hTP,0)) AS 'TP_to_plan',
+                        CONCAT(COALESCE(hPROJ,0)  - COALESCE(hPROJCequenced,0), " / ",
+                            COALESCE(hPROJ,0)) AS 'Proj_to_plan'
                     FROM MAQUETTE_module
                     LEFT JOIN (
                         SELECT code_module, SUM(nombre * duree_h) as hCMCequenced

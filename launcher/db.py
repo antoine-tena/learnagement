@@ -3,9 +3,9 @@
 import asyncio
 import logging
 import os
-import shutil
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +24,8 @@ DB_DIR = Path("database")
 INIT_DIR = DB_DIR / "docker-entrypoint-initdb.d"
 SQL_DIR = DB_DIR / "migrations"
 DATA_DIR = DB_DIR / "data"
+INITIAL_ALEMBIC_REVISION = "0001"
+ALEMBIC_BIN = "/opt/docker_venv/bin/alembic"
 TRANSIENT_ERRORS = ("doesn't exist", "unknown database", "can't connect", "access denied")
 STRUCTURE_OPTIONS = ("--skip-comments", "--no-tablespaces")
 ROOT_LOGIN = "root"
@@ -113,15 +115,67 @@ def sync_secondary_key_views() -> None:
     _sync_views(os.environ["MYSQL_DB"], _query_rows, _execute_sql)
 
 
+def backend_container() -> str:
+    return f"learnagement_backend_python_{os.environ['INSTANCE_NAME']}"
+
+
 def prepare_init_files() -> None:
-    """Copie les migrations dans le dossier lu par MySQL à sa première initialisation."""
-    if INIT_DIR.exists():
-        logger.info("%sDB already exist initialized!%s", GREEN, NC)
-        return
-    INIT_DIR.mkdir()
-    for source in SQL_DIR.iterdir():
-        if source.is_file():
-            shutil.copy(source, INIT_DIR / source.name)
+    """Prépare le dossier monté dans MySQL : les scripts VX.Y.Z__*.sql ne sont plus appliqués."""
+    INIT_DIR.mkdir(exist_ok=True)
+
+
+def _mysql_tables() -> set[str]:
+    """Liste les tables existantes de la base cible."""
+    result = subprocess.run(
+        [
+            *_exec_in_mysql(),
+            "mysql",
+            "-N",
+            "-u",
+            os.environ["MYSQL_USER_LOGIN"],
+            os.environ["MYSQL_DB"],
+            "-e",
+            "SHOW TABLES",
+        ],
+        capture_output=True,
+        text=True,
+        env=_client_env(),
+        check=True,
+    )
+    return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+
+def _run_alembic(*args: str, max_retries: int = 10, retry_delay: int = 3) -> None:
+    """Exécute Alembic dans le conteneur de l'API (attend que le venv soit prêt en dev)."""
+    command = [*docker_command(), "exec", "-i", backend_container(), ALEMBIC_BIN, *args]
+    last_error: subprocess.CalledProcessError | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            subprocess.run(command, check=True)
+        except subprocess.CalledProcessError as error:
+            last_error = error
+            if attempt < max_retries:
+                time.sleep(retry_delay)
+        else:
+            return
+    raise RuntimeError(
+        f"Échec d'Alembic ({' '.join(args)}) après {max_retries} tentatives"
+    ) from last_error
+
+
+def migrate_database() -> None:
+    """Marque une base existante à la révision de départ si besoin, puis applique upgrade head."""
+    tables = _mysql_tables()
+    if tables and "alembic_version" not in tables:
+        logger.info(
+            "%sBase existante détectée sans alembic_version : marquage à %s%s",
+            GREEN,
+            INITIAL_ALEMBIC_REVISION,
+            NC,
+        )
+        _run_alembic("stamp", INITIAL_ALEMBIC_REVISION)
+    logger.info("%sApplication des migrations Alembic (upgrade head)%s", GREEN, NC)
+    _run_alembic("upgrade", "head")
 
 
 def prepare_initial_data() -> None:

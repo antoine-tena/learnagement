@@ -34,10 +34,10 @@ def tree_competence(
                                APC_apprentissage_critique.libelle_apprentissage,
                                    MAQUETTE_module.code_module, MAQUETTE_module.nom,
                                CAST(MAQUETTE_module.ECTS AS DOUBLE) AS 'ects',
-                               IFNULL(MAQUETTE_module.hCM,0) AS 'hCM',
-                               IFNULL(MAQUETTE_module.hTD,0) AS 'hTD',
-                               IFNULL(MAQUETTE_module.hTP,0) AS 'hTP',
-                               IFNULL(MAQUETTE_module.hPROJ,0)
+                               COALESCE(MAQUETTE_module.hCM,0) AS 'hCM',
+                               COALESCE(MAQUETTE_module.hTD,0) AS 'hTD',
+                               COALESCE(MAQUETTE_module.hTP,0) AS 'hTP',
+                               COALESCE(MAQUETTE_module.hPROJ,0)
                         FROM `APC_competence`
                         JOIN APC_niveau ON APC_niveau.id_competence = APC_competence.id_competence
                         JOIN APC_apprentissage_critique
@@ -82,10 +82,10 @@ def tree_competence_big(
                                MAQUETTE_module.code_module,
                                MAQUETTE_module.nom,
                                CAST(MAQUETTE_module.ECTS AS DOUBLE) AS 'ects',
-                               IFNULL(MAQUETTE_module.hCM,0) AS 'hCM',
-                               IFNULL(MAQUETTE_module.hTD,0) AS 'hTD',
-                               IFNULL(MAQUETTE_module.hTP,0) AS 'hTP',
-                               IFNULL(MAQUETTE_module.hPROJ,0),
+                               COALESCE(MAQUETTE_module.hCM,0) AS 'hCM',
+                               COALESCE(MAQUETTE_module.hTD,0) AS 'hTD',
+                               COALESCE(MAQUETTE_module.hTP,0) AS 'hTP',
+                               COALESCE(MAQUETTE_module.hPROJ,0),
                                MAQUETTE_learning_unit.learning_unit_code,
                                MAQUETTE_learning_unit.learning_unit_name,
                                LNM_filiere.nom_filiere,

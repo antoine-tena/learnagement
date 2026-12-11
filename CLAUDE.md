@@ -49,8 +49,8 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `archive/` : le code mort gardé pour mémoire (vide pour l'instant).
 - `app/api/` : l'API FastAPI (`app.py`) ; `api/` (routes, `dependencies/`), `auth/` (LNM et
   `authenticate_cas/`), `access_control/` (règles, prédicats, responsabilités), `domains/` (requêtes métier par
-  domaine : `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/`, `db/` (connexion
-  SQLAlchemy), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
+  domaine : `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/` (dont `models/schema/` pour les tables SQLAlchemy), `db/` (connexion
+  SQLAlchemy), `migrations/` (Alembic), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
   (pytest) ; les couches import-linter sont dans `pyproject.toml`.
 - `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `hash_pwd.php` (hash bcrypt pour les bêta-testeurs), `views/`
   (pages, dont `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
@@ -68,7 +68,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   `app/importers/scripts/` : les scripts autonomes de l'équipe (`ical2json.py` + `ical2json_lib/`
   emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `matching_26_27/` :
   maquette, heures saisies et emploi du temps comparés ; `scrapped_data/` : leurs sorties, ignoré).
-- `database/` : `migrations/` (schéma, migrations versionnées `VX.Y.Z__*.sql`), `open-data/`
+- `database/` : `migrations/` (anciens scripts `VX.Y.Z__*.sql` gardés pour l'histoire ; les migrations actives sont dans `app/api/migrations/`), `open-data/`
   (jeux de données libres), `fake-data/` (README du jeu fictif, généré par `launcher/fake_data/`),
   `tools/` ; `database/data/` et `database/backup/` sont privés et
   ignorés.
