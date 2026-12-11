@@ -12,7 +12,7 @@ import pytest
 
 from launcher.tests.conftest import ROOT
 
-APP_DIRS = ["app/api", "app/dashboards", "app/web"]
+APP_DIRS = ["app/api", "app/assistant", "app/dashboards", "app/web"]
 IGNORE_FILES = (".containerignore", "Containerfile.dockerignore")
 SECRET_PATHS = [
     ".env",

@@ -1,0 +1,31 @@
+    # Fragment assemblé par le lanceur dans deploy/compose.yaml : les chemins partent de deploy/.
+    # Les lignes `# si: <étiquette>` ne restent que dans l'instance concernée (launcher/compose_tags.py).
+    assistant_rag_${INSTANCE_NAME}:
+        container_name: learnagement_assistant_${INSTANCE_NAME}
+        build:
+            context: ../app/assistant/
+            dockerfile: Containerfile
+            # dev : le code est monté ; prod : le code est dans l'image
+            target: ${IMAGE_TARGET}
+        restart: "no"
+        networks:
+            - learnagement_front_${INSTANCE_NAME}
+        # Sur la machine seulement : Dash joint l'assistant par le réseau
+        ports: # si: dev
+            - 127.0.0.1:${ASSISTANT_PORT}:${ASSISTANT_DOCKER_PORT}
+        # Les variables viennent du .env de deploy/ : en production, le code de l'image n'en a pas
+        env_file:
+            - .env
+        environment:
+            - INSTANCE_NAME=${INSTANCE_NAME}
+            - ENV=${ENV}
+            - ASSISTANT_DATA_DIR=/data
+        volumes:
+            - ../app/assistant/:/app/ # si: dev
+            - ../app/assistant/data/:/data/
+        healthcheck:
+            test: ["CMD", "curl", "-f", "http://127.0.0.1:${ASSISTANT_DOCKER_PORT}/health"]
+            start_period: 15s
+            interval: 10s
+            timeout: 5s
+            retries: 30

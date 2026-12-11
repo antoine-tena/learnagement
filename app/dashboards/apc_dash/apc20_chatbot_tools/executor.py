@@ -1,5 +1,6 @@
 """Routeur d'exécution des outils du chatbot APC."""
 
+from .assistant_client import rechercher_documents_formation
 from .handlers import (
     _ac_sans_module_requis,
     _couverture_competence,
@@ -33,6 +34,12 @@ def execute_tool(name: str, inputs: dict, token: str) -> str:
             return _statistiques_globales(token)
         elif name == "couverture_competence":
             return _couverture_competence(token, inputs["code_competence"])
+        elif name == "rechercher_documents_formation":
+            return rechercher_documents_formation(
+                inputs.get("query", ""),
+                formation=inputs.get("formation"),
+                category=inputs.get("category"),
+            )
         else:
             return f"Outil inconnu : {name}"
     except Exception as e:

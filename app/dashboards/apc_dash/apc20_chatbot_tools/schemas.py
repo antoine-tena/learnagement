@@ -100,4 +100,32 @@ GEMINI_TOOLS = [
             "required": ["code_competence"],
         },
     },
+    {
+        "name": "rechercher_documents_formation",
+        "description": (
+            "Recherche dans les documents PDF des formations (guides, débouchés, projets, "
+            "compétences) via le service d'assistant documentaire."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Question ou mots-clés à rechercher dans les documents.",
+                },
+                "formation": {
+                    "type": "string",
+                    "description": "Code ou nom de la formation (ex: idu, meca). Optionnel.",
+                },
+                "category": {
+                    "type": "string",
+                    "description": (
+                        "Catégorie ciblée (competences, metiers, projets, techniques, "
+                        "bonnes_pratiques, experiences). Optionnel."
+                    ),
+                },
+            },
+            "required": ["query"],
+        },
+    },
 ]

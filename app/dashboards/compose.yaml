@@ -25,6 +25,7 @@
             - FRONT_PHP_URL=${FRONT_PHP_URL}
             # Son chemin dit sous quel préfixe Dash se sert (core/urls.py)
             - FRONT_DASH_URL=${FRONT_DASH_URL}
+            - ASSISTANT_URL=http://learnagement_assistant_${INSTANCE_NAME}:${ASSISTANT_DOCKER_PORT}
         volumes:
             - ../app/dashboards/:/app/ # si: dev
             - ../app/dashboards/data/:/data/
