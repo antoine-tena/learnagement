@@ -29,7 +29,7 @@ def load_enseignant_responsibilities(rows: list[dict]) -> list[dict]:
     return list(resp_map.values())
 
 
-def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
+def _fetch_administratif(conn: Connection, account_id: int) -> UserInDB | None:
     row = (
         conn.execute(
             text("""
@@ -40,9 +40,9 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
         JOIN ExplicitSecondaryKs_LNM_administratif
           ON ExplicitSecondaryKs_LNM_administratif.id_administratif
               = LNM_administratif.id_administratif
-        WHERE login = :login
+        WHERE LNM_administratif.id_account = :account_id
     """),
-            {"login": user_login},
+            {"account_id": account_id},
         )
         .mappings()
         .first()
@@ -67,9 +67,9 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
         JOIN LNM_administratif_as_role
           ON LNM_administratif_as_role.id_administratif = LNM_administratif.id_administratif
         JOIN LNM_role ON LNM_role.id_role = LNM_administratif_as_role.id_role
-        WHERE login = :login
+        WHERE LNM_administratif.id_account = :account_id
     """),
-            {"login": user_login},
+            {"account_id": account_id},
         )
         .scalars()
         .all()
@@ -79,7 +79,7 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
     return UserInDB(**user_dict)
 
 
-def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
+def _fetch_enseignant(conn: Connection, account_id: int) -> UserInDB | None:
     row = (
         conn.execute(
             text("""
@@ -89,9 +89,9 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
         FROM LNM_enseignant
         JOIN ExplicitSecondaryKs_LNM_enseignant
           ON ExplicitSecondaryKs_LNM_enseignant.id_enseignant = LNM_enseignant.id_enseignant
-        WHERE login = :login
+        WHERE LNM_enseignant.id_account = :account_id
     """),
-            {"login": user_login},
+            {"account_id": account_id},
         )
         .mappings()
         .first()
@@ -116,9 +116,9 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
         JOIN LNM_enseignant_as_role
           ON LNM_enseignant_as_role.id_enseignant = LNM_enseignant.id_enseignant
         JOIN LNM_role ON LNM_role.id_role = LNM_enseignant_as_role.id_role
-        WHERE login = :login
+        WHERE LNM_enseignant.id_account = :account_id
     """),
-            {"login": user_login},
+            {"account_id": account_id},
         )
         .scalars()
         .all()
@@ -140,9 +140,9 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
         LEFT JOIN LNM_enseignant_responsabilite_dimensions
           ON LNM_enseignant_responsabilite_dimensions.id_enseignant_responsabilites
               = LNM_enseignant_responsabilites.id_enseignant_responsabilites
-        WHERE login = :login
+        WHERE LNM_enseignant.id_account = :account_id
     """),
-            {"login": user_login},
+            {"account_id": account_id},
         )
         .mappings()
         .all()
@@ -152,7 +152,7 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
     return UserInDB(**user_dict)
 
 
-def _fetch_etudiant(conn: Connection, user_login: str) -> UserInDB | None:
+def _fetch_etudiant(conn: Connection, account_id: int) -> UserInDB | None:
     row = (
         conn.execute(
             text("""
@@ -162,9 +162,9 @@ def _fetch_etudiant(conn: Connection, user_login: str) -> UserInDB | None:
         FROM LNM_etudiant
         JOIN ExplicitSecondaryKs_LNM_etudiant
           ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant = LNM_etudiant.id_etudiant
-        WHERE login = :login
+        WHERE LNM_etudiant.id_account = :account_id
     """),
-            {"login": user_login},
+            {"account_id": account_id},
         )
         .mappings()
         .first()
@@ -184,16 +184,34 @@ def _fetch_etudiant(conn: Connection, user_login: str) -> UserInDB | None:
     return UserInDB(**user_dict)
 
 
+_FETCHERS = {
+    "administratif": _fetch_administratif,
+    "enseignant": _fetch_enseignant,
+    "etudiant": _fetch_etudiant,
+}
+
+
 def get_user(user_login: str) -> UserInDB | None:
     user = None
-    fetchers = (_fetch_administratif, _fetch_enseignant, _fetch_etudiant)
 
     try:
-        with get_read_connection() as conn:  # UNE connexion pour tous les fetchers
-            for fetcher in fetchers:
-                user = fetcher(conn, user_login)
-                if user:
-                    break
+        with get_read_connection() as conn:  # UNE connexion pour le compte puis sa table
+            account = (
+                conn.execute(
+                    text("""
+                SELECT id, person_kind
+                FROM LNM_account
+                WHERE login = :login
+            """),
+                    {"login": user_login},
+                )
+                .mappings()
+                .first()
+            )
+            if account is not None:
+                fetcher = _FETCHERS.get(account["person_kind"])
+                if fetcher is not None:
+                    user = fetcher(conn, account["id"])
     except SQLAlchemyError as e:
         logger.exception("auth.user_lookup_db_error")
         raise HTTPException(status_code=503, detail="Database unavailable") from e
