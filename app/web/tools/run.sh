@@ -28,6 +28,15 @@ run() {
         -e HOME=/tmp -e COMPOSER_CACHE_DIR=/tmp/composer-cache "$COMPOSER_IMAGE" "$@"
 }
 
+if [[ "${1:-}" == "test" ]]; then
+    shift
+    if [[ ! -d vendor ]]; then
+        run composer install --no-interaction --no-progress
+    fi
+    run php tests/run.php "$@"
+    exit 0
+fi
+
 if [[ "${1:-}" == vendor/bin/* && ! -x "$1" ]]; then
     run composer install --no-interaction --no-progress
 fi

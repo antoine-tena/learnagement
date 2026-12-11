@@ -101,10 +101,14 @@ python_classes = ["Test*"]
 python_functions = ["test_*"]
 pythonpath = ["."]
 asyncio_default_fixture_loop_scope = "function"
+addopts = "--cov --cov-fail-under=68"
 
 [tool.coverage.run]
 source = ["."]
 omit = ["tests/*"]
+
+[tool.coverage.report]
+fail_under = 68
 
 # Les couches, vérifiées par import-linter (uv run lint-imports) : une couche n'importe que celles
 # du dessous. ignore_imports : la dette d'aujourd'hui, un import quitte la liste une fois corrigé.

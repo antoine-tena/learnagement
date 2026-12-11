@@ -81,9 +81,11 @@ if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
 
 // --- 5. Authentification ---
 $user = getCurrentUser();
-$authHeaders = ($user && !empty($user['jwt_token']))
-    ? ["Authorization: Bearer " . $user['jwt_token']]
-    : [];
+if (!$user || empty($user['jwt_token'])) {
+    http_response_code(401);
+    exit(json_encode(['error' => 'Unauthorized']));
+}
+$authHeaders = ["Authorization: Bearer " . $user['jwt_token']];
 
 // Contrôle de Origin : refuse une écriture envoyée depuis la page d'un projet
 if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {

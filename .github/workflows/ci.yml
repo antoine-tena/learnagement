@@ -54,7 +54,7 @@ jobs:
       - run: uv run --no-sync ruff format --check .
       - run: uv sync --locked
       - run: uv run --no-sync mypy .
-      - run: uv run --no-sync pytest
+      - run: uv run --no-sync pytest --cov --cov-fail-under=42
 
   # Les imports (Rust PyO3 + maturin) : tests Rust & Python, linters, et roue précompilée pour
   # les postes sans Rust.
@@ -113,6 +113,7 @@ jobs:
       - run: vendor/bin/php-cs-fixer check --show-progress=none
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - run: vendor/bin/deptrac analyse --config-file=deptrac.yaml --no-progress
+      - run: php tests/run.php
       # Une page ne touche jamais la base : pas de fonction SQL native hors de vendor/.
       - run: "! grep -rnE --include='*.php' --exclude-dir=vendor '\\b(mysqli|mysql|pg|sqlite|odbc)_\\w+\\s*\\(' ."
 
