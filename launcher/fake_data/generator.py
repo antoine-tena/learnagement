@@ -49,41 +49,11 @@ def account_person(account: TestAccount, person_id: int, password_hash: str) -> 
 
 
 def people_sql(students: list[Student], teachers: list[Person], staff: list[Person]) -> str:
-    """Les comptes, puis les étudiants (et leur groupe promo), enseignants et administratifs."""
-    account_rows: list[list[SqlValue]] = []
-    teacher_rows: list[list[SqlValue]] = []
-    staff_rows: list[list[SqlValue]] = []
-    student_rows: list[list[SqlValue]] = []
-
-    account_id = 1
-    for t in teachers:
-        account_rows.append([account_id, t.login, t.mail, "enseignant"])
-        teacher_rows.append(
-            [t.id, t.last_name, t.first_name, t.mail, t.login, t.password, COMPONENT, account_id]
-        )
-        account_id += 1
-    for a in staff:
-        account_rows.append([account_id, a.login, a.mail, "administratif"])
-        staff_rows.append(
-            [a.id, a.last_name, a.first_name, a.mail, a.login, a.password, account_id]
-        )
-        account_id += 1
-    for s in students:
-        account_rows.append([account_id, s.login, s.mail, "etudiant"])
-        student_rows.append(
-            [
-                s.id,
-                s.last_name,
-                s.first_name,
-                s.mail,
-                s.login,
-                s.password,
-                cohort_id(s.cohort),
-                account_id,
-            ]
-        )
-        account_id += 1
-
+    """Les étudiants, leur groupe promo, les enseignants et les administratifs."""
+    student_rows: list[list[SqlValue]] = [
+        [s.id, s.last_name, s.first_name, s.mail, s.login, s.password, cohort_id(s.cohort)]
+        for s in students
+    ]
     group_rows: list[list[SqlValue]] = [
         [s.id, Raw(
             f"(SELECT `id_groupe` FROM `LNM_groupe` WHERE `id_promo` = {cohort_id(s.cohort)} "
@@ -93,22 +63,18 @@ def people_sql(students: list[Student], teachers: list[Person], staff: list[Pers
     ]  # fmt: skip
     person_columns = ("nom", "prenom", "mail", "login", "password")
     return "".join((
-        insert("LNM_account", ("id", "login", "mail", "person_kind"), account_rows),
         insert(
             "LNM_enseignant",
-            ("id_enseignant", *person_columns, "composante", "id_account"),
-            teacher_rows,
+            ("id_enseignant", *person_columns, "composante"),
+            [[t.id, t.last_name, t.first_name, t.mail, t.login, t.password, COMPONENT]
+             for t in teachers],
         ),
         insert(
             "LNM_administratif",
-            ("id_administratif", *person_columns, "id_account"),
-            staff_rows,
+            ("id_administratif", *person_columns),
+            [[a.id, a.last_name, a.first_name, a.mail, a.login, a.password] for a in staff],
         ),
-        insert(
-            "LNM_etudiant",
-            ("id_etudiant", *person_columns, "id_promo", "id_account"),
-            student_rows,
-        ),
+        insert("LNM_etudiant", ("id_etudiant", *person_columns, "id_promo"), student_rows),
         insert("LNM_etudiant_as_groupe", ("id_etudiant", "id_groupe"), group_rows),
     ))  # fmt: skip
 

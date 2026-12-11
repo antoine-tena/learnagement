@@ -53,13 +53,3 @@ def test_literal_escapes_quotes_and_keeps_raw_sql() -> None:
     assert literal("d'une") == "'d\\'une'"
     assert literal(None) == "NULL"
     assert literal(Raw("(SELECT 1)")) == "(SELECT 1)"
-
-
-def test_accounts_table_is_populated_before_people() -> None:
-    sql = generate(FakeDataSize.SMALL)
-    account_pos = sql.index("INSERT INTO `LNM_account`")
-    teacher_pos = sql.index("INSERT INTO `LNM_enseignant`")
-    assert account_pos < teacher_pos
-    assert "'etudiant.demo@example.org', 'etudiant'" in sql
-    assert "'enseignant.demo@example.org', 'enseignant'" in sql
-    assert "'etudes.demo@example.org', 'administratif'" in sql

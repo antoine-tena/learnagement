@@ -100,14 +100,14 @@ def _create_cas_user(data: CasUserProvision, main_role: str) -> UserInDB | None:
     if main_role == "enseignant":
         sql = """
             INSERT INTO LNM_enseignant
-                (prenom, nom, mail, login, intern_account, password, id_account)
-            VALUES (:prenom, :nom, :mail, :login, 0, NULL, :id_account)
+                (prenom, nom, mail, login, intern_account, password)
+            VALUES (:prenom, :nom, :mail, :login, 0, NULL)
         """
     elif main_role == "administratif":
         sql = """
             INSERT INTO LNM_administratif
-                (nom, prenom, mail, login, intern_account, password, id_account)
-            VALUES (:nom, :prenom, :mail, :login, 0, NULL, :id_account)
+                (nom, prenom, mail, login, intern_account, password)
+            VALUES (:nom, :prenom, :mail, :login, 0, NULL)
         """
     elif main_role == "etudiant":
         id_promo = _determine_promo_from_cas_groups(data.members)
@@ -117,8 +117,8 @@ def _create_cas_user(data: CasUserProvision, main_role: str) -> UserInDB | None:
         params["id_promo"] = id_promo
         sql = """
             INSERT INTO LNM_etudiant
-                (nom, prenom, mail, login, intern_account, password, id_promo, id_account)
-            VALUES (:nom, :prenom, :mail, :login, 0, NULL, :id_promo, :id_account)
+                (nom, prenom, mail, login, intern_account, password, id_promo)
+            VALUES (:nom, :prenom, :mail, :login, 0, NULL, :id_promo)
         """
     else:
         logger.error("auth.cas_unknown_role", main_role=main_role)
@@ -126,14 +126,6 @@ def _create_cas_user(data: CasUserProvision, main_role: str) -> UserInDB | None:
 
     try:
         with pkg.get_connection() as conn:
-            account_result = conn.execute(
-                text("""
-                    INSERT INTO LNM_account (login, mail, person_kind)
-                    VALUES (:login, :mail, :person_kind)
-                """),
-                {"login": data.login, "mail": data.email.lower(), "person_kind": main_role},
-            )
-            params["id_account"] = account_result.lastrowid
             conn.execute(text(sql), params)
     except IntegrityError:
         logger.warning("auth.cas_already_provisioned")
