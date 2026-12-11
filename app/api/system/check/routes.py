@@ -142,6 +142,6 @@ def maquette_vs_sequencage_by_id_resp(
     resolved = SQLRequest(
         request=declared["request"],
         params=declared["params"](id_responsable),
-        allowedRolesRequester=declared["allowedRolesRequester"](id_responsable, current_user),
+        allowedRolesRequester=declared["allowedRolesRequester"],
     )
     return db_request(current_user, resolved)

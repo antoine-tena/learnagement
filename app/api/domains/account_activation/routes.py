@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from access_control.checker import check_route_access
 from api.dependencies import get_current_active_user
 from core.rate_limit import ACTIVATION_RATE_LIMIT, limiter
 from db.connection import get_connection
@@ -23,8 +24,7 @@ def create_activation_link(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> ActivationLink:
     """Un lien d'activation pour un compte interne, créé par un administratif."""
-    if ADMIN_ROLE not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
+    check_route_access("POST", "/account-activation", current_user)
     with get_connection() as conn:
         created = service.create_activation(conn, payload.login, current_user.id, datetime.now(UTC))
     if created is None:

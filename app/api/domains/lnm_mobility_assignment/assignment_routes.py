@@ -6,6 +6,7 @@ from typing import Annotated
 import structlog
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
+from access_control.checker import check_route_access
 from api.dependencies import get_current_active_user
 from models.user import User
 
@@ -104,6 +105,7 @@ def run_mobility_assignment(
     Route principale de l'algorithme (asynchrone).
     Seuls les administrateurs RI pourront lancer cette route.
     """
+    check_route_access("POST", "/university/admin/assignment/run", current_user)
     if assignment_progress["is_running"]:
         raise HTTPException(status_code=400, detail="Une affectation est déjà en cours.")
 

@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from access_control.rules import get_route_rule
 from api.dependencies import Rows, db_request, get_current_active_user
 from models.module import ModuleCreation
 from models.request import SQLRequest
@@ -11,7 +12,7 @@ from models.user import User
 
 router = APIRouter()
 
-MODULE_CREATORS = ["responsable_etudes"]
+MODULE_CREATORS = get_route_rule("POST", "/modules")
 
 EXISTING_MODULE = """
     SELECT id_module FROM MAQUETTE_module WHERE code_module = %(code_module)s

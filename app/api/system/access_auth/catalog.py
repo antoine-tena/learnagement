@@ -3,6 +3,7 @@
 import inspect
 from typing import Any
 
+from access_control.rules import export_rules
 from system.tools import get_all_requests
 
 # Dans cet ordre : une collection importée par un domaine garde le nom de son module d'origine
@@ -41,3 +42,8 @@ def declared_queries() -> dict[str, Queries]:
                 listed.append(queries)
                 collections[module_name] = with_rule_labels(queries)
     return collections
+
+
+def declared_route_rules() -> list[dict[str, Any]]:
+    """Toutes les règles d'accès par route depuis la source unique access_control.rules."""
+    return export_rules()
