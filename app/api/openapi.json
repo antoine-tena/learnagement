@@ -733,11 +733,17 @@
           }
         },
         "type": "oauth2"
+      },
+      "ServiceTokenBearer": {
+        "description": "Jeton de service en lecture seule (`READONLY_SERVICE_TOKEN`). Restreint aux routes GET de maquettes et de modules ; renvoie 403 sur toute autre route ou méthode d'écriture, et 401 si absent ou invalide.",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
   "info": {
-    "title": "FastAPI",
+    "description": "API de Learnagement. Les projets externes autorisés peuvent consulter en lecture seule les routes GET de maquettes et de modules via `Authorization: Bearer <READONLY_SERVICE_TOKEN>` (schéma `ServiceTokenBearer`).",
+    "title": "Learnagement API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -1350,12 +1356,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get disciplines",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/enseignant/{id_enseignant}/filieres": {
@@ -2869,13 +2879,17 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Maquette d'une filière",
         "tags": [
           "module",
           "filiere"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/groupe_types": {
@@ -2986,12 +3000,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "M2c3",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/maquette_vs_sequencage": {
@@ -3232,12 +3250,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get APC of a module",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/module_detail_ects": {
@@ -3398,12 +3420,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/gantt/etudiant/{id_etudiant}": {
@@ -3444,12 +3470,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get sequence dependencies for Gantt",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/gantt/{id_responsable}": {
@@ -3490,12 +3520,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get sequence dependencies for Gantt",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/intervenants": {
@@ -3515,12 +3549,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/intervenants/{id_intervenant}": {
@@ -3561,12 +3599,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/responsables": {
@@ -3586,12 +3628,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get responsibles",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/responsables/{id_responsable}": {
@@ -3632,12 +3678,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/sequencages/{id_responsable}": {
@@ -3678,12 +3728,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/sequences/{id_responsable}": {
@@ -3724,12 +3778,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/sessions/{id_responsable}": {
@@ -3770,12 +3828,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules by responsible",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/{id_module}/dependencies": {
@@ -3816,12 +3878,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get modules dependencies",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       },
       "post": {
         "description": "Update module according to parameters",
@@ -4160,12 +4226,16 @@
         "security": [
           {
             "OAuth2PasswordBearer": []
+          },
+          {
+            "ServiceTokenBearer": []
           }
         ],
         "summary": "Get sequence dependencies",
         "tags": [
           "module"
-        ]
+        ],
+        "x-readonly-service-token": true
       }
     },
     "/modules/{id_module}/sequences/{id_sequence}": {

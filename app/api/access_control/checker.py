@@ -2,7 +2,11 @@ from fastapi import HTTPException, status
 
 from access_control.rules import evaluate_rule
 from models.request import SQLRequest
-from models.user import User
+from models.user import SERVICE_READONLY_ROLE, User
+
+
+def _is_readonly_sql(sql: str) -> bool:
+    return sql.lstrip().upper().startswith(("SELECT", "WITH"))
 
 
 def check_access(
@@ -13,6 +17,10 @@ def check_access(
     Vérifie que user a le droit d'exécuter la requête query_key.
     Lève HTTPException si refusé.
     """
+    if user is not None and user.main_role == SERVICE_READONLY_ROLE:
+        if not _is_readonly_sql(request.request):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès refusé")
+        return
 
     granted = evaluate_rule(request.allowedRolesRequester, user, request.params)
     if not granted:
