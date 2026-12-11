@@ -14,9 +14,9 @@
         # Sur la machine seulement : les fronts joignent l'API par le réseau
         ports:
             - 127.0.0.1:${BACKEND_PYTHON_PORT}:${BACKEND_PYTHON_DOCKER_PORT}
-        # Les variables viennent du .env de deploy/ : en production, le code de l'image n'en a pas
+        # Variables filtrées pour `backend` par env_manifest (en production, le code de l'image n'a pas de .env)
         env_file:
-            - .env
+            - .env.backend
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
