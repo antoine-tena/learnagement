@@ -10,7 +10,7 @@ logging.basicConfig(
 )
 
 
-def main():
+def main() -> None:
     # Dossier source contenant les fichiers .sql
     source_folder = os.path.join(os.getcwd(), "data")
     # Dossier cible lu par l'entrypoint de la base au premier lancement
