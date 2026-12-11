@@ -47,18 +47,25 @@ sur une machine de production ; le premier démarrage d'un vrai domaine est à s
 ## Sauvegardes
 
 En production, le conteneur `learnagement_data_mysql_backup_<instance>` sauvegarde la base
-chaque jour à `BACKUP_AT` (02:00 par défaut, heure de Paris), avec `deploy/backup/backup.sh` :
+chaque jour à `BACKUP_AT` (02:00 par défaut, heure de Paris), avec `deploy/backup/backup.sh` et
+`restic` :
 
-- un fichier par jour, `database/backup/learnagement_<AAAAMMJJ-HHMMSS>.sql.gz` : structure, données et
-  triggers, cohérents (`--single-transaction`), lisible par son seul propriétaire ;
-- les fichiers de plus de `BACKUP_RETENTION_DAYS` jours (30) sont supprimés ;
+- `mysqldump --single-transaction` est envoyé directement dans `restic backup --stdin` : chaque
+  sauvegarde est **dédupliquée** (seuls les blocs modifiés sont envoyés) et **chiffrée** avant de
+  quitter le conteneur ;
+- rétention par `restic forget --prune` : **7 quotidiennes, 4 hebdomadaires, 12 mensuelles** (rien
+  au-delà d'un an) ;
+- vérification hebdomadaire automatique par `restic check` (un échec compte comme une sauvegarde
+  ratée) ;
 - une première sauvegarde est faite dès le premier démarrage du conteneur.
 
 Les variables sont dans `deploy/env.skeleton` (`BACKUP`, `BACKUP_AT`, `BACKUP_DIRECTORY`,
-`BACKUP_RETENTION_DAYS`, `BACKUP_MAX_AGE_HOURS`, `BACKUP_ALERT_URL`).
+`BACKUP_REPOSITORY`, `BACKUP_PASSWORD`, `BACKUP_MAX_AGE_HOURS`, `BACKUP_ALERT_URL`).
+`BACKUP_PASSWORD` est généré automatiquement par le lanceur (et ajouté au `.env` d'une instance
+existante au démarrage) : ne jamais le perdre ni l'afficher dans les journaux.
 
-**Savoir si elles marchent.** Le conteneur passe `unhealthy` quand la dernière sauvegarde a
-échoué ou date de plus de `BACKUP_MAX_AGE_HOURS` heures (26) :
+**Savoir si elles marchent.** Le conteneur passe `unhealthy` quand la dernière sauvegarde (ou la
+vérification hebdomadaire) a échoué ou date de plus de `BACKUP_MAX_AGE_HOURS` heures (26) :
 
 ```bash
 docker ps --filter name=data_mysql_backup     # healthy / unhealthy
@@ -73,23 +80,43 @@ Si `BACKUP_ALERT_URL` est rempli, chaque échec y est aussi envoyé en POST (cha
 docker exec learnagement_data_mysql_backup_<instance> /bin/bash /opt/backup.sh once
 ```
 
-**La copie hors du serveur** (learnagement#T-44) est prête, à brancher : n'importe quel
-dossier monté sur le serveur convient (un partage de l'université, un stockage objet monté par
-`rclone mount`…), le choix revient au responsable, ces copies contenant des données personnelles.
+### Brancher une destination
 
-1. Monter le stockage sur le serveur, par exemple sur `/mnt/learnagement-backup`.
-2. Y poser le marqueur : `touch /mnt/learnagement-backup/.learnagement-offsite`. Sans lui, la
-   copie échoue au lieu d'écrire sur le disque du serveur quand le montage est tombé.
-3. Dans le `.env` de l'instance : `BACKUP_OFFSITE=true`,
-   `BACKUP_OFFSITE_DIRECTORY=/mnt/learnagement-backup`, puis relancer l'instance.
-4. Faire une sauvegarde tout de suite (ci-dessous) et vérifier que le fichier arrive.
+Par défaut (`BACKUP_REPOSITORY` vide), le dépôt restic est créé dans `BACKUP_DIRECTORY`
+(`../database/backup`, monté sur `/backup`). Pour envoyer les sauvegardes hors du serveur :
 
-Chaque sauvegarde y est recopiée et vérifiée (`gzip -t`), avec la même durée de conservation.
-Une copie ratée compte comme une sauvegarde ratée : sonde `unhealthy` et alerte.
+1. **Destination gérée par restic** : renseigner `BACKUP_REPOSITORY` dans le `.env` de l'instance
+   (`sftp:user@serveur:/chemin`, `rest:https://...`, `s3:s3.amazonaws.com/bucket`, ou
+   `rclone:remote:chemin` pour FTP/WebDAV/etc.).
+2. **Identifiants de la destination** : les poser uniquement dans le `.env` (ex. `AWS_ACCESS_KEY_ID`,
+   `AWS_SECRET_ACCESS_KEY`, `RESTIC_REST_USERNAME`, `RESTIC_REST_PASSWORD`, `RCLONE_CONFIG_*`) ;
+   le conteneur les lit via `env_file` sans jamais les journaliser. Pour `sftp:`, monter la clé SSH
+   ou la configurer pour l'utilisateur du conteneur.
+3. **Montage côté hôte (`cifs`, `nfs`, `sshfs`)** : si le stockage universitaire est un partage
+   réseau, le monter **côté hôte** (ex. sur `/mnt/learnagement-backup` via `/etc/fstab` avec un
+   fichier `credentials=` en `0600` pour `cifs`, un export `nfs`, ou `sshfs`), jamais dans le
+   sidecar. Mettre ensuite `BACKUP_DIRECTORY=/mnt/learnagement-backup` dans `.env` (et laisser
+   `BACKUP_REPOSITORY` vide).
+4. Relancer l'instance, puis lancer `backup.sh once` et vérifier les instantanés :
+
+```bash
+docker exec learnagement_data_mysql_backup_<instance> restic snapshots
+```
 
 **L'alerte** part en POST, champ `message`, vers `BACKUP_ALERT_URL`. Un webhook entrant
 (Mattermost, Slack, Teams via un connecteur) ou un service qui transforme un webhook en mail
 convient.
+
+### Changer le mot de passe du dépôt
+
+Pour renouveler `BACKUP_PASSWORD` sans perdre l'historique des sauvegardes :
+
+```bash
+docker exec -it learnagement_data_mysql_backup_<instance> restic key passwd
+```
+
+Reporter ensuite le nouveau mot de passe dans `BACKUP_PASSWORD` du `.env` de l'instance et
+relancer (`python Learnagement.py start --env prod`).
 
 ### Restaurer
 
@@ -97,14 +124,22 @@ La restauration se fait en `root` : les triggers ne peuvent pas être créés pa
 `learnagement` (erreur 1419, `SUPER privilege`). Le mot de passe est lu dans le conteneur, il
 n'est pas tapé.
 
-1. Arrêter ce qui écrit dans la base (`backend`, `web`, `dashboards`), en gardant `data_mysql`.
-2. Repartir d'une base vide, puis charger la sauvegarde choisie :
+1. Arrêter ce qui écrit dans la base (`backend`, `web`, `dashboards`), en gardant `data_mysql` et
+   `data_mysql_backup`.
+2. Lister les instantanés disponibles (`latest` ou un identifiant précis) :
+
+```bash
+docker exec learnagement_data_mysql_backup_<instance> restic snapshots
+```
+
+3. Repartir d'une base vide, puis charger l'instantané choisi :
 
 ```bash
 MYSQL=learnagement_data_mysql_<instance>
+BACKUP=learnagement_data_mysql_backup_<instance>
 docker exec -i $MYSQL sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e \
   "DROP DATABASE $MYSQL_DATABASE; CREATE DATABASE $MYSQL_DATABASE;"'
-gunzip -c database/backup/learnagement_<AAAAMMJJ-HHMMSS>.sql.gz \
+docker exec $BACKUP restic dump latest /learnagement.sql \
   | docker exec -i $MYSQL sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"'
 ```
 
