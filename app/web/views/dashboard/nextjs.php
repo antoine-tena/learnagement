@@ -11,8 +11,7 @@
 ?>
 
 <?php
-    $protocol = $_ENV['ENV'] === 'prod' ? 'https' : 'http';
-    $protocol = 'http'; // https not yet supported by nextjs app
+    $protocol = ($_ENV['FRONT_NEXTAUTH_PROTOCOL'] ?? '') === 'https' || ($_ENV['ENV'] ?? '') === 'prod' ? 'https' : 'http';
     $dash_url = $protocol . '://' . $_SERVER['SERVER_NAME'] . ':' . $_ENV['FRONT_NEXTAUTH_PORT'] . '/';
 
     header("Location: " . $dash_url);

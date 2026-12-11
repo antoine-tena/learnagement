@@ -14,7 +14,6 @@ const PAGE_LIBRARIES = {
 // dependance_module/ : scripts classiques qui partagent leurs variables de haut niveau, et les
 // constantes que la page PHP (views/dashboard/dependance_module.php) écrit avant eux.
 const DEPENDANCE_MODULE_SHARED = {
-    token: 'readonly',
     userId: 'readonly',
     userType: 'readonly',
     dataGantt: 'readonly',
