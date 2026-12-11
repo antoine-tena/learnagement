@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 PROXY_SECRET_KEY = "INTERNAL_PROXY_SECRET"
 BACKUP_PASSWORD_KEY = "BACKUP_PASSWORD"
+QDRANT_API_KEY_KEY = "QDRANT_API_KEY"
 API_USER_LOGIN_KEY = "MYSQL_API_USER_LOGIN"
 API_USER_PASSWORD_KEY = "MYSQL_API_USER_PASSWORD"
 DEFAULT_API_USER_LOGIN = "learnagement_api"
@@ -22,6 +23,10 @@ def _new_proxy_secret() -> str:
 
 def _new_backup_password() -> str:
     return generate_secret("Restic Backup Repository Password").hex()
+
+
+def _new_qdrant_api_key() -> str:
+    return generate_secret("Qdrant Vector Store API Key").hex()
 
 
 def _new_api_user_password() -> str:
@@ -70,6 +75,7 @@ def instance_secrets() -> dict[str, str]:
         "JWT_SIGNING_KEY": generate_secret("LNM Generated Encryption Key").hex(),
         PROXY_SECRET_KEY: _new_proxy_secret(),
         BACKUP_PASSWORD_KEY: _new_backup_password(),
+        QDRANT_API_KEY_KEY: _new_qdrant_api_key(),
         "NEXTAUTH_SECRET": generate_secret("NextAuth.js Generated Encryption Key").hex(),
         "GLITCHTIP_SECRET_KEY": generate_secret("GlitchTip Generated Secret Key").hex(),
         "GLITCHTIP_DB_PASSWORD": generate_secret("GlitchTip Database Password").hex(),

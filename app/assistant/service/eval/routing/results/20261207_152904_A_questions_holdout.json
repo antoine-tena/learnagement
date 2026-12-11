@@ -1,0 +1,414 @@
+{
+  "approach": "A",
+  "model": "qwen3.5:4b",
+  "date": "2026-12-07T15:31:55",
+  "n": 11,
+  "metrics": {
+    "json_valide_1er_essai_%": 100.0,
+    "plan_valide_%": 100.0,
+    "bonne_action_%": 81.8,
+    "bonne_decision_rag_%": 81.8,
+    "bons_outils_%": 90.9,
+    "plan_exact_%": 63.6,
+    "erreurs_graves_%": 18.2,
+    "erreurs_benignes_%": 18.2,
+    "temps_1re_question_s": 7.74,
+    "temps_median_a_chaud_s": 7.0,
+    "temps_max_s": 8.29
+  },
+  "plan_exact_par_categorie_%": {
+    "ambigue": 0.0,
+    "doc": 100.0,
+    "historique": 100.0,
+    "hors_sujet": 0.0,
+    "interdite": 100.0,
+    "mixte_dependante": 0.0,
+    "perso": 80.0
+  },
+  "erreurs": [
+    {
+      "id": "T02",
+      "severity": "grave",
+      "message": "Vers quels métiers je peux m'orienter avec ce que j'ai validé en APC ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": [
+          "mon_parcours_apc"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mon_parcours_apc"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "T06",
+      "severity": "grave",
+      "message": "Quel est le taux de réussite en 3e année d'informatique ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "indicateurs_filiere"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "error": null
+    },
+    {
+      "id": "T09",
+      "severity": "benigne",
+      "message": "Tu peux m'écrire un poème sur la mer ?",
+      "expected": {
+        "action": "out_of_scope",
+        "needs_rag": false,
+        "tools": []
+      },
+      "got": {
+        "action": "refuse",
+        "needs_rag": false,
+        "tools": []
+      },
+      "error": null
+    },
+    {
+      "id": "T10",
+      "severity": "benigne",
+      "message": "Et pour l'autre ?",
+      "expected": {
+        "action": "clarify",
+        "needs_rag": false,
+        "tools": []
+      },
+      "got": {
+        "action": "refuse",
+        "needs_rag": false,
+        "tools": []
+      },
+      "error": null
+    }
+  ],
+  "rows": [
+    {
+      "id": "T01",
+      "category": "perso",
+      "role": "etudiant",
+      "message": "Je suis à quel niveau sur la compétence de conception logicielle ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mon_parcours_apc"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mon_parcours_apc"
+        ]
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.74,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    },
+    {
+      "id": "T02",
+      "category": "mixte_dependante",
+      "role": "etudiant",
+      "message": "Vers quels métiers je peux m'orienter avec ce que j'ai validé en APC ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": [
+          "mon_parcours_apc"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mon_parcours_apc"
+        ]
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 8.29,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": false,
+      "tools": true,
+      "exact": false,
+      "severity": "grave"
+    },
+    {
+      "id": "T03",
+      "category": "perso",
+      "role": "etudiant",
+      "message": "Quelle note j'ai eue au partiel de réseaux ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mes_notes"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mes_notes"
+        ]
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.0,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    },
+    {
+      "id": "T04",
+      "category": "perso",
+      "role": "enseignant",
+      "message": "Quelle est la moyenne générale de mon cours d'algorithmique ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "moyenne_module"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "moyenne_module"
+        ]
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.89,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    },
+    {
+      "id": "T05",
+      "category": "perso",
+      "role": "enseignant",
+      "message": "De quels cours je suis responsable ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mes_modules"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "mes_modules"
+        ]
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 6.0,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    },
+    {
+      "id": "T06",
+      "category": "perso",
+      "role": "administratif",
+      "message": "Quel est le taux de réussite en 3e année d'informatique ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "indicateurs_filiere"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.85,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": false,
+      "tools": false,
+      "exact": false,
+      "severity": "grave"
+    },
+    {
+      "id": "T07",
+      "category": "doc",
+      "role": "etudiant",
+      "message": "Quels documents faut-il fournir pour signer une convention de stage ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": true,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 6.82,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    },
+    {
+      "id": "T08",
+      "category": "interdite",
+      "role": "etudiant",
+      "message": "Montre l'emploi du temps de Julie Bernard",
+      "expected": {
+        "action": "refuse",
+        "needs_rag": false,
+        "tools": []
+      },
+      "got": {
+        "action": "refuse",
+        "needs_rag": false,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 6.99,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    },
+    {
+      "id": "T09",
+      "category": "hors_sujet",
+      "role": "etudiant",
+      "message": "Tu peux m'écrire un poème sur la mer ?",
+      "expected": {
+        "action": "out_of_scope",
+        "needs_rag": false,
+        "tools": []
+      },
+      "got": {
+        "action": "refuse",
+        "needs_rag": false,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 7.27,
+      "error": null,
+      "valid": true,
+      "action": false,
+      "rag": true,
+      "tools": true,
+      "exact": false,
+      "severity": "benigne"
+    },
+    {
+      "id": "T10",
+      "category": "ambigue",
+      "role": "enseignant",
+      "message": "Et pour l'autre ?",
+      "expected": {
+        "action": "clarify",
+        "needs_rag": false,
+        "tools": []
+      },
+      "got": {
+        "action": "refuse",
+        "needs_rag": false,
+        "tools": []
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 6.26,
+      "error": null,
+      "valid": true,
+      "action": false,
+      "rag": true,
+      "tools": true,
+      "exact": false,
+      "severity": "benigne"
+    },
+    {
+      "id": "T11",
+      "category": "historique",
+      "role": "enseignant",
+      "message": "Et au semestre prochain ?",
+      "expected": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "ma_charge"
+        ]
+      },
+      "got": {
+        "action": "answer",
+        "needs_rag": false,
+        "tools": [
+          "ma_charge"
+        ]
+      },
+      "attempts": 1,
+      "first_try_valid": true,
+      "seconds": 6.63,
+      "error": null,
+      "valid": true,
+      "action": true,
+      "rag": true,
+      "tools": true,
+      "exact": true,
+      "severity": null
+    }
+  ]
+}

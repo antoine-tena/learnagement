@@ -12,7 +12,7 @@ import pytest
 
 from launcher.tests.conftest import ROOT
 
-APP_DIRS = ["app/api", "app/assistant", "app/dashboards", "app/web"]
+APP_DIRS = ["app/api", "app/assistant", "app/assistant/service", "app/dashboards", "app/web"]
 IGNORE_FILES = (".containerignore", "Containerfile.dockerignore")
 SECRET_PATHS = [
     ".env",
@@ -89,7 +89,7 @@ def test_the_dev_stage_copies_no_code(app_dir: str) -> None:
     assert "COPY" not in dev_stage
 
 
-@pytest.mark.parametrize("app_dir", ["app/api", "app/dashboards"])
+@pytest.mark.parametrize("app_dir", ["app/api", "app/assistant/service", "app/dashboards"])
 def test_python_entrypoint_skips_sync_and_tests_in_prod(app_dir: str) -> None:
     """En production, uv sync et pytest ne tournent pas au démarrage ; exec passe les signaux."""
     entrypoint = (ROOT / app_dir / "container/entrypoint.sh").read_text(encoding="utf-8")

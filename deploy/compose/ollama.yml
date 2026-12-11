@@ -1,0 +1,23 @@
+    ollama_${INSTANCE_NAME}:
+        container_name: learnagement_ollama_${INSTANCE_NAME}
+        image: ollama/ollama:latest
+        restart: unless-stopped
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        volumes:
+            - learnagement_ollama_models_${INSTANCE_NAME}:/root/.ollama
+        healthcheck:
+            test: ["CMD", "ollama", "list"]
+            interval: 5s
+            timeout: 10s
+            retries: 20
+        deploy:
+            resources:
+                limits:
+                    cpus: "2.0"
+                    memory: 4G
+                reservations: # si: gpu
+                    devices:
+                        - driver: nvidia
+                          count: 1
+                          capabilities: [gpu]

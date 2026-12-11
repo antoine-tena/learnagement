@@ -1,0 +1,35 @@
+    ollama_init_${INSTANCE_NAME}:
+        container_name: learnagement_ollama_init_${INSTANCE_NAME}
+        image: ollama/ollama:latest
+        restart: "no"
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        environment:
+            - OLLAMA_HOST=http://ollama_${INSTANCE_NAME}:11434
+            - LLM_MODEL=${LLM_MODEL}
+            - LLM_EMBED_MODEL=${LLM_EMBED_MODEL}
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              for m in "$$LLM_MODEL" "$$LLM_EMBED_MODEL"; do
+                if ollama show "$$m" > /dev/null 2>&1; then
+                  echo "Modèle $$m déjà installé."
+                else
+                  echo "Téléchargement de $$m..."
+                  ollama pull "$$m" || exit 1
+                fi
+              done
+              echo "LLM prêt."
+        depends_on:
+            ollama_${INSTANCE_NAME}:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "true"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+        deploy:
+            resources:
+                limits:
+                    cpus: "0.5"
+                    memory: 256M

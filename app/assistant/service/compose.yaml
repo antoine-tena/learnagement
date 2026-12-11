@@ -1,0 +1,42 @@
+    # Fragment assemblé par le lanceur dans deploy/compose.yaml : les chemins partent de deploy/.
+    # Les lignes `# si: <étiquette>` ne restent que dans l'instance concernée (launcher/compose_tags.py).
+    ai_service_${INSTANCE_NAME}:
+        container_name: learnagement_ai_service_${INSTANCE_NAME}
+        build:
+            context: ../app/assistant/service/
+            dockerfile: Containerfile
+            target: ${IMAGE_TARGET}
+        restart: "no"
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+            - learnagement_front_${INSTANCE_NAME}
+        # Sur la machine seulement : aucun port publié vers l'extérieur
+        ports:
+            - 127.0.0.1:${AI_SERVICE_PORT}:${AI_SERVICE_DOCKER_PORT}
+        env_file:
+            - .env
+        environment:
+            - INSTANCE_NAME=${INSTANCE_NAME}
+            - ENV=${ENV}
+        volumes:
+            - ../app/assistant/service/:/app/ # si: dev
+            - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
+        depends_on:
+            backend_python_${INSTANCE_NAME}:
+                condition: service_healthy
+            qdrant_${INSTANCE_NAME}:
+                condition: service_healthy
+            ollama_init_${INSTANCE_NAME}:
+                condition: service_completed_successfully
+                required: false
+        healthcheck:
+            test: ["CMD", "curl", "-fk", "http://127.0.0.1:${AI_SERVICE_DOCKER_PORT}/health"]
+            start_period: 15s
+            interval: 10s
+            timeout: 5s
+            retries: 30
+        deploy:
+            resources:
+                limits:
+                    cpus: "1.0"
+                    memory: 1G

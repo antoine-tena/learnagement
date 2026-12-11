@@ -29,9 +29,11 @@ from launcher.env_secrets import (
     API_USER_PASSWORD_KEY,
     BACKUP_PASSWORD_KEY,
     PROXY_SECRET_KEY,
+    QDRANT_API_KEY_KEY,
     _new_api_user_password,
     _new_backup_password,
     _new_proxy_secret,
+    _new_qdrant_api_key,
     add_missing_secret,
 )
 from launcher.env_secrets import (
@@ -119,6 +121,11 @@ def add_missing_backup_password() -> None:
     add_missing_secret(ENV_FILE, load_env_file, BACKUP_PASSWORD_KEY, _new_backup_password)
 
 
+def add_missing_qdrant_api_key() -> None:
+    """Complète le .env d'une instance créée sans QDRANT_API_KEY."""
+    add_missing_secret(ENV_FILE, load_env_file, QDRANT_API_KEY_KEY, _new_qdrant_api_key)
+
+
 def _database_settings(instance_name: str) -> EnvVars:
     return {
         "MYSQL_SERVER": f"learnagement_data_mysql_{instance_name}",
@@ -150,6 +157,8 @@ def generate_base_env(env: str) -> EnvVars:
     env_vars.update(_instance_secrets())
     env_vars["INSTANCE_IP"], env_vars["INSTANCE_HOST"] = get_local_ip_and_hostname()
     env_vars.update(_database_settings(env))
+    env_vars["LLM_URL"] = f"http://ollama_{env}:11434/v1"
+    env_vars["QDRANT_URL"] = f"http://qdrant_{env}:6333"
     if env == PROD_ENV:
         env_vars.update(ask_prod_settings())
     env_vars.update(public_urls(env_vars, env))
@@ -196,7 +205,7 @@ def _add_instance_protocol() -> None:
 
 
 def _copy_env_templates() -> None:
-    for name in ("dev", "prod", "monitoring"):
+    for name in ("dev", "prod", "monitoring", "ia"):
         if not env_file_of(name).exists():
             shutil.copy(f"deploy/env.{name}", env_file_of(name))
 
@@ -241,6 +250,7 @@ def remove_env_files() -> None:
         env_file_of("dev"),
         env_file_of("prod"),
         env_file_of("monitoring"),
+        env_file_of("ia"),
     ):
         path.unlink(missing_ok=True)
 
@@ -271,6 +281,7 @@ def load_env(env: str | None = None) -> None:
         generate_env_file(env)
     add_missing_proxy_secret()
     add_missing_backup_password()
+    add_missing_qdrant_api_key()
     add_missing_api_mysql_user()
     add_missing_urls()
     propagate_env()

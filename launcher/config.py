@@ -26,6 +26,20 @@ CONTAINERS = {
         "glitchtip",
         "glitchtip_worker",
     ],
+    # Environnement de dev augmenté du service IA (Ollama, Qdrant, ai_service).
+    "ia": [
+        "data_mysql",
+        "phpmyadmin",
+        "backend",
+        "web",
+        "dashboards",
+        "assistant",
+        "frontend",
+        "ollama",
+        "ollama_init",
+        "qdrant",
+        "ai_service",
+    ],
     # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin ne publie son port
     # que sur la machine (deploy/compose/phpmyadmin.yml), sans passer par Traefik.
     "prod": [
@@ -65,6 +79,10 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "glitchtip": None,
     "glitchtip_worker": None,
     "keycloak": None,
+    "ollama": None,
+    "ollama_init": None,
+    "qdrant": None,
+    "ai_service": "app/assistant/service",
 }
 # Les dossiers servis sur le web : le .env n'y est jamais copié, et une ancienne copie y est
 # supprimée ; leur conteneur reçoit ses variables par compose (`env_file`)
@@ -89,8 +107,12 @@ COMPOSE_FRAGMENTS = {
     "glitchtip": "deploy/compose/glitchtip.yml",
     "glitchtip_worker": "deploy/compose/glitchtip_worker.yml",
     "keycloak": "deploy/compose/keycloak.yml",
+    "ollama": "deploy/compose/ollama.yml",
+    "ollama_init": "deploy/compose/ollama_init.yml",
+    "qdrant": "deploy/compose/qdrant.yml",
+    "ai_service": "app/assistant/service/compose.yaml",
 }
 # compose lit aussi son .env, pour les variables qu'il interpole
 COMPOSE_DIR = "deploy"
 PROD_ENV = "prod"
-envs = {"dev", "monitoring", PROD_ENV}
+envs = {"dev", "monitoring", "ia", PROD_ENV}
