@@ -28,6 +28,8 @@ def run_mysql(sql: str, *, is_root: bool = False, with_db: bool = True) -> str:
     command = [
         *exec_in_mysql(),
         "mysql",
+        "-h",
+        "127.0.0.1",
         "--default-character-set=utf8mb4",
         "-u",
         user,
