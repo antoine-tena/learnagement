@@ -207,12 +207,6 @@ Actuellement 4 instances en parallèle sont possibles.
   - Pour une instance existante : au prochain `python Learnagement.py start`, le lanceur ajoute
     `MYSQL_API_USER_LOGIN` et `MYSQL_API_USER_PASSWORD` dans `.env`, crée ou met à jour le compte
     MySQL restreint, puis rafraîchit les vues `ExplicitSecondaryKs_*`, sans coupure d'accès.
-- **2026-12-10** : migrations de base par Alembic (`learnagement#T-74`).
-  - Les scripts `database/migrations/VX.Y.Z__*.sql` restent pour l'histoire mais ne sont plus
-    copiés dans `database/docker-entrypoint-initdb.d/` ni joués par MySQL.
-  - Les migrations vivent dans `app/api/migrations/` (`app/api/models/schema/` pour les modèles
-    SQLAlchemy) ; `python Learnagement.py start` marque une base existante sans `alembic_version`
-    à la révision de départ (`0001`) puis applique `alembic upgrade head`.
 - **2026-12-10** : phpMyAdmin et Dash en production.
   - phpMyAdmin redémarre en production, mais son port n'est publié que sur `127.0.0.1`, sans
     route Traefik, dans les trois modes : sur le serveur, ou depuis un poste par un tunnel SSH

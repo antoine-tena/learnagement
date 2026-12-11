@@ -25,34 +25,7 @@ Nous avons donc 3 types de table:
 * les tables intermédiaires avec un seul attribut numérique clé primaire et une clé secondaire composée d'un ensemble d'attributs contemnant au moins une clé étrangère  
 * les tables de liaison avec 2 attributs formant la clé primaire et ne contenant pas de clé secondaire
 
-### Migrations Alembic (`app/api/migrations/`)
-
-Depuis `learnagement#T-74`, les migrations de schéma sont gérées par **Alembic** dans
-`app/api/migrations/` (configuration `app/api/alembic.ini`). Les anciens scripts
-`database/migrations/VX.Y.Z__*.sql` sont conservés pour l'histoire mais ne sont plus
-appliqués au démarrage.
-
-1. Modifier les modèles SQLAlchemy dans `app/api/models/schema/`.
-2. Générer la migration depuis `app/api/` (contre une base à jour) :
-   ```bash
-   uv run --directory app/api alembic revision --autogenerate -m "description_courte"
-   ```
-3. Relire le fichier généré dans `app/api/migrations/versions/` :
-   - vérifier `upgrade()` et `downgrade()` ;
-   - une migration de schéma ne contient **pas** de logique métier.
-4. Vérifier l'alignement modèles / migrations et l'aller-retour :
-   ```bash
-   uv run --directory app/api alembic upgrade head
-   uv run --directory app/api alembic check
-   uv run --directory app/api alembic downgrade -1
-   uv run --directory app/api alembic upgrade head
-   ```
-
-Au démarrage (`python Learnagement.py start`), le lanceur marque automatiquement une base
-existante dépourvue de table `alembic_version` à la révision de départ (`alembic stamp 0001`),
-puis applique `alembic upgrade head`.
-
-### DB Files organisation (historique Flyway)
+### DB Files organisation
 
 L'ensemble des fichiers de BD se placent dans les répertoires <GIT Repo>/freeData/ et <GIT Repo>/sql/.
 The "freeData" directory contains free data used as examples or to texture the application. This directory is provided by git

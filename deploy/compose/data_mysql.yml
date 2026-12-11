@@ -6,7 +6,7 @@
             - learnagement_back_${INSTANCE_NAME}
         # ports
             # NEVER SET PORTS FOR DB
-        command: --mysql-native-password=ON --log-bin-trust-function-creators=ON
+        command: --mysql-native-password=ON
         env_file:
             - .env
         environment:
