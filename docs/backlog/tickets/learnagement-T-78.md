@@ -30,3 +30,8 @@ Une cause trouvée : l'API exige le rôle `responsable_etudes` (comme
 - [x] Une réponse vide affiche « Aucune donnée », un refus le dit : jamais une page muette
 - [x] Ce qui vient du jeu fictif trop pauvre (pas de notes ?) se règle dans `launcher/fake_data/`
 - [ ] Contrôle final : le parcours de learnagement#T-79 sans aucune réponse 500
+
+## Vérification locale (2026-12-11)
+- `app/dashboards/tests/` : 128 passed (dont `test_pages.py` et `test_pages_empty_and_403.py`)
+- `launcher/tests/` : 192 passed (dont `test_fake_data*.py`)
+- Reste à vérifier : noms de rôles sur la base de production, puis contrôle final par le parcours E2E de learnagement#T-79.

@@ -23,3 +23,9 @@ Node 18 (fin de vie) → Node LTS.
   `start` prêt en 1 min 40 après correction du venv non root, d'uv sur le DNS de podman, de
   phpMyAdmin, de Next.js (`keep-id`) et de l'attente des sondes du lanceur
 - [ ] Avant la release : podman sur le serveur de prod, ou la surcharge DOCKER_COMMAND dans son .env
+
+## Vérification locale (2026-12-11)
+- `launcher/tests/` : 192 passed (`test_container_engine.py`, `test_compose_tags.py`, `test_traefik_compose.py`, etc.)
+- `tests/integration/` : 34 passed (`test_compose_startup_order.py`, etc.)
+- `ion repo check --all` : vert (règles charte dont IMAGES-BY-DIGEST, NON-ROOT-CONTAINERS, HEALTH-PROBES, SUPPORTED-RUNTIMES)
+- Reste à vérifier hors poste local : podman (ou `DOCKER_COMMAND`) sur le serveur de production.

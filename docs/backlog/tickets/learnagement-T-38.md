@@ -19,3 +19,9 @@ La recherche vectorielle n'était importée par aucune page : l'assistant du tab
 - [ ] Construire l'index sur les vrais PDF des formations (absents du repo, à demander)
 - [x] Le conteneur de l'assistant (`Containerfile`, fragment compose, sondes) et son appel par
   `apc20_chatbot`, comme outil, par une file d'attente ([AI-FEATURES])
+
+## Vérification locale (2026-12-11)
+- `app/assistant/tests/` : 18 passed (`test_chunking.py`, `test_server.py`, `test_vectorstore.py`)
+- `app/dashboards/tests/` : 128 passed (dont `test_chatbot_assistant_tool.py`)
+- `faiss-cpu`, `sentence-transformers` et `torch` absents de `app/dashboards/pyproject.toml` et `app/dashboards/Containerfile`
+- Reste à vérifier : construction de l'index sur les vrais PDF des formations (absents du repo).

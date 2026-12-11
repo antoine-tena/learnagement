@@ -21,3 +21,8 @@ pas. Il doit pouvoir se relancer.
 - [x] Modes `local` et `domain` ; passkeys et CAS hors champ
 - [x] En CI à la release seulement (trop long pour chaque commit, [FAST-CI])
 - [ ] Vérification sur une instance complète (`uv run python Learnagement.py e2e --mode local` et `--mode domain`)
+
+## Vérification locale (2026-12-11)
+- `tests/e2e/test_guards.py` : 2 passed
+- `launcher/tests/test_e2e.py` : 4 passed (dans les 192 tests de `launcher/tests/`)
+- Reste à vérifier : exécution sur une instance complète (`uv run python Learnagement.py e2e --mode local` et `--mode domain`).
