@@ -166,6 +166,11 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-11** : révocation des jetons JWT à la déconnexion (`learnagement#T-68`).
+  - `POST /logout` renvoie désormais `{"message": "Logged out"}` (au lieu de
+    `{"message": "Logout page in construction"}`) et inscrit le `jti` du jeton dans
+    `LNM_revoked_token` (`V0.4.5__revoked_tokens.sql`) jusqu'à son expiration ; tout appel
+    ultérieur avec ce jeton reçoit `401`.
 - **2026-12-10** : jeton de service en lecture seule pour les projets externes (`learnagement#T-42`).
   - Nouvelle variable d'environnement optionnelle de l'API : `READONLY_SERVICE_TOKEN`
     (désactivée si absente ou vide). Transmise en `Authorization: Bearer <jeton>`, elle donne
