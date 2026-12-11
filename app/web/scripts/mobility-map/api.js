@@ -56,9 +56,19 @@ export const fetchAssignment = async () => {
     return null;
 };
 
+export function getCurrentAcademicYear(date = new Date()) {
+    const year = date.getFullYear();
+    const startYear = date.getMonth() >= 8 ? year : year - 1;
+    return `${startYear}-${startYear + 1}`;
+}
+
 export const fetchStudentQuota = async () => {
     try {
-        const response = await fetch('/api.php?path=/university/etudiant/' + window.ENV.USER_ID + '/quota?annee_scolaire=2025-2026');
+        const params = new URLSearchParams({
+            path: `/university/etudiant/${window.ENV.USER_ID}/quota`,
+            annee_scolaire: getCurrentAcademicYear(),
+        });
+        const response = await fetch(`/api.php?${params}`);
         if (response.ok) {
             const data = await response.json();
             if (data) {

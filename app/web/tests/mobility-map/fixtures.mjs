@@ -32,4 +32,5 @@ export const API_RESPONSES = {
     'university': UNIVERSITIES,
     'university/etudiant/ID/wishes': WISHES,
     'university/etudiant/ID/campaign-status': { is_open: true },
+    'university/etudiant/ID/quota': { S8: 2, S9: 1, filiere: 'IDU' },
 };

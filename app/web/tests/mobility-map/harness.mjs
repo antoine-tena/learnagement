@@ -38,22 +38,36 @@ const markerPositions = [];
 
 // Le motif de chemin accepté par api.php.
 const API_PATH_PATTERN = /^\/[a-zA-Z0-9_\-/]{1,255}$/;
+const API_QUERY_KEY_PATTERN = /^[a-zA-Z0-9_]{1,64}$/;
+let quotaAnneeScolaire = null;
 
 // api.php refuse un chemin hors de son motif, puis le backend reçoit le chemin sans les « / » du
 // début et de la fin ; sans connexion, seules les routes anonymes répondent.
-function apiAnswer(path) {
+function apiAnswer(path, searchParams) {
     if (!API_PATH_PATTERN.test(path)) return { status: 400, body: { error: 'Invalid path' } };
+    for (const key of searchParams.keys()) {
+        if (key !== 'path' && !API_QUERY_KEY_PATTERN.test(key)) {
+            return { status: 400, body: { error: 'Invalid query parameter' } };
+        }
+    }
     const backendPath = path.replace(/^\/+|\/+$/g, '');
     if (isAnonymous && !AUTH_FREE_PATHS.includes(backendPath)) {
         return { status: 401, body: { detail: 'Not authenticated' } };
     }
-    const body = API_RESPONSES[backendPath.replace(/^university\/etudiant\/\d+/, 'university/etudiant/ID')];
+    const normalizedPath = backendPath.replace(/^university\/etudiant\/\d+/, 'university/etudiant/ID');
+    if (normalizedPath === 'university/etudiant/ID/quota') {
+        const anneeScolaire = searchParams.get('annee_scolaire');
+        if (!anneeScolaire) return { status: 422, body: { detail: 'Missing annee_scolaire' } };
+        quotaAnneeScolaire = anneeScolaire;
+    }
+    const body = API_RESPONSES[normalizedPath];
     return body === undefined ? { status: 404, body: { detail: 'Not Found' } } : { status: 200, body };
 }
 
 globalThis.fetch = async (url, options = {}) => {
-    const path = new URL(url, 'http://localhost').searchParams.get('path');
-    const answer = apiAnswer(path);
+    const searchParams = new URL(url, 'http://localhost').searchParams;
+    const path = searchParams.get('path');
+    const answer = apiAnswer(path, searchParams);
     apiCalls.push(`${options.method ?? 'GET'} ${path} -> ${answer.status}`);
     return { ok: answer.status < 300, status: answer.status, json: async () => answer.body };
 };
@@ -92,4 +106,10 @@ process.stdout.write(JSON.stringify({
     markerPositions,
     hiddenElements,
     wishesCount: elements.get('wishesCount')?.innerText,
+    quotaAnneeScolaire,
+    quota: {
+        filiere: elements.get('quotaFiliereName')?.innerText,
+        s8: elements.get('quotaS8Count')?.innerText,
+        s9: elements.get('quotaS9Count')?.innerText,
+    },
 }));

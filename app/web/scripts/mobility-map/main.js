@@ -68,7 +68,7 @@ window.updateMap = () => updateMap(universities);
 
 renderWishesList();
 if (campaignOpen && !assignment) {
-    fetchStudentQuota();
+    await fetchStudentQuota();
 }
 updateMap(universities);
 
