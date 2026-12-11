@@ -11,6 +11,11 @@ WORKDIR /var/www/html
 RUN a2enmod rewrite
 RUN a2enmod ssl
 
+# Ports non privilégiés pour tourner sans root (www-data)
+RUN sed -i 's/\b80\b/8080/g; s/\b443\b/8443/g' /etc/apache2/ports.conf \
+    && mkdir -p /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
+    && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 /var/log/apache2 /var/www/html
+
 COPY container/apache.conf /etc/apache2/sites-available/000-default.conf
 
 # Working directory
@@ -20,16 +25,15 @@ WORKDIR /var/www/html
 COPY container/ssl.conf /etc/apache2/sites-available/ssl.conf
 #COPY default.conf /etc/apache2/sites-available/000-default.conf
 
-# Activer le site SSL
-# RUN a2ensite ssl.conf
-
 # Copy entrypoint
 COPY container/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \
     && sed -i 's/\r$//' /entrypoint.sh
 
-EXPOSE 80
-EXPOSE 443
+EXPOSE 8080
+EXPOSE 8443
+
+USER www-data:www-data
 
 # IMPORTANT: use entrypoint, not command
 ENTRYPOINT ["/entrypoint.sh"]
@@ -43,5 +47,8 @@ ENV ENV=dev
 # conteneur par env_file.
 FROM base AS prod
 ENV ENV=prod
-COPY . /var/www/html/
+USER root
+RUN a2ensite ssl.conf
+USER www-data:www-data
+COPY --chown=www-data:www-data . /var/www/html/
 RUN composer install --no-interaction --no-dev --optimize-autoloader
