@@ -1,0 +1,7 @@
+name = "{{name}}"
+title = "{{title}}"
+roles = ["etudiant"]
+api = ["GET /etudiants/{id_etudiant}/absences"]
+port = 3000
+test = "node --test tests/app.test.mjs"
+owner = ""

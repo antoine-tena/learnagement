@@ -66,3 +66,7 @@ app/importers/scripts/**/*.png
 
 # A local duplicate of the tracked Next.js /health route is not for delivery.
 lab/javascript/nextjs/app/health/route.ts
+
+# OpenAPI generated clients for lab (never committed)
+lab/generated/
+**/generated-client/

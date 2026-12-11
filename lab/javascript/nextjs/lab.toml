@@ -1,0 +1,4 @@
+level = "intermediaire"
+port = 3000
+run = "pnpm dev"
+test = "node --test tests/app.test.mjs"

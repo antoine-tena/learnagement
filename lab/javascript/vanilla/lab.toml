@@ -1,0 +1,4 @@
+level = "debutant"
+port = 3000
+run = "node server.mjs"
+test = "node --test tests/app.test.mjs"
