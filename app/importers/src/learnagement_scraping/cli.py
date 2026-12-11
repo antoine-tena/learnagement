@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 from dataclasses import asdict
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from learnagement_scraping import browser, db, parsers
+from learnagement_scraping import browser, db, ical_sync, parsers
 
 PROGRAMS_TITLE = "Accéder aux programmes"
 DIRECTORY_TITLE = "Accéder au Trombinoscope"
@@ -208,3 +209,46 @@ def stages(options: dict[str, object]) -> None:
             "stages": [asdict(item) for item in parsers.internships(html)],
         },
     )
+
+
+@cli.command("ical-sync")
+@click.option(
+    "--links-file",
+    type=click.Path(dir_okay=False, path_type=Path),
+    envvar="ADE_ICAL_LINKS_FILE",
+    required=True,
+    help="Fichier JSON hors-dépôt {filiere: url_ical} (contient des jetons secrets).",
+)
+@click.option(
+    "--snapshots-dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    envvar="ADE_ICAL_SNAPSHOTS_DIR",
+    default=Path("snapshots"),
+    show_default=True,
+    help="Dossier racine des instantanés JSON versionnés.",
+)
+@click.option(
+    "--alert-url",
+    envvar="ADE_ICAL_ALERT_URL",
+    default="",
+    help="URL d'alerte POST en cas de lien mort ou vide (défaut : BACKUP_ALERT_URL).",
+)
+def ical_sync_cmd(links_file: Path, snapshots_dir: Path, alert_url: str) -> None:
+    """Relit les liens iCal ADE par filière et enregistre un instantané par changement."""
+    effective_alert = alert_url or os.environ.get("BACKUP_ALERT_URL", "")
+    try:
+        report = ical_sync.sync_all(links_file, snapshots_dir, alert_url=effective_alert)
+    except ical_sync.IcalSyncError as exc:
+        ical_sync.send_alert(effective_alert, f"synchronisation ADE iCal impossible ({exc})")
+        raise click.ClickException(str(exc)) from exc
+
+    for result in report.results:
+        if result.status == "updated":
+            click.echo(f"{result.filiere} : nouvel instantané ({result.event_count} événements)")
+        elif result.status == "unchanged":
+            click.echo(f"{result.filiere} : inchangé ({result.event_count} événements)")
+        else:
+            click.echo(f"{result.filiere} : ÉCHEC ({result.error})", err=True)
+
+    if report.has_errors:
+        raise click.ClickException("Au moins une filière iCal est en échec.")
