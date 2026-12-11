@@ -90,8 +90,11 @@ supprime un dossier, un domaine ou un point d'entrée.
 ## Notes
 
 - Les branches de Flavien : `main` (production), `prerelease`, `dev` (intégration), puis
-  `feature/`, `bugfix/`, `refactor/`… (`docs/git.md`). Le fork `antoine-tena/learnagement` intègre
-  sur `antoine-tena`, puis propose ses changements à `dev` en pull request.
+  `feature/`, `bugfix/`, `refactor/`… (`docs/git.md`). Son dépôt est le remote `upstream`, le
+  fork `antoine-tena/learnagement` est `origin`. Le fork intègre sur `develop` et livre par
+  `release/vX.Y.Z` puis `main` ; `upstream/dev` se fusionne dans `develop` à chaque synchro.
+  Un changement pour Flavien part d'une branche créée depuis `upstream/dev` à jour (suffixe
+  `-pr`), avec seulement les commits de son sujet ; jamais `main` ni `develop` en PR.
 - Les `.env` sont générés par le lanceur à partir de `deploy/env.skeleton` et
   `deploy/env.<env>`, puis recopiés dans chaque conteneur : on ne les édite jamais à la
   main dans les sous-dossiers. Le web (`app/web/`, servi par Apache) n'en reçoit pas de
