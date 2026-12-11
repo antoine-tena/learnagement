@@ -1,9 +1,10 @@
 """Requêtes API et préparation des graphiques et listes AC / CE."""
 
-from app_tools import get_endpoint, get_python_backend_url
+from app_tools import api_error_message, get_endpoint, get_python_backend_url
 from dash import html
 import pandas as pd
 import plotly.express as px
+from requests import RequestException
 
 from .layout import COLOR_MAP
 
@@ -18,22 +19,25 @@ def load_competence_graph_data(
 ):
     """Charge les données AC ou CE depuis le backend et construit la figure + options."""
     url = get_python_backend_url(endpoint_path)
-    df = get_endpoint(url, token=token)
+    try:
+        df = get_endpoint(url, token=token)
+    except RequestException as exc:
+        return [], {"layout": {"title": api_error_message(exc)}}, [], None
 
     if df is None or len(df) == 0:
-        return [], {}, [], None
+        return [], {"layout": {"title": "Aucune donnée"}}, [], None
 
     if not isinstance(df, pd.DataFrame):
         df = pd.DataFrame(df)
 
     if df.empty:
-        return [], {}, [], None
+        return [], {"layout": {"title": "Aucune donnée"}}, [], None
 
     df = df.copy()
     required_cols = ["code_competence", "libelle_competence", id_col, label_col]
     for col in required_cols:
         if col not in df.columns:
-            return [], {}, [], None
+            return [], {"layout": {"title": "Aucune donnée"}}, [], None
 
     df["code_competence"] = df["code_competence"].fillna("").astype(str).str.strip()
     df["libelle_competence"] = df["libelle_competence"].fillna("").astype(str).str.strip()

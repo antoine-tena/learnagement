@@ -116,12 +116,13 @@ def python_endpoint(method, url, data, token):
         # Parser la réponse JSON
         data = resp.json()
 
-        if data and isinstance(data, list):
+        if isinstance(data, list):
             return pd.DataFrame(data)
-        elif data and isinstance(data, dict) and data["success"]:
-            return data["data"]
-        else:
-            return pd.DataFrame()
+        if isinstance(data, dict):
+            if "success" in data:
+                return data["data"] if data["success"] else pd.DataFrame()
+            return data
+        return pd.DataFrame()
 
     # Le message d'une erreur de requests contient l'URL et ses paramètres : seul son type est
     # journalisé, l'exception remonte entière à l'appelant.
@@ -140,6 +141,19 @@ def python_endpoint(method, url, data, token):
     except Exception as error:
         log_call_error(f"Erreur inattendue ({type(error).__name__})", method, url, token)
         raise
+
+
+def api_error_message(exc: Exception) -> str:
+    """Message utilisateur en français pour une erreur d'appel à l'API."""
+    if isinstance(exc, HTTPError) and exc.response is not None:
+        if exc.response.status_code == 403:
+            return (
+                "Accès refusé : vous n'avez pas les droits nécessaires pour consulter ces données."
+            )
+        if exc.response.status_code == 401:
+            return "Session expirée ou non autorisée. Veuillez vous reconnecter."
+        return f"Erreur lors de l'appel à l'API (HTTP {exc.response.status_code})."
+    return "Erreur de communication avec le serveur."
 
 
 def log_call_error(reason: str, method: str, url: str, token: str | None) -> None:

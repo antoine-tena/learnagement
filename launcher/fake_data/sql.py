@@ -32,10 +32,17 @@ def literal(value: SqlValue) -> str:
             return f"'{escaped}'"
 
 
-def insert(table: str, columns: Sequence[str], rows: Sequence[Sequence[SqlValue]]) -> str:
+def insert(
+    table: str,
+    columns: Sequence[str],
+    rows: Sequence[Sequence[SqlValue]],
+    *,
+    ignore: bool = False,
+) -> str:
     """Un `INSERT` de plusieurs lignes ; aucun texte quand il n'y a pas de ligne."""
     if not rows:
         return ""
+    verb = "INSERT IGNORE INTO" if ignore else "INSERT INTO"
     names = ", ".join(f"`{column}`" for column in columns)
     values = ",\n  ".join("(" + ", ".join(literal(v) for v in row) + ")" for row in rows)
-    return f"INSERT INTO `{table}` ({names}) VALUES\n  {values};\n"
+    return f"{verb} `{table}` ({names}) VALUES\n  {values};\n"

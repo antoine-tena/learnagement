@@ -1,5 +1,8 @@
 from dash import html, Input, Output, State
 import dash_bootstrap_components as dbc
+from requests import RequestException
+
+import app_tools
 from pages import absences_tools
 
 
@@ -19,7 +22,14 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_table_abs(user_id, token):
-        df_abs = absences_tools.get_absences(token)
+        try:
+            df_abs = absences_tools.get_absences(token)
+        except RequestException as exc:
+            return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
+
+        if df_abs is None or df_abs.empty:
+            return [html.P("Aucune donnée")]
+
         table_absence = dbc.Table.from_dataframe(
             df_abs,
             # Key styling options:

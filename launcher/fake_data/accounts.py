@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import bcrypt
 
-from launcher.fake_data.public_set import PublicRole
+from launcher.fake_data.public_set import ApiRole, PublicRole
 
 TEST_PASSWORD = "learnagement-fictif"
 TEST_LAST_NAME = "Démo"
@@ -21,17 +21,17 @@ class TestAccount:
 
     mail_local_part: str
     first_name: str
-    role: PublicRole | None = None
+    role: PublicRole | ApiRole | None = None
 
 
 STUDENT_ACCOUNT = TestAccount("etudiant.demo", "Étudiant")
 TEACHER_ACCOUNTS = (
     TestAccount("enseignant.demo", "Enseignant"),
-    TestAccount("entreprises.demo", "Entreprises", PublicRole.COMPANY_RELATIONS),
+    TestAccount("entreprises.demo", "Entreprises", ApiRole.INTERNSHIPS),
 )
 STAFF_ACCOUNTS = (
-    TestAccount("etudes.demo", "Études", PublicRole.STUDIES),
-    TestAccount("international.demo", "International", PublicRole.INTERNATIONAL),
+    TestAccount("etudes.demo", "Études", ApiRole.STUDIES),
+    TestAccount("international.demo", "International", ApiRole.INTERNATIONAL),
     TestAccount("scolarite.demo", "Scolarité", PublicRole.REGISTRAR),
 )
 

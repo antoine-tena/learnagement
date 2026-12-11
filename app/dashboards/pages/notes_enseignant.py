@@ -1,6 +1,10 @@
 from dash import dcc, html
 from dash.dependencies import Input, Output, State
+import pandas as pd
 import plotly.graph_objs as go
+from requests import RequestException
+
+import app_tools
 from pages import notes_tools
 
 app4_enseignant_layout = html.Div(
@@ -61,11 +65,16 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_options_promo_prof(prof_id, token):
-        promo = notes_tools.get_data_prof(token, prof_id)["promo"].drop_duplicates()
-
-        options_controles = []  # [{'label': 'Toutes les promos', 'value': 'all'}]
-        options_controles.extend([{"label": p, "value": p} for p in promo])
-        return options_controles
+        if not prof_id or not token:
+            return []
+        try:
+            df = notes_tools.get_data_prof(token, prof_id)
+        except RequestException:
+            return []
+        if df is None or not isinstance(df, pd.DataFrame) or df.empty or "promo" not in df.columns:
+            return []
+        promo = df["promo"].drop_duplicates()
+        return [{"label": p, "value": p} for p in promo]
 
     # Callback pour choisir la matiere
     @app.callback(
@@ -77,18 +86,23 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def update_matiere(promo_selectionnee, prof_id, token):
+        if not promo_selectionnee or promo_selectionnee == "all":
+            return None, []
+        try:
+            prof_data = notes_tools.get_data_prof(token, prof_id)
+        except RequestException:
+            return None, []
+        if (
+            prof_data is None
+            or not isinstance(prof_data, pd.DataFrame)
+            or prof_data.empty
+            or not {"promo", "nom"}.issubset(prof_data.columns)
+        ):
+            return None, []
 
-        prof_data = notes_tools.get_data_prof(token, prof_id)
         modules = prof_data[prof_data["promo"] == promo_selectionnee]["nom"].drop_duplicates()
-
-        options_controles = []  # [{'label': 'Toutes les promos', 'value': 'all'}]
-        options_controles.extend([{"label": m, "value": m} for m in modules])
-
-        if len(options_controles) > 0:
-            matiere_selectionnee = options_controles[0]["label"]
-        else:
-            matiere_selectionnee = "none"
-
+        options_controles = [{"label": m, "value": m} for m in modules]
+        matiere_selectionnee = options_controles[0]["value"] if options_controles else None
         return matiere_selectionnee, options_controles
 
     # Callback choix de controle en fonction de la matière sélectionnée
@@ -102,18 +116,27 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def update_controles(matiere_selectionnee, promo_selectionnee, prof_id, token):
-
-        prof_data = notes_tools.get_data_prof(token, prof_id)
-
-        dates = prof_data[prof_data["promo"] == promo_selectionnee][
-            prof_data["nom"] == matiere_selectionnee
-        ]["date"].drop_duplicates()
-
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
+        if not matiere_selectionnee or not promo_selectionnee:
+            return options_controles, "moyenne"
+        try:
+            prof_data = notes_tools.get_data_prof(token, prof_id)
+        except RequestException:
+            return options_controles, "moyenne"
+        if (
+            prof_data is None
+            or not isinstance(prof_data, pd.DataFrame)
+            or prof_data.empty
+            or not {"promo", "nom", "date"}.issubset(prof_data.columns)
+        ):
+            return options_controles, "moyenne"
+
+        dates = prof_data[
+            (prof_data["promo"] == promo_selectionnee) & (prof_data["nom"] == matiere_selectionnee)
+        ]["date"].drop_duplicates()
         options_controles.extend(
             {"label": "Eval. du " + str(date), "value": str(date)} for date in dates
         )
-
         return options_controles, "moyenne"
 
     # Callback en fonction du controle sélectionné
@@ -130,29 +153,33 @@ def register_callbacks(app):
     def update_graphique(
         promo_selectionnee, matiere_selectionnee, controle_selectionne, prof_id, token
     ):
+        if not promo_selectionnee or not matiere_selectionnee:
+            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+        try:
+            prof_data = notes_tools.get_data_prof(token, prof_id)
+        except RequestException as exc:
+            msg = app_tools.api_error_message(exc)
+            return go.Figure().update_layout(title=msg), msg
 
-        prof_data = notes_tools.get_data_prof(token, prof_id)
+        if (
+            prof_data is None
+            or not isinstance(prof_data, pd.DataFrame)
+            or prof_data.empty
+            or not {"promo", "nom", "date", "etudiant", "evaluation"}.issubset(prof_data.columns)
+        ):
+            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
-        # le calcul des notes de la promo est différent si on veut la moyenne de tous les contrôles ou seulement un cc
+        filtered = prof_data[
+            (prof_data["promo"] == promo_selectionnee) & (prof_data["nom"] == matiere_selectionnee)
+        ]
         if controle_selectionne == "moyenne":
-            prof_data = prof_data[prof_data["promo"] == promo_selectionnee][
-                prof_data["nom"] == matiere_selectionnee
-            ]
-            notes_promo = prof_data.groupby(["etudiant"])["evaluation"].mean()
+            notes_promo = filtered.groupby(["etudiant"])["evaluation"].mean()
         else:
-            # on récupère les données correspondant à la matière et au contrôle
-            prof_data = prof_data[prof_data["promo"] == promo_selectionnee][
-                prof_data["nom"] == matiere_selectionnee
-            ][prof_data["date"] == controle_selectionne]
-
-            # on récupère les notes des contrôles
-            prof_data.set_index("etudiant", inplace=True)
-            notes_promo = prof_data["evaluation"]
+            filtered = filtered[filtered["date"] == controle_selectionne].set_index("etudiant")
+            notes_promo = filtered["evaluation"]
 
         if notes_promo.empty:
-            return go.Figure().update_layout(
-                title="Aucune note disponible"
-            ), "Aucune note disponible"
+            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
         _, moyenne, mediane, ecart_type, X_notes, Y_notes, _ = notes_tools.calcul_informations(
             notes_promo

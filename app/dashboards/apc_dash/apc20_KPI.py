@@ -1,7 +1,9 @@
-from dash import html, Input, Output, State
+from dash import Input, Output, State, html
 import dash_bootstrap_components as dbc
-from app_tools import get_endpoint, get_python_backend_url
-from dash import html
+import pandas as pd
+from requests import RequestException
+
+from app_tools import api_error_message, get_endpoint, get_python_backend_url
 
 apc_layout = html.Div(
     [
@@ -177,20 +179,22 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_cards(user_id, token):
-
         url = get_python_backend_url("/acp_kpi/")
+        try:
+            data = get_endpoint(url, token)
+        except RequestException as exc:
+            return api_error_message(exc), "—", "—", "—"
 
-        data = get_endpoint(url, token)
-        print(data)
+        if data is None or (isinstance(data, pd.DataFrame) and data.empty) or not data:
+            return "Aucune donnée", 0, 0, 0
 
-        if data is None or data.empty:
-            print("Aucune donnée")
-            return 0, 0, 0, 0
+        if not isinstance(data, dict):
+            return "Aucune donnée", 0, 0, 0
 
-        # calcul des KPI
-
-        nb_comp = data["nb_competences"][0]["nb_competences"]
-        nb_mod = data["nb_module"][0]["nb_module"]
-        nb_ac = data["nb_ac"][0]["nb_ac"]
-        nb_compose = data["nb_composante_essentielle"][0]["nb_composante_essentielle"]
+        nb_comp = (data.get("nb_competences") or [{}])[0].get("nb_competences", 0)
+        nb_mod = (data.get("nb_module") or [{}])[0].get("nb_module", 0)
+        nb_ac = (data.get("nb_ac") or [{}])[0].get("nb_ac", 0)
+        nb_compose = (data.get("nb_composante_essentielle") or [{}])[0].get(
+            "nb_composante_essentielle", 0
+        )
         return nb_ac, nb_comp, nb_mod, nb_compose

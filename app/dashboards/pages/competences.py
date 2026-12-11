@@ -2,6 +2,9 @@ from dash import dcc, html, Input, Output, State
 import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
+from requests import RequestException
+
+import app_tools
 from pages import competences_tools
 
 
@@ -44,7 +47,21 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def create_spyder(user_id, token):
-        data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(token, user_id)
+        try:
+            data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(
+                token, user_id
+            )
+        except RequestException as exc:
+            return go.Figure().update_layout(title=app_tools.api_error_message(exc))
+
+        if (
+            data is None
+            or not isinstance(data, pd.DataFrame)
+            or data.empty
+            or not {"evaluation", "libelle_competence"}.issubset(data.columns)
+        ):
+            return go.Figure().update_layout(title="Aucune donnée")
+
         figure = (
             px.line_polar(data, r="evaluation", theta="libelle_competence", line_close=True)
             .update_traces(
@@ -68,9 +85,23 @@ def register_callbacks(app):
     )
     def update_chart(click_data, user_id, token):
         if click_data and "points" in click_data:
-            data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(
-                token, user_id
-            )
+            try:
+                data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(
+                    token, user_id
+                )
+            except RequestException as exc:
+                return go.Figure().update_layout(title=app_tools.api_error_message(exc))
+
+            if (
+                data is None
+                or not isinstance(data, pd.DataFrame)
+                or data.empty
+                or not {"libelle_competence", "libelle_apprentissage", "evaluation"}.issubset(
+                    data.columns
+                )
+            ):
+                return go.Figure().update_layout(title="Aucune donnée")
+
             # Extraire le libellé de la compétence (theta)
             points = click_data["points"][0]
             clicked_theta = points.get("theta")  # Compétence cliquée

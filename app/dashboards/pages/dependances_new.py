@@ -5,7 +5,10 @@ import networkx as nx
 from networkx.drawing.nx_pydot import graphviz_layout
 from dash import html, dcc, callback, Input, Output, State
 import dash_flows  # Remplacez par le vrai nom d'import
+import pandas as pd
+from requests import RequestException
 
+import app_tools
 from pages import dependances_tools
 from pages import modules_tools
 
@@ -33,10 +36,24 @@ def register_callbacks(app):
         State("token", "data"),
     )
     def update_app11_new_filtre_module_option(user_id, role, token):
-        if role == "enseignant":
-            df = modules_tools.get_moduleByEnseignantId(token, user_id)
-        elif role == "etudiant":
-            df = modules_tools.get_moduleByEtudiantId(token, user_id)
+        try:
+            if role == "enseignant":
+                df = modules_tools.get_moduleByEnseignantId(token, user_id)
+            elif role == "etudiant":
+                df = modules_tools.get_moduleByEtudiantId(token, user_id)
+            else:
+                return []
+        except RequestException:
+            return []
+
+        if (
+            df is None
+            or not isinstance(df, pd.DataFrame)
+            or df.empty
+            or not {"id_module", "code_module"}.issubset(df.columns)
+        ):
+            return []
+
         options = [
             {"label": row["code_module"], "value": row["id_module"]}
             for _, row in df[["id_module", "code_module"]].drop_duplicates().iterrows()
@@ -56,7 +73,10 @@ def register_callbacks(app):
         message = " "
         if id_module:
             labels = {}
-            df = dependances_tools.get_list_sequence_dependance_by_idModule(token, id_module)
+            try:
+                df = dependances_tools.get_list_sequence_dependance_by_idModule(token, id_module)
+            except RequestException as exc:
+                return [], [], [], app_tools.api_error_message(exc)
             if not df.empty:
                 labels = {
                     str(
@@ -69,7 +89,10 @@ def register_callbacks(app):
             nodes = []
             edges = []
             G = nx.DiGraph()
-            df = dependances_tools.get_list_dependance_by_idModule(token, id_module)
+            try:
+                df = dependances_tools.get_list_dependance_by_idModule(token, id_module)
+            except RequestException as exc:
+                return [], [], [], app_tools.api_error_message(exc)
             if not df.empty:
                 edges = [
                     (str(row["id_sequence_prev"]), str(row["id_sequence_next"]))

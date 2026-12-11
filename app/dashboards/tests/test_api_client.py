@@ -81,6 +81,12 @@ def test_success_envelope_gives_its_data(monkeypatch: pytest.MonkeyPatch) -> Non
     assert app_tools.get_endpoint(URL, TOKEN) == {"nb": 3}
 
 
+def test_plain_dict_without_success_is_returned_as_is(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload: dict[str, object] = {"nb_competences": [{"nb_competences": 4}]}
+    answer_with(monkeypatch, FakeResponse(200, payload))
+    assert app_tools.get_endpoint(URL, TOKEN) == payload
+
+
 def test_empty_answer_is_an_empty_table(monkeypatch: pytest.MonkeyPatch) -> None:
     answer_with(monkeypatch, FakeResponse(200, []))
     assert app_tools.get_endpoint(URL, TOKEN).empty
