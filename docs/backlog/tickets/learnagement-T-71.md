@@ -1,38 +1,37 @@
-# learnagement#T-71 · Une table mère des comptes au-dessus des trois tables
+# learnagement#T-71 · Un numéro de personne unique sur les trois tables, attribué par l'API
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: blocked — waiting for learnagement#T-39 et la réponse de Flavien (colonne `type`)
+- **Status**: todo
 - **Opened**: 2026-12-10
-- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
-- **Touches**: `database/migrations/`, `app/api/auth/`, `app/api/api/dependencies/user_loader.py`, `launcher/fake_data/`, `docs/glossary.md` ; migration oui ; contrat d'API non
-- **Origin**: réponse de Flavien du 2026-12-10 (`docs/adr/0002-table-mere-des-personnes.md`) ; learnagement#T-25
+- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high, feat/t71-person-id-from-api
+- **Touches**: `database/migrations/`, `app/api/domains/` (création des étudiants, enseignants, administratifs), `app/api/auth/`, `app/dashboards/pages/checks_administratif/`, `launcher/fake_data/`, `docs/glossary.md` ; migration oui ; contrat d'API non
+- **Origin**: décision de Flavien du 2026-12-11 (`docs/adr/0003-numeros-de-personnes-attribues-par-l-api.md`), qui remplace la table mère du 2026-12-10 ; learnagement#T-25
 
-La branche `feat/t71-unique-account-table` (2026-12-10) suit l'ancienne forme, avant PostgreSQL et
-sans clé primaire partagée : **ne pas la merger**.
+Les trois tables de personnes restent ; le numéro d'une personne devient unique sur les trois,
+attribué par l'API. Pas de table mère ni de colonne `type` : les branches
+`feat/t71-unique-account-table` (2026-12-10) et toute forme `account` ne se mergent pas.
+Faisable sur MySQL comme sur PostgreSQL : ne dépend pas de learnagement#T-39.
 
-En attendant, les triggers de `V0.4.3__person_in_one_table.sql` protègent le fork ; sur le `dev`
-de Flavien, rien ne le fait et la connexion cherche d'abord parmi les administratifs.
-
-- [ ] Reproduire d'abord : le même login dans deux tables, refus attendu d'une contrainte
-- [ ] Migration de schéma, seule : table `account` (`id`, `login` UNIQUE, `mail` UNIQUE en
-      minuscules, `type` `etudiant`/`enseignant`/`administratif`, UNIQUE (`id`, `type`)) ; chaque
-      table fille a pour clé primaire `id`, une colonne `type` fixée par `CHECK` et la clé
-      étrangère (`id`, `type`)
-- [ ] Migration de données, à part : un compte par personne, numéros réattribués, toutes les
-      références suivies ; elle s'arrête et liste les doublons sans en choisir un
-- [ ] Les triggers de `V0.4.3` retirés avec la contrainte qui les remplace
-- [ ] La connexion lit le compte puis la table de son `type` (`user_loader.py`)
-- [ ] Les écrans générés par MRDBF retrouvent login et mail dans `account`
-- [ ] Données fictives et `test_account` ; mot ajouté à `docs/glossary.md`
-- [ ] Essai sur une PostgreSQL jetable avec le jeu fictif ; jamais sur la base de prod
+- [ ] Reproduire d'abord : un test qui crée une personne dans deux tables avec le même numéro,
+      et un qui montre le recouvrement actuel des numéros sur le jeu fictif
+- [ ] Migration de données, seule et d'abord : renuméroter pour que les numéros ne se recouvrent
+      plus, toutes les références suivies ; elle s'arrête et liste ce qu'elle ne sait pas suivre
+- [ ] Migration de schéma, à part : `AUTO_INCREMENT` retiré des trois tables ; vue `account_id`
+      (numéro, table d'origine) sur les trois
+- [ ] API : une fonction unique attribue le numéro (maximum de `account_id` + 1) dans une
+      transaction verrouillée ; toutes les créations de personnes passent par elle
+- [ ] Lanceur et données fictives : numéros déjà disjoints
+- [ ] Contrôle du tableau de bord administrateur (`checks_administratif`) : avertissement très
+      visible si un numéro est dans deux tables
+- [ ] Mot ajouté à `docs/glossary.md` ; PR proposée à Flavien par learnagement#T-89
+- [ ] Essai sur une base jetable avec le jeu fictif ; jamais sur la base de prod
 
 ## Tests attendus
 | Cas | Attendu |
 |---|---|
-| Compte 42 `enseignant`, puis ligne 42 dans `administratif` | refus (clé étrangère) |
-| Ligne `administratif` avec `type` = `enseignant` | refus (`CHECK`) |
-| `type` d'un compte changé alors que sa ligne fille existe | refus |
-| Même login ou même mail (casse différente) deux fois | refus (`UNIQUE`) |
-| Base avec un doublon existant | migration arrêtée, doublon listé, schéma inchangé |
+| Création d'un étudiant puis d'un enseignant par l'API | deux numéros différents, le second = plus grand de `account_id` + 1 |
+| Deux créations simultanées (deux connexions) | deux numéros différents |
+| Ligne insérée à la main avec un numéro déjà pris dans une autre table | le contrôle administrateur l'affiche en avertissement |
+| Base fictive renumérotée | absences, stages, rôles, responsabilités pointent sur la même personne qu'avant |
 | Connexion d'un enseignant après migration | même rôle et mêmes responsabilités |
-| Références (absences, stages, rôles) après renumérotation | même personne qu'avant |
+| Vue `account_id` | autant de lignes que de personnes dans les trois tables |

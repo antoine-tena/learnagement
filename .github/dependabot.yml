@@ -1,10 +1,12 @@
 version: 2
+# Security updates only: `open-pull-requests-limit: 0` turns version updates off ([NEW-DEPENDENCY]: upgrades go through `ion repo update`).
 updates:
   - package-ecosystem: uv
     directories:
       - "/app/api"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
   - package-ecosystem: npm
@@ -12,6 +14,7 @@ updates:
       - "/lab/javascript/nextjs"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
   - package-ecosystem: github-actions
@@ -19,6 +22,7 @@ updates:
       - "/"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     cooldown:
       default-days: 7
     ignore:

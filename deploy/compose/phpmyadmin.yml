@@ -3,7 +3,7 @@
         image: phpmyadmin:5@sha256:e4b3eb5305cd42d21512bb55def2bab52625d56df927ad4ee1864a9354c84d40
         restart: always
         env_file:
-            - .env
+            - .env.phpmyadmin
         networks:
             - learnagement_back_${INSTANCE_NAME}
         # Joignable depuis la machine seulement, Traefik compris : la base porte des données

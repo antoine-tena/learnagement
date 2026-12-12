@@ -151,11 +151,24 @@ def test_env_never_lands_under_the_web_root(
     compose_dir, web_dir = Path(COMPOSE_DIR), Path(ENV_FREE_APP_DIRS[0])
     for directory in (compose_dir, web_dir):
         directory.mkdir(parents=True)
-    (tmp_path / ".env").write_text("ENV=prod\n", encoding="utf-8")
+    (tmp_path / ".env").write_text(
+        "ENV=prod\n"
+        "JWT_SIGNING_KEY=test-jwt-key\n"
+        "INTERNAL_PROXY_SECRET=test-proxy-secret\n"
+        "MYSQL_ROOT_PASSWORD=test-root-pw\n"
+        "MYSQL_USER_PASSWORD=test-user-pw\n"
+        "BACKUP_PASSWORD=test-backup-pw\n"
+        "GLITCHTIP_DB_PASSWORD=test-gt-db-pw\n"
+        "GLITCHTIP_SECRET_KEY=test-gt-secret\n"
+        "KEYCLOAK_ADMIN_PASSWORD=test-kc-pw\n",
+        encoding="utf-8",
+    )
     (web_dir / ".env").write_text("STALE=1\n", encoding="utf-8")
     monkeypatch.setattr(env, "_env_dirs", lambda: [compose_dir])
     env.propagate_env()
     assert (compose_dir / ".env").is_file()
+    assert (compose_dir / ".env.web").is_file()
+    assert "MYSQL_ROOT_PASSWORD" not in env.load_env_file(compose_dir / ".env.web")
     assert not (web_dir / ".env").exists()
     assert not set(ENV_FREE_APP_DIRS) & set(CONTAINER_APP_DIRS.values())
 

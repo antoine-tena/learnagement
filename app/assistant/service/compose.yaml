@@ -14,7 +14,7 @@
         ports:
             - 127.0.0.1:${AI_SERVICE_PORT}:${AI_SERVICE_DOCKER_PORT}
         env_file:
-            - .env
+            - .env.ai_service
         environment:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}

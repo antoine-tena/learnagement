@@ -268,8 +268,8 @@ Le reste est déplacé tel quel, puis découpé et renommé sans changer ce qu'i
 
 ## À décider avec Flavien
 
-L'arborescence `app/` et `lab/` se fait sur le fork, puis se montre à Flavien, qui la reprend
-ou non.
+L'arborescence `app/` et `lab/`, faite sur le fork, est validée par Flavien le 2026-12-11 ; elle
+entre dans `dev` par une PR de déplacement (learnagement#T-82), puis par petites PR (T-89).
 
 - Le sort de Next (T-12).
 - Le glossaire, et ses points à confirmer.
@@ -280,5 +280,7 @@ Tranché le 2026-12-09 :
 
 - phpMyAdmin reste en production, sur la machine ou par un tunnel SSH seulement.
 - Schéma : Flyway, pas Alembic ([ADR 0001](adr/0001-flyway-pour-le-schema.md), 2026-12-10) ; puis Postgres
-  à l'identique (T-39), puis la table mère des personnes ([ADR 0002](adr/0002-table-mere-des-personnes.md)).
+  à l'identique (T-39). Personnes : numéros uniques sur les trois tables, attribués par l'API
+  ([ADR 0003](adr/0003-numeros-de-personnes-attribues-par-l-api.md), 2026-12-11, remplace l'ADR 0002).
+- Chaque conteneur ne reçoit que ses variables, par une bibliothèque indépendante (T-96, 2026-12-11).
 - Flavien garde les noms de branches de [git.md](git.md).

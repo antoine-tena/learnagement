@@ -1,7 +1,7 @@
     # Synchronisation nocturne des emplois du temps ADE (iCal -> snapshots JSON, learnagement#T-86)
     ade_ical_sync_${INSTANCE_NAME}:
         container_name: learnagement_ade_ical_sync_${INSTANCE_NAME}
-        image: python:3.14@sha256:e5de6bc932256f8138c2353023dc4fd24d010d72f6b5cb06be126f0a4cd53784
+        image: python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
         restart: unless-stopped
         init: true
         user: "65534:65534"

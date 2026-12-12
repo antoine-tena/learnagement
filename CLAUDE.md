@@ -20,7 +20,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   `compose.py` (commandes compose, `compose.yaml` assemblé, attente des sondes), `db.py`
   (initialisation, administrateur, sauvegardes), `fake_data/` (le générateur de données fictives,
   commande `fake-data`, proposé au premier lancement hors production), `backups/` (ancienne sauvegarde planifiée en Python,
-  pas branchée), `env.py` (génération et propagation des `.env`), `git.py` (commit dans `.env.git`),
+  pas branchée), `env.py` et `env_propagation.py` (génération et propagation filtrée des
+  `.env.<conteneur>` via `packages/env_manifest/`), `git.py` (commit dans `.env.git`),
   `config.py` (conteneurs par environnement), `traefik.py` (mode et réglages de Traefik),
   `local_cert.py` (son certificat en mode local), `public_urls.py` et `access_urls.py` (adresses de
   l'instance), `prod_questions.py` (questions de la production), `e2e.py` (instance jetable), `compose_tags.py` (lignes
@@ -40,7 +41,12 @@ supprime un dossier, un domaine ou un point d'entrée.
   un dossier par langage (`php/`, `python/`, `javascript/`, `java/`, `csharp/`, `go/`, `rust/`,
   leur kit à venir avec learnagement#T-50) ; `lab/javascript/nextjs/` : le front Next.js
   (`app/`, proxy vers l'API), lancé en dev seulement, son conteneur rangé comme ceux de `app/`.
-- `deploy/` : `env.skeleton`, `env.dev`, `env.prod` (les modèles des `.env`), `compose/` (les
+- `packages/env_manifest/` : bibliothèque Python autonome (zéro import de Learnagement, zéro
+  dépendance externe, son propre `pyproject.toml` et `uv.lock`) qui lit un manifeste déclaratif
+  TOML (`deploy/env.manifest.toml`), valide les valeurs aux frontières et génère l'environnement
+  minimal de chaque conteneur.
+- `deploy/` : `env.skeleton`, `env.dev`, `env.prod` (les modèles des `.env`), `env.manifest.toml`
+  (manifeste déclaratif des variables par conteneur), `compose/` (les
   fragments des services sans application : MySQL, sa sauvegarde, phpMyAdmin, ETL, `_head`,
   `_tail`), `backup/` (`backup.sh`, la sauvegarde quotidienne de la prod), `phpmyadmin/`,
   `certs/` (ignoré : les certificats de `python -m launcher.security`), `kubernetes/` (socle
@@ -94,11 +100,13 @@ supprime un dossier, un domaine ou un point d'entrée.
   fork `antoine-tena/learnagement` est `origin`. Le fork intègre sur `develop` et livre par
   `release/vX.Y.Z` puis `main` ; `upstream/dev` se fusionne dans `develop` à chaque synchro.
   Un changement pour Flavien part d'une branche créée depuis `upstream/dev` à jour (suffixe
-  `-pr`), avec seulement les commits de son sujet ; jamais `main` ni `develop` en PR.
+  `-pr`), avec seulement les commits de son sujet ; jamais `main` ni `develop` en PR. Titre et
+  corps de la PR : `docs/pull-request-flavien.md` (le ticket réécrit pour lui).
 - Les `.env` sont générés par le lanceur à partir de `deploy/env.skeleton` et
-  `deploy/env.<env>`, puis recopiés dans chaque conteneur : on ne les édite jamais à la
-  main dans les sous-dossiers. Le web (`app/web/`, servi par Apache) n'en reçoit pas de
-  copie : compose lui passe le `.env` de `deploy/` (`env_file`).
+  `deploy/env.<env>`, puis filtrés par conteneur dans `deploy/.env.<conteneur>` d'après
+  `deploy/env.manifest.toml` (`packages/env_manifest/`) : on ne les édite jamais à la main dans
+  les sous-dossiers. Le web (`app/web/`, servi par Apache) n'en reçoit pas de copie sur disque et
+  compose ne lui passe que `deploy/.env.web`.
 - Des étudiants travaillent sur le repo par promotion : on ne casse pas une interface (route de
   l'API, variable d'environnement, commande du lanceur) sans le signaler dans le README.
 - Un nom dans le code (variable, fonction, fichier, dossier) prend le mot de `docs/glossary.md` ;

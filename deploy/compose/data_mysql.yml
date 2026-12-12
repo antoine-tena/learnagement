@@ -8,7 +8,7 @@
             # NEVER SET PORTS FOR DB
         command: --mysql-native-password=ON
         env_file:
-            - .env
+            - .env.data_mysql
         environment:
             - MYSQL_DATABASE=${MYSQL_DB}
             - MYSQL_USER=${MYSQL_USER_LOGIN}

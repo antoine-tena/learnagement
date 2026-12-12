@@ -1,5 +1,7 @@
 # 0002 · Une table mère au-dessus des trois tables de personnes
 
+**Remplacée** le 2026-12-11 par [0003](0003-numeros-de-personnes-attribues-par-l-api.md).
+
 Réponse de Flavien Vernier, 2026-12-10 ; proposition envoyée en retour le 2026-12-11, **sans
 réponse à ce jour** pour la colonne `type`.
 

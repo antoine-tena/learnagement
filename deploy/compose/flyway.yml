@@ -8,7 +8,7 @@
             data_mysql_${INSTANCE_NAME}:
                 condition: service_healthy
         env_file:
-            - .env
+            - .env.flyway
         environment:
             - FLYWAY_URL=jdbc:mysql://${MYSQL_SERVER}:3306/${MYSQL_DB}?allowPublicKeyRetrieval=true&useSSL=false
             - FLYWAY_USER=root

@@ -16,7 +16,7 @@ repos:
       # (`develop`, or those of `ion repo set protected_branches=…`). GitHub also refuses a
       # force-push of develop and any push on main (rulesets).
       - id: no-commit-to-branch
-        args: [--branch, main, --branch, dev, --branch, prerelease]
+        args: [--branch, main, --branch, develop, --branch, dev, --branch, prerelease]
       - id: check-added-large-files
         args: [--maxkb=1024]
       - id: check-merge-conflict
@@ -102,8 +102,8 @@ repos:
         files: ^app/dashboards/
 
       - id: eslint
-        name: eslint (lab/javascript/nextjs)
-        entry: bash -c 'cd lab/javascript/nextjs && pnpm exec eslint --fix "${@#lab/javascript/nextjs/}"' --
+        name: eslint (frontend)
+        entry: bash -c 'cd lab/javascript/nextjs && pnpm exec eslint --fix --cache --cache-strategy content "${@#lab/javascript/nextjs/}"' --
         language: system
         files: ^lab/javascript/nextjs/.*\.(vue|ts|tsx|mjs)$
 
@@ -177,3 +177,10 @@ repos:
         name: charter (charter.toml, committed files)
         entry: charter file
         language: system
+
+      - id: versions
+        name: stack versions (docs/versions.md)
+        entry: charter versions
+        language: system
+        pass_filenames: false
+        files: (^docs/versions\.md$|Containerfile|Dockerfile|compose.*\.ya?ml$|^\.github/workflows/|package\.json$|\.nvmrc$|\.python-version$)

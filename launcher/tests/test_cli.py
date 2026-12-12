@@ -29,6 +29,7 @@ def test_command_names_stay_stable() -> None:
         "import-instance",
         "lab",
         "purge-personal-data",
+        "restore-backup",
         "start",
         "stop",
         "structuredb",

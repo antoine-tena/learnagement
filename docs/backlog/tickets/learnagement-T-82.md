@@ -1,14 +1,15 @@
 # learnagement#T-82 · Chez Flavien : une PR qui ne fait que déplacer les fichiers
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: todo — branche préparée sans attendre la réponse ; la PR ne s'ouvre qu'avec l'accord de l'utilisateur
+- **Status**: todo — Flavien a validé la structure le 2026-12-11 ; la PR ne s'ouvre qu'avec l'accord de l'utilisateur
 - **Opened**: 2026-12-10
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low, refactor/t82-move-structure-pr
 - **Touches**: dépôt de Flavien, `dev` (tous les chemins) ; migration non ; contrat d'API non
-- **Origin**: mail à Flavien du 2026-12-11 ; remplace « tout en une fois » (2026-12-09)
+- **Origin**: mail à Flavien du 2026-12-11, validé par lui le même jour (« j'aime bien l'approche […] je valide ») ; remplace « tout en une fois » (2026-12-09)
 
-Première étape pour que la structure du fork remplace celle de `dev`, s'il l'accepte : déplacer,
-sans rien changer au comportement. Le moment est le sien. Sans cela, ses fichiers et les nôtres
+Première étape pour que la structure du fork remplace celle de `dev`, validée par Flavien le
+2026-12-11 : déplacer, sans rien changer au comportement. Le moment est le sien : il prépare deux
+pré-productions de recette avant les vacances. Sans cela, ses fichiers et les nôtres
 divergent : un essai de fusion du 2026-12-10 donnait 135 conflits.
 
 - [ ] Après learnagement#T-93 (la structure cible inclut ses commits) : branche depuis
