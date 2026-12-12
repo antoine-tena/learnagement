@@ -20,6 +20,7 @@ mêmes triggers et procédures) de MySQL 8.4 vers PostgreSQL 17.
 Le répertoire `database/migrations-postgres/` contient :
 - `V0.4.6__schema_init_postgres.sql` : schéma complet à l'identique de MySQL v0.4.6 ;
 - `V0.4.7__person_in_one_table_postgres.sql` : fonction `assert_person_in_one_table` et triggers ;
+- `V0.5.0__migration_step_2_postgre.sql` : renommages `LNM_stage.intitule`, `MOB_filiere_quota.id_filiere_quota`, `MOB_wish` (aligné sur T-93) ;
 - `R__trigger_init.sql` : triggers de génération de séquences et séances.
 
 Lancer Flyway sur la base PostgreSQL cible (`DB_ENGINE=postgres` sélectionne automatiquement

@@ -93,6 +93,8 @@ def detect_baseline_version(
     if not query_rows(_list_tables_sql(engine)):
         return None
 
+    if _has_table(query_rows, "MOB_wish", engine=engine):
+        return "0.5.0"
     if _has_column(query_rows, "LNM_etudiant", "anonymized_at", engine=engine):
         return "0.4.6"
     if _has_table(query_rows, "LNM_revoked_token", engine=engine):

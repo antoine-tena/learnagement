@@ -38,11 +38,15 @@ def test_postgres_migrations_are_valid_and_mysql_free() -> None:
     person_sql = (PG_MIGRATIONS_DIR / "V0.4.7__person_in_one_table_postgres.sql").read_text(
         encoding="utf-8"
     )
+    step2_sql = (PG_MIGRATIONS_DIR / "V0.5.0__migration_step_2_postgre.sql").read_text(
+        encoding="utf-8"
+    )
     trigger_sql = (PG_MIGRATIONS_DIR / "R__trigger_init.sql").read_text(encoding="utf-8")
 
     for forbidden in ("AUTO_INCREMENT", "ENGINE=InnoDB", "DELIMITER", "`", "TINYINT", "DATETIME"):
         assert forbidden not in schema_sql
         assert forbidden not in person_sql
+        assert forbidden not in step2_sql
         assert forbidden not in trigger_sql
 
     tables = re.findall(r"CREATE TABLE\s+(\w+)", schema_sql)
@@ -58,6 +62,11 @@ def test_postgres_migrations_are_valid_and_mysql_free() -> None:
     assert "assert_person_in_one_table" in person_sql
     assert "USING ERRCODE = '45000'" in person_sql
     assert person_sql.count("CREATE TRIGGER ") == 6
+
+    assert 'RENAME COLUMN "intitulé" TO intitule' in step2_sql
+    assert "RENAME TO MOB_filiere_quota" in step2_sql
+    assert "RENAME COLUMN id_quota TO id_filiere_quota" in step2_sql
+    assert "RENAME TO MOB_wish" in step2_sql
 
     assert trigger_sql.count("DROP TRIGGER IF EXISTS ") == 4
     assert trigger_sql.count("CREATE TRIGGER ") == 4
