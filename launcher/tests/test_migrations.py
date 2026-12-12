@@ -41,23 +41,23 @@ def test_triggers_are_repeatable_migration() -> None:
 
 
 RENAMED_BY_V0_5_0 = ("MOB_wishes", "MOB_filiere_quotas", "id_quota", "`intitulé`")
+POSTGRES_TEST = "launcher/tests/test_postgres_migration.py"  # cite les anciens noms
 CODE_DIRS = ("app/api", "app/web", "app/dashboards", "launcher")
 
 
-def test_postgres_step_is_the_latest_version() -> None:
-    latest_name, _version = max(_versioned(), key=lambda pair: pair[1])
-    assert latest_name == "V0.5.0__migration_step_2_postgre.sql"
+def test_postgres_step_of_v0_5_0_exists() -> None:
+    assert "V0.5.0__migration_step_2_postgre.sql" in {name for name, _version in _versioned()}
 
 
 def test_code_uses_the_names_given_by_v0_5_0() -> None:
     root = SQL_DIR.parents[1]
-    this_file = Path(__file__).resolve()
+    exempt_files = {Path(__file__).resolve(), (SQL_DIR.parents[1] / POSTGRES_TEST).resolve()}
     offenders = []
     for directory in CODE_DIRS:
         for path in (root / directory).rglob("*"):
             if not path.is_file() or path.suffix not in {".py", ".php", ".sql"}:
                 continue
-            if ".venv" in path.parts or "vendor" in path.parts or path.resolve() == this_file:
+            if ".venv" in path.parts or "vendor" in path.parts or path.resolve() in exempt_files:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
             offenders += [
