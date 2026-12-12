@@ -118,13 +118,21 @@ def build_people(
         Person(p.id + len(test_teachers), p.first_name, p.last_name, p.mail_local_part)
         for p in make_teachers(pool, TEACHER_COUNT[size])
     ]
+    staff_start = len(teachers) + 1
     staff = [
         account_person(account, index, password_hash)
-        for index, account in enumerate(STAFF_ACCOUNTS, start=1)
+        for index, account in enumerate(STAFF_ACCOUNTS, start=staff_start)
     ]
-    test_student = account_person(STUDENT_ACCOUNT, 1, password_hash)
+    student_start = staff_start + len(staff)
+    test_student = account_person(STUDENT_ACCOUNT, student_start, password_hash)
     students = [Student(**vars(test_student), cohort=TEST_STUDENT_COHORT)] + [
-        Student(s.id + 1, s.first_name, s.last_name, s.mail_local_part, cohort=s.cohort)
+        Student(
+            s.id + student_start,
+            s.first_name,
+            s.last_name,
+            s.mail_local_part,
+            cohort=s.cohort,
+        )
         for s in make_students(pool, STUDENTS_PER_COHORT[size])
     ]
     return students, teachers, staff
