@@ -1,5 +1,6 @@
 volumes:
-    learnagement_persistent_db_${INSTANCE_NAME}:
+    learnagement_persistent_db_${INSTANCE_NAME}: # si: data_mysql
+    learnagement_persistent_pg_db_${INSTANCE_NAME}: # si: data_postgres
     learnagement_persistent_backup_state_${INSTANCE_NAME}:
     learnagement_persistent_ical_state_${INSTANCE_NAME}:
     learnagement_persistent_letsencrypt_${INSTANCE_NAME}: # si: acme
