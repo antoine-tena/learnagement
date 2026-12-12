@@ -6,7 +6,7 @@ Ce document s'adresse aux futurs développeurs et mainteneurs du projet. Il dét
 
 ## 1. Architecture des Données et Modèle Relationnel (SGBD)
 
-Le système de mobilité s'appuie sur une structure relationnelle conçue pour gérer la double contrainte des places : **places globales par université** et **places spécifiques par filière**. Le code métier backend se trouve principalement dans `backend_python/user/LNM_university.py` et `LNM_mobility_assignment.py`.
+Le système de mobilité s'appuie sur une structure relationnelle conçue pour gérer la double contrainte des places : **places globales par université** et **places spécifiques par filière**. Le code métier backend se trouve principalement dans `app/api/user/LNM_university.py` et `LNM_mobility_assignment.py`.
 
 ### Tables Principales
 

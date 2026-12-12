@@ -33,7 +33,7 @@ webApp/
 ### Structure des Dossiers
 
 ```
-front_NextJS/
+lab/javascript/nextjs/
 ├── app/               # Pages et composants Next.js
 ├── lib/               # Bibliothèques utilitaires
 ├── public/            # Assets statiques (icones, logos etc...)

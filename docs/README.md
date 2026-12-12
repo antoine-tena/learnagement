@@ -13,8 +13,8 @@
 
 ## [Docker](./docker/doc.md)
 
-## [DB](db/doc.md)
+## [DB](db/README.md)
 
-## [Front NextJS](front_NextJS/doc.md)
+## [Front NextJS](frontend/README.md)
 
 [Back](../README.md)

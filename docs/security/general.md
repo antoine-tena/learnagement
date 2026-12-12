@@ -112,7 +112,7 @@ Trait plein : chiffrement en production assuré par le dépôt. Trait pointillé
 | phpMyAdmin | 8080 | 48080 |
 | MySQL | **aucun** | **aucun** |
 
-❌ Les ports sont publiés **sans adresse d'écoute** (`4000:4000`, pas `127.0.0.1:4000:4000`), donc sur toutes les interfaces de l'hôte. Le fichier `__env_skeleton.env` indique qu'en production le backend et l'administration ne devraient être accessibles que depuis l'hôte : cela n'est pas mis en œuvre dans `docker-compose.yml.skeleton`. L'exposition réelle dépend du **pare-feu de l'hôte** (⚠️).
+❌ Les ports sont publiés **sans adresse d'écoute** (`4000:4000`, pas `127.0.0.1:4000:4000`), donc sur toutes les interfaces de l'hôte. Le fichier `deploy/env.skeleton` indique qu'en production le backend et l'administration ne devraient être accessibles que depuis l'hôte : cela n'est pas mis en œuvre dans `docker-compose.yml.skeleton`. L'exposition réelle dépend du **pare-feu de l'hôte** (⚠️).
 
 ### Certificats
 
