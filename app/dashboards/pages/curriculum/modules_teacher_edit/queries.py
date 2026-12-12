@@ -1,4 +1,4 @@
-from pages import modules_tools
+from .. import modules_data as modules_tools
 import app_tools
 import pandas as pd
 from dash import dash_table

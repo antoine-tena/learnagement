@@ -4,9 +4,9 @@ import pandas as pd
 from requests import RequestException
 
 import app_tools
-from pages import modules_tools
+from . import modules_data as modules_tools
 
-app5_enseignant_view_layout = html.Div(
+teacher_view_layout = html.Div(
     [
         html.H1(children="Modules et intervenants"),
         dcc.Dropdown(

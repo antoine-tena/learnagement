@@ -1,4 +1,4 @@
-from pages import modules_tools
+from .. import modules_data as modules_tools
 from dash import Input, Output, State
 
 from .callbacks_sequencage import register_sequencage_callbacks

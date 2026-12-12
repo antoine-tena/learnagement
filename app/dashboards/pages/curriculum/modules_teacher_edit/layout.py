@@ -1,6 +1,6 @@
 from dash import dcc, html
 
-app5_enseignant_edit_layout = html.Div(
+teacher_edit_layout = html.Div(
     [
         html.H1(id="app5_ens_edit_title", children="Séquençage"),
         dcc.Dropdown(
