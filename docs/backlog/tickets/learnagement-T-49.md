@@ -17,4 +17,4 @@ partir avant.
   `init.py`) : des paramètres liés ([ORM])
 - [ ] Le vieux code commenté (`api/dependencies.py`, `auth/authenticate_cas.py`…),
   `views/dashboard/test.php` et `app11_dag_dependance_new.py` : supprimés
-- [ ] Le scraping n'écrit plus en base : il passe par des routes d'import de l'API
+- [x] Le scraping n'écrit plus en base : il passe par des routes d'import de l'API
