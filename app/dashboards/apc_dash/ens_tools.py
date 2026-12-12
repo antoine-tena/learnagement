@@ -1,10 +1,10 @@
 """
 Fonctions d'accès aux données APC pour le dashboard enseignant.
-Miroir de apc20_heatmap_apc_tools.py — réexporte les mêmes helpers
+Miroir de heatmap_apc_tools.py — réexporte les mêmes helpers
 pour éviter les imports croisés entre sous-modules.
 """
 
-from .apc20_heatmap_apc_tools import (
+from .heatmap_apc_tools import (
     get_apc_competences,
     get_apc_niveaux,
     get_apc_apprentissages,

@@ -4,7 +4,7 @@ from dash import Input, Output
 from requests import RequestException
 
 from app_tools import api_error_message
-from .apc20_heatmap_apc_tools import (
+from .heatmap_apc_tools import (
     get_apc_competences,
     get_apc_niveaux,
     get_apc_apprentissages,
@@ -27,7 +27,7 @@ def register_ens_data_loader(app):
     )
     def load_ens_data(token):
         if not token or token == "none":
-            logging.info("[apc20_ens_data_loader] token absent, chargement ignoré")
+            logging.info("[ens_data_loader] token absent, chargement ignoré")
             return None
 
         try:
@@ -97,5 +97,5 @@ def register_ens_data_loader(app):
             }
 
         except Exception as e:
-            logging.exception(f"[apc20_ens_data_loader] erreur chargement : {e}")
+            logging.exception(f"[ens_data_loader] erreur chargement : {e}")
             return None
