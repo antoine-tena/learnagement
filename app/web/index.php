@@ -173,22 +173,22 @@
 
     $t->router->get('/dashboard/stage', 'dashboard-stage', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/stage');
+        echo $t->render('dashboard/internships/list/view');
     });
 
     $t->router->post('/dashboard/stage', 'dashboard-stage-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/stage');
+        echo $t->render('dashboard/internships/list/actions');
     });
 
     $t->router->get('/dashboard/create-stage', 'dashboard-create-stage', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/create_stage');
+        echo $t->render('dashboard/internships/create/view');
     });
 
     $t->router->post('/dashboard/create-stage', 'dashboard-create-stage-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/create_stage');
+        echo $t->render('dashboard/internships/create/actions');
     });
 
 $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', function () use ($t) {
