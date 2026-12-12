@@ -272,11 +272,6 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
         exit;
     });
 
-    $t->router->get('/test', 'test', function () use ($t, $user) {
-        requireAuth($user, $t->router);
-        echo $t->render('dashboard/test');
-    });
-
     if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
         $hostHeader = $_SERVER['HTTP_HOST'] ?? '';
