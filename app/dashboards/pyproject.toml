@@ -102,7 +102,7 @@ ignore_missing_imports = true
 # la liste une fois corrigé. Le typage strict viendra module par module (phase C).
 [[tool.mypy.overrides]]
 module = [
-    "apc_dash.apc20_chatbot",
+    "apc_dash.chatbot",
     "apc_dash.layout",
     "pages.internships.staff",
     "pages.internships.staff.*",

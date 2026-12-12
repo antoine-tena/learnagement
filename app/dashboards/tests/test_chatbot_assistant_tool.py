@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 import requests
 
-from apc_dash.apc20_chatbot_tools import GEMINI_TOOLS, execute_tool
-from apc_dash.apc20_chatbot_tools.assistant_client import rechercher_documents_formation
+from apc_dash.chatbot_tools import GEMINI_TOOLS, execute_tool
+from apc_dash.chatbot_tools.assistant_client import rechercher_documents_formation
 
 
 class _FakeResponse:
