@@ -53,13 +53,13 @@ def test_charge_semester_follows_paris_day(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_stages_default_dates_follow_paris_day(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages.stages_administratif import app10_administratif_layout
+    from pages.internships.staff import staff_layout
 
     freeze(monkeypatch, BEFORE_MIDNIGHT_UTC)
-    picker = find_date_picker(app10_administratif_layout())
+    picker = find_date_picker(staff_layout())
     assert picker.start_date == date(2026, 11, 18)  # type: ignore[attr-defined]
 
     freeze(monkeypatch, AFTER_MIDNIGHT_UTC)
-    picker = find_date_picker(app10_administratif_layout())
+    picker = find_date_picker(staff_layout())
     assert picker.start_date == date(2026, 11, 19)  # type: ignore[attr-defined]
     assert picker.end_date == date(2026, 11, 19)  # type: ignore[attr-defined]

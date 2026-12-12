@@ -9,8 +9,8 @@ from requests import Response
 from requests.exceptions import HTTPError
 
 import app_tools
-from pages import stages_tools
-from pages.stages_administratif import callbacks
+from pages.internships import data as stages_tools
+from pages.internships.staff import callbacks
 
 
 class _Collector:

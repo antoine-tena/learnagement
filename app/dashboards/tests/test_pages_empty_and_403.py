@@ -174,9 +174,9 @@ def test_attendance_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None
     assert "Accès refusé" in str(cbs["update_table_abs"](1, "tok"))
 
 
-def test_app10_stages_administratif_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import stages_tools
-    from pages.stages_administratif import callbacks, queries
+def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.internships import data as stages_tools
+    from pages.internships.staff import callbacks, queries
 
     cbs = collect(callbacks.register_callbacks)
 

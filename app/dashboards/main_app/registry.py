@@ -69,17 +69,17 @@ def import_apps():
         student_layout as deliverables_student_layout,
         register_callbacks as register_deliverables_student,
     )
-    from pages.stages_administratif import (
-        app10_administratif_layout,
-        register_callbacks as register_callbacks_app10_administratif,
+    from pages.internships.staff import (
+        staff_layout as internships_staff_layout,
+        register_callbacks as register_internships_staff,
     )
-    from pages.stages_enseignant import (
-        app10_enseignant_layout,
-        register_callbacks as register_callbacks_app10_enseignant,
+    from pages.internships.teacher import (
+        teacher_layout as internships_teacher_layout,
+        register_callbacks as register_internships_teacher,
     )
-    from pages.stages_etudiant import (
-        app10_etudiant_layout,
-        register_callbacks as register_callbacks_app10_etudiant,
+    from pages.internships.student import (
+        student_layout as internships_student_layout,
+        register_callbacks as register_internships_student,
     )
     from pages.dependances import app11_layout, register_callbacks as register_callbacks_app11
     from pages.dependances_new import (
@@ -123,9 +123,9 @@ def import_apps():
         "app7_enseignant": (teaching_load_teacher_layout, register_teaching_load_teacher),
         "app7_etudiant": (teaching_load_student_layout, register_teaching_load_student),
         "app9": (deliverables_student_layout, register_deliverables_student),
-        "app10_administratif": (app10_administratif_layout, register_callbacks_app10_administratif),
-        "app10_enseignant": (app10_enseignant_layout, register_callbacks_app10_enseignant),
-        "app10_etudiant": (app10_etudiant_layout, register_callbacks_app10_etudiant),
+        "app10_administratif": (internships_staff_layout, register_internships_staff),
+        "app10_enseignant": (internships_teacher_layout, register_internships_teacher),
+        "app10_etudiant": (internships_student_layout, register_internships_student),
         "app11": (app11_layout, register_callbacks_app11),
         "app11_new": (app11_new_layout, register_callbacks_app11_new),
         "app13_administratif": (app13_administratif_layout, register_callbacks_app13_administratif),
