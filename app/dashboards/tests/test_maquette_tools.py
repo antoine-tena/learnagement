@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-from pages import maquette_tools as t
-from pages.maquette_tools.comparison import _same_text
+from pages.curriculum import curriculum_data as t
+from pages.curriculum.curriculum_data.comparison import _same_text
 
 FILE = [
     # identique (null == 0, apostrophe typographique)
