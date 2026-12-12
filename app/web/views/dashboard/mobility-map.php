@@ -1,4 +1,7 @@
-<?php $t->extend('layouts/dashboard'); ?>
+<?php
+$isPublic = !empty($isPublic);
+$t->extend('layouts/dashboard');
+?>
 
 <?php $t->startSlot('title'); ?>Carte de Mobilité — Learnagement<?php $t->endSlot(); ?>
 
@@ -40,10 +43,12 @@
                 class="bg-white hover:bg-gray-100 text-gray-800 font-semibold py-2 px-4 border border-gray-400 rounded shadow text-sm">
                 Filtres
             </button>
+            <?php if (!$isPublic): ?>
             <button id="wishesBtn" onclick="document.getElementById('wishesPanel').classList.toggle('hidden')"
                 class="bg-white hover:bg-gray-100 text-gray-800 font-semibold py-2 px-4 border border-gray-400 rounded shadow text-sm">
                 Voeux
             </button>
+            <?php endif; ?>
             <div id="campaignOpenBadge" class="hidden bg-blue-50 text-blue-800 font-semibold py-2 px-4 border border-blue-200 rounded shadow text-sm flex items-center gap-2 pointer-events-none">
                 <span class="text-blue-500">ℹ️</span> Campagne en cours
             </div>
@@ -62,6 +67,19 @@
                     <option value="S9">S9</option>
                     </select>
                 </div>
+                <?php if ($isPublic): ?>
+                <div class="flex flex-col">
+                    <label for="filiereSelect" class="text-xs font-semibold text-gray-600 mb-1">Filière</label>
+                    <select name="filiere" id="filiereSelect" onchange="updateMap()" class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary min-w-24">
+                        <option>Toutes</option>
+                        <option value="BAT">BAT</option>
+                        <option value="EIT">EIT</option>
+                        <option value="IDU">IDU</option>
+                        <option value="MM">MM</option>
+                        <option value="SEA">SEA</option>
+                    </select>
+                </div>
+                <?php endif; ?>
                 <div class="flex flex-col">
                     <div class="flex justify-between items-center mb-1">
                         <label for="noteMinRange" class="text-xs font-semibold text-gray-600">Note minimale</label>
@@ -133,7 +151,7 @@ crossorigin=""/>
 <!-- ToDo : Déplacer dans un fichier global ex db.js -->
 <script>
     window.ENV = {
-        USER_ID: "<?= $_SESSION["id"] ?>"
+        USER_ID: "<?= $isPublic ? '0' : ($_SESSION['id'] ?? '0') ?>"
     };
     console.log("Environnement chargé :", window.ENV);
 </script>
