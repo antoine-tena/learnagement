@@ -5,9 +5,9 @@ import plotly.graph_objs as go
 from requests import RequestException
 
 import app_tools
-from pages import notes_tools
+from . import data as notes_tools
 
-app4_enseignant_layout = html.Div(
+teacher_layout = html.Div(
     [
         html.H1(
             f"Visualisation des notes - prof ", style={"textAlign": "center", "marginBottom": "5px"}

@@ -65,8 +65,8 @@ def test_app2_competences_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None
     assert "Accès refusé" in fig_click_403.layout.title.text
 
 
-def test_app4_etudiant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import notes_etudiant, notes_tools
+def test_grades_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.grades import data as notes_tools, student as notes_etudiant
 
     cbs = collect(notes_etudiant.register_callbacks)
 
@@ -86,8 +86,8 @@ def test_app4_etudiant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> N
     assert "Accès refusé" in msg_403
 
 
-def test_app4_enseignant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import notes_enseignant, notes_tools
+def test_grades_teacher_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.grades import data as notes_tools, teacher as notes_enseignant
 
     cbs = collect(notes_enseignant.register_callbacks)
 

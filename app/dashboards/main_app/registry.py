@@ -37,13 +37,13 @@ def import_apps():
         student_layout as attendance_student_layout,
         register_callbacks as register_attendance_student,
     )
-    from pages.notes_etudiant import (
-        app4_etudiant_layout,
-        register_callbacks as register_callbacks_app4_etudiant,
+    from pages.grades.student import (
+        student_layout as grades_student_layout,
+        register_callbacks as register_grades_student,
     )
-    from pages.notes_enseignant import (
-        app4_enseignant_layout,
-        register_callbacks as register_callbacks_app4_enseignant,
+    from pages.grades.teacher import (
+        teacher_layout as grades_teacher_layout,
+        register_callbacks as register_grades_teacher,
     )
     from pages.modules_enseignant_edit import (
         app5_enseignant_edit_layout,
@@ -106,8 +106,8 @@ def import_apps():
         "app3_administratif": (attendance_staff_layout, register_attendance_staff),
         "app3_enseignant": (attendance_teacher_layout, register_attendance_teacher),
         "app3_etudiant": (attendance_student_layout, register_attendance_student),
-        "app4_enseignant": (app4_enseignant_layout, register_callbacks_app4_enseignant),
-        "app4_etudiant": (app4_etudiant_layout, register_callbacks_app4_etudiant),
+        "app4_enseignant": (grades_teacher_layout, register_grades_teacher),
+        "app4_etudiant": (grades_student_layout, register_grades_student),
         "app5_enseignant_view": (
             app5_enseignant_view_layout,
             register_callbacks_app5_enseignant_view,
