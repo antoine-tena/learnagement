@@ -21,6 +21,7 @@ Le répertoire `database/migrations-postgres/` contient :
 - `V0.4.6__schema_init_postgres.sql` : schéma complet à l'identique de MySQL v0.4.6 ;
 - `V0.4.7__person_in_one_table_postgres.sql` : fonction `assert_person_in_one_table` et triggers ;
 - `V0.5.0__migration_step_2_postgre.sql` : renommages `LNM_stage.intitule`, `MOB_filiere_quota.id_filiere_quota`, `MOB_wish` (aligné sur T-93) ;
+- `V0.5.1__renumber_person_ids.sql` et `V0.5.2__person_id_no_auto_increment_and_view.sql` : portage de T-71 (numéros de personnes disjoints, fin de l'identité, vue `account_id`) ;
 - `R__trigger_init.sql` : triggers de génération de séquences et séances.
 
 Lancer Flyway sur la base PostgreSQL cible (`DB_ENGINE=postgres` sélectionne automatiquement
