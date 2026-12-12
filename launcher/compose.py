@@ -85,6 +85,8 @@ COMPOSE_DEFAULTS = {
     "KEYCLOAK_DOCKER_PORT": "8080",
     "AI_SERVICE_PORT": "45000",
     "AI_SERVICE_DOCKER_PORT": "8000",
+    "DB_ENGINE": "mysql",
+    "POSTGRES_PORT": "5432",
 }
 # Sous podman sans root, keep-id fait de l'utilisateur de la machine celui du conteneur : un
 # conteneur non root écrit alors dans le code monté (node_modules du front). docker : host.
@@ -103,11 +105,16 @@ def _is_true(value: str) -> bool:
     return value.strip().lower() in ("1", "true", "yes", "on")
 
 
-def active_containers(containers: list[str], mode: str) -> list[str]:
-    """Les conteneurs de l'instance : Traefik et son proxy s'en vont avec le mode `none`."""
+def active_containers(containers: list[str], mode: str, db_engine: str = "mysql") -> list[str]:
+    """Les conteneurs de l'instance : filtre Traefik en mode `none` et adapte le moteur DB."""
+    selected = list(containers)
+    if db_engine == "postgres":
+        selected = [
+            "data_postgres" if c == "data_mysql" else c for c in selected if c != "phpmyadmin"
+        ]
     if mode != traefik.MODE_NONE:
-        return containers
-    return [container for container in containers if container not in traefik.SERVICES]
+        return selected
+    return [container for container in selected if container not in traefik.SERVICES]
 
 
 def compose_tags(containers: list[str], variables: dict[str, str], mode: str) -> set[str]:
@@ -146,7 +153,8 @@ def render_compose(
     """Le contenu de compose.yaml pour ces conteneurs."""
     values = {**COMPOSE_DEFAULTS, **variables}
     mode = traefik.resolve_mode(values, containers)
-    active = active_containers(containers, mode)
+    db_engine = values.get("DB_ENGINE", "mysql").strip().lower()
+    active = active_containers(containers, mode, db_engine=db_engine)
     traefik.validate(values, active, mode)
     values["IMAGE_TARGET"] = "prod" if values["ENV"] == PROD_ENV else "dev"
     values.setdefault("FRONT_DASH_PROTOCOL", values.get("FRONT_PHP_PROTOCOL", "http"))

@@ -5,17 +5,23 @@
         networks:
             - learnagement_back_${INSTANCE_NAME}
         depends_on:
-            data_mysql_${INSTANCE_NAME}:
-                condition: service_healthy
+            data_mysql_${INSTANCE_NAME}: # si: data_mysql
+                condition: service_healthy # si: data_mysql
+            data_postgres_${INSTANCE_NAME}: # si: data_postgres
+                condition: service_healthy # si: data_postgres
         env_file:
             - .env.flyway
         environment:
-            - FLYWAY_URL=jdbc:mysql://${MYSQL_SERVER}:3306/${MYSQL_DB}?allowPublicKeyRetrieval=true&useSSL=false
-            - FLYWAY_USER=root
-            - FLYWAY_PASSWORD=${MYSQL_ROOT_PASSWORD}
+            - FLYWAY_URL=jdbc:mysql://${MYSQL_SERVER}:3306/${MYSQL_DB}?allowPublicKeyRetrieval=true&useSSL=false # si: data_mysql
+            - FLYWAY_USER=root # si: data_mysql
+            - FLYWAY_PASSWORD=${MYSQL_ROOT_PASSWORD} # si: data_mysql
+            - FLYWAY_URL=jdbc:postgresql://${POSTGRES_SERVER}:${POSTGRES_PORT}/${POSTGRES_DB} # si: data_postgres
+            - FLYWAY_USER=${POSTGRES_USER} # si: data_postgres
+            - FLYWAY_PASSWORD=${POSTGRES_PASSWORD} # si: data_postgres
             - FLYWAY_LOCATIONS=filesystem:/flyway/sql
         volumes:
-            - ../database/migrations:/flyway/sql:ro
+            - ../database/migrations:/flyway/sql:ro # si: data_mysql
+            - ../database/migrations-postgres:/flyway/sql:ro # si: data_postgres
         command: migrate
         healthcheck:
             test: ["CMD", "flyway", "-v"]

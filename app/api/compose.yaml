@@ -25,8 +25,10 @@
             - ../app/api/:/app/ # si: dev
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
         depends_on:
-            data_mysql_${INSTANCE_NAME}:
-                condition: service_healthy
+            data_mysql_${INSTANCE_NAME}: # si: data_mysql
+                condition: service_healthy # si: data_mysql
+            data_postgres_${INSTANCE_NAME}: # si: data_postgres
+                condition: service_healthy # si: data_postgres
             flyway_${INSTANCE_NAME}:
                 condition: service_completed_successfully
         healthcheck:

@@ -1,0 +1,28 @@
+    data_postgres_${INSTANCE_NAME}:
+        container_name: learnagement_data_postgres_${INSTANCE_NAME}
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+        user: "70:70"
+        restart: always
+        networks:
+            - learnagement_back_${INSTANCE_NAME}
+        # ports
+            # NEVER SET PORTS FOR DB
+        env_file:
+            - .env.data_postgres
+        environment:
+            - POSTGRES_DB=${POSTGRES_DB}
+            - POSTGRES_USER=${POSTGRES_USER}
+            - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+        volumes:
+            - learnagement_persistent_pg_db_${INSTANCE_NAME}:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+            start_period: 10s
+            interval: 5s
+            timeout: 5s
+            retries: 55
+        deploy:
+            resources:
+                limits:
+                    cpus: "1.0"
+                    memory: 1G

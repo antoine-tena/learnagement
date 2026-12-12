@@ -14,5 +14,5 @@ mineure de Dependabot passe sans le toucher.
 |---|---|---|---|---|
 | Python | 3.14 | 2030-10 | [PEP 745 / devguide.python.org](https://devguide.python.org/versions/) | `pyproject.toml`, `.python-version`, `Containerfile`, `deploy/compose/ade_ical_sync.yml`, `.github/workflows/ci.yml` |
 | Node.js | 26 | 2029-04-30 (Active LTS depuis 2026-10-28) | [nodejs/release](https://github.com/nodejs/release#release-schedule) | `.nvmrc`, `package.json` (`engines`), `Containerfile`, `.github/workflows/ci.yml`, `.github/workflows/pr-report.yml` |
-| PostgreSQL | 17 | 2029-11-08 | [postgresql.org/support/versioning](https://www.postgresql.org/support/versioning/) | `deploy/compose/glitchtip_postgres.yml` (cible unique ; migration T-39) |
+| PostgreSQL | 17 | 2029-11-08 | [postgresql.org/support/versioning](https://www.postgresql.org/support/versioning/) | `deploy/compose/glitchtip_postgres.yml`, `deploy/compose/data_postgres.yml` (cible unique ; migration T-39) |
 | MySQL | 8.4 | 2029-04-30 (Premier) / 2032-04-30 (Extended) | [Oracle Lifetime Support / endoflife.date](https://endoflife.date/mysql) | `deploy/compose/data_mysql.yml`, `deploy/backup/Containerfile`, `deploy/kubernetes/base/mysql.yaml` (conservé jusqu'à T-39) |
