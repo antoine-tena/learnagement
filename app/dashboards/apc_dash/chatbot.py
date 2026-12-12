@@ -5,8 +5,8 @@ Composant visuel du chatbot APC — bulle flottante + fenêtre de conversation.
 from dash import dcc, html, Input, Output, State, callback_context
 from dash.exceptions import PreventUpdate
 
-from .apc20_layout import COLORS
-from .apc20_chatbot_backend import process_message
+from .layout import COLORS
+from .chatbot_backend import process_message
 
 
 # ── Helpers de rendu ──────────────────────────────────────────────

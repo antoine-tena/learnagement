@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from apc_dash.apc20_heatmap_apc_tools import (
+from apc_dash.heatmap_apc_tools import (
     get_apc_ac_modules,
     get_apc_apprentissages,
     get_apc_competences,

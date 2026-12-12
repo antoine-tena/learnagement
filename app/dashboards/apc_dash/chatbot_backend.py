@@ -8,7 +8,7 @@ import json
 import logging
 import requests as http
 
-from .apc20_chatbot_tools import GEMINI_TOOLS, execute_tool
+from .chatbot_tools import GEMINI_TOOLS, execute_tool
 
 
 _API_URL = "https://api.groq.com/openai/v1/chat/completions"
