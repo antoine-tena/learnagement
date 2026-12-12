@@ -1,0 +1,36 @@
+{
+  "common": {
+    "app_name": "Learnagement",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "home": "Home",
+    "login": "Log in",
+    "logout": "Log out",
+    "language": "Language",
+    "switch_to_fr": "Switch to French",
+    "switch_to_en": "Switch to English",
+    "back_home": "Back to home"
+  },
+  "auth": {
+    "login_label": "Login:",
+    "password_label": "Password:",
+    "submit": "Sign in",
+    "activate_account": "Activate my account",
+    "invalid_credentials": "Invalid username or password",
+    "invalid_email": "Invalid email address",
+    "password_min_length": "Password must contain at least {min} characters"
+  },
+  "home": {
+    "search_program": "Search for a program"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm"
+  },
+  "errors": {
+    "unexpected": "An unexpected error occurred."
+  }
+}
