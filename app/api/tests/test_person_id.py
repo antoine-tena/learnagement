@@ -198,7 +198,9 @@ def test_manual_duplicate_id_is_detected_by_admin_check_query(tmp_path: Path) ->
             ),
             {"id": DUPLICATE_PERSON_ID},
         )
-        rows = conn.execute(text(BASE_REQUESTS["get_person_id_duplicates"]["request"])).fetchall()
+        duplicates_request = BASE_REQUESTS["get_person_id_duplicates"]["request"]
+        assert isinstance(duplicates_request, str)
+        rows = conn.execute(text(duplicates_request)).fetchall()
 
     assert [(r[0], r[1]) for r in rows] == [
         (DUPLICATE_PERSON_ID, "LNM_enseignant"),
