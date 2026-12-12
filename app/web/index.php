@@ -207,12 +207,12 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
 
     $t->router->get('/dashboard/dependance_module', 'dashboard-dependance-module', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/dependance_module');
+        echo $t->render('dashboard/curriculum/module_dependencies/view');
     });
 
     $t->router->post('/dashboard/dependance_module', 'dashboard-dependance-module-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/dependance_module');
+        echo $t->render('dashboard/curriculum/module_dependencies/actions');
     });
 
     $t->router->get('/dashboard/python', 'dashboard-python', function () use ($t, $user) {
