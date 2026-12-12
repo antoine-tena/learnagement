@@ -112,8 +112,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | mobilité | `mobility` | |
 | université partenaire | `partner_university` | `MOB_partner_university` |
 | places d'une université | `partner_university_places` | `MOB_partner_university_places` |
-| quota par filière | `program_quota` | `MOB_filiere_quotas` |
-| vœu | `wish` | `MOB_wishes` |
+| quota par filière | `program_quota` | `MOB_filiere_quota` |
+| vœu | `wish` | `MOB_wish` |
 | affectation | `assignment` | `MOB_assignment` |
 | campagne de vœux | `campaign` | |
 | note de mobilité | `mobility_score` | colonne `mobility_note` |

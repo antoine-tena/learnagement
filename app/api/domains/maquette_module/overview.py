@@ -26,7 +26,7 @@ def get_m2c3(
         "request": """SELECT MAQUETTE_module.id_module,
                             MAQUETTE_module.code_module,
                             MAQUETTE_module.nom,
-                            CAST(MAQUETTE_module.ECTS AS FLOAT) AS ECTS,
+                            CAST(MAQUETTE_module.ECTS AS FLOAT) AS "ECTS",
                             MAQUETTE_module.hCM,
                             MAQUETTE_module.hTD,
                             MAQUETTE_module.hTP,
@@ -37,7 +37,7 @@ def get_m2c3(
                             LNM_promo.annee,
                             LNM_statut.nom_statut,
                             ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "Responsable"
-                        FROM `MAQUETTE_module`
+                        FROM MAQUETTE_module
                         JOIN MAQUETTE_module_as_learning_unit
                             ON MAQUETTE_module_as_learning_unit.id_module
                                 = MAQUETTE_module.id_module
@@ -77,7 +77,7 @@ def get_modules_responsables(
                 SELECT
                     MAQUETTE_module.id_module,
                     MAQUETTE_module.code_module,
-                    MAQUETTE_module.nom as nom_module,
+                    MAQUETTE_module.nom AS "nom_module",
                     LNM_semestre.semestre,
                     MAQUETTE_module.hCM,
                     MAQUETTE_module.hTD,
@@ -87,7 +87,7 @@ def get_modules_responsables(
                     MAQUETTE_module.commentaire,
                     LNM_enseignant.nom,
                     LNM_enseignant.prenom
-                FROM `MAQUETTE_module`
+                FROM MAQUETTE_module
                     LEFT JOIN LNM_semestre ON LNM_semestre.id_semestre = MAQUETTE_module.id_semestre
                     LEFT JOIN MAQUETTE_module_sequencage
                         ON MAQUETTE_module_sequencage.id_module = MAQUETTE_module.id_module
@@ -120,7 +120,7 @@ def get_modules_responsable(
                 SELECT
                     MAQUETTE_module.id_module,
                     MAQUETTE_module.code_module,
-                    MAQUETTE_module.nom as nom_module,
+                    MAQUETTE_module.nom AS "nom_module",
                     LNM_semestre.semestre,
                     MAQUETTE_module.hCM,
                     MAQUETTE_module.hTD,
@@ -130,7 +130,7 @@ def get_modules_responsable(
                     MAQUETTE_module.commentaire,
                     LNM_enseignant.nom,
                     LNM_enseignant.prenom
-                FROM `MAQUETTE_module`
+                FROM MAQUETTE_module
                     LEFT JOIN LNM_semestre ON LNM_semestre.id_semestre = MAQUETTE_module.id_semestre
                     LEFT JOIN MAQUETTE_module_sequencage
                         ON MAQUETTE_module_sequencage.id_module = MAQUETTE_module.id_module
@@ -142,7 +142,7 @@ def get_modules_responsable(
                             = MAQUETTE_module_sequence.id_module_sequence
                     LEFT JOIN LNM_enseignant
                         ON LNM_enseignant.id_enseignant = CLASS_session.id_enseignant
-                WHERE `id_responsable` = %(id_responsable)s""",
+                WHERE id_responsable = %(id_responsable)s""",
         "params": {
             "id_responsable": id_responsable,
         },
@@ -169,7 +169,7 @@ def get_modules_etudiant(
             SELECT MAQUETTE_module.id_module,
                 MAQUETTE_module.code_module,
                 MAQUETTE_module.nom
-            FROM `MAQUETTE_module`
+            FROM MAQUETTE_module
                 JOIN MAQUETTE_module_as_learning_unit
                     ON MAQUETTE_module_as_learning_unit.id_module = MAQUETTE_module.id_module
                 JOIN MAQUETTE_learning_unit
@@ -201,7 +201,7 @@ def get_disciplines(
         "request": """
                 SELECT
                     *
-                FROM `MAQUETTE_discipline`""",
+                FROM MAQUETTE_discipline""",
         "allowedRolesRequester": ["connected_user"],
     }
     return db_request(current_user, SQLRequest(**request))
@@ -221,13 +221,13 @@ def get_module_apc(
     request = {
         "request": """
                 SELECT
-                    `APC_apprentissage_critique_as_module`.`id_apprentissage_critique`,
-                    `APC_apprentissage_critique`.`libelle_apprentissage`
-                FROM `APC_apprentissage_critique_as_module`
-                JOIN `APC_apprentissage_critique`
-                    ON `APC_apprentissage_critique_as_module`.`id_apprentissage_critique`
-                        = `APC_apprentissage_critique`.`id_apprentissage_critique`
-                WHERE `APC_apprentissage_critique_as_module`.`id_module` = %(id_module)s;
+                    APC_apprentissage_critique_as_module.id_apprentissage_critique,
+                    APC_apprentissage_critique.libelle_apprentissage
+                FROM APC_apprentissage_critique_as_module
+                JOIN APC_apprentissage_critique
+                    ON APC_apprentissage_critique_as_module.id_apprentissage_critique
+                        = APC_apprentissage_critique.id_apprentissage_critique
+                WHERE APC_apprentissage_critique_as_module.id_module = %(id_module)s;
             """,
         "params": {"id_module": id_module},
         "allowedRolesRequester": ["connected_user"],

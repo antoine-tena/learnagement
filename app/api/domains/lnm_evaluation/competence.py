@@ -27,18 +27,18 @@ def tree_competence(
         "request": """
                         SELECT APC_competence.code_competence,
                                APC_competence.libelle_competence,
-        CONCAT(APC_competence.code_competence,"_N",APC_niveau.niveau) AS 'code_niveau',
+        CONCAT(APC_competence.code_competence,'_N',APC_niveau.niveau) AS "code_niveau",
                                APC_niveau.niveau,
-                               CONCAT(APC_competence.code_competence,"_N",
-        APC_niveau.niveau,"_AC",APC_apprentissage_critique.id_apprentissage_critique)  AS 'code_ac',
+                               CONCAT(APC_competence.code_competence,'_N',
+        APC_niveau.niveau,'_AC',APC_apprentissage_critique.id_apprentissage_critique)  AS "code_ac",
                                APC_apprentissage_critique.libelle_apprentissage,
                                    MAQUETTE_module.code_module, MAQUETTE_module.nom,
-                               CAST(MAQUETTE_module.ECTS AS DOUBLE) AS 'ects',
-                               IFNULL(MAQUETTE_module.hCM,0) AS 'hCM',
-                               IFNULL(MAQUETTE_module.hTD,0) AS 'hTD',
-                               IFNULL(MAQUETTE_module.hTP,0) AS 'hTP',
-                               IFNULL(MAQUETTE_module.hPROJ,0)
-                        FROM `APC_competence`
+                               CAST(MAQUETTE_module.ECTS AS DOUBLE) AS "ects",
+                               COALESCE(MAQUETTE_module.hCM,0) AS "hCM",
+                               COALESCE(MAQUETTE_module.hTD,0) AS "hTD",
+                               COALESCE(MAQUETTE_module.hTP,0) AS "hTP",
+                               COALESCE(MAQUETTE_module.hPROJ,0)
+                        FROM APC_competence
                         JOIN APC_niveau ON APC_niveau.id_competence = APC_competence.id_competence
                         JOIN APC_apprentissage_critique
                             ON APC_apprentissage_critique.id_niveau = APC_niveau.id_niveau
@@ -48,7 +48,7 @@ def tree_competence(
                         JOIN MAQUETTE_module
                             ON MAQUETTE_module.id_module
                                 = APC_apprentissage_critique_as_module.id_module
-                        WHERE 1;
+                        WHERE 1=1;
                     """,
         "allowedRolesRequester": ["connected_user"],
     }
@@ -68,30 +68,30 @@ def tree_competence_big(
     request = {
         "request": """
                    SELECT APC_competence.code_competence,
-                               APC_competence.`id_competence`,
+                               APC_competence.id_competence,
                                APC_competence.libelle_competence,
                                APC_competence.code_competence,
-                               CONCAT(APC_competence.code_competence, "_CE",
-        APC_composante_essentielle.id_composante_essentielle) AS 'code_ce',
+                               CONCAT(APC_competence.code_competence, '_CE',
+        APC_composante_essentielle.id_composante_essentielle) AS "code_ce",
                                APC_composante_essentielle.libelle_composante_essentielle,
-        CONCAT(APC_competence.code_competence,"_N",APC_niveau.niveau) AS 'code_niveau',
+        CONCAT(APC_competence.code_competence,'_N',APC_niveau.niveau) AS "code_niveau",
                                APC_niveau.niveau,
-                               CONCAT(APC_competence.code_competence,"_N",
-        APC_niveau.niveau,"_AC",APC_apprentissage_critique.id_apprentissage_critique)  AS 'code_ac',
+                               CONCAT(APC_competence.code_competence,'_N',
+        APC_niveau.niveau,'_AC',APC_apprentissage_critique.id_apprentissage_critique)  AS "code_ac",
                                APC_apprentissage_critique.libelle_apprentissage,
                                MAQUETTE_module.code_module,
                                MAQUETTE_module.nom,
-                               CAST(MAQUETTE_module.ECTS AS DOUBLE) AS 'ects',
-                               IFNULL(MAQUETTE_module.hCM,0) AS 'hCM',
-                               IFNULL(MAQUETTE_module.hTD,0) AS 'hTD',
-                               IFNULL(MAQUETTE_module.hTP,0) AS 'hTP',
-                               IFNULL(MAQUETTE_module.hPROJ,0),
+                               CAST(MAQUETTE_module.ECTS AS DOUBLE) AS "ects",
+                               COALESCE(MAQUETTE_module.hCM,0) AS "hCM",
+                               COALESCE(MAQUETTE_module.hTD,0) AS "hTD",
+                               COALESCE(MAQUETTE_module.hTP,0) AS "hTP",
+                               COALESCE(MAQUETTE_module.hPROJ,0),
                                MAQUETTE_learning_unit.learning_unit_code,
                                MAQUETTE_learning_unit.learning_unit_name,
                                LNM_filiere.nom_filiere,
                                LNM_statut.nom_statut,
                                LNM_promo.annee
-                        FROM `APC_competence`
+                        FROM APC_competence
                         JOIN APC_composante_essentielle
           ON APC_composante_essentielle.id_competence = APC_competence.id_competence
                         JOIN APC_niveau ON APC_niveau.id_competence = APC_competence.id_competence
@@ -112,7 +112,7 @@ def tree_competence_big(
                         JOIN LNM_promo ON LNM_promo.id_promo=MAQUETTE_learning_unit.id_promo
                         JOIN LNM_filiere ON LNM_filiere.id_filiere=LNM_promo.id_filiere
                         JOIN LNM_statut ON LNM_statut.id_statut=LNM_promo.id_statut
-                        WHERE 1;
+                        WHERE 1=1;
                     """,
         "allowedRolesRequester": ["connected_user"],
     }

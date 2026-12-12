@@ -12,7 +12,7 @@ comportement, les tests passent avant et après. Regroupe learnagement#T-11, lea
 
 - [ ] API : un paquet par domaine (`api.py`, `services.py`, `schemas.py`, `queries.py`,
   `tests/`) ; `core/` pour la configuration, la base, l'authentification et les droits
-- [ ] Web : une page par dossier (`view.php`, `actions.php`, `js/`, `style.css`), rangée par domaine
+- [x] Web : une page par dossier (`view.php`, `actions.php`, `js/`, `style.css`), rangée par domaine
 - [ ] Tableaux de bord : un dossier par domaine, un fichier par rôle, sans préfixe `appNN_`.
   Restait le 2026-11-18 (repris de learnagement#T-27) : les fichiers de `app/dashboards/pages/`
   ont perdu leur préfixe (learnagement#T-31), mais ils restent à plat ; et les noms dans le

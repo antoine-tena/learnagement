@@ -222,6 +222,24 @@
         "title": "CasUserProvision",
         "type": "object"
       },
+      "DisciplinesImportPayload": {
+        "properties": {
+          "disciplines": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Disciplines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "disciplines"
+        ],
+        "title": "DisciplinesImportPayload",
+        "type": "object"
+      },
       "DoublantScore": {
         "properties": {
           "id_etudiant": {
@@ -251,6 +269,19 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImportResult": {
+        "properties": {
+          "imported": {
+            "title": "Imported",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imported"
+        ],
+        "title": "ImportResult",
         "type": "object"
       },
       "MobilityQuota": {
@@ -378,6 +409,73 @@
         "title": "ModuleCreation",
         "type": "object"
       },
+      "ModuleHoursImportPayload": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleHoursIn"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Modules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modules"
+        ],
+        "title": "ModuleHoursImportPayload",
+        "type": "object"
+      },
+      "ModuleHoursIn": {
+        "properties": {
+          "code_module": {
+            "title": "Code Module",
+            "type": "string"
+          },
+          "h_cm": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Cm"
+          },
+          "h_td": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Td"
+          },
+          "h_tp": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Tp"
+          }
+        },
+        "required": [
+          "code_module"
+        ],
+        "title": "ModuleHoursIn",
+        "type": "object"
+      },
       "OidcTokenExchange": {
         "properties": {
           "id_token": {
@@ -408,6 +506,43 @@
           "expires_at"
         ],
         "title": "ProjectPassResponse",
+        "type": "object"
+      },
+      "SemesterIn": {
+        "properties": {
+          "id_semestre": {
+            "exclusiveMinimum": 0.0,
+            "title": "Id Semestre",
+            "type": "integer"
+          },
+          "semestre": {
+            "title": "Semestre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_semestre",
+          "semestre"
+        ],
+        "title": "SemesterIn",
+        "type": "object"
+      },
+      "SemestersImportPayload": {
+        "properties": {
+          "semestres": {
+            "items": {
+              "$ref": "#/components/schemas/SemesterIn"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Semestres",
+            "type": "array"
+          }
+        },
+        "required": [
+          "semestres"
+        ],
+        "title": "SemestersImportPayload",
         "type": "object"
       },
       "StudentDecisionPayload": {
@@ -521,6 +656,47 @@
           "etudiants"
         ],
         "title": "StudentsImportPayload",
+        "type": "object"
+      },
+      "TeacherIn": {
+        "properties": {
+          "mail": {
+            "title": "Mail",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prenom",
+          "nom",
+          "mail"
+        ],
+        "title": "TeacherIn",
+        "type": "object"
+      },
+      "TeachersImportPayload": {
+        "properties": {
+          "enseignants": {
+            "items": {
+              "$ref": "#/components/schemas/TeacherIn"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Enseignants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enseignants"
+        ],
+        "title": "TeachersImportPayload",
         "type": "object"
       },
       "Token": {
@@ -2944,6 +3120,194 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/import/scraping/disciplines": {
+      "post": {
+        "operationId": "import_disciplines_import_scraping_disciplines_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisciplinesImportPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Importe des disciplines scrapées",
+        "tags": [
+          "administratif",
+          "import"
+        ]
+      }
+    },
+    "/import/scraping/enseignants": {
+      "post": {
+        "operationId": "import_teachers_import_scraping_enseignants_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeachersImportPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Importe des enseignants scrapés",
+        "tags": [
+          "administratif",
+          "import"
+        ]
+      }
+    },
+    "/import/scraping/modules/heures": {
+      "post": {
+        "operationId": "import_module_hours_import_scraping_modules_heures_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModuleHoursImportPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Met à jour les volumes horaires de modules scrapés",
+        "tags": [
+          "administratif",
+          "import"
+        ]
+      }
+    },
+    "/import/scraping/semestres": {
+      "post": {
+        "operationId": "import_semesters_import_scraping_semestres_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SemestersImportPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Importe des semestres scrapés",
+        "tags": [
+          "administratif",
+          "import"
+        ]
       }
     },
     "/logout": {

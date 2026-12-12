@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import SessionWrapper from "@/lib/SessionWrapper";
+import { I18nProvider } from "@/lib/I18nProvider";
 import "./globals.css";
 
 
@@ -22,7 +23,9 @@ export default function RootLayout({
       <SessionWrapper>
           <html lang="fr">
           <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-          {children}
+          <I18nProvider>
+              {children}
+          </I18nProvider>
           </body>
           </html>
       </SessionWrapper>

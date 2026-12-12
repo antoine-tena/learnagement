@@ -10,6 +10,7 @@
     require_once __DIR__ . "/utils/monitoring.php";
     require_once __DIR__ . "/utils/oidc.php";
     require_once __DIR__ . "/utils/projects.php";
+    require_once __DIR__ . "/utils/i18n.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
@@ -33,6 +34,7 @@
     // Global variables for templates
     $t->share('user', $user);
     $t->share('toasts', []);
+    $t->share('lang', i18n_get_locale());
 
 
 
@@ -59,7 +61,7 @@
 
         $t->router->get('/dashboard/nextjs', 'dashboard-nextjs', function () use ($t, $user) {
             requireAuth($user, $t->router);
-            echo $t->render('dashboard/nextjs');
+            echo $t->render('dashboard/system/nextjs/view');
         });
 
     }
@@ -150,6 +152,7 @@
 
     require_once(__DIR__ . '/utils/auth_routes.php');
     registerAuthRoutes($t, $user);
+    registerI18nRoutes($t);
 
     /*$t->router->post('/inscription', 'inscription-post', function () use ($t, $user) {
         requireGuest($user, $t->router);
@@ -158,91 +161,91 @@
 
     $t->router->get('/dashboard', 'dashboard', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/home');
+        echo $t->render('dashboard/home/view');
     });
 
     $t->router->post('/profile/calendar', 'profile-calendar', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/calendar');
+        echo $t->render('dashboard/home/actions');
     });
 
     $t->router->get('/dashboard/profile', 'dashboard-profile', function () use ($t, $user) {
         requireRole($user, "etudiant", $t->router);
-        echo $t->render('dashboard/profile');
+        echo $t->render('dashboard/people/profile/view');
     });
 
     $t->router->get('/dashboard/stage', 'dashboard-stage', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/stage');
+        echo $t->render('dashboard/internships/list/view');
     });
 
     $t->router->post('/dashboard/stage', 'dashboard-stage-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/stage');
+        echo $t->render('dashboard/internships/list/actions');
     });
 
     $t->router->get('/dashboard/create-stage', 'dashboard-create-stage', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/create_stage');
+        echo $t->render('dashboard/internships/create/view');
     });
 
     $t->router->post('/dashboard/create-stage', 'dashboard-create-stage-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/create_stage');
+        echo $t->render('dashboard/internships/create/actions');
     });
 
 $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', function () use ($t) {
-    echo $t->render('dashboard/mobility-map_open');
+    echo $t->render('dashboard/mobility/map/view', ['isPublic' => true]);
 });
 
     $t->router->get('/dashboard/mobility-map', 'dashboard-mobility-map', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/mobility-map');
+        echo $t->render('dashboard/mobility/map/view', ['isPublic' => false]);
     });
 
     $t->router->get('/dashboard/mobility-admin', 'dashboard-mobility-admin', function () use ($t, $user) {
         requireOneRole($user, ["administratif", "enseignant"], $t->router);
-        echo $t->render('dashboard/mobility-admin');
+        echo $t->render('dashboard/mobility/admin/view');
     });
 
     $t->router->get('/dashboard/dependance_module', 'dashboard-dependance-module', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/dependance_module');
+        echo $t->render('dashboard/curriculum/module_dependencies/view');
     });
 
     $t->router->post('/dashboard/dependance_module', 'dashboard-dependance-module-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/dependance_module');
+        echo $t->render('dashboard/curriculum/module_dependencies/actions');
     });
 
     $t->router->get('/dashboard/python', 'dashboard-python', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/python');
+        echo $t->render('dashboard/system/dashboards/view');
     });
 
     $t->router->get('/dashboard/ressource', 'dashboard-ressource', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/ressource');
+        echo $t->render('dashboard/system/resources/view');
     });
 
     $t->router->get('/dashboard/annuaire', 'dashboard-annuaire', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/liste_personnel');
+        echo $t->render('dashboard/people/directory/view');
     });
 
     $t->router->post('/dashboard/annuaire', 'dashboard-annuaire-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/liste_personnel');
+        echo $t->render('dashboard/people/directory/view');
     });
 
     $t->router->get('/dashboard/rendus/etudiant', 'dashboard-rendus-student', function () use ($t, $user) {
         requireRole($user, 'etudiant', $t->router);
-        echo $t->render('dashboard/rendus-student');
+        echo $t->render('dashboard/deliverables/student/view');
     });
 
     $t->router->get('/dashboard/rendus/enseignant', 'dashboard-rendus-enseignant', function () use ($t, $user) {
         requireRole($user, 'enseignant', $t->router);
-        echo $t->render('dashboard/rendus-enseignant');
+        echo $t->render('dashboard/deliverables/teacher/view');
     });
 
     $t->router->get('/projects/:name', 'project-open', function (array $params) use ($t, $user) {
@@ -270,11 +273,6 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
         }
         header('Location: ' . buildProjectUrl($projectName, $passToken));
         exit;
-    });
-
-    $t->router->get('/test', 'test', function () use ($t, $user) {
-        requireAuth($user, $t->router);
-        echo $t->render('dashboard/test');
     });
 
     if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {

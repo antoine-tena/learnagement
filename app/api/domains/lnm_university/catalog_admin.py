@@ -122,7 +122,7 @@ def create_university_ri(
             rows = db_request(
                 current_user,
                 SQLRequest(
-                    request="SELECT LAST_INSERT_ID() AS id_partner_university",
+                    request="""SELECT LAST_INSERT_ID() AS "id_partner_university" """,
                     allowedRolesRequester=["relations_internationales"],
                 ),
                 conn=conn,
