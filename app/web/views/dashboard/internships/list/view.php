@@ -51,10 +51,10 @@ if ($recherche !== '' || $filtre_enseignant !== '') {
 ?>
 <section class="flex flex-col grow relative m-8">
     <div>
-        <?php include __DIR__ . '/stage/kpis_toolbar.php'; ?>
-        <?php include __DIR__ . '/stage/table.php'; ?>
+        <?php include __DIR__ . '/kpis_toolbar.php'; ?>
+        <?php include __DIR__ . '/table.php'; ?>
     </div>
 
-    <?php include __DIR__ . '/stage/modals.php'; ?>
+    <?php include __DIR__ . '/modals.php'; ?>
 </section>
 <?php $t->endSlot(); ?>
