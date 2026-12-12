@@ -54,7 +54,7 @@ BEGIN
         'LNM_rendu_module_as_etudiant.id_etudiant',
         'LNM_stage.id_etudiant',
         'MOB_assignment.id_etudiant',
-        'MOB_wishes.id_etudiant'
+        'MOB_wish.id_etudiant'
     );
 
     IF v_unknown IS NOT NULL THEN
@@ -137,7 +137,7 @@ BEGIN
         UPDATE `MOB_assignment`
            SET `id_etudiant` = `id_etudiant` + v_offset
          ORDER BY `id_etudiant` DESC;
-        UPDATE `MOB_wishes`
+        UPDATE `MOB_wish`
            SET `id_etudiant` = `id_etudiant` + v_offset
          ORDER BY `id_etudiant` DESC;
         UPDATE `LNM_etudiant`
