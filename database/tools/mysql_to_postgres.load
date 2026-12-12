@@ -1,0 +1,36 @@
+-- Configuration pgloader : migration des données MySQL 8.4 -> PostgreSQL 17 (learnagement#T-39).
+-- Le schéma cible est créé au préalable par Flyway (`database/migrations-postgres/`).
+-- Ne jamais écrire de mot de passe ici : injecter MYSQL_MIGRATION_URL et POSTGRES_MIGRATION_URL
+-- via `envsubst < database/tools/mysql_to_postgres.load | pgloader -` (toujours sur une copie d'abord).
+
+LOAD DATABASE
+    FROM ${MYSQL_MIGRATION_URL}
+    INTO ${POSTGRES_MIGRATION_URL}
+
+WITH
+    data only,
+    truncate,
+    disable triggers,
+    reset sequences,
+    workers = 4,
+    concurrency = 1,
+    batch rows = 10000
+
+SET
+    PostgreSQL PARAMETERS
+        maintenance_work_mem to '128MB',
+        work_mem to '12MB',
+        search_path to 'public'
+
+CAST
+    type tinyint when (= precision 1) to smallint drop typemod,
+    type tinyint to smallint drop typemod,
+    type int to integer drop typemod,
+    type float to real drop typemod,
+    type double to double precision drop typemod,
+    type datetime to timestamp drop default drop not null using zero-dates-to-null,
+    type date drop not null drop default using zero-dates-to-null
+
+EXCLUDING TABLE NAMES MATCHING
+    'flyway_schema_history',
+    ~/^ExplicitSecondaryKs_/i;

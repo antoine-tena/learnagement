@@ -1,0 +1,224 @@
+"""Contrôle d'intégrité après migration MySQL -> PostgreSQL (learnagement#T-39).
+
+Compare sur les deux bases :
+- la liste des tables applicatives (hors `flyway_schema_history` et vues `ExplicitSecondaryKs_*`) ;
+- le nombre de lignes par table (`COUNT(*)`) ;
+- la somme de chaque colonne numérique (`SUM(...)`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from decimal import Decimal
+
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine
+
+EXCLUDED_TABLES = frozenset({"flyway_schema_history"})
+EXCLUDED_PREFIX = "explicitsecondaryks_"
+NUMERIC_DATA_TYPES = frozenset(
+    {
+        "tinyint",
+        "smallint",
+        "mediumint",
+        "int",
+        "integer",
+        "bigint",
+        "decimal",
+        "numeric",
+        "float",
+        "real",
+        "double",
+        "double precision",
+    }
+)
+NUMERIC_SUM_TOLERANCE = Decimal("0.001")
+
+type TableColumns = dict[str, list[str]]
+type RowCountFetcher = Callable[[str], int]
+type ColumnSumFetcher = Callable[[str, str], Decimal]
+
+
+@dataclass(frozen=True)
+class TableDiff:
+    table: str
+    kind: str
+    detail: str
+
+
+def _is_checked_table(name: str) -> bool:
+    lower = name.lower()
+    return lower not in EXCLUDED_TABLES and not lower.startswith(EXCLUDED_PREFIX)
+
+
+def _quote_ident(name: str, dialect: str) -> str:
+    if dialect == "mysql":
+        return "`" + name.replace("`", "``") + "`"
+    return '"' + name.replace('"', '""') + '"'
+
+
+def fetch_table_numeric_columns(engine: Engine) -> TableColumns:
+    """Retourne {table_lower: [colonnes numériques triées]} pour le schéma courant."""
+    dialect = engine.dialect.name
+    schema_expr = "DATABASE()" if dialect == "mysql" else "current_schema()"
+    query = text(
+        "SELECT table_name, column_name, data_type "
+        "FROM information_schema.columns "
+        f"WHERE table_schema = {schema_expr} "
+        "ORDER BY table_name, column_name"
+    )
+    tables: TableColumns = {}
+    with engine.connect() as conn:
+        for table_name, column_name, data_type in conn.execute(query):
+            if not _is_checked_table(str(table_name)):
+                continue
+            key = str(table_name).lower()
+            cols = tables.setdefault(key, [])
+            if str(data_type).lower() in NUMERIC_DATA_TYPES:
+                cols.append(str(column_name))
+    return tables
+
+
+def _make_count_fetcher(engine: Engine, raw_names: dict[str, str]) -> RowCountFetcher:
+    dialect = engine.dialect.name
+
+    def fetch(table_lower: str) -> int:
+        ident = _quote_ident(raw_names.get(table_lower, table_lower), dialect)
+        with engine.connect() as conn:
+            value = conn.execute(text(f"SELECT COUNT(*) FROM {ident}")).scalar_one()
+        return int(value)
+
+    return fetch
+
+
+def _make_sum_fetcher(engine: Engine, raw_names: dict[str, str]) -> ColumnSumFetcher:
+    dialect = engine.dialect.name
+
+    def fetch(table_lower: str, column: str) -> Decimal:
+        table_ident = _quote_ident(raw_names.get(table_lower, table_lower), dialect)
+        col_ident = _quote_ident(column, dialect)
+        with engine.connect() as conn:
+            value = conn.execute(
+                text(f"SELECT COALESCE(SUM({col_ident}), 0) FROM {table_ident}")
+            ).scalar_one()
+        return Decimal(str(value))
+
+    return fetch
+
+
+def _raw_table_names(engine: Engine) -> dict[str, str]:
+    dialect = engine.dialect.name
+    schema_expr = "DATABASE()" if dialect == "mysql" else "current_schema()"
+    query = text(
+        "SELECT table_name FROM information_schema.tables "
+        f"WHERE table_schema = {schema_expr} AND table_type = 'BASE TABLE'"
+    )
+    with engine.connect() as conn:
+        return {
+            str(row[0]).lower(): str(row[0])
+            for row in conn.execute(query)
+            if _is_checked_table(str(row[0]))
+        }
+
+
+def compare_databases(
+    mysql_tables: TableColumns,
+    postgres_tables: TableColumns,
+    mysql_count: RowCountFetcher,
+    postgres_count: RowCountFetcher,
+    mysql_sum: ColumnSumFetcher,
+    postgres_sum: ColumnSumFetcher,
+) -> list[TableDiff]:
+    """Compare la liste des tables, les effectifs et les sommes numériques."""
+    diffs: list[TableDiff] = []
+    for missing in sorted(set(mysql_tables) - set(postgres_tables)):
+        diffs.append(TableDiff(missing, "missing_table", "absente de PostgreSQL"))
+    for extra in sorted(set(postgres_tables) - set(mysql_tables)):
+        diffs.append(TableDiff(extra, "extra_table", "absente de MySQL"))
+
+    for table in sorted(set(mysql_tables) & set(postgres_tables)):
+        diffs.extend(
+            _compare_single_table(
+                table,
+                mysql_tables[table],
+                postgres_tables[table],
+                mysql_count,
+                postgres_count,
+                mysql_sum,
+                postgres_sum,
+            )
+        )
+    return diffs
+
+
+def _compare_single_table(
+    table: str,
+    mysql_cols: list[str],
+    postgres_cols: list[str],
+    mysql_count: RowCountFetcher,
+    postgres_count: RowCountFetcher,
+    mysql_sum: ColumnSumFetcher,
+    postgres_sum: ColumnSumFetcher,
+) -> list[TableDiff]:
+    diffs: list[TableDiff] = []
+    src_rows = mysql_count(table)
+    dst_rows = postgres_count(table)
+    if src_rows != dst_rows:
+        diffs.append(TableDiff(table, "row_count", f"MySQL={src_rows} != Postgres={dst_rows}"))
+    pg_map = {col.lower(): col for col in postgres_cols}
+    for col in mysql_cols:
+        pg_col = pg_map.get(col.lower())
+        if pg_col is None:
+            continue
+        src_sum = mysql_sum(table, col)
+        dst_sum = postgres_sum(table, pg_col)
+        if abs(src_sum - dst_sum) > NUMERIC_SUM_TOLERANCE:
+            diffs.append(
+                TableDiff(table, "numeric_sum", f"{col}: MySQL={src_sum} != Postgres={dst_sum}")
+            )
+    return diffs
+
+
+def verify_urls(mysql_url: str, postgres_url: str) -> list[TableDiff]:
+    """Ouvre les deux moteurs SQLAlchemy et renvoie les écarts détectés."""
+    mysql_engine = create_engine(mysql_url)
+    postgres_engine = create_engine(postgres_url)
+    try:
+        mysql_raw = _raw_table_names(mysql_engine)
+        postgres_raw = _raw_table_names(postgres_engine)
+        return compare_databases(
+            fetch_table_numeric_columns(mysql_engine),
+            fetch_table_numeric_columns(postgres_engine),
+            _make_count_fetcher(mysql_engine, mysql_raw),
+            _make_count_fetcher(postgres_engine, postgres_raw),
+            _make_sum_fetcher(mysql_engine, mysql_raw),
+            _make_sum_fetcher(postgres_engine, postgres_raw),
+        )
+    finally:
+        mysql_engine.dispose()
+        postgres_engine.dispose()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Contrôle d'intégrité MySQL -> PostgreSQL.")
+    parser.add_argument("--mysql-url", default=os.environ.get("MYSQL_MIGRATION_URL", ""))
+    parser.add_argument("--postgres-url", default=os.environ.get("POSTGRES_MIGRATION_URL", ""))
+    args = parser.parse_args(argv)
+    if not args.mysql_url or not args.postgres_url:
+        print("Définir --mysql-url / --postgres-url (ou MYSQL_MIGRATION_URL / POSTGRES_MIGRATION_URL).")
+        return 2
+    diffs = verify_urls(args.mysql_url, args.postgres_url)
+    if not diffs:
+        print("OK : tables, effectifs et sommes numériques identiques.")
+        return 0
+    for diff in diffs:
+        print(f"ÉCART [{diff.kind}] {diff.table} : {diff.detail}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
