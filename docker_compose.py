@@ -371,7 +371,7 @@ def _gen_data_mysql(cfg: ComposeConfig) -> str:
             "MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}",
         ]),
         _block_short("volumes", [
-            "../db/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d",
+            "../database/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d",
             "./data_mysql/conf.d:/etc/mysql/conf.d",
             f"learnagement_persistent_db_{cfg.instance}:/var/lib/mysql",
         ]),
@@ -409,7 +409,7 @@ def _gen_backend_python(cfg: ComposeConfig) -> str:
     volumes = _ssl_volumes(cfg, external=False)
     if not is_prod:
         volumes = [
-            "../backend_python:/app:ro",  # code monté en lecture seule
+            "../app/api:/app:ro",  # code monté en lecture seule
             f"learnagement_backend_python_venv_{cfg.instance}:/opt/venv",  # le venv survit aux recréations
             *volumes,
         ]
@@ -417,17 +417,17 @@ def _gen_backend_python(cfg: ComposeConfig) -> str:
         f"    backend_python_{cfg.instance}:",
         f"        container_name: learnagement_backend_python_{cfg.instance}",
         "        build:",
-        "            context: ./backend_python/",
+        "            context: ../app/api/container/",
         f"            target: {target}",
         "            additional_contexts:",
-        "                os: ../backend_python",
+        "                os: ../app/api",
         "        env_file: ../.env",
         '        restart: "no"',
         _block_short("volumes", volumes),
         _networks(cfg, "", "", "back", "front"),
         _ports(cfg, f"127.0.0.1:{cfg.backend_port}:{cfg.backend_docker_port}"),
         #_environment(cfg),
-        #_block("volumes", ["../backend_python/:/app/", *_ssl_volumes(cfg, external=False)]),
+        #_block("volumes", ["../app/api/:/app/", *_ssl_volumes(cfg, external=False)]),
         _depends_on(cfg, "data_mysql"),
         _healthcheck(["CMD", "curl", "-fk",
                       f"{cfg.instance_protocol}://127.0.0.1:{cfg.backend_docker_port}/health"],
@@ -439,20 +439,20 @@ def _gen_front_php(cfg: ComposeConfig) -> str:
     is_prod = cfg.env == "prod"
     volumes = [
         "./log/php:/var/log/apache2",
-        "./front_PHP/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini:ro",
+        "../app/web/container/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini:ro",
         *_ssl_volumes(cfg),
     ]
     if not is_prod:
-        volumes.insert(0, "../front_PHP:/var/www/html")
+        volumes.insert(0, "../app/web:/var/www/html")
     return _svc(
         f"    front_php_{cfg.instance}:",
         f"        container_name: learnagement_php_{cfg.instance}",
-        #"        build: ./front_PHP/",
+        #"        build: ../app/web/container/",
         "        build:",
-        "            context: ./front_PHP/",
+        "            context: ../app/web/container/",
         f"            target: {'prod' if is_prod else 'dev'}",
         "            additional_contexts:",
-        "                os: ../front_PHP",
+        "                os: ../app/web",
         "        restart: always",
         "        env_file: ../.env",
         _block_short("environment", [f"TRUSTED_PROXY_IPS={cfg.traefik_front_ip if cfg.traefik else ''}"]),
@@ -462,9 +462,9 @@ def _gen_front_php(cfg: ComposeConfig) -> str:
         #_environment(cfg),
         _block_short("volumes", volumes),
         # _block("volumes", [
-        #     "../front_PHP:/var/www/html",
+        #     "../app/web:/var/www/html",
         #     "./log/php:/var/log/apache2",
-        #     "./front_PHP/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini",
+        #     "../app/web/container/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini",
         #     *_ssl_volumes(cfg),
         # ]),
         _depends_on(cfg, "backend_python", traefik=True),
@@ -480,15 +480,15 @@ def _gen_front_nextjs(cfg: ComposeConfig) -> str:
     return _svc(
         f"    front_nextjs_{cfg.instance}:",
         f"        container_name: learnagement_nextjs_{cfg.instance}",
-        "        build: ./front_NextJS",
+        "        build: ../lab/javascript/nextjs/container",
         "        restart: always",
         "        env_file: ../.env",
         _networks(cfg, "", "", "front"),
         _ports(cfg, f"{cfg.nextauth_port}:{cfg.nextauth_docker_port}", only_without_traefik=True),
         _environment(cfg),
         _block_short("volumes", [
-            "../front_NextJS:/app/",
-            "../front_NextJS/node_modules:/app/node_modules",
+            "../lab/javascript/nextjs:/app/",
+            "../lab/javascript/nextjs/node_modules:/app/node_modules",
             *_ssl_volumes(cfg),
         ]),
         _depends_on(cfg, "backend_python"),
@@ -503,12 +503,12 @@ def _gen_front_dashplotly(cfg: ComposeConfig) -> str:
     volumes = _ssl_volumes(cfg)
     # ToDo temporary data files must be removed
     volumes = [
-        "../front_DashPlotly/data/:/data/:ro",
+        "../app/dashboards/data/:/data/:ro",
         *volumes,
     ]
     if not is_prod:
         volumes = [
-            "../front_DashPlotly:/app",  # code monté en lecture seule
+            "../app/dashboards:/app",  # code monté en lecture seule
             f"learnagement_front_dashplotly_venv_{cfg.instance}:/opt/venv",  # le venv survit aux recréations
             *volumes,
         ]
@@ -516,12 +516,12 @@ def _gen_front_dashplotly(cfg: ComposeConfig) -> str:
     return _svc(
         f"    front_dashplotly_{cfg.instance}:",
         f"        container_name: learnagement_python_web_server_{cfg.instance}",
-        #"        build: ./front_DashPlotly/",
+        #"        build: ../app/dashboards/container/",
         "        build:",
-        "            context: ./front_DashPlotly/",
+        "            context: ../app/dashboards/container/",
         f"            target: {target}",
         "            additional_contexts:",
-        "                os: ../front_DashPlotly",
+        "                os: ../app/dashboards",
         "        restart: always",
         "        env_file: ../.env",
         _block_short("volumes", volumes),
@@ -530,8 +530,8 @@ def _gen_front_dashplotly(cfg: ComposeConfig) -> str:
         _traefik_labels(cfg, "front_dashplotly", "dash", cfg.dash_docker_port, cfg.dash_protocol),
         #_environment(cfg),
         # _block("volumes", [
-        #     "../front_DashPlotly/:/app/",
-        #     "../front_DashPlotly/data/:/data/",
+        #     "../app/dashboards/:/app/",
+        #     "../app/dashboards/data/:/data/",
         #     *_ssl_volumes(cfg),
         # ]),
         _depends_on(cfg, "backend_python"),

@@ -16,7 +16,7 @@ services:
             - MYSQL_PASSWORD=${MYSQL_USER_PASSWORD}
             - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
         volumes:
-            - ../db/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+            - ../database/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
             - ./mysql/conf.d:/etc/mysql/conf.d
             - learnagement_persistent_db_${INSTANCE_NAME}:/var/lib/mysql
         healthcheck:
@@ -44,7 +44,7 @@ services:
                 condition: service_healthy
     backend_python_${INSTANCE_NAME}:
         container_name: learnagement_backend_python_${INSTANCE_NAME}
-        build: ./backend_python/
+        build: ../app/api/container/
         restart: no
         networks:
             - learnagement_back_${INSTANCE_NAME}
@@ -55,7 +55,7 @@ services:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
         volumes:
-            - ../backend_python/:/app/
+            - ../app/api/:/app/
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
         depends_on:
             mysql_${INSTANCE_NAME}:
@@ -68,7 +68,7 @@ services:
             retries: 55
     front_php_${INSTANCE_NAME}:
         container_name: learnagement_php_${INSTANCE_NAME}
-        build: ./front_PHP/
+        build: ../app/web/container/
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
@@ -78,9 +78,9 @@ services:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
         volumes:
-            - ../front_PHP:/var/www/html
+            - ../app/web:/var/www/html
             - ./log/php:/var/log/apache2
-            - ./front_PHP/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini
+            - ../app/web/container/lnm-php.ini:/usr/local/etc/php/conf.d/lnm-php.ini
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
             - ../${SSL_EXTERNAL_DIR}:${DOCKER_SSL_EXTERNAL_DIR}:ro
         depends_on:
@@ -89,7 +89,7 @@ services:
 
     front_nextjs_${INSTANCE_NAME}:
         container_name: learnagement_nextjs_${INSTANCE_NAME}
-        build: ./front_NextJS
+        build: ../lab/javascript/nextjs/container
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
@@ -99,8 +99,8 @@ services:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
         volumes:
-            - ../front_NextJS:/app
-            - ../front_NextJS/node_modules:/app/node_modules
+            - ../lab/javascript/nextjs:/app
+            - ../lab/javascript/nextjs/node_modules:/app/node_modules
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
             - ../${SSL_EXTERNAL_DIR}:${DOCKER_SSL_EXTERNAL_DIR}:ro
         depends_on:
@@ -108,7 +108,7 @@ services:
                 condition: service_healthy
     front_dashplotly_${INSTANCE_NAME}:
         container_name: learnagement_python_web_server_${INSTANCE_NAME}
-        build: ./front_DashPlotly/
+        build: ../app/dashboards/container/
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
@@ -118,8 +118,8 @@ services:
             - INSTANCE_NAME=${INSTANCE_NAME}
             - ENV=${ENV}
         volumes:
-            - ../front_DashPlotly/:/app/
-            - ../front_DashPlotly/data/:/data/
+            - ../app/dashboards/:/app/
+            - ../app/dashboards/data/:/data/
             - ../${SSL_INTERNAL_DIR}:${DOCKER_SSL_INTERNAL_DIR}:ro
             - ../${SSL_EXTERNAL_DIR}:${DOCKER_SSL_EXTERNAL_DIR}:ro
         depends_on:

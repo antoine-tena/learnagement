@@ -42,12 +42,12 @@ containers = {
 container_app_dirs = {
         "socket_proxy_tecnativa": None,
         "reverse_proxy_traefik": None,
-        "data_mysql": "db",
+        "data_mysql": "database",
         "phpmyadmin": None,
-        "backend_python": "backend_python",
-        "front_php": "front_PHP",
-        "front_dashplotly": "front_DashPlotly",
-        "front_nextjs": "front_NextJS",
+        "backend_python": "app/api",
+        "front_php": "app/web",
+        "front_dashplotly": "app/dashboards",
+        "front_nextjs": "lab/javascript/nextjs",
 }
 
 envs = {"dev", "prod", "ia"} # Lower case

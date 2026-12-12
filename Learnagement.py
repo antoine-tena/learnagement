@@ -38,7 +38,7 @@ logging.basicConfig(format=f'{RED}Learnagement   |{NC}  %(asctime)s,%(msecs)03d 
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DOCKER_DIR = ROOT / "docker"
-DB_DIR = ROOT / "db"
+DB_DIR = ROOT / "database"
 
 ALGORITHM = "HS256"
 MIN_KEY_BYTES = 32   # RFC 7518 §3.2 pour HS256
@@ -197,11 +197,11 @@ async def __set_lnm_administrator_with_retry__(max_retries: int = 10, retry_dela
 
 def __dbConfiguration__():
 
-    init_db_folder = os.path.join("db", "docker-entrypoint-initdb.d")
+    init_db_folder = os.path.join("database", "docker-entrypoint-initdb.d")
     try:
         os.makedirs(init_db_folder, exist_ok=False) # if it exists, an exception is thrown
 
-        sql_folder = os.path.join("db", "sql")
+        sql_folder = os.path.join("database", "migrations")
         for filename in os.listdir(sql_folder):
              source_path = os.path.join(sql_folder, filename)
              target_path = os.path.join(init_db_folder, filename)
@@ -221,16 +221,16 @@ def __dbData_configuration__():
     logging.info(f"{GREEN}Configure the initial data folder{NC}")
     
     # Création du répertoire de données initiales s'il n'existe pas
-    data_folder = os.path.join("db", "data")
+    data_folder = os.path.join("database", "data")
     try:
         os.makedirs(data_folder, exist_ok=False) # if it exists, an exception is thrown
 
-        print("If you want an initial data set, put it into 'db/data' folder with name matches with [0-9]*.sql.")
-        print("Free data samples are available at 'db/freeData' folder.")
+        print("If you want an initial data set, put it into 'database/data' folder with name matches with [0-9]*.sql.")
+        print("Free data samples are available at 'database/open-data' folder.")
         input("Then press enter")
             
     except OSError as error:
-        logging.info(f"{GREEN}Data already exist in 'db/data'!{NC}")
+        logging.info(f"{GREEN}Data already exist in 'database/data'!{NC}")
 
     os.chdir(DB_DIR)
     subprocess.run([sys.executable, "insertPrivateData.py"], check=True)
@@ -404,8 +404,8 @@ def __from_scratch__():
             logging.exception(e.output)
 
         try:
-            shutil.rmtree(os.path.join("db", "data"), ignore_errors=True)
-            shutil.rmtree(os.path.join("db", "docker-entrypoint-initdb.d"), ignore_errors=True)
+            shutil.rmtree(os.path.join("database", "data"), ignore_errors=True)
+            shutil.rmtree(os.path.join("database", "docker-entrypoint-initdb.d"), ignore_errors=True)
             os.remove(os.path.join("docker", "docker-compose.yml"))
         except FileNotFoundError as e:
             logging.exception(e)
@@ -421,8 +421,8 @@ async def __start__(docker_option=None, restore=False):
     if not docker_option:
         docker_option = []
 
-    # restore: db/docker-entrypoint-initdb.d already built by db_backup.prepare_restore
-    # (schema scripts + backup in version order); db/data must not be added on top.
+    # restore: database/docker-entrypoint-initdb.d already built by db_backup.prepare_restore
+    # (schema scripts + backup in version order); database/data must not be added on top.
     __dbConfiguration__()
     if not restore:
         __dbData_configuration__()
@@ -588,10 +588,10 @@ def __searchReplaceInFile__(fileName, patern, value):
         file.write(filedata)
 
 @cli.command(help="Backup the database data, tagged with the DB schema version")
-@click.option("--backup_folder", "--backup-folder", default="db/backup", help="Destination folder")
+@click.option("--backup_folder", "--backup-folder", default="database/backup", help="Destination folder")
 @click.option("--schema-version", "--schema_version", default=None,
               help="Force the schema version written in the backup (e.g. 0.4.0) if it cannot be detected")
-def backupDB(backup_folder="db/backup", schema_version=None):
+def backupDB(backup_folder="database/backup", schema_version=None):
     """
     Data only (no structure, no views, no triggers) + schema version, in a single file
     V<version>__backup_<instance>_<date>.sql. Reload it with: start --restore <file>

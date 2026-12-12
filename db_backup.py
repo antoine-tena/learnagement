@@ -15,10 +15,10 @@ recharger sur un code plus récent (schéma C >= S) :
     5. scripts « post-chargement » (triggers), qui ne doivent pas se déclencher
        pendant le chargement.
 
-C'est exactement ce que fait déjà db/data avec les jeux V0.3.8__data_… ; la
+C'est exactement ce que fait déjà database/data avec les jeux V0.3.8__data_… ; la
 sauvegarde est un « jeu de données » comme les autres, mais daté et versionné.
 
-Aujourd'hui les étapes 2 à 5 sont matérialisées dans db/docker-entrypoint-initdb.d
+Aujourd'hui les étapes 2 à 5 sont matérialisées dans database/docker-entrypoint-initdb.d
 (exécuté par l'image MySQL / PostgreSQL au premier démarrage du volume). Avec un
 outil de migration, la même séquence devient :
     Flyway  : flyway migrate -target=S ; chargement ; flyway migrate
@@ -48,10 +48,10 @@ import dotenv
 from config import RED, GREEN, YELLOW, NC
 
 ROOT = Path(__file__).resolve().parent
-SQL_DIR = ROOT / "db" / "sql"
-DATA_DIR = ROOT / "db" / "data"
-INIT_DIR = ROOT / "db" / "docker-entrypoint-initdb.d"
-DEFAULT_BACKUP_DIRECTORY = ROOT / "db" / "backup"
+SQL_DIR = ROOT / "database" / "migrations"
+DATA_DIR = ROOT / "database" / "data"
+INIT_DIR = ROOT / "database" / "docker-entrypoint-initdb.d"
+DEFAULT_BACKUP_DIRECTORY = ROOT / "database" / "backup"
 
 BACKUP_FORMAT = 1
 HEADER_PREFIX = "-- learnagement-backup: "
@@ -98,7 +98,7 @@ def post_load_scripts(sql_dir: Path = SQL_DIR) -> list[Path]:
 
 
 def code_schema_version(sql_dir: Path = SQL_DIR) -> tuple[int, ...] | None:
-    """Version du schéma attendue par le code (dernier script de db/sql)."""
+    """Version du schéma attendue par le code (dernier script de database/migrations)."""
     scripts = schema_scripts(sql_dir)
     return parse_version(scripts[-1].name) if scripts else None
 
@@ -182,9 +182,9 @@ def _base_tables() -> list[str]:
 def _version_from_init_dir(init_dir: Path = INIT_DIR, data_dir: Path = DATA_DIR) -> tuple[int, ...] | None:
     """
     Sans outil de migration, la base n'a été construite qu'une fois, par les scripts copiés
-    dans db/docker-entrypoint-initdb.d au premier lancement. Ce dossier (conservé jusqu'au
+    dans database/docker-entrypoint-initdb.d au premier lancement. Ce dossier (conservé jusqu'au
     --from-scratch) est donc la trace de la version du schéma réellement appliquée.
-    On en exclut les jeux de données (présents dans db/data), les sauvegardes et les triggers.
+    On en exclut les jeux de données (présents dans database/data), les sauvegardes et les triggers.
     """
     if not init_dir.is_dir():
         return None
@@ -203,7 +203,7 @@ def current_schema_version() -> tuple[str, str]:
     Renvoie (version, source). Ordre de recherche :
       1. flyway_schema_history (si Flyway est adopté) ;
       2. alembic_version       (si Alembic est adopté : la version est alors un hash) ;
-      3. db/docker-entrypoint-initdb.d (situation actuelle, sans outil de migration).
+      3. database/docker-entrypoint-initdb.d (situation actuelle, sans outil de migration).
     """
     try:
         rows = _query("SELECT version FROM flyway_schema_history WHERE success AND version IS NOT NULL")
@@ -220,9 +220,9 @@ def current_schema_version() -> tuple[str, str]:
         pass
     version = _version_from_init_dir()
     if version:
-        return version_str(version), "db/docker-entrypoint-initdb.d"
+        return version_str(version), "database/docker-entrypoint-initdb.d"
     raise RuntimeError("Version du schéma introuvable : ni table d'historique de migration, ni "
-                       "db/docker-entrypoint-initdb.d. Préciser --schema-version.")
+                       "database/docker-entrypoint-initdb.d. Préciser --schema-version.")
 
 
 #############################################################
@@ -370,11 +370,11 @@ def restore_plan(backup: Path, sql_dir: Path = SQL_DIR) -> list[Path]:
 
 def prepare_restore(backup: str | os.PathLike, init_dir: Path = INIT_DIR, sql_dir: Path = SQL_DIR) -> None:
     """
-    Reconstruit db/docker-entrypoint-initdb.d pour qu'au premier démarrage du volume la base
+    Reconstruit database/docker-entrypoint-initdb.d pour qu'au premier démarrage du volume la base
     soit construite selon restore_plan(). Les fichiers sont préfixés par leur rang (0001_, 0002_…)
     car l'image MySQL les exécute dans l'ordre alphabétique, qui ne respecte ni V0.10 > V0.9
     ni les noms en '_' simple / '__' double (V0.4.0__backup < V0.4.0_update…).
-    db/data est volontairement ignoré : la sauvegarde contient déjà toutes les données.
+    database/data est volontairement ignoré : la sauvegarde contient déjà toutes les données.
     """
     backup = Path(backup).resolve()
     plan = restore_plan(backup, sql_dir)

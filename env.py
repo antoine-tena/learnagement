@@ -240,7 +240,7 @@ def __set_env(env_vars: dict, filepath: str) -> dict:
 
 def __generate_base_env(env: str) ->dict :
     """
-    Gènère la base de l'environnement à partir du fichier __env_skeleton.env.
+    Gènère la base de l'environnement à partir du fichier deploy/env.skeleton.
     Ce fichier définit les nom de toutes les variables qui existe dans learnagement et leur valeur par défaut si elles en ont
 
     Les valeurs spécifique de l'environment choisi replaceront ou définiront les valeurs par défaut
@@ -248,10 +248,10 @@ def __generate_base_env(env: str) ->dict :
     :param env: environnement de déploiement, il en existe 2 par défaut dev et prod
     :return: dictionnaire des variables d'environnement
     """
-    default_env_vars = __load_env_file("__env_skeleton.env")
+    default_env_vars = __load_env_file("deploy/env.skeleton")
 
-    if not os.path.exists(f".env_{env}.env") and os.path.exists(f"__env_default_{env}.env"):
-         shutil.copy(f"__env_default_{env}.env", f".env_{env}.env")
+    if not os.path.exists(f".env_{env}.env") and os.path.exists(f"deploy/env.{env}"):
+         shutil.copy(f"deploy/env.{env}", f".env_{env}.env")
     if os.path.exists(f".env_{env}.env"):
         default_env_vars = __set_env(default_env_vars, f".env_{env}.env")
 
