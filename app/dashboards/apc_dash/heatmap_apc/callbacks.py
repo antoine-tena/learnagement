@@ -5,7 +5,7 @@ import dash
 import pandas as pd
 from dash import Input, Output, State, html
 
-from ..apc20_heatmap_apc_tools import (
+from ..heatmap_apc_tools import (
     get_apc_ac_modules,
     get_apc_apprentissages,
     get_apc_competences,

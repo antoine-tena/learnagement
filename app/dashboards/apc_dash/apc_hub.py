@@ -19,7 +19,7 @@ from apc_dash.polytech_rag.app.ui.layout import create_layout as create_rag_layo
 from apc_dash.polytech_rag.app.ui.callbacks import register_callbacks as reg_rag_orientation
 
 # ── Imports des sous-pages APC ────────────────────────────────────────────────
-from apc_dash.apc20_heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
+from apc_dash.heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
 from apc_dash.kpi import apc_layout as kpi_layout, register_callbacks as reg_kpi
 from apc_dash.competence_ac import (
     competence_ac_layout,
@@ -34,8 +34,8 @@ from apc_dash.poids_modules import (
     audit_poids_modules_layout,
     register_poids_modules_callbacks,
 )
-from apc_dash.apc20_metier_orientation import (
-    apc20_metier_orientation_layout,
+from apc_dash.metier_orientation import (
+    metier_orientation_layout,
     register_callbacks as reg_orientation,
 )
 
@@ -97,7 +97,7 @@ SUBPAGES = {
     "orientation": {
         "label": "Orientation par métier",
         "icon": "fa-solid fa-briefcase",
-        "layout": apc20_metier_orientation_layout,
+        "layout": metier_orientation_layout,
         "register": reg_orientation,
     },
     "poids": {

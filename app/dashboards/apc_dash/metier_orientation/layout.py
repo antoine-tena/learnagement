@@ -50,7 +50,7 @@ def default_ac_panel():
     )
 
 
-apc20_metier_orientation_layout = html.Div(
+metier_orientation_layout = html.Div(
     [
         dcc.Store(id="metier-ac-store"),
         html.H2("Orientation par métier", style={"marginBottom": "10px"}),
