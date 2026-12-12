@@ -44,7 +44,9 @@ services:
                 condition: service_healthy
     backend_python_${INSTANCE_NAME}:
         container_name: learnagement_backend_python_${INSTANCE_NAME}
-        build: ../app/api/container/
+        build:
+            context: ../app/api/container/
+            dockerfile: Containerfile
         restart: no
         networks:
             - learnagement_back_${INSTANCE_NAME}
@@ -68,7 +70,9 @@ services:
             retries: 55
     front_php_${INSTANCE_NAME}:
         container_name: learnagement_php_${INSTANCE_NAME}
-        build: ../app/web/container/
+        build:
+            context: ../app/web/container/
+            dockerfile: Containerfile
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
@@ -89,7 +93,9 @@ services:
 
     front_nextjs_${INSTANCE_NAME}:
         container_name: learnagement_nextjs_${INSTANCE_NAME}
-        build: ../lab/javascript/nextjs/container
+        build:
+            context: ../lab/javascript/nextjs/container
+            dockerfile: Containerfile
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}
@@ -108,7 +114,9 @@ services:
                 condition: service_healthy
     front_dashplotly_${INSTANCE_NAME}:
         container_name: learnagement_python_web_server_${INSTANCE_NAME}
-        build: ../app/dashboards/container/
+        build:
+            context: ../app/dashboards/container/
+            dockerfile: Containerfile
         restart: always
         networks:
               - learnagement_front_${INSTANCE_NAME}

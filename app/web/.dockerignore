@@ -1,5 +1,5 @@
 # Contexte nommé "os" du service front_php (additional_contexts: os: ../app/web).
-# En prod, le Dockerfile fait : COPY --from=os . /var/www/html  puis  composer install
+# En prod, le Containerfile fait : COPY --from=os . /var/www/html  puis  composer install
 # Tout ce qui n'est pas exclu ici finit donc dans l'image de prod.
 # NE PAS exclure : .htaccess (règles de réécriture Apache), composer.json, composer.lock,
 # assets/, components/, scripts/, theme/, utils/, views/, *.php.
