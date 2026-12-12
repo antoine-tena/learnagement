@@ -86,14 +86,14 @@ def get_competence(
 ) -> object:
     request_com = {
         "request": """
-    SELECT COUNT(DISTINCT id_competence) AS nb_competences
+    SELECT COUNT(DISTINCT id_competence) AS "nb_competences"
     FROM APC_competence
 """,
         "allowedRolesRequester": ["connected_user"],
     }
     requestmodule = {
         "request": """
-    SELECT COUNT(DISTINCT id_module) AS nb_module
+    SELECT COUNT(DISTINCT id_module) AS "nb_module"
     FROM APC_apprentissage_critique_as_module
 """,
         "allowedRolesRequester": ["connected_user"],
@@ -101,7 +101,7 @@ def get_competence(
 
     request_ac = {
         "request": """
-            SELECT COUNT(DISTINCT id_apprentissage_critique) AS nb_ac
+            SELECT COUNT(DISTINCT id_apprentissage_critique) AS "nb_ac"
             FROM APC_apprentissage_critique
         """,
         "allowedRolesRequester": ["connected_user"],
@@ -109,7 +109,7 @@ def get_competence(
 
     request_composante = {
         "request": """
-            SELECT COUNT(DISTINCT id_composante_essentielle) AS nb_composante_essentielle
+            SELECT COUNT(DISTINCT id_composante_essentielle) AS "nb_composante_essentielle"
             FROM APC_composante_essentielle
         """,
         "allowedRolesRequester": ["connected_user"],

@@ -8,10 +8,11 @@
             </div>
           </a>
           <div class="flex items-center space-x-6 rtl:space-x-reverse">
+              <?= $t->component('lang_switcher') ?>
               <?php if (!isset($user)) : ?>
-                <a href="<?= $t->router->href('login') ?>" class="text-sm font-medium text-fg-brand hover:underline">Login</a>
+                <a href="<?= $t->router->href('login') ?>" class="text-sm font-medium text-fg-brand hover:underline"><?= $t->e(function_exists('t') ? t('nav.login') : 'Se connecter') ?></a>
               <?php else : ?>
-                <a href="<?= $t->router->href('logout') ?>" class="text-sm font-medium text-fg-brand hover:underline">Logout</a>
+                <a href="<?= $t->router->href('logout') ?>" class="text-sm font-medium text-fg-brand hover:underline"><?= $t->e(function_exists('t') ? t('nav.logout') : 'Se déconnecter') ?></a>
               <?php endif; ?>
           </div>
       </div>

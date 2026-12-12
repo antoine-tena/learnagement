@@ -7,7 +7,7 @@ ADMIN_ROLES = get_route_rule("POST", "/admin/etudiants/")
 
 GET_PROMOS = """
     SELECT LNM_promo.id_promo,
-           ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS promo
+           ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
     FROM LNM_promo
     JOIN ExplicitSecondaryKs_LNM_promo
         ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo
@@ -30,8 +30,10 @@ GET_OTHER_PEOPLE_MAILS = """
 # Comptes créés comme le provisionnement CAS : intern_account = 0 et password NULL
 # => l'étudiant se connecte via CAS, son compte est retrouvé par son login.
 INSERT_STUDENT = """
-    INSERT INTO LNM_etudiant (nom, prenom, mail, login, intern_account, password, id_promo)
-    VALUES (%(nom)s, %(prenom)s, %(mail)s, NULL, 0, NULL, %(id_promo)s)
+    INSERT INTO LNM_etudiant
+        (id_etudiant, nom, prenom, mail, login, intern_account, password, id_promo)
+    VALUES
+        (%(id_etudiant)s, %(nom)s, %(prenom)s, %(mail)s, NULL, 0, NULL, %(id_promo)s)
 """
 
 # Lues par l'extraction des droits (`system.access_auth`)

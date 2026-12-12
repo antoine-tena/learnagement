@@ -39,6 +39,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | enseignant | `teacher` | `LNM_enseignant` |
 | administratif | `staff` | `LNM_administratif` |
 | personne, dans une seule des trois tables (login, mail) | `person` | `LNM_etudiant`, `LNM_enseignant`, `LNM_administratif` |
+| numéro de personne unique sur les trois tables (attribué par l'API) | `person_id` | vue `account_id` |
 | utilisateur connecté, quel que soit son rôle | `user` | (modèle `User`) |
 | rôle | `role` | `LNM_role`, `LNM_*_as_role` |
 | groupe (CM, TD, TP) | `student_group` | `LNM_groupe`, `LNM_etudiant_as_groupe` |
@@ -111,8 +112,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | mobilité | `mobility` | |
 | université partenaire | `partner_university` | `MOB_partner_university` |
 | places d'une université | `partner_university_places` | `MOB_partner_university_places` |
-| quota par filière | `program_quota` | `MOB_filiere_quotas` |
-| vœu | `wish` | `MOB_wishes` |
+| quota par filière | `program_quota` | `MOB_filiere_quota` |
+| vœu | `wish` | `MOB_wish` |
 | affectation | `assignment` | `MOB_assignment` |
 | campagne de vœux | `campaign` | |
 | note de mobilité | `mobility_score` | colonne `mobility_note` |

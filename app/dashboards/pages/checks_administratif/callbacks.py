@@ -8,6 +8,30 @@ from dash.dependencies import Input, Output, State
 
 from .queries import build_figure, build_graph_from_tree, compute_positions
 
+DUPLICATE_ALERT_TITLE = "ALERTE : numéros de personnes en doublon entre plusieurs tables"
+
+
+def render_person_id_duplicates_alert(df: pd.DataFrame) -> list:
+    """Affiche un avertissement très visible si un numéro existe dans deux tables."""
+    if df.empty:
+        return []
+    duplicate_count = df["id"].nunique() if "id" in df.columns else len(df)
+    table = dbc.Table.from_dataframe(df, striped=True, bordered=True, hover=True)
+    return [
+        dbc.Alert(
+            [
+                html.H4(DUPLICATE_ALERT_TITLE, className="alert-heading"),
+                html.P(
+                    f"{duplicate_count} numéro(s) apparaissent dans plusieurs tables "
+                    "(LNM_etudiant, LNM_enseignant, LNM_administratif)."
+                ),
+                table,
+            ],
+            color="danger",
+            className="fw-bold",
+        )
+    ]
+
 
 def register_callbacks(app):
     @app.callback(
@@ -99,6 +123,15 @@ def register_callbacks(app):
         if n:
             return not is_open
         return is_open
+
+    @app.callback(
+        Output(component_id="div_person_id_duplicates_alert", component_property="children"),
+        Input(component_id="fake", component_property="value"),
+        State(component_id="token", component_property="data"),
+    )
+    def display_person_id_duplicates(user_id_fake, token):
+        df = checks_tools.check_person_id_duplicates(token)
+        return render_person_id_duplicates_alert(df)
 
     @app.callback(
         Output(component_id="table_sequencage_vs_maquette", component_property="children"),

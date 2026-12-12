@@ -27,8 +27,8 @@ INTERNSHIP_TAGS: list[str | Enum] = ["administratif", "student", "internship"]
 ANY_INTERNSHIP_RESPONSIBILITY = {"type_objet": "stage", "filiere": "any", "annee": "any"}
 
 INSERT_INTERNSHIP = """
-    INSERT INTO `LNM_stage` (`entreprise`, `intitulé`, `description`, `ville`,
-        `date_debut`, `date_fin`, `nature`, `id_etudiant`{teacher_column})
+    INSERT INTO LNM_stage (entreprise, intitule, description, ville,
+        date_debut, date_fin, nature, id_etudiant{teacher_column})
     VALUES (%(entreprise)s, %(intitule)s, %(description)s, %(ville)s,
         %(date_debut)s, %(date_fin)s, %(nature)s, %(id_etudiant)s{teacher_value})
 """
@@ -51,7 +51,7 @@ def get_etudiants_stage_assignable(
         SQLRequest(
             request="""
             SELECT e.id_etudiant, e.nom, e.prenom,
-                   f.nom_filiere AS filiere, p.annee AS annee
+                   f.nom_filiere AS "filiere", p.annee AS "annee"
             FROM LNM_etudiant e
             JOIN LNM_promo p   ON p.id_promo   = e.id_promo
             JOIN LNM_filiere f ON f.id_filiere = p.id_filiere
@@ -157,7 +157,7 @@ def delete_etudiant_stage(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = SQLRequest(
-        request="DELETE FROM `LNM_stage` WHERE `id_stage`= %(id_stage)s",
+        request="""DELETE FROM LNM_stage WHERE id_stage= %(id_stage)s""",
         params={"id_stage": id_stage},
         allowedRolesRequester={
             "roles": [STUDY_MANAGER_ROLE],

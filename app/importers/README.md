@@ -21,9 +21,9 @@ uv run learnagement-scraping disciplines
 | `notes` | Exporte son relevé de notes dans `out/` |
 | `stages` | Exporte ses polypoints et ses stages dans `out/` |
 
-Les commandes qui écrivent en base lisent `MYSQL_SERVER`, `MYSQL_PORT`, `MYSQL_DB`,
-`MYSQL_USER_LOGIN` et `MYSQL_USER_PASSWORD` dans l'environnement ou un `.env`. Depuis la machine
-hôte, `MYSQL_SERVER` doit désigner une adresse joignable.
+Les commandes qui enregistrent des données appellent les routes d'import de l'API (jamais la base
+directement) et lisent `LEARNAGEMENT_API_URL` et `LEARNAGEMENT_API_TOKEN` dans l'environnement ou
+un `.env`.
 
 `out/` contient des données personnelles : ce dossier est ignoré par git et ne doit pas être
 partagé.

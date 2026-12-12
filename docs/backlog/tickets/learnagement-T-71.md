@@ -1,7 +1,7 @@
 # learnagement#T-71 · Un numéro de personne unique sur les trois tables, attribué par l'API
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in-progress
 - **Opened**: 2026-12-10
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high, feat/t71-person-id-from-api
 - **Touches**: `database/migrations/`, `app/api/domains/` (création des étudiants, enseignants, administratifs), `app/api/auth/`, `app/dashboards/pages/checks_administratif/`, `launcher/fake_data/`, `docs/glossary.md` ; migration oui ; contrat d'API non
@@ -12,19 +12,19 @@ attribué par l'API. Pas de table mère ni de colonne `type` : les branches
 `feat/t71-unique-account-table` (2026-12-10) et toute forme `account` ne se mergent pas.
 Faisable sur MySQL comme sur PostgreSQL : ne dépend pas de learnagement#T-39.
 
-- [ ] Reproduire d'abord : un test qui crée une personne dans deux tables avec le même numéro,
+- [x] Reproduire d'abord : un test qui crée une personne dans deux tables avec le même numéro,
       et un qui montre le recouvrement actuel des numéros sur le jeu fictif
-- [ ] Migration de données, seule et d'abord : renuméroter pour que les numéros ne se recouvrent
+- [x] Migration de données, seule et d'abord : renuméroter pour que les numéros ne se recouvrent
       plus, toutes les références suivies ; elle s'arrête et liste ce qu'elle ne sait pas suivre
-- [ ] Migration de schéma, à part : `AUTO_INCREMENT` retiré des trois tables ; vue `account_id`
+- [x] Migration de schéma, à part : `AUTO_INCREMENT` retiré des trois tables ; vue `account_id`
       (numéro, table d'origine) sur les trois
-- [ ] API : une fonction unique attribue le numéro (maximum de `account_id` + 1) dans une
+- [x] API : une fonction unique attribue le numéro (maximum de `account_id` + 1) dans une
       transaction verrouillée ; toutes les créations de personnes passent par elle
-- [ ] Lanceur et données fictives : numéros déjà disjoints
-- [ ] Contrôle du tableau de bord administrateur (`checks_administratif`) : avertissement très
+- [x] Lanceur et données fictives : numéros déjà disjoints
+- [x] Contrôle du tableau de bord administrateur (`checks_administratif`) : avertissement très
       visible si un numéro est dans deux tables
-- [ ] Mot ajouté à `docs/glossary.md` ; PR proposée à Flavien par learnagement#T-89
-- [ ] Essai sur une base jetable avec le jeu fictif ; jamais sur la base de prod
+- [x] Mot ajouté à `docs/glossary.md` ; PR proposée à Flavien par learnagement#T-89
+- [ ] Essai sur une base jetable avec le jeu fictif ; jamais sur la base de prod (à valider sur la pile Podman compose dédiée)
 
 ## Tests attendus
 | Cas | Attendu |

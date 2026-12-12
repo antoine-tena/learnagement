@@ -60,7 +60,7 @@ def list_university_wishes_etudiant(
     request = {
         "request": """
                         SELECT w.priority, w.submission_date, w.id_semestre, u.*
-                        FROM MOB_wishes w
+                        FROM MOB_wish w
                         JOIN MOB_partner_university u
                             ON u.id_partner_university = w.id_partner_university
                         WHERE w.id_etudiant = %(id_etudiant)s
@@ -128,14 +128,14 @@ def add_university_to_wishes(
     request = {
         "request": """
                         SELECT
-                            COUNT(*) AS wishes_count,
-                            COALESCE(MAX(priority), 0) AS max_priority,
+                            COUNT(*) AS "wishes_count",
+                            COALESCE(MAX(priority), 0) AS "max_priority",
                             COALESCE(SUM(CASE WHEN id_partner_university = %(id_partner_university)s
                                 AND id_semestre = %(id_semestre)s THEN 1 ELSE 0
-                                END), 0) AS already_exists,
+                                END), 0) AS "already_exists",
                             MAX(CASE WHEN submission_date IS NOT NULL THEN 1 ELSE 0
-                                END) AS is_submitted
-                        FROM MOB_wishes
+                                END) AS "is_submitted"
+                        FROM MOB_wish
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
         "params": {
@@ -175,7 +175,7 @@ def add_university_to_wishes(
 
     request = {
         "request": """
-                        INSERT INTO MOB_wishes (id_etudiant, id_partner_university, priority,
+                        INSERT INTO MOB_wish (id_etudiant, id_partner_university, priority,
                             id_semestre)
                         VALUES (%(id_etudiant)s, %(id_partner_university)s, %(priority)s,
                             %(id_semestre)s)

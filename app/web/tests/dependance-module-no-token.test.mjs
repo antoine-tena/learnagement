@@ -6,7 +6,7 @@ import { test } from 'node:test';
 // dans son JavaScript, et ses appels passent par le proxy PHP côté serveur.
 test("dependance_module n'expose pas le jeton dans son JavaScript", () => {
     const view = readFileSync(
-        new URL('../views/dashboard/dependance_module.php', import.meta.url),
+        new URL('../views/dashboard/curriculum/module_dependencies/view.php', import.meta.url),
         'utf8'
     );
     const modal = readFileSync(

@@ -27,7 +27,7 @@ def get_mobility_quotas(
 ) -> Rows:
     query = """
         SELECT id_filiere, id_semestre, places
-        FROM MOB_filiere_quotas
+        FROM MOB_filiere_quota
         WHERE annee_scolaire = %(annee_scolaire)s
     """
     sql_request = SQLRequest(
@@ -53,7 +53,7 @@ def save_mobility_quotas(
     with get_connection() as conn:
         # D'abord, supprimer les anciens quotas pour cette année
         delete_query = """
-            DELETE FROM MOB_filiere_quotas
+            DELETE FROM MOB_filiere_quota
             WHERE annee_scolaire = %(annee_scolaire)s
         """
         sql_request = SQLRequest(
@@ -65,7 +65,7 @@ def save_mobility_quotas(
 
         # Ensuite, insérer les nouveaux quotas
         insert_query = """
-            INSERT INTO MOB_filiere_quotas (id_filiere, annee_scolaire, id_semestre, places)
+            INSERT INTO MOB_filiere_quota (id_filiere, annee_scolaire, id_semestre, places)
             VALUES (%(id_filiere)s, %(annee_scolaire)s, %(id_semestre)s, %(places)s)
         """
         for quota in payload.quotas:
@@ -100,7 +100,7 @@ def get_student_quota(
     # l'appeler.
     query = """
         SELECT q.id_semestre, q.places, f.nom_filiere
-        FROM MOB_filiere_quotas q
+        FROM MOB_filiere_quota q
         JOIN LNM_promo p ON p.id_filiere = q.id_filiere
         JOIN LNM_etudiant e ON e.id_promo = p.id_promo
         JOIN LNM_filiere f ON f.id_filiere = q.id_filiere

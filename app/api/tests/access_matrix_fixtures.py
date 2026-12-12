@@ -71,18 +71,16 @@ CREATE TABLE LNM_etudiant (
 CREATE TABLE ExplicitSecondaryKs_LNM_etudiant (
     id_etudiant INTEGER PRIMARY KEY, ExplicitSecondaryK TEXT
 );
-CREATE TABLE LNM_enseignant (
-    id_enseignant INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT
-);
+CREATE TABLE LNM_enseignant (id_enseignant INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT,
+    `service statutaire` INTEGER DEFAULT 0, decharge INTEGER DEFAULT 0);
 CREATE TABLE ExplicitSecondaryKs_LNM_enseignant (
     id_enseignant INTEGER PRIMARY KEY, ExplicitSecondaryK TEXT
 );
-CREATE TABLE LNM_administratif (
-    id_administratif INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT
-);
+CREATE TABLE LNM_administratif (id_administratif INTEGER PRIMARY KEY,
+    nom TEXT, prenom TEXT, mail TEXT);
 CREATE TABLE LNM_stage (
     id_stage INTEGER PRIMARY KEY, id_etudiant INTEGER, id_enseignant INTEGER,
-    entreprise TEXT, intitulé TEXT, description TEXT, ville TEXT,
+    entreprise TEXT, intitule TEXT, description TEXT, ville TEXT,
     date_debut TEXT, date_fin TEXT, nature TEXT
 );
 CREATE TABLE LNM_calendar (
@@ -92,6 +90,8 @@ CREATE TABLE LNM_calendar (
 CREATE TABLE LNM_groupe_type (id_groupe_type INTEGER PRIMARY KEY, groupe_type TEXT);
 CREATE TABLE LNM_seance_type (id_seance_type INTEGER PRIMARY KEY, type TEXT);
 CREATE TABLE LNM_discipline (id_discipline INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE MAQUETTE_discipline (id_discipline INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE LNM_semestre (id_semestre INTEGER PRIMARY KEY, semestre TEXT);
 CREATE TABLE MAQUETTE_learning_unit (
     id_learning_unit INTEGER PRIMARY KEY, id_promo INTEGER,
     learning_unit_code TEXT, learning_unit_name TEXT
@@ -147,7 +147,7 @@ CREATE TABLE MOB_partner_university (
     id_partner_university INTEGER PRIMARY KEY, name TEXT, country TEXT,
     city TEXT, places_available INTEGER DEFAULT 5, remaining_places INTEGER DEFAULT 5
 );
-CREATE TABLE MOB_wishes (
+CREATE TABLE MOB_wish (
     id_wish INTEGER PRIMARY KEY, id_etudiant INTEGER, id_partner_university INTEGER,
     id_semestre INTEGER DEFAULT 1, rank INTEGER DEFAULT 1, submission_date TEXT
 );
@@ -159,7 +159,7 @@ CREATE TABLE MOB_campaign (
     id_campaign INTEGER PRIMARY KEY, annee_scolaire TEXT, status TEXT DEFAULT 'open'
 );
 CREATE TABLE MOB_quotas (
-    id_quota INTEGER PRIMARY KEY, annee_scolaire TEXT, filiere TEXT, quota INTEGER DEFAULT 5
+    id_filiere_quota INTEGER PRIMARY KEY, annee_scolaire TEXT, filiere TEXT, quota INTEGER DEFAULT 5
 );
 
 INSERT INTO LNM_filiere VALUES (1, 'IDU', 202);
@@ -169,8 +169,8 @@ INSERT INTO ExplicitSecondaryKs_LNM_promo VALUES (1, 'IDU4');
 INSERT INTO LNM_etudiant VALUES
     (101, 'Etudiant', 'Alice', 'alice@etu.fr', 1, 0, 0, 0, 1, 12.0, 1);
 INSERT INTO ExplicitSecondaryKs_LNM_etudiant VALUES (101, 'Alice Etudiant');
-INSERT INTO LNM_enseignant VALUES (201, 'Enseignant', 'Bob', 'bob@univ.fr');
-INSERT INTO LNM_enseignant VALUES (202, 'Responsable', 'Claire', 'claire@univ.fr');
+INSERT INTO LNM_enseignant VALUES (201, 'Enseignant', 'Bob', 'bob@univ.fr', 0, 0);
+INSERT INTO LNM_enseignant VALUES (202, 'Responsable', 'Claire', 'claire@univ.fr', 0, 0);
 INSERT INTO ExplicitSecondaryKs_LNM_enseignant VALUES (201, 'Bob Enseignant');
 INSERT INTO ExplicitSecondaryKs_LNM_enseignant VALUES (202, 'Claire Responsable');
 INSERT INTO LNM_administratif VALUES (301, 'Admin', 'David', 'david@univ.fr');
@@ -190,7 +190,7 @@ INSERT INTO APC_competence VALUES (1, 'Concevoir', 'C1', 'Desc');
 INSERT INTO APC_niveau VALUES (1, 1, 1, 'N1');
 INSERT INTO APC_apprentissage_critique VALUES (1, 1, 'AC1');
 INSERT INTO MOB_partner_university VALUES (1, 'EPFL', 'Suisse', 'Lausanne', 5, 5);
-INSERT INTO MOB_wishes VALUES (1, 101, 1, 1, 1, '2026-11-01');
+INSERT INTO MOB_wish VALUES (1, 101, 1, 1, 1, '2026-11-01');
 INSERT INTO MOB_assignment VALUES (1, 101, 1, 1, 'assigned');
 INSERT INTO MOB_campaign VALUES (1, '2026-2027', 'open');
 INSERT INTO MOB_quotas VALUES (1, '2026-2027', 'IDU', 5);
@@ -252,6 +252,14 @@ ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
         "date_fin": "2026-08-31",
         "nature": "stage",
     },
+    ("POST", "/import/scraping/disciplines"): {"disciplines": ["Informatique"]},
+    ("POST", "/import/scraping/enseignants"): {
+        "enseignants": [{"prenom": "Alice", "nom": "Dupont", "mail": "alice@univ.fr"}]
+    },
+    ("POST", "/import/scraping/modules/heures"): {
+        "modules": [{"code_module": "INFO101", "h_cm": 12}]
+    },
+    ("POST", "/import/scraping/semestres"): {"semestres": [{"id_semestre": 5, "semestre": "S5"}]},
     ("PATCH", "/etudiants/{id_etudiant}/stages/{id_stage}"): {"id_enseignant": 202},
     ("PATCH", "/module/{id_module}"): {"id_responsable": 202},
     ("POST", "/modules"): {

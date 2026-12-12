@@ -84,3 +84,28 @@ git fetch
 git merge origin/<branche d'intégration>
 git status          # les conflits de dossiers renommés : vérifier, puis git add
 ```
+
+## Les anciens noms de `upstream/dev`
+
+`upstream/dev` (le dépôt de Flavien) porte encore les noms d'avant : à chaque synchro, un fichier
+qu'il crée ou modifie à l'ancien chemin se range à la place suivante, et `git log --follow` sur le
+fichier du fork retrouve son ancêtre. Le découpage en modules du fork a défait la correspondance
+fichier à fichier : un changement de `backend_python/user/LNM_university.py` se reporte dans
+`app/api/domains/lnm_university/`, l'un des modules du paquet.
+
+| `upstream/dev` | Fork |
+|---|---|
+| `backend_python/` | `app/api/` (`user/` : `domains/`, `auth/authenticate_cas.py` : `auth/authenticate_cas/`) |
+| `backend_python/user/LNM_admin.py`, `repositories/LNM_admin_requests.py` | `app/api/domains/student_import/` |
+| `backend_python/user/LNM_internship.py`, `repositories/LNM_internsip_requests.py` | `app/api/domains/lnm_etudiant/student_internship_assignment.py`, `student_internships.py` |
+| `backend_python/user/LNM_graph.py`, `repositories/LNM_graph_requests.py` | `app/api/domains/curriculum_graph/` |
+| `backend_python/system/check.py` | `app/api/system/check/` |
+| `front_PHP/` | `app/web/` (`views/dashboard/stage.php` : `views/dashboard/stage/`) |
+| `front_DashPlotly/` | `app/dashboards/` (`appNN_*.py` : `pages/`) |
+| `front_NextJS/`, `scrapping/` | `lab/javascript/nextjs/`, `app/importers/` |
+| `db/sql/V0.5.0_migration_step_2_postgre.sql` | `database/migrations/V0.5.0__migration_step_2_postgre.sql` (double soulignement, sans le nom de la base) |
+| `db_backup.py` | rien à la racine : la sauvegarde est `deploy/backup/` (learnagement#T-97) |
+| `docker.py`, `docker_compose.py`, `env.py`, `config.py`, `Learnagement_Security.py` | `launcher/` |
+| `docker/<application>/Dockerfile`, `.dockerignore` | `app/<application>/Containerfile`, `.containerignore` |
+| `requirements*.txt` | `pyproject.toml` et `uv.lock` de chaque composant |
+| `tests/test_phpmyadmin_compose.py` | `launcher/tests/test_traefik_compose.py` |

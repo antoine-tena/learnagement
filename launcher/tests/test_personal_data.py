@@ -81,7 +81,7 @@ def test_purge_real_updates_student_and_deletes_absences_only() -> None:
     assert "DELETE c FROM `LNM_calendar` c" in sql
     assert "UPDATE `LNM_etudiant` e" in sql
     assert "LNM_stage" not in sql
-    assert "MOB_wishes" not in sql
+    assert "MOB_wish" not in sql
     assert "LNM_enseignant" not in sql
     assert "LNM_administratif" not in sql
 

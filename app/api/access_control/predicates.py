@@ -98,7 +98,7 @@ def is_current_user_internship_responsible_for_student(
         user,
         SQLRequest(
             request="""
-            SELECT f.nom_filiere AS filiere, p.annee AS annee
+            SELECT f.nom_filiere AS "filiere", p.annee AS "annee"
             FROM LNM_etudiant e
             JOIN LNM_promo p   ON p.id_promo   = e.id_promo
             JOIN LNM_filiere f ON f.id_filiere = p.id_filiere
@@ -128,7 +128,7 @@ def is_current_user_internship_responsible_for_stage(
         user,
         SQLRequest(
             request="""
-            SELECT f.nom_filiere AS filiere, p.annee AS annee
+            SELECT f.nom_filiere AS "filiere", p.annee AS "annee"
             FROM LNM_stage s
             JOIN LNM_etudiant e ON e.id_etudiant = s.id_etudiant
             JOIN LNM_promo p    ON p.id_promo    = e.id_promo
@@ -186,10 +186,10 @@ def is_current_user_responsible_for_student(user: User | None, params: dict | No
         user,
         SQLRequest(
             request="""
-            SELECT f.nom_filiere AS filiere,
-                   p.annee AS annee,
-                   f.id_responsable AS id_filiere_responsable,
-                   p.id_responsable AS id_promo_responsable
+            SELECT f.nom_filiere AS "filiere",
+                   p.annee AS "annee",
+                   f.id_responsable AS "id_filiere_responsable",
+                   p.id_responsable AS "id_promo_responsable"
             FROM LNM_etudiant e
             JOIN LNM_promo p   ON p.id_promo   = e.id_promo
             JOIN LNM_filiere f ON f.id_filiere = p.id_filiere

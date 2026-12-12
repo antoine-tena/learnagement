@@ -178,6 +178,12 @@ Actuellement 4 instances en parallèle sont possibles.
     [docs/postgres-migration.md](docs/postgres-migration.md).
   - Comparaisons de login insensibles à la casse (`LOWER(login)`) dans l'API et requêtes
     `information_schema` adaptées (`current_schema()`) dans le lanceur.
+- **2026-12-12** : la migration `V0.5.0`, reprise de `upstream/dev` (`learnagement#T-93`), renomme
+  des tables et colonnes pour PostgreSQL : `MOB_wishes` → `MOB_wish`, `MOB_filiere_quotas` →
+  `MOB_filiere_quota`, `id_quota` → `id_filiere_quota`, `intitulé` → `intitule`. Les réponses de
+  l'API sur les stages portent donc `intitule` au lieu de `intitulé`. Flyway l'applique au
+  lancement : la base doit passer en `V0.5.0` en même temps que le code. Les sessions MySQL de
+  l'API tournent en `ANSI_QUOTES`.
 - **2026-12-11** : les migrations SQL sont désormais appliquées par **Flyway** (`learnagement#T-88`).
   - Nouveau service `flyway_<instance>` (`flyway/flyway:11-alpine` épinglé par digest dans
     `deploy/compose/flyway.yml`) exécuté avant `backend_python_<instance>` ; `Learnagement.py start`

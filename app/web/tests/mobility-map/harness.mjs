@@ -1,6 +1,6 @@
 // Charge le script d'une page de carte de mobilité dans Node, avec un DOM, Leaflet et fetch
 // simulés, puis écrit sur la sortie ce que la page a fait (appels, marqueurs, éléments cachés).
-// Usage : node harness.mjs <page PHP, depuis web/> <scénario : student|anonymous>
+// Usage : node harness.mjs <page PHP, depuis web/> <scénario : student|anonymous> [mode : student|public]
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,10 +8,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { API_RESPONSES, AUTH_FREE_PATHS, INITIAL_VALUES } from './fixtures.mjs';
 
 const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const [pagePath, scenario] = process.argv.slice(2);
+const [pagePath, scenario, mode = 'student'] = process.argv.slice(2);
 const isAnonymous = scenario === 'anonymous';
+const isPublic = mode === 'public';
 
-const pageHtml = readFileSync(join(WEB_DIR, pagePath), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+function resolvePublicBlocks(source, publicMode) {
+    const inactiveBlock = publicMode
+        ? /<\?php\s+if\s*\(\s*!\$isPublic\s*\)\s*:\s*\?>[\s\S]*?<\?php\s+endif;\s*\?>/g
+        : /<\?php\s+if\s*\(\s*\$isPublic\s*\)\s*:\s*\?>[\s\S]*?<\?php\s+endif;\s*\?>/g;
+    return source.replace(inactiveBlock, '');
+}
+
+const rawHtml = readFileSync(join(WEB_DIR, pagePath), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+const pageHtml = resolvePublicBlocks(rawHtml, isPublic);
 const elementIds = [...pageHtml.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
 const initiallyHiddenIds = new Set(
     [...pageHtml.matchAll(/\sid="([^"]+)"[^>]*class="[^"]*\bhidden\b/g)].map((match) => match[1])
@@ -102,6 +111,7 @@ const hiddenElements = [...elements]
     .sort();
 process.stdout.write(JSON.stringify({
     scriptSrc,
+    hasFiliereFilter: elements.has('filiereSelect'),
     apiCalls,
     markerPositions,
     hiddenElements,

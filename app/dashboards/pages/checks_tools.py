@@ -75,6 +75,13 @@ def check_session_corruption(token):
     return df
 
 
+def check_person_id_duplicates(token) -> pd.DataFrame:
+    df = app_tools.get_endpoint(
+        url=app_tools.get_python_backend_url("person_id_duplicates"), token=token
+    )
+    return df
+
+
 def get_access_auth(token) -> pd.DataFrame:
     df = app_tools.get_endpoint(url=app_tools.get_python_backend_url("access_auth/"), token=token)
     return df

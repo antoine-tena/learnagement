@@ -14,7 +14,7 @@ Le système de mobilité s'appuie sur une structure relationnelle conçue pour g
 *   **`MOB_partner_university_places`** : Table de liaison pour les quotas par filière et par année. **(Totalement Statut-Agnostique)**
     *   Clés étrangères : `id_partner_university` et `id_filiere`. Colonne : `annee`.
     *   *Logique de visibilité :* L'algorithme et la visibilité des places se basent uniquement sur la filière de l'étudiant, indépendamment de son statut (ex: FISE vs FISA sont regroupés sous les mêmes places universitaires).
-*   **`MOB_wishes`** : Vœux des étudiants. Attributs clés : `priority` (de 1 à 6), `id_partner_university`, `id_semestre` (8 ou 9).
+*   **`MOB_wish`** : Vœux des étudiants. Attributs clés : `priority` (de 1 à 6), `id_partner_university`, `id_semestre` (8 ou 9).
     *   **Marqueur de validation :** La colonne `date_soumission`. Si elle est `NULL`, le panier est "En cours". Si elle a une valeur, le panier est "Soumis" (verrouillé).
 *   **`MOB_assignment`** : Résultats d'affectation finaux. Ne contient que les étudiants qui ont obtenu une place. `status` : `'pending'`, `'accepted'`, `'declined'`.
 
@@ -26,7 +26,7 @@ Historiquement, les places dans la table `MOB_partner_university_places` étaien
 ### Jeu de Données de Test (`V0.2.9__data_small__mobilite_test.sql`)
 Pour tester l'algorithme de manière isolée et exhaustive (toutes les filières, différents cas d'égalité, quotas d'universités), un fichier de test dédié a été créé dans le dossier `database/migrations/`.
 * **Rôle :** Ce script n'est pas conçu pour être lancé automatiquement lors de l'initialisation de production. Il sert d'environnement "bac à sable" manuel pour les développeurs.
-* **Fonctionnement :** Lorsqu'il est exécuté manuellement (ou par l'outil de migration de dev), il nettoie les tables de mobilité (`DELETE FROM MOB_assignment`, `MOB_wishes`) et supprime tous les étudiants des promotions de test (années 3 et 4) pour éviter les doublons. Il insère ensuite 39 faux étudiants, dont certains ont déjà des notes et des vœux soumis, prêts à être "avalés" par l'algorithme de Phase 3.
+* **Fonctionnement :** Lorsqu'il est exécuté manuellement (ou par l'outil de migration de dev), il nettoie les tables de mobilité (`DELETE FROM MOB_assignment`, `MOB_wish`) et supprime tous les étudiants des promotions de test (années 3 et 4) pour éviter les doublons. Il insère ensuite 39 faux étudiants, dont certains ont déjà des notes et des vœux soumis, prêts à être "avalés" par l'algorithme de Phase 3.
 
 ### Étanchéité Multi-Années
 Toutes les requêtes SQL du module intègrent un filtre strict (ex: `JOIN LNM_promo p ON e.id_promo = p.id_promo WHERE p.annee = 4`) pour s'assurer que seuls les étudiants actuellement en 4ème année sont traités et que les vœux, scores et affectations d'une année scolaire ne polluent jamais la campagne suivante.

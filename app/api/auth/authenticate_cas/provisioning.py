@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from api.dependencies import logger
+from db.person_id import allocate_person_id, person_id_transaction
 from models.user import UserInDB
 
 from .schemas import CasUserProvision
@@ -87,8 +88,32 @@ def _determine_promo_from_cas_groups(members: list[str]) -> int | None:
         return None
 
 
+_CAS_INSERT_SQL: dict[str, str] = {
+    "enseignant": """
+        INSERT INTO LNM_enseignant
+            (id_enseignant, prenom, nom, mail, login, intern_account, password)
+        VALUES (:person_id, :prenom, :nom, :mail, :login, 0, NULL)
+    """,
+    "administratif": """
+        INSERT INTO LNM_administratif
+            (id_administratif, nom, prenom, mail, login, intern_account, password)
+        VALUES (:person_id, :nom, :prenom, :mail, :login, 0, NULL)
+    """,
+    "etudiant": """
+        INSERT INTO LNM_etudiant
+            (id_etudiant, nom, prenom, mail, login, intern_account, password, id_promo)
+        VALUES (:person_id, :nom, :prenom, :mail, :login, 0, NULL, :id_promo)
+    """,
+}
+
+
 def _create_cas_user(data: CasUserProvision, main_role: str) -> UserInDB | None:
     import auth.authenticate_cas as pkg
+
+    sql = _CAS_INSERT_SQL.get(main_role)
+    if sql is None:
+        logger.error("auth.cas_unknown_role", main_role=main_role)
+        return None
 
     params: dict[str, object] = {
         "prenom": data.prenom,
@@ -96,36 +121,16 @@ def _create_cas_user(data: CasUserProvision, main_role: str) -> UserInDB | None:
         "mail": data.email,
         "login": data.login,
     }
-
-    if main_role == "enseignant":
-        sql = """
-            INSERT INTO LNM_enseignant
-                (prenom, nom, mail, login, intern_account, password)
-            VALUES (:prenom, :nom, :mail, :login, 0, NULL)
-        """
-    elif main_role == "administratif":
-        sql = """
-            INSERT INTO LNM_administratif
-                (nom, prenom, mail, login, intern_account, password)
-            VALUES (:nom, :prenom, :mail, :login, 0, NULL)
-        """
-    elif main_role == "etudiant":
+    if main_role == "etudiant":
         id_promo = _determine_promo_from_cas_groups(data.members)
         if id_promo is None:
             logger.error("auth.cas_promo_not_found", groups=data.members)
             return None
         params["id_promo"] = id_promo
-        sql = """
-            INSERT INTO LNM_etudiant
-                (nom, prenom, mail, login, intern_account, password, id_promo)
-            VALUES (:nom, :prenom, :mail, :login, 0, NULL, :id_promo)
-        """
-    else:
-        logger.error("auth.cas_unknown_role", main_role=main_role)
-        return None
 
     try:
-        with pkg.get_connection() as conn:
+        with person_id_transaction(pkg.get_connection) as conn:
+            params["person_id"] = allocate_person_id(conn)
             conn.execute(text(sql), params)
     except IntegrityError:
         logger.warning("auth.cas_already_provisioned")
