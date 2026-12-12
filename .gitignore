@@ -19,7 +19,7 @@ __pycache__
 !.dockerignore
 
 # private files that contain password, NEVER PUT IN ON GIT (must be replaced by .env)
-docker/docker-compose.yml
+deploy/docker-compose.yml
 certs/
 *.pem
 *.key

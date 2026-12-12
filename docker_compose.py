@@ -639,7 +639,7 @@ def gen_docker_compose_yml(containers: list):
     if cfg.traefik:
         selected = [SOCKET_PROXY, TRAEFIK_SERVICE] + selected
 
-    compose_dir = Path("docker")   # plus de os.chdir : le script ne dépend plus du dossier courant
+    compose_dir = Path("deploy")   # plus de os.chdir : le script ne dépend plus du dossier courant
     parts = [
         docker_compose_parts["head"](cfg),
         *(docker_compose_parts[c](cfg) for c in selected),

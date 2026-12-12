@@ -37,7 +37,7 @@ logging.basicConfig(format=f'{RED}Learnagement   |{NC}  %(asctime)s,%(msecs)03d 
 
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
-DOCKER_DIR = ROOT / "docker"
+DOCKER_DIR = ROOT / "deploy"
 DB_DIR = ROOT / "database"
 
 ALGORITHM = "HS256"
@@ -362,7 +362,7 @@ def switch_to_env(env):
 
     logging.info(f"{GREEN}Switch to env: {old_env} -> {env}{NC}")
 
-    compose_file = os.path.join("docker", "docker-compose.yml")
+    compose_file = os.path.join("deploy", "docker-compose.yml")
     if os.path.exists(compose_file):
         os.remove(compose_file)
 
@@ -406,7 +406,7 @@ def __from_scratch__():
         try:
             shutil.rmtree(os.path.join("database", "data"), ignore_errors=True)
             shutil.rmtree(os.path.join("database", "docker-entrypoint-initdb.d"), ignore_errors=True)
-            os.remove(os.path.join("docker", "docker-compose.yml"))
+            os.remove(os.path.join("deploy", "docker-compose.yml"))
         except FileNotFoundError as e:
             logging.exception(e)
 
