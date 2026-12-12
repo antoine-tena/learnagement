@@ -12,7 +12,7 @@ import { getCurrentAcademicYear } from '../scripts/mobility-map/api.js';
 const TESTS_DIR = dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = join(TESTS_DIR, '..');
 const HARNESS = join(TESTS_DIR, 'mobility-map', 'harness.mjs');
-const MAP_PAGE = 'views/dashboard/mobility-map.php';
+const MAP_PAGE = 'views/dashboard/mobility/map/view.php';
 const BOTH_UNIVERSITIES = [[10, 20], [30, 40]];
 
 function runPage(scenario, mode = 'student') {
@@ -75,7 +75,7 @@ test('la carte publique montre les universités, le filtre filière, sans voeux 
 test('les deux routes partagent la même vue paramétrée et le même script', () => {
     assert.equal(existsSync(join(WEB_DIR, 'views/dashboard/mobility-map_open.php')), false);
     const routerSource = readFileSync(join(WEB_DIR, 'index.php'), 'utf8');
-    assert.match(routerSource, /render\('dashboard\/mobility-map',\s*\['isPublic'\s*=>\s*true\]\)/);
-    assert.match(routerSource, /render\('dashboard\/mobility-map',\s*\['isPublic'\s*=>\s*false\]\)/);
+    assert.match(routerSource, /render\('dashboard\/mobility\/map\/view',\s*\['isPublic'\s*=>\s*true\]\)/);
+    assert.match(routerSource, /render\('dashboard\/mobility\/map\/view',\s*\['isPublic'\s*=>\s*false\]\)/);
     assert.equal(runPage('anonymous', 'public').scriptSrc, runPage('anonymous', 'student').scriptSrc);
 });

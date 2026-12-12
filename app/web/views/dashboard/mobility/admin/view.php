@@ -4,12 +4,12 @@
 
 <?php $t->startSlot('content'); ?>
 <section class="flex flex-col grow relative m-8 gap-6">
-    <?php include __DIR__ . '/mobility-admin/header_kpis.php'; ?>
-    <?php include __DIR__ . '/mobility-admin/map_section.php'; ?>
-    <?php include __DIR__ . '/mobility-admin/universities_panel.php'; ?>
-    <?php include __DIR__ . '/mobility-admin/procedure_modal.php'; ?>
-    <?php include __DIR__ . '/mobility-admin/wishes_modal.php'; ?>
-    <?php include __DIR__ . '/mobility-admin/campaign_modals.php'; ?>
+    <?php include __DIR__ . '/header_kpis.php'; ?>
+    <?php include __DIR__ . '/map_section.php'; ?>
+    <?php include __DIR__ . '/universities_panel.php'; ?>
+    <?php include __DIR__ . '/procedure_modal.php'; ?>
+    <?php include __DIR__ . '/wishes_modal.php'; ?>
+    <?php include __DIR__ . '/campaign_modals.php'; ?>
 </section>
 <?php $t->endSlot(); ?>
 
