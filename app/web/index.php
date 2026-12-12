@@ -59,7 +59,7 @@
 
         $t->router->get('/dashboard/nextjs', 'dashboard-nextjs', function () use ($t, $user) {
             requireAuth($user, $t->router);
-            echo $t->render('dashboard/nextjs');
+            echo $t->render('dashboard/system/nextjs/view');
         });
 
     }
@@ -158,12 +158,12 @@
 
     $t->router->get('/dashboard', 'dashboard', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/home');
+        echo $t->render('dashboard/home/view');
     });
 
     $t->router->post('/profile/calendar', 'profile-calendar', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/@post/calendar');
+        echo $t->render('dashboard/home/actions');
     });
 
     $t->router->get('/dashboard/profile', 'dashboard-profile', function () use ($t, $user) {
@@ -217,12 +217,12 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
 
     $t->router->get('/dashboard/python', 'dashboard-python', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/python');
+        echo $t->render('dashboard/system/dashboards/view');
     });
 
     $t->router->get('/dashboard/ressource', 'dashboard-ressource', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/ressource');
+        echo $t->render('dashboard/system/resources/view');
     });
 
     $t->router->get('/dashboard/annuaire', 'dashboard-annuaire', function () use ($t, $user) {
