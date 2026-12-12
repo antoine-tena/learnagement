@@ -1,6 +1,6 @@
 from dash import dcc, html
 
-from ..apc20_layout import COLORS, KNOWN_COMPETENCES, empty_fig
+from ..layout import COLORS, KNOWN_COMPETENCES, empty_fig
 
 reseau_gaps_content = html.Div(
     [

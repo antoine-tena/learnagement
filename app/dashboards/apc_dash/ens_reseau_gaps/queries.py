@@ -4,7 +4,7 @@ import networkx as nx
 import pandas as pd
 import plotly.graph_objects as go
 
-from ..apc20_layout import COLORS, empty_fig, get_competence_color
+from ..layout import COLORS, empty_fig, get_competence_color
 
 
 def build_reseau_figure(competences, raw_data, clicked_mod):

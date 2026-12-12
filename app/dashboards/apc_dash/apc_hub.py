@@ -41,7 +41,7 @@ from apc_dash.metier_orientation import (
 
 from apc_dash.ens_fiche_module import fiche_module_content, register_callbacks as reg_fiche
 from apc_dash.ens_couverture import couverture_content, register_callbacks as reg_couverture
-from apc_dash.apc20_ens_reseau_gaps import (
+from apc_dash.ens_reseau_gaps import (
     reseau_gaps_content,
     register_callbacks as reg_reseau_gaps,
 )

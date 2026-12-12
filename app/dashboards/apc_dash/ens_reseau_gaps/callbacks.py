@@ -1,6 +1,6 @@
 from dash import Input, Output, callback_context
 
-from ..apc20_layout import COLORS
+from ..layout import COLORS
 from .queries import build_reseau_figure
 from .queries_gaps import build_gaps_panels
 

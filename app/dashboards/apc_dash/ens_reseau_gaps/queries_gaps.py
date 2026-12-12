@@ -3,7 +3,7 @@ from io import StringIO
 import pandas as pd
 from dash import html
 
-from ..apc20_layout import get_competence_color
+from ..layout import get_competence_color
 
 
 def build_gaps_panels(raw_data):
