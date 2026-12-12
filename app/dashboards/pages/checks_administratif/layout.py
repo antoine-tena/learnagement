@@ -4,6 +4,7 @@ from dash import dcc, html
 # Définition de la mise en page de l'application
 app14_administratif_layout = html.Div(
     children=[
+        html.Div(id="div_person_id_duplicates_alert", className="mb-3"),
         dbc.Button(
             "Séquençage VS Maquette",
             id="collapse-button1",

@@ -112,6 +112,19 @@ def session_reference_corruption(
     return run_check(current_user, "get_session_reference_corruption")
 
 
+@router.get(
+    "/person_id_duplicates",
+    tags=["check"],
+    summary="Duplicate person IDs",
+    description="Check person IDs present in more than one people table.",
+    response_model=None,
+)
+def person_id_duplicates(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> Rows:
+    return run_check(current_user, "get_person_id_duplicates")
+
+
 # ToDo to finished
 @router.get(
     "/maquette_vs_sequencage",
