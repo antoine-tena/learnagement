@@ -11,7 +11,7 @@ def _field(label, component):
     return dbc.Row([dbc.Label(label, width=2), dbc.Col(component, width=8)], className="mb-3")
 
 
-app15_administratif_layout = html.Div(
+staff_layout = html.Div(
     children=[
         html.H1(children="Gestion des étudiants"),
         dcc.Store(id="app15_payload"),

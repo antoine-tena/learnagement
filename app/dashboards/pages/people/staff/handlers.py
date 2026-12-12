@@ -7,7 +7,7 @@ from dash import html, dash_table
 import dash_bootstrap_components as dbc
 
 import app_tools
-from pages import etudiants_tools
+from .. import data as etudiants_tools
 
 # Modèle téléchargeable du fichier JSON standardisé (schema_version 1.0)
 TEMPLATE = {
