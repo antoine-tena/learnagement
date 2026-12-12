@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from dash import html, dcc, Input, Output, State
-from pages import charge_tools
+from . import data as charge_tools
 
 
 def update_df(df):
@@ -18,7 +18,7 @@ def update_df(df):
 levels = {"Année": ["Année"]}
 
 # Layout de l'application
-app7_etudiant_layout = html.Div(
+student_layout = html.Div(
     [
         html.H1("Suivi d'Avancement des Cours", style={"font-family": "verdana"}),
         # Premier menu déroulant (niveau d'agrégation)

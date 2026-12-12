@@ -44,7 +44,7 @@ def test_today_is_paris_day_after_midnight_utc_shift(monkeypatch: pytest.MonkeyP
 
 
 def test_charge_semester_follows_paris_day(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import charge_administratif, charge_enseignant
+    from pages.teaching_load import staff as charge_administratif, teacher as charge_enseignant
 
     # 2027-01-14 23:30 UTC est déjà le 15 janvier à Paris : le semestre pair commence.
     freeze(monkeypatch, datetime(2027, 1, 14, 23, 30, tzinfo=UTC))

@@ -53,17 +53,17 @@ def import_apps():
         app5_enseignant_view_layout,
         register_callbacks_view as register_callbacks_app5_enseignant_view,
     )
-    from pages.charge_administratif import (
-        app7_administratif_layout,
-        register_callbacks as register_callbacks_app7_administratif,
+    from pages.teaching_load.staff import (
+        staff_layout as teaching_load_staff_layout,
+        register_callbacks as register_teaching_load_staff,
     )
-    from pages.charge_enseignant import (
-        app7_enseignant_layout,
-        register_callbacks as register_callbacks_app7_enseignant,
+    from pages.teaching_load.teacher import (
+        teacher_layout as teaching_load_teacher_layout,
+        register_callbacks as register_teaching_load_teacher,
     )
-    from pages.charge_etudiant import (
-        app7_etudiant_layout,
-        register_callbacks as register_callbacks_app7_etudiant,
+    from pages.teaching_load.student import (
+        student_layout as teaching_load_student_layout,
+        register_callbacks as register_teaching_load_student,
     )
     from pages.rendus_etudiant import app9_layout, register_callbacks as register_callbacks_app9
     from pages.stages_administratif import (
@@ -116,9 +116,9 @@ def import_apps():
             app5_enseignant_edit_layout,
             register_callbacks_app5_enseignant_edit,
         ),
-        "app7_administratif": (app7_administratif_layout, register_callbacks_app7_administratif),
-        "app7_enseignant": (app7_enseignant_layout, register_callbacks_app7_enseignant),
-        "app7_etudiant": (app7_etudiant_layout, register_callbacks_app7_etudiant),
+        "app7_administratif": (teaching_load_staff_layout, register_teaching_load_staff),
+        "app7_enseignant": (teaching_load_teacher_layout, register_teaching_load_teacher),
+        "app7_etudiant": (teaching_load_student_layout, register_teaching_load_student),
         "app9": (app9_layout, register_callbacks_app9),
         "app10_administratif": (app10_administratif_layout, register_callbacks_app10_administratif),
         "app10_enseignant": (app10_enseignant_layout, register_callbacks_app10_enseignant),

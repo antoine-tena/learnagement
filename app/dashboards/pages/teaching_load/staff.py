@@ -4,7 +4,7 @@ from dash import html, dcc, Input, Output, State
 import dash_bootstrap_components as dbc
 from datetime import date, datetime
 from clock import now_in_paris, today_in_paris
-from pages import charge_tools
+from . import data as charge_tools
 import app_tools
 
 
@@ -52,7 +52,7 @@ def get_semester():
 
 
 # Layout de l'application
-app7_administratif_layout = html.Div(
+staff_layout = html.Div(
     [
         html.H1("Visualisation de la charge de travail des enseignants"),
         dbc.Row(
