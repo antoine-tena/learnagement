@@ -33,6 +33,7 @@ import {
     exportUnassignedData,
     exportWishes,
 } from './exports.js';
+import { resetDashboardFilters } from './filters.js';
 import { flyToUniversity, scrollToUniversityOnMap, updateMap } from './map.js';
 import {
     fetchGlobalFilieres,
@@ -125,14 +126,7 @@ document.getElementById('cancelAddUniversityBtn').addEventListener('click', () =
 
 document.getElementById('saveNewUniversityBtn').addEventListener('click', saveNewUniversity);
 document.getElementById('resetDashboardFilters').addEventListener('click', () => {
-    document.getElementById('wishesSearch').value = '';
-    document.getElementById('dossierStatusFilter').value = 'tous';
-    if (document.getElementById('assignmentStatusFilter')) document.getElementById('assignmentStatusFilter').value = 'tous';
-    if (document.getElementById('wishesFiliereFilter')) document.getElementById('wishesFiliereFilter').value = 'toutes';
-    document.getElementById('filiereSelect').value = 'toutes';
-    document.getElementById('semestreSelect').value = 'Tous';
-    document.getElementById('noteMinRange').value = 20;
-    document.getElementById('noteMinValue').innerText = 20;
+    resetDashboardFilters();
     renderDashboardTable();
     updateMap();
 });
