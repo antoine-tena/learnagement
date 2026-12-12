@@ -40,7 +40,7 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
         JOIN ExplicitSecondaryKs_LNM_administratif
           ON ExplicitSecondaryKs_LNM_administratif.id_administratif
               = LNM_administratif.id_administratif
-        WHERE login = :login
+        WHERE LOWER(login) = LOWER(:login)
     """),
             {"login": user_login},
         )
@@ -67,7 +67,7 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
         JOIN LNM_administratif_as_role
           ON LNM_administratif_as_role.id_administratif = LNM_administratif.id_administratif
         JOIN LNM_role ON LNM_role.id_role = LNM_administratif_as_role.id_role
-        WHERE login = :login
+        WHERE LOWER(login) = LOWER(:login)
     """),
             {"login": user_login},
         )
@@ -89,7 +89,7 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
         FROM LNM_enseignant
         JOIN ExplicitSecondaryKs_LNM_enseignant
           ON ExplicitSecondaryKs_LNM_enseignant.id_enseignant = LNM_enseignant.id_enseignant
-        WHERE login = :login
+        WHERE LOWER(login) = LOWER(:login)
     """),
             {"login": user_login},
         )
@@ -116,7 +116,7 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
         JOIN LNM_enseignant_as_role
           ON LNM_enseignant_as_role.id_enseignant = LNM_enseignant.id_enseignant
         JOIN LNM_role ON LNM_role.id_role = LNM_enseignant_as_role.id_role
-        WHERE login = :login
+        WHERE LOWER(login) = LOWER(:login)
     """),
             {"login": user_login},
         )
@@ -140,7 +140,7 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
         LEFT JOIN LNM_enseignant_responsabilite_dimensions
           ON LNM_enseignant_responsabilite_dimensions.id_enseignant_responsabilites
               = LNM_enseignant_responsabilites.id_enseignant_responsabilites
-        WHERE login = :login
+        WHERE LOWER(login) = LOWER(:login)
     """),
             {"login": user_login},
         )
@@ -162,7 +162,7 @@ def _fetch_etudiant(conn: Connection, user_login: str) -> UserInDB | None:
         FROM LNM_etudiant
         JOIN ExplicitSecondaryKs_LNM_etudiant
           ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant = LNM_etudiant.id_etudiant
-        WHERE login = :login
+        WHERE LOWER(login) = LOWER(:login)
     """),
             {"login": user_login},
         )

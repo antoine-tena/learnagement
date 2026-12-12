@@ -29,7 +29,9 @@ def has_intern_account(conn: Connection, login: str) -> bool:
     """Vrai si un compte interne (hors CAS) porte ce login."""
     for table in ACCOUNT_TABLES:
         found = conn.execute(
-            text(f"SELECT 1 FROM {table} WHERE login = :login AND intern_account = 1"),
+            text(
+                f"SELECT 1 FROM {table} WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
+            ),
             {"login": login},
         ).first()
         if found:
@@ -90,7 +92,8 @@ def activate(conn: Connection, token: str, password: str, now: datetime) -> bool
     for table in ACCOUNT_TABLES:
         conn.execute(
             text(
-                f"UPDATE {table} SET password = :hashed WHERE login = :login AND intern_account = 1"
+                f"UPDATE {table} SET password = :hashed "
+                "WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
             ),
             {"hashed": hashed, "login": login},
         )
