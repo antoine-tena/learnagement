@@ -119,10 +119,10 @@ python Learnagement.py stop
 - step 4: deactivate your python environment
 - step 4: move out of your Learnagement directory, get a new clone of Learnagement git, create, activate a new python environment and install requirements 
 - step 5: move into the new repository and switch to the required branch
-- step 6: create "./db/data/" directory and copy your backed-up data into
+- step 6: create "./database/data/" directory and copy your backed-up data into
 ```bash 
-mkdir ./db/data/
-cp /[INITIAL PATH TO LEARNAGEMENT]/db/backup/VX.X.X__data_XXX[CURENT DATE].sql ./db/data/
+mkdir ./database/data/
+cp /[INITIAL PATH TO LEARNAGEMENT]/db/backup/VX.X.X__data_XXX[CURENT DATE].sql ./database/data/
 ```
 - step 7: start the new instance (it will start like 1st time, so given the same port to the old instance to keep the service continuity)
 ```bash
