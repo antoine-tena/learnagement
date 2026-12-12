@@ -10,6 +10,7 @@
     require_once __DIR__ . "/utils/monitoring.php";
     require_once __DIR__ . "/utils/oidc.php";
     require_once __DIR__ . "/utils/projects.php";
+    require_once __DIR__ . "/utils/i18n.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
@@ -33,6 +34,7 @@
     // Global variables for templates
     $t->share('user', $user);
     $t->share('toasts', []);
+    $t->share('lang', i18n_get_locale());
 
 
 
@@ -150,6 +152,7 @@
 
     require_once(__DIR__ . '/utils/auth_routes.php');
     registerAuthRoutes($t, $user);
+    registerI18nRoutes($t);
 
     /*$t->router->post('/inscription', 'inscription-post', function () use ($t, $user) {
         requireGuest($user, $t->router);
