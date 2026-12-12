@@ -25,17 +25,17 @@ def import_apps():
         app2_layout,
         register_callbacks as register_callbacks_app2,
     )
-    from pages.absences_administratif import (
-        app3_administratif_layout,
-        register_callbacks as register_callbacks_app3_administratif,
+    from pages.attendance.staff import (
+        staff_layout as attendance_staff_layout,
+        register_callbacks as register_attendance_staff,
     )
-    from pages.absences_enseignant import (
-        app3_enseignant_layout,
-        register_callbacks as register_callbacks_app3_enseignant,
+    from pages.attendance.teacher import (
+        teacher_layout as attendance_teacher_layout,
+        register_callbacks as register_attendance_teacher,
     )
-    from pages.absences_etudiant import (
-        app3_etudiant_layout,
-        register_callbacks as register_callbacks_app3_etudiant,
+    from pages.attendance.student import (
+        student_layout as attendance_student_layout,
+        register_callbacks as register_attendance_student,
     )
     from pages.notes_etudiant import (
         app4_etudiant_layout,
@@ -103,9 +103,9 @@ def import_apps():
 
     return {
         "app2": (app2_layout, register_callbacks_app2),
-        "app3_administratif": (app3_administratif_layout, register_callbacks_app3_administratif),
-        "app3_enseignant": (app3_enseignant_layout, register_callbacks_app3_enseignant),
-        "app3_etudiant": (app3_etudiant_layout, register_callbacks_app3_etudiant),
+        "app3_administratif": (attendance_staff_layout, register_attendance_staff),
+        "app3_enseignant": (attendance_teacher_layout, register_attendance_teacher),
+        "app3_etudiant": (attendance_student_layout, register_attendance_student),
         "app4_enseignant": (app4_enseignant_layout, register_callbacks_app4_enseignant),
         "app4_etudiant": (app4_etudiant_layout, register_callbacks_app4_etudiant),
         "app5_enseignant_view": (

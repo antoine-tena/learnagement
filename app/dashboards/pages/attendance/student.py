@@ -1,9 +1,9 @@
 from dash import html, Input, Output, State
 import dash_bootstrap_components as dbc
-from pages import absences_tools
+from . import data as absences_tools
 
 
-app3_etudiant_layout = html.Div(
+student_layout = html.Div(
     [
         html.Div(
             [html.Label("Absences à mes séances :"), html.Div(id="seance_etudiant")],

@@ -3,10 +3,10 @@ import dash_bootstrap_components as dbc
 from requests import RequestException
 
 import app_tools
-from pages import absences_tools
+from . import data as absences_tools
 
 
-app3_administratif_layout = html.Div(
+staff_layout = html.Div(
     [
         html.Div(
             [html.Label("Absences :"), html.Div(id="absences")], className="dropdown-container"
