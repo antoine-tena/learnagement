@@ -1,10 +1,10 @@
 from dash import html, dcc, dash_table
 from dash.dependencies import Input, Output, State
 import dash_bootstrap_components as dbc
-from pages import stages_tools
+from . import data as stages_tools
 
 # Définition de la mise en page de l'application
-app10_enseignant_layout = html.Div(
+teacher_layout = html.Div(
     children=[
         html.H1(children="Représentation des Stages"),
         html.Div(

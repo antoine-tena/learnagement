@@ -4,7 +4,7 @@ from dash.dependencies import Input, Output, State
 from dash.exceptions import PreventUpdate
 from requests import RequestException
 
-from pages import stages_tools
+from .. import data as stages_tools
 import app_tools
 
 from .queries import (

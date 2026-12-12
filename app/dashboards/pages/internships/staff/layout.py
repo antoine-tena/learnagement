@@ -8,7 +8,7 @@ from dash import dcc, html
 from .queries import update_pie_chart
 
 
-def app10_administratif_layout() -> html.Div:
+def staff_layout() -> html.Div:
     """La page des stages, ses dates par défaut calculées à chaque affichage."""
     return html.Div(
         children=[

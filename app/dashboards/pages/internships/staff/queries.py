@@ -1,4 +1,4 @@
-from pages import stages_tools
+from .. import data as stages_tools
 import app_tools
 import pandas as pd
 import plotly.graph_objects as go
