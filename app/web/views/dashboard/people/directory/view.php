@@ -4,7 +4,7 @@
 
 <?= $t->startSlot('stylesheet') ?>
     <style>
-        <?= $t->stylesheet("dashboard/@stylesheet/liste_personnel") ?>
+        <?= $t->stylesheet("dashboard/people/directory/style") ?>
     </style>
 <?php $t->endSlot(); ?>
 

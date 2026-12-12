@@ -168,7 +168,7 @@
 
     $t->router->get('/dashboard/profile', 'dashboard-profile', function () use ($t, $user) {
         requireRole($user, "etudiant", $t->router);
-        echo $t->render('dashboard/profile');
+        echo $t->render('dashboard/people/profile/view');
     });
 
     $t->router->get('/dashboard/stage', 'dashboard-stage', function () use ($t, $user) {
@@ -227,22 +227,22 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
 
     $t->router->get('/dashboard/annuaire', 'dashboard-annuaire', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/liste_personnel');
+        echo $t->render('dashboard/people/directory/view');
     });
 
     $t->router->post('/dashboard/annuaire', 'dashboard-annuaire-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/liste_personnel');
+        echo $t->render('dashboard/people/directory/view');
     });
 
     $t->router->get('/dashboard/rendus/etudiant', 'dashboard-rendus-student', function () use ($t, $user) {
         requireRole($user, 'etudiant', $t->router);
-        echo $t->render('dashboard/rendus-student');
+        echo $t->render('dashboard/deliverables/student/view');
     });
 
     $t->router->get('/dashboard/rendus/enseignant', 'dashboard-rendus-enseignant', function () use ($t, $user) {
         requireRole($user, 'enseignant', $t->router);
-        echo $t->render('dashboard/rendus-enseignant');
+        echo $t->render('dashboard/deliverables/teacher/view');
     });
 
     $t->router->get('/projects/:name', 'project-open', function (array $params) use ($t, $user) {
