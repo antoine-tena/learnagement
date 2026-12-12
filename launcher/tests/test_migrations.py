@@ -45,8 +45,20 @@ POSTGRES_TEST = "launcher/tests/test_postgres_migration.py"  # cite les anciens 
 CODE_DIRS = ("app/api", "app/web", "app/dashboards", "launcher")
 
 
-def test_postgres_step_of_v0_5_0_exists() -> None:
-    assert "V0.5.0__migration_step_2_postgre.sql" in {name for name, _version in _versioned()}
+def _versions_in(directory: Path) -> set[tuple[int, int, int]]:
+    versions = set()
+    for path in directory.glob("V*.sql"):
+        match = VERSIONED_NAME.match(path.name)
+        assert match, path.name
+        major, minor, patch = (int(part) for part in match.groups())
+        versions.add((major, minor, patch))
+    return versions
+
+
+def test_postgres_chain_follows_mysql_from_v0_5_0() -> None:
+    mysql_versions = {version for version in _versions_in(SQL_DIR) if version >= (0, 5, 0)}
+    postgres_versions = _versions_in(SQL_DIR.parent / "migrations-postgres")
+    assert mysql_versions <= postgres_versions, sorted(mysql_versions - postgres_versions)
 
 
 def test_code_uses_the_names_given_by_v0_5_0() -> None:
