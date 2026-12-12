@@ -166,6 +166,18 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-11** : préparation de la migration PostgreSQL 17 à l'identique (`learnagement#T-39`).
+  - Nouvelle variable optionnelle `DB_ENGINE` (`mysql` par défaut ; `postgres` pour basculer sur
+    `deploy/compose/data_postgres.yml`, image `postgres:17-alpine` épinglée par digest).
+  - Variables PostgreSQL déclarées dans `deploy/env.manifest.toml` : `POSTGRES_SERVER`,
+    `POSTGRES_PORT` (`5432`), `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+    `POSTGRES_API_USER`, `POSTGRES_API_PASSWORD`.
+  - Migrations Flyway PostgreSQL dans `database/migrations-postgres/`, configuration `pgloader`
+    (`database/tools/mysql_to_postgres.load`), contrôle d'intégrité
+    (`database/tools/verify_pg_migration.py`) et procédure sur copie dans
+    [docs/postgres-migration.md](docs/postgres-migration.md).
+  - Comparaisons de login insensibles à la casse (`LOWER(login)`) dans l'API et requêtes
+    `information_schema` adaptées (`current_schema()`) dans le lanceur.
 - **2026-12-11** : les migrations SQL sont désormais appliquées par **Flyway** (`learnagement#T-88`).
   - Nouveau service `flyway_<instance>` (`flyway/flyway:11-alpine` épinglé par digest dans
     `deploy/compose/flyway.yml`) exécuté avant `backend_python_<instance>` ; `Learnagement.py start`

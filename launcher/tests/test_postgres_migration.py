@@ -1,0 +1,209 @@
+"""Tests unitaires de la migration PostgreSQL 17 (learnagement#T-39)."""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import sys
+from decimal import Decimal
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+import yaml
+
+from launcher import compose, db, db_client, db_postgres, flyway, secondary_keys
+from launcher.config import CONTAINERS
+from launcher.tests.conftest import compose_variables
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PG_MIGRATIONS_DIR = REPO_ROOT / "database" / "migrations-postgres"
+PGLOADER_CONFIG = REPO_ROOT / "database" / "tools" / "mysql_to_postgres.load"
+VERIFY_SCRIPT = REPO_ROOT / "database" / "tools" / "verify_pg_migration.py"
+
+
+def _load_verify_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("verify_pg_migration", VERIFY_SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["verify_pg_migration"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_postgres_migrations_are_valid_and_mysql_free() -> None:
+    schema_sql = (PG_MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(
+        encoding="utf-8"
+    )
+    person_sql = (PG_MIGRATIONS_DIR / "V0.4.7__person_in_one_table_postgres.sql").read_text(
+        encoding="utf-8"
+    )
+    trigger_sql = (PG_MIGRATIONS_DIR / "R__trigger_init.sql").read_text(encoding="utf-8")
+
+    for forbidden in ("AUTO_INCREMENT", "ENGINE=InnoDB", "DELIMITER", "`", "TINYINT", "DATETIME"):
+        assert forbidden not in schema_sql
+        assert forbidden not in person_sql
+        assert forbidden not in trigger_sql
+
+    tables = re.findall(r"CREATE TABLE\s+(\w+)", schema_sql)
+    assert len(tables) == 54
+    assert "LNM_etudiant" in tables
+    assert "LNM_seance_type" in tables
+    assert "MRDBF_system_request" not in tables
+
+    secondary_names = re.findall(r"CONSTRAINT\s+(secondary_\w+)\s+UNIQUE", schema_sql)
+    assert len(secondary_names) == len(set(secondary_names))
+    assert len(secondary_names) >= 40
+
+    assert "assert_person_in_one_table" in person_sql
+    assert "USING ERRCODE = '45000'" in person_sql
+    assert person_sql.count("CREATE TRIGGER ") == 6
+
+    assert trigger_sql.count("DROP TRIGGER IF EXISTS ") == 4
+    assert trigger_sql.count("CREATE TRIGGER ") == 4
+    assert "generate_series(1, NEW.nombre)" in trigger_sql
+
+
+def test_pgloader_config_has_safe_options_and_no_secrets() -> None:
+    content = PGLOADER_CONFIG.read_text(encoding="utf-8")
+    assert "${MYSQL_MIGRATION_URL}" in content
+    assert "${POSTGRES_MIGRATION_URL}" in content
+    assert "data only" in content
+    assert "disable triggers" in content
+    assert "reset sequences" in content
+    assert "flyway_schema_history" in content
+    assert "ExplicitSecondaryKs_" in content
+
+
+def test_verify_pg_migration_detects_match_and_diffs() -> None:
+    mod = _load_verify_module()
+    mysql_tables = {"lnm_etudiant": ["id_etudiant", "mobility_note"], "lnm_promo": ["id_promo"]}
+    pg_tables = {"lnm_etudiant": ["id_etudiant", "mobility_note"], "lnm_promo": ["id_promo"]}
+    counts = {"lnm_etudiant": 10, "lnm_promo": 2}
+    sums = {
+        ("lnm_etudiant", "id_etudiant"): Decimal("55"),
+        ("lnm_etudiant", "mobility_note"): Decimal("140"),
+        ("lnm_promo", "id_promo"): Decimal("3"),
+    }
+
+    diffs = mod.compare_databases(
+        mysql_tables,
+        pg_tables,
+        counts.__getitem__,
+        counts.__getitem__,
+        lambda t, c: sums[(t, c)],
+        lambda t, c: sums[(t, c)],
+    )
+    assert diffs == []
+
+    bad_pg_tables = {"lnm_etudiant": ["id_etudiant", "mobility_note"], "extra_tbl": []}
+    bad_counts = {"lnm_etudiant": 9, "lnm_promo": 2}
+    bad_sums = {**sums, ("lnm_etudiant", "mobility_note"): Decimal("141")}
+    diffs_bad = mod.compare_databases(
+        mysql_tables,
+        bad_pg_tables,
+        counts.__getitem__,
+        bad_counts.__getitem__,
+        lambda t, c: sums[(t, c)],
+        lambda t, c: bad_sums[(t, c)],
+    )
+    kinds = {d.kind for d in diffs_bad}
+    assert kinds == {"missing_table", "extra_table", "row_count", "numeric_sum"}
+
+
+def test_compose_renders_postgres_17_stack_when_db_engine_postgres() -> None:
+    variables = compose_variables(ENV="dev", DB_ENGINE="postgres")
+    rendered = yaml.safe_load(compose.render_compose(CONTAINERS["dev"], variables))
+    services = rendered["services"]
+
+    assert "data_postgres_test" in services
+    assert "data_mysql_test" not in services
+    assert "phpmyadmin_test" not in services
+
+    pg = services["data_postgres_test"]
+    assert pg["image"].startswith("postgres:17-alpine@sha256:")
+    assert pg["user"] == "70:70"
+    assert "pg_isready" in pg["healthcheck"]["test"][1]
+
+    fw = services["flyway_test"]
+    assert fw["depends_on"]["data_postgres_test"]["condition"] == "service_healthy"
+    assert any("jdbc:postgresql://" in env for env in fw["environment"])
+    assert "../database/migrations-postgres:/flyway/sql:ro" in fw["volumes"]
+
+    api_deps = services["backend_python_test"]["depends_on"]
+    assert api_deps["data_postgres_test"]["condition"] == "service_healthy"
+    assert api_deps["flyway_test"]["condition"] == "service_completed_successfully"
+
+
+def test_db_engine_validation_and_dispatch(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("DB_ENGINE", raising=False)
+    assert db_client.db_engine() == "mysql"
+    assert db_client.is_postgres() is False
+
+    monkeypatch.setenv("DB_ENGINE", "postgres")
+    assert db_client.db_engine() == "postgres"
+    assert db_client.is_postgres() is True
+
+    monkeypatch.setenv("DB_ENGINE", "oracle")
+    with pytest.raises(ValueError, match="DB_ENGINE"):
+        db_client.db_engine()
+
+    monkeypatch.setenv("DB_ENGINE", "postgres")
+    called: list[str] = []
+    monkeypatch.setattr(db_postgres, "ensure_postgres_api_user", lambda: called.append("api"))
+    monkeypatch.setattr(
+        db_postgres, "create_postgres_administrator", lambda _h: called.append("admin")
+    )
+    monkeypatch.setattr(db_postgres, "backup_postgres", lambda _p: called.append("backup"))
+    monkeypatch.setattr(
+        db_postgres, "extract_postgres_structure", lambda _p: called.append("struct")
+    )
+    monkeypatch.setenv("LEARNAGEMENT_ADMINISTRATOR_PASSWORD", "not-a-real-admin-pass")
+
+    db.ensure_api_user()
+    db.create_administrator()
+    db.backup(tmp_path)
+    db.extract_structure(tmp_path / "struct.sql")
+    assert called == ["api", "admin", "backup", "struct"]
+
+
+def test_flyway_and_secondary_keys_use_current_schema_on_postgres() -> None:
+    seen_flyway_sql: list[str] = []
+
+    def fake_pg_flyway_query(sql: str) -> list[list[str]]:
+        seen_flyway_sql.append(sql)
+        if "table_type = 'BASE TABLE'" in sql:
+            return [["lnm_etudiant"]]
+        if "information_schema.COLUMNS" in sql and "anonymized_at" in sql:
+            return [["1"]]
+        return []
+
+    version = flyway.detect_baseline_version(fake_pg_flyway_query, engine="postgres")
+    assert version == "0.4.6"
+    assert all("DATABASE()" not in sql for sql in seen_flyway_sql)
+    assert all("SHOW TABLES" not in sql for sql in seen_flyway_sql)
+    assert any("current_schema()" in sql for sql in seen_flyway_sql)
+
+    seen_sk_sql: list[str] = []
+    created_views: list[str] = []
+
+    def fake_pg_sk_query(sql: str) -> list[list[str]]:
+        seen_sk_sql.append(sql)
+        if "constraint_type = 'FOREIGN KEY'" in sql and "NOT IN" in sql and "GROUP BY" in sql:
+            return []
+        if "constraint_type = 'FOREIGN KEY'" in sql and "NOT IN" in sql:
+            return [["lnm_statut"]]
+        if "constraint_type = 'PRIMARY KEY'" in sql and "LOWER(tc.table_name)" in sql:
+            return [["id_statut"]]
+        if "secondary_%" in sql and "LOWER(tc.table_name)" in sql:
+            return [["nom_statut"]]
+        return []
+
+    secondary_keys.sync_secondary_key_views(
+        "learnagement", fake_pg_sk_query, created_views.append, engine="postgres"
+    )
+    assert all("`" not in sql for sql in seen_sk_sql)
+    assert all("STATISTICS" not in sql for sql in seen_sk_sql)
+    assert all("current_schema()" in sql for sql in seen_sk_sql)
+    assert len(created_views) == 1
+    assert "CREATE OR REPLACE VIEW ExplicitSecondaryKs_lnm_statut" in created_views[0]
