@@ -2,10 +2,10 @@ from dash import html, dcc
 from dash.dependencies import Input, Output, State
 import plotly.graph_objects as go
 import pandas as pd
-from pages import rendus_tools
+from . import data as rendus_tools
 
 # Définition de la mise en page de l'application
-app9_layout = html.Div(
+student_layout = html.Div(
     [
         html.H1("Avancement des rendus par étudiant"),
         dcc.Dropdown(

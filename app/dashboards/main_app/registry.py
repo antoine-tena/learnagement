@@ -21,9 +21,9 @@ icon_map = {
 def import_apps():
     """Importe les layouts et callbacks de toutes les applications Dash."""
     from apc_dash.apc_hub import apc_hub_layout, register_apc_hub_callbacks
-    from pages.competences import (
-        app2_layout,
-        register_callbacks as register_callbacks_app2,
+    from pages.competencies.student import (
+        student_layout as competencies_student_layout,
+        register_callbacks as register_competencies_student,
     )
     from pages.attendance.staff import (
         staff_layout as attendance_staff_layout,
@@ -65,7 +65,10 @@ def import_apps():
         student_layout as teaching_load_student_layout,
         register_callbacks as register_teaching_load_student,
     )
-    from pages.rendus_etudiant import app9_layout, register_callbacks as register_callbacks_app9
+    from pages.deliverables.student import (
+        student_layout as deliverables_student_layout,
+        register_callbacks as register_deliverables_student,
+    )
     from pages.stages_administratif import (
         app10_administratif_layout,
         register_callbacks as register_callbacks_app10_administratif,
@@ -102,7 +105,7 @@ def import_apps():
     )
 
     return {
-        "app2": (app2_layout, register_callbacks_app2),
+        "app2": (competencies_student_layout, register_competencies_student),
         "app3_administratif": (attendance_staff_layout, register_attendance_staff),
         "app3_enseignant": (attendance_teacher_layout, register_attendance_teacher),
         "app3_etudiant": (attendance_student_layout, register_attendance_student),
@@ -119,7 +122,7 @@ def import_apps():
         "app7_administratif": (teaching_load_staff_layout, register_teaching_load_staff),
         "app7_enseignant": (teaching_load_teacher_layout, register_teaching_load_teacher),
         "app7_etudiant": (teaching_load_student_layout, register_teaching_load_student),
-        "app9": (app9_layout, register_callbacks_app9),
+        "app9": (deliverables_student_layout, register_deliverables_student),
         "app10_administratif": (app10_administratif_layout, register_callbacks_app10_administratif),
         "app10_enseignant": (app10_enseignant_layout, register_callbacks_app10_enseignant),
         "app10_etudiant": (app10_etudiant_layout, register_callbacks_app10_etudiant),

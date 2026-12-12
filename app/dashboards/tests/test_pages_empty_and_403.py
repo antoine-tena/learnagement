@@ -44,8 +44,8 @@ def collect(register_fn: Callable[[CallbackCollector], None]) -> dict[str, Calla
     return collector.by_name
 
 
-def test_app2_competences_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import competences, competences_tools
+def test_competencies_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.competencies import data as competences_tools, student as competences
 
     cbs = collect(competences.register_callbacks)
 

@@ -5,7 +5,7 @@ import pandas as pd
 from requests import RequestException
 
 import app_tools
-from pages import competences_tools
+from . import data as competences_tools
 
 
 # Fonction pour filtrer les apprentissages critiques
@@ -18,7 +18,7 @@ def choix_apprentissage_critique(df, competence, niveau):
     )
 
 
-app2_layout = html.Div(
+student_layout = html.Div(
     [
         # Premier Spyder Chart
         dcc.Graph(
