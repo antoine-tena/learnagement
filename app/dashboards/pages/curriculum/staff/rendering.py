@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 from dash import html, dcc, dash_table
 import dash_bootstrap_components as dbc
 
-from pages import maquette_tools as tools
+from .. import curriculum_data as tools
 
 # Couleurs de statut (jamais seules : le libellé de l'état est toujours affiché)
 ETAT_COLORS = {

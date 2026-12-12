@@ -99,9 +99,9 @@ def import_apps():
         staff_layout as people_staff_layout,
         register_callbacks as register_people_staff,
     )
-    from pages.maquette_administratif import (
-        app16_administratif_layout,
-        register_callbacks as register_callbacks_app16_administratif,
+    from pages.curriculum.staff import (
+        staff_layout as curriculum_staff_layout,
+        register_callbacks as register_curriculum_staff,
     )
 
     return {
@@ -131,7 +131,7 @@ def import_apps():
         "app13_administratif": (app13_administratif_layout, register_callbacks_app13_administratif),
         "app14_administratif": (app14_administratif_layout, register_callbacks_app14_administratif),
         "app15_administratif": (people_staff_layout, register_people_staff),
-        "app16_administratif": (app16_administratif_layout, register_callbacks_app16_administratif),
+        "app16_administratif": (curriculum_staff_layout, register_curriculum_staff),
         "apc20_hub": (apc_hub_layout, register_apc_hub_callbacks),
     }
 

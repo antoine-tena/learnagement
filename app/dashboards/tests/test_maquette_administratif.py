@@ -13,8 +13,8 @@ from requests import Response
 from requests.exceptions import HTTPError
 
 import app_tools
-from pages import maquette_tools
-from pages.maquette_administratif import callbacks, rendering
+from pages.curriculum import curriculum_data as maquette_tools
+from pages.curriculum.staff import callbacks, rendering
 
 
 class _Collector:

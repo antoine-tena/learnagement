@@ -3,12 +3,12 @@
 from dash import html, dcc
 import dash_bootstrap_components as dbc
 
-from pages import maquette_tools as tools
+from .. import curriculum_data as tools
 
 from .rendering import ETAT_ICONS
 
 
-app16_administratif_layout = html.Div(
+staff_layout = html.Div(
     children=[
         html.H1(children="Maquette : fichier vs Learnagement"),
         html.P(
