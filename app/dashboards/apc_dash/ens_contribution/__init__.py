@@ -1,4 +1,4 @@
-"""Paquet apc20_ens_contribution."""
+"""Paquet ens_contribution."""
 
 from .callbacks import register_callbacks
 from .layout import contribution_content

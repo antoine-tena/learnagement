@@ -5,7 +5,7 @@ from io import StringIO
 from dash import Input, Output, State, html
 import pandas as pd
 
-from apc_dash.apc20_layout import empty_fig
+from apc_dash.layout import empty_fig
 
 from .charts import build_ac_list, build_bar_figure, build_radar_figure, build_stats_cards
 

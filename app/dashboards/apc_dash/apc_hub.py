@@ -45,7 +45,7 @@ from apc_dash.apc20_ens_reseau_gaps import (
     reseau_gaps_content,
     register_callbacks as reg_reseau_gaps,
 )
-from apc_dash.apc20_ens_contribution import (
+from apc_dash.ens_contribution import (
     contribution_content,
     register_callbacks as reg_contribution,
 )
