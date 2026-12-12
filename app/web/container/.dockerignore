@@ -1,4 +1,4 @@
-# Contexte de build PRINCIPAL du service front_php (build.context: ./front_PHP/).
+# Contexte de build PRINCIPAL du service front_php (build.context: ../app/web/container/).
 # Le Dockerfile n'y fait que : COPY apache.conf, COPY ssl.conf, COPY entrypoint.sh
 # lnm-php.ini est monté en volume (pas copié) : il reste exclu.
 # Liste blanche : tout est exclu sauf ce qui est nécessaire.

@@ -173,7 +173,7 @@ def run_import(payload: StudentsImportPayload, current_user: User) -> dict:
 
 
 def _envelope(report: dict) -> dict:
-    """Enveloppe attendue par front_DashPlotly/app_tools.python_endpoint ({"success", "data"})."""
+    """Enveloppe attendue par app/dashboards/app_tools.python_endpoint ({"success", "data"})."""
     return {
         "success": True,
         "meta": {"version": "1", "type": "import_report"},

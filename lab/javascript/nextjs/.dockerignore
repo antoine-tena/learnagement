@@ -1,4 +1,4 @@
-# Pas encore utilisé : aujourd'hui le build de front_nextjs a pour contexte ./front_NextJS
+# Pas encore utilisé : aujourd'hui le build de front_nextjs a pour contexte ../lab/javascript/nextjs/container
 # (dossier docker/) et le code est monté en volume. Ce fichier sert le jour où le code
 # sera copié dans l'image (contexte nommé "os" comme les autres services, ou build direct).
 # NE PAS exclure : package.json, package-lock.json, app/, lib/, public/, *.config.*, tsconfig.json.

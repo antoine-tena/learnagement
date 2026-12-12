@@ -1,4 +1,4 @@
-# Contexte de build PRINCIPAL du service backend_python (build.context: ./backend_python/).
+# Contexte de build PRINCIPAL du service backend_python (build.context: ../app/api/container/).
 # Le Dockerfile n'y fait que : COPY entrypoint.sh
 # Liste blanche : tout est exclu sauf ce qui est nécessaire.
 *

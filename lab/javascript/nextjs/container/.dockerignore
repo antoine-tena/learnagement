@@ -1,4 +1,4 @@
-# Contexte de build du service front_nextjs (build: ./front_NextJS).
+# Contexte de build du service front_nextjs (build: ../lab/javascript/nextjs/container).
 # Le Dockerfile n'y fait que : COPY entrypoint.sh (le code est monté en volume).
 # Liste blanche : tout est exclu sauf ce qui est nécessaire.
 *

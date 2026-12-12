@@ -1,4 +1,4 @@
-# Contexte nommé "os" du service backend_python (additional_contexts: os: ../backend_python).
+# Contexte nommé "os" du service backend_python (additional_contexts: os: ../app/api).
 # En prod, le Dockerfile fait : COPY --from=os requirements.txt  puis  COPY --from=os . /app
 # Tout ce qui n'est pas exclu ici finit donc dans l'image de prod.
 # NE PAS exclure : requirements.txt, *.py, les paquets (api/, auth/, core/, ...).

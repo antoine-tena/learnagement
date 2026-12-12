@@ -1,4 +1,4 @@
-# Contexte nommé "os" du service front_dashplotly (additional_contexts: os: ../front_DashPlotly).
+# Contexte nommé "os" du service front_dashplotly (additional_contexts: os: ../app/dashboards).
 # En prod, le Dockerfile fait : COPY --from=os requirements.txt  puis  COPY --from=os . /app
 # Tout ce qui n'est pas exclu ici finit donc dans l'image de prod.
 # NE PAS exclure : requirements.txt, main.py, app*.py, core/, assets/ (servi par Dash).

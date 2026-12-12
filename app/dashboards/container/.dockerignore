@@ -1,4 +1,4 @@
-# Contexte de build PRINCIPAL du service front_DashPlotly (build.context: ./front_DashPlotly/).
+# Contexte de build PRINCIPAL du service front_DashPlotly (build.context: ../app/dashboards/container/).
 # Le Dockerfile n'y fait que : COPY entrypoint.sh
 # Liste blanche : tout est exclu sauf ce qui est nécessaire.
 *
