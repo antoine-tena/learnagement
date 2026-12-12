@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 from dash import dcc, html, Input, Output
 from io import StringIO
 
-from .apc20_layout import COLORS, KNOWN_COMPETENCES, get_competence_color, empty_fig
+from .layout import COLORS, KNOWN_COMPETENCES, get_competence_color, empty_fig
 
 
 _LIEN_SCORE = {"Requis": 3, "Recommandé": 2, "Complémentaire": 1}

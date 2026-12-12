@@ -212,16 +212,16 @@ def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> Non
     assert "Accès refusé" in str(queries.update_pie_chart("tok"))
 
 
-def test_apc20_hub_kpi_and_competence_ac_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from apc_dash import apc20_KPI
+def test_apc_hub_kpi_and_competence_ac_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from apc_dash import kpi
     from apc_dash.apc20_competence_ac import queries as ac_queries
 
-    cbs_kpi = collect(apc20_KPI.register_callbacks)
+    cbs_kpi = collect(kpi.register_callbacks)
 
-    monkeypatch.setattr(apc20_KPI, "get_endpoint", lambda *_a, **_kw: {})
+    monkeypatch.setattr(kpi, "get_endpoint", lambda *_a, **_kw: {})
     assert cbs_kpi["update_cards"](1, "tok") == ("Aucune donnée", 0, 0, 0)
 
-    monkeypatch.setattr(apc20_KPI, "get_endpoint", forbidden_error)
+    monkeypatch.setattr(kpi, "get_endpoint", forbidden_error)
     cards_403 = cbs_kpi["update_cards"](1, "tok")
     assert "Accès refusé" in str(cards_403[0])
 

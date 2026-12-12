@@ -103,7 +103,7 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = [
     "apc_dash.apc20_chatbot",
-    "apc_dash.apc20_layout",
+    "apc_dash.layout",
     "pages.internships.staff",
     "pages.internships.staff.*",
     "main",

@@ -20,7 +20,7 @@ from apc_dash.polytech_rag.app.ui.callbacks import register_callbacks as reg_rag
 
 # ── Imports des sous-pages APC ────────────────────────────────────────────────
 from apc_dash.apc20_heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
-from apc_dash.apc20_KPI import apc_layout as kpi_layout, register_callbacks as reg_kpi
+from apc_dash.kpi import apc_layout as kpi_layout, register_callbacks as reg_kpi
 from apc_dash.apc20_competence_ac import (
     apc20_competence_ac_layout,
     register_callbacks as reg_competence,
@@ -29,8 +29,8 @@ from apc_dash.app_reseaupolytech_etudiant import (
     polytech_analysis_layout,
     register_reseau_polytech_callbacks,
 )
-from apc_dash.apc20_trajectoire import trajectoire_layout, register_trajectoire_callbacks
-from apc_dash.apc20_poids_modules import (
+from apc_dash.trajectoire import trajectoire_layout, register_trajectoire_callbacks
+from apc_dash.poids_modules import (
     audit_poids_modules_layout,
     register_poids_modules_callbacks,
 )
@@ -40,7 +40,7 @@ from apc_dash.apc20_metier_orientation import (
 )
 
 from apc_dash.apc20_ens_fiche_module import fiche_module_content, register_callbacks as reg_fiche
-from apc_dash.apc20_ens_couverture import couverture_content, register_callbacks as reg_couverture
+from apc_dash.ens_couverture import couverture_content, register_callbacks as reg_couverture
 from apc_dash.apc20_ens_reseau_gaps import (
     reseau_gaps_content,
     register_callbacks as reg_reseau_gaps,
@@ -49,7 +49,7 @@ from apc_dash.apc20_ens_contribution import (
     contribution_content,
     register_callbacks as reg_contribution,
 )
-from apc_dash.apc20_ens_data_loader import register_ens_data_loader
+from apc_dash.ens_data_loader import register_ens_data_loader
 
 
 # ── Définition des sous-pages ─────────────────────────────────────────────────
