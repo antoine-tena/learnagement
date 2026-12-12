@@ -2,7 +2,7 @@
 
 from dash import dcc, html
 
-from apc_dash.apc20_layout import empty_fig
+from apc_dash.layout import empty_fig
 
 _LIEN_COLORS = {
     "Requis": "#EF4444",

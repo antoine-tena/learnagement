@@ -2,7 +2,7 @@
 
 import json
 
-import apc_dash.app_reseaupolytech_tools as app_reseaupolytech_tools
+import apc_dash.reseaupolytech_tools as app_reseaupolytech_tools
 import dash
 from dash import ALL, Input, Output, State, callback_context, html
 import dash_leaflet as dl

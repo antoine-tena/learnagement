@@ -4,7 +4,7 @@ from dash import html
 import plotly.express as px
 import plotly.graph_objects as go
 
-from apc_dash.apc20_layout import COLORS, get_competence_color
+from apc_dash.layout import COLORS, get_competence_color
 
 from .layout import _LIEN_COLORS
 
