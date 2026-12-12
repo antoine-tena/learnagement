@@ -4,8 +4,8 @@ import sys
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import docker_compose as dc  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from launcher import docker_compose as dc  # noqa: E402
 
 PMA_PORT = "48080"
 ENV = {

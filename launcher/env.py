@@ -4,12 +4,12 @@ import os
 import re
 import shutil
 
-import config
+from launcher import config
 import dotenv
 #from dotenv import dotenv_values
 #from sympy.polys.domains import domain
-from tools import get_local_ip_and_hostname, __generate_secret__, __ask
-from config import GREEN, YELLOW, NC, containers, container_app_dirs, envs, RED
+from launcher.tools import get_local_ip_and_hostname, __generate_secret__, __ask
+from launcher.config import GREEN, YELLOW, NC, containers, container_app_dirs, envs, RED
 
 
 def __ask_traefik_mode() -> str:

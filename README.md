@@ -52,7 +52,7 @@ python Learnagement.py --help
 
 Generate self certificate:
 ```bash
-python Learnagement_Security.py 
+python -m launcher.security
 ```
 
 Generate environment

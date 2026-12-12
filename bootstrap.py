@@ -15,7 +15,7 @@ import sys
 import os
 import venv
 
-from git import install_hooks, write_commit_file
+from launcher.git import install_hooks, write_commit_file
 
 VENV_DIR = ".venv"
 APP_MODULE = "Learnagement"

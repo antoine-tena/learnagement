@@ -45,9 +45,9 @@ from pathlib import Path
 
 import dotenv
 
-from config import RED, GREEN, YELLOW, NC
+from launcher.config import RED, GREEN, YELLOW, NC
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "database" / "migrations"
 DATA_DIR = ROOT / "database" / "data"
 INIT_DIR = ROOT / "database" / "docker-entrypoint-initdb.d"

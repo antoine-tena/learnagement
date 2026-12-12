@@ -10,24 +10,24 @@ import shutil
 import subprocess
 import datetime
 
-import db_backup
-import docker
-import docker_compose
+from launcher import db_backup
+from launcher import docker
+from launcher import docker_compose
 import dotenv
 import asyncio
 import click
 from click_default_group import DefaultGroup
 
-from docker import __is_traefik_up, __wait_for_mysql_healthy__
+from launcher.docker import __is_traefik_up, __wait_for_mysql_healthy__
 #from dotenv import load_dotenv
-from env import remove_env_file, load_env, previous_env
-from git import __get_git_branch
+from launcher.env import remove_env_file, load_env, previous_env
+from launcher.git import __get_git_branch
 from pwdlib import PasswordHash
 from pwdlib.hashers.bcrypt import BcryptHasher
 from pathlib import Path
 
-from config import RED, GREEN, YELLOW, NC, containers, envs
-from tools import __protect_tty__
+from launcher.config import RED, GREEN, YELLOW, NC, containers, envs
+from launcher.tools import __protect_tty__
 
 logging.basicConfig(format=f'{RED}Learnagement   |{NC}  %(asctime)s,%(msecs)03d - %(levelname)s - %(message)s',
                     level=logging.INFO,
@@ -428,7 +428,7 @@ async def __start__(docker_option=None, restore=False):
         __dbData_configuration__()
 
     if os.environ["ENV"] == "prod" and os.getenv("TRAEFIK_MODE") == "local":
-        from Learnagement_Security import generate_traefik_local_cert  # adaptez le nom du module
+        from launcher.security import generate_traefik_local_cert  # adaptez le nom du module
         generate_traefik_local_cert()
     docker_compose.gen_docker_compose_yml(containers[os.environ["ENV"]])
 

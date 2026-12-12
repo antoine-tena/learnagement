@@ -5,7 +5,7 @@ git.py — Récupération automatique du hash de commit Git.
 Deux modes d'utilisation :
 
 1. En ligne de commande (appelé depuis les hooks Git) :
-       python git.py [--short] [--out FILE]
+       python launcher/git.py [--short] [--out FILE]
 
 2. En tant que module (depuis bootstrap.py ou l'application) :
        from git_config import get_commit_hash, write_commit_file
@@ -114,7 +114,7 @@ def write_commit_file(
 # ---------------------------------------------------------------------------
 
 HOOK_TEMPLATE = """#!/bin/sh
-# Hook {hook_name} généré par git.py
+# Hook {hook_name} généré par launcher/git.py
 # Met à jour .commit_id après {trigger}.
 python "{python}" "{script}" --out "{commit_file}" {short_flag}|| true
 """
