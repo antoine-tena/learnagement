@@ -18,8 +18,15 @@ def get_engine() -> Engine:
             port=int(os.getenv("MYSQL_PORT")),
             database=os.getenv("MYSQL_DB"),
         )
+        connect_args: dict[str, str] = {}
+        if url.get_backend_name() == "mysql":
+            # Les alias et identifiants entre guillemets doubles, comme en PostgreSQL.
+            connect_args["init_command"] = (
+                "SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',ANSI_QUOTES')"
+            )
         _engine = create_engine(
             url,
+            connect_args=connect_args,
             pool_size=int(os.getenv("DB_POOL_SIZE", "10")),
             max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "10")),
             pool_timeout=10,

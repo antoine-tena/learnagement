@@ -38,3 +38,29 @@ def test_alphabetical_order_follows_versions() -> None:
 def test_triggers_are_repeatable_migration() -> None:
     assert (SQL_DIR / "R__trigger_init.sql").is_file()
     assert not (SQL_DIR / "V0.99.0__trigger_init.sql").exists()
+
+
+RENAMED_BY_V0_5_0 = ("MOB_wishes", "MOB_filiere_quotas", "id_quota", "`intitulé`")
+CODE_DIRS = ("app/api", "app/web", "app/dashboards", "launcher")
+
+
+def test_postgres_step_is_the_latest_version() -> None:
+    latest_name, _version = max(_versioned(), key=lambda pair: pair[1])
+    assert latest_name == "V0.5.0__migration_step_2_postgre.sql"
+
+
+def test_code_uses_the_names_given_by_v0_5_0() -> None:
+    root = SQL_DIR.parents[1]
+    this_file = Path(__file__).resolve()
+    offenders = []
+    for directory in CODE_DIRS:
+        for path in (root / directory).rglob("*"):
+            if not path.is_file() or path.suffix not in {".py", ".php", ".sql"}:
+                continue
+            if ".venv" in path.parts or "vendor" in path.parts or path.resolve() == this_file:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            offenders += [
+                f"{path.relative_to(root)} : {old}" for old in RENAMED_BY_V0_5_0 if old in text
+            ]
+    assert not offenders, offenders

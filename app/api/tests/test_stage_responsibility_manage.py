@@ -25,7 +25,7 @@ __all__ = ["call_as", "db"]
 
 def insert_stage(db: sqlite3.Connection, id_etudiant: int) -> int:
     cursor = db.execute(
-        "INSERT INTO LNM_stage (entreprise, `intitulé`, description, ville, date_debut, date_fin,"
+        "INSERT INTO LNM_stage (entreprise, intitule, description, ville, date_debut, date_fin,"
         " nature, id_etudiant) VALUES ('ACME', ?, 'd', 'Annecy', '2027-04-01', '2027-08-31',"
         " 'ingénieur', ?)",
         (f"Stage {id_etudiant}", id_etudiant),

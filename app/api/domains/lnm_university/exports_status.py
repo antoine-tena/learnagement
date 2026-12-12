@@ -30,7 +30,7 @@ def export_assigned_students_status(
     sql_request = SQLRequest(
         request="""
             SELECT a.id_etudiant, a.status, e.nom, e.prenom, e.mail, e.mobility_z_score,
-                   f.nom_filiere, s.nom_statut, u.name as university_name, u.country
+                   f.nom_filiere, s.nom_statut, u.name AS "university_name", u.country
             FROM MOB_assignment a
             JOIN LNM_etudiant e ON e.id_etudiant = a.id_etudiant
             JOIN LNM_promo p ON e.id_promo = p.id_promo
@@ -106,7 +106,7 @@ def export_unassigned_students(
         request="""
             SELECT DISTINCT e.id_etudiant, e.nom, e.prenom, e.mail, e.mobility_z_score,
                    f.nom_filiere, s.nom_statut
-            FROM MOB_wishes w
+            FROM MOB_wish w
             JOIN LNM_etudiant e ON w.id_etudiant = e.id_etudiant
             JOIN LNM_promo p ON e.id_promo = p.id_promo
             JOIN LNM_filiere f ON p.id_filiere = f.id_filiere

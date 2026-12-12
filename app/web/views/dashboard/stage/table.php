@@ -73,7 +73,7 @@
 
                             <td class="px-6 py-4">
                                 <?php if ($e['entreprise']): ?>
-                                    <div class="font-medium text-gray-900"><?= $t->e($e['intitulé']) ?></div>
+                                    <div class="font-medium text-gray-900"><?= $t->e($e['intitule']) ?></div>
                                     <div class="text-xs text-gray-500"><?= $t->e($e['nature']) ?></div>
                                 <?php else: ?>
                                     <span class="text-gray-400">—</span>
@@ -127,7 +127,7 @@
                                             <form action="<?= $t->router->href("dashboard-stage-post") ?>" method="POST">
                                                 <input type="hidden" name="id_stage" value="<?= $t->e($e['id_stage'] ?? '') ?>">
                                                 <input type="hidden" name="entreprise" value="<?= $t->e($e['entreprise'] ?? '') ?>">
-                                                <input type="hidden" name="intitulé" value="<?= $t->e($e['intitulé'] ?? '') ?>">
+                                                <input type="hidden" name="intitule" value="<?= $t->e($e['intitule'] ?? '') ?>">
                                                 <input type="hidden" name="nature" value="<?= $t->e($e['nature'] ?? '') ?>">
                                                 <input type="hidden" name="date_debut" value="<?= $t->e($e['date_debut'] ?? '') ?>">
                                                 <input type="hidden" name="date_fin" value="<?= $t->e($e['date_fin'] ?? '') ?>">

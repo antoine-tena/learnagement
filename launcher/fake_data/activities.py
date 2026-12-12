@@ -51,7 +51,7 @@ def internships(rng: random.Random, students: list[Student], teachers: list[Pers
             INTERNSHIP_YEARS[student.cohort.year].value, student.id, rng.choice(teachers).id,
         ])  # fmt: skip
     columns = (
-        "entreprise", "intitulé", "description", "adresse", "ville", "code_postal", "pays",
+        "entreprise", "intitule", "description", "adresse", "ville", "code_postal", "pays",
         "date_debut", "date_fin", "nature", "id_etudiant", "id_enseignant",
     )  # fmt: skip
     return insert("LNM_stage", columns, rows)
@@ -70,7 +70,7 @@ def mobility_wishes(rng: random.Random, students: list[Student]) -> str:
     columns = (
         "id_etudiant", "id_partner_university", "id_semestre", "priority", "submission_date"
     )  # fmt: skip
-    return insert("MOB_wishes", columns, rows)
+    return insert("MOB_wish", columns, rows)
 
 
 def lectures(teacher_count: int) -> str:

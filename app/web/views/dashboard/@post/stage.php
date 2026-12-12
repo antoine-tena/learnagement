@@ -19,7 +19,7 @@
         patch_stage($token,
             $idStage,
             $_POST['entreprise'],
-            $_POST['intitulé'],
+            $_POST['intitule'],
             $_POST['description'],
             $adresse,           // null si vide
             $_POST['ville'],

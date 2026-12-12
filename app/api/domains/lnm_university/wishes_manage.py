@@ -35,7 +35,7 @@ def delete_university_from_wishes(
         request = {
             "request": """
                             SELECT priority, submission_date
-                            FROM MOB_wishes
+                            FROM MOB_wish
                             WHERE id_etudiant = %(id_etudiant)s
                               AND id_partner_university = %(id_partner_university)s
                               AND id_semestre = %(id_semestre)s
@@ -64,7 +64,7 @@ def delete_university_from_wishes(
 
         request = {
             "request": """
-                            DELETE FROM MOB_wishes
+                            DELETE FROM MOB_wish
                             WHERE id_etudiant = %(id_etudiant)s
                               AND id_partner_university = %(id_partner_university)s
                               AND id_semestre = %(id_semestre)s
@@ -83,7 +83,7 @@ def delete_university_from_wishes(
 
         request = {
             "request": """
-                            UPDATE MOB_wishes
+                            UPDATE MOB_wish
                             SET priority = priority - 1
                             WHERE id_etudiant = %(id_etudiant)s
                               AND priority > %(removed_priority)s
@@ -133,7 +133,7 @@ def move_university_wish(
         request = {
             "request": """
                             SELECT priority, submission_date
-                            FROM MOB_wishes
+                            FROM MOB_wish
                             WHERE id_etudiant = %(id_etudiant)s
                               AND id_partner_university = %(id_partner_university)s
                               AND id_semestre = %(id_semestre)s
@@ -163,7 +163,7 @@ def move_university_wish(
         request = {
             "request": """
                             SELECT id_partner_university, id_semestre
-                            FROM MOB_wishes
+                            FROM MOB_wish
                             WHERE id_etudiant = %(id_etudiant)s
                               AND priority = %(target_priority)s
                         """,
@@ -186,7 +186,7 @@ def move_university_wish(
         # Step 1: move current wish to a temporary priority to avoid unique collisions.
         request = {
             "request": """
-                            UPDATE MOB_wishes
+                            UPDATE MOB_wish
                             SET priority = 0
                             WHERE id_etudiant = %(id_etudiant)s
                               AND id_partner_university = %(current_id_partner_university)s
@@ -206,7 +206,7 @@ def move_university_wish(
         # Step 2: move target wish into current position.
         request = {
             "request": """
-                            UPDATE MOB_wishes
+                            UPDATE MOB_wish
                             SET priority = %(current_priority)s
                             WHERE id_etudiant = %(id_etudiant)s
                               AND id_partner_university = %(target_id_partner_university)s
@@ -227,7 +227,7 @@ def move_university_wish(
         # Step 3: move current wish from temporary value to target position.
         request = {
             "request": """
-                            UPDATE MOB_wishes
+                            UPDATE MOB_wish
                             SET priority = %(target_priority)s
                             WHERE id_etudiant = %(id_etudiant)s
                               AND id_partner_university = %(current_id_partner_university)s

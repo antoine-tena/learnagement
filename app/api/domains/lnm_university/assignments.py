@@ -26,7 +26,7 @@ def get_assigned_students(
     sql_request = SQLRequest(
         request="""
             SELECT a.id_assignment, a.id_etudiant, a.status, e.nom, e.prenom, e.mail,
-                   f.nom_filiere, u.name as university_name
+                   f.nom_filiere, u.name AS "university_name"
             FROM MOB_assignment a
             JOIN LNM_etudiant e ON a.id_etudiant = e.id_etudiant
             JOIN LNM_promo p ON e.id_promo = p.id_promo
@@ -72,14 +72,14 @@ def sync_db_remaining_places(current_user: User, conn: Connection | None = None)
     allowed = ["relations_internationales"]
     query1 = """
         UPDATE MOB_partner_university u
-        SET S8_remaining_places = IFNULL(u.S8_total_places, 0) - (
+        SET S8_remaining_places = COALESCE(u.S8_total_places, 0) - (
             SELECT COUNT(*)
             FROM MOB_assignment a
             WHERE a.id_partner_university = u.id_partner_university
               AND a.id_semestre = 8
               AND a.status = 'accepted'
         ),
-        S9_remaining_places = IFNULL(u.S9_total_places, 0) - (
+        S9_remaining_places = COALESCE(u.S9_total_places, 0) - (
             SELECT COUNT(*)
             FROM MOB_assignment a
             WHERE a.id_partner_university = u.id_partner_university

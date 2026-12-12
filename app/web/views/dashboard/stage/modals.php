@@ -37,8 +37,8 @@
                         </div>
                         <div>
                             <label class="block mb-2 text-sm font-medium text-gray-900">Intitulé <span class="text-red-500">*</span></label>
-                            <input type="text" name="intitulé"
-                                value="<?= $t->e($e['intitulé'] ?? '') ?>"
+                            <input type="text" name="intitule"
+                                value="<?= $t->e($e['intitule'] ?? '') ?>"
                                 placeholder="Intitulé du poste"
                                 required
                                 <?= $isEdit ? '' : 'disabled' ?>

@@ -1,7 +1,7 @@
 # learnagement#T-93 · Reprendre les 53 commits de `upstream/dev` dans la structure du fork
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch chore/t93-upstream-sync, since 2026-12-12
 - **Opened**: 2026-12-12
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high, chore/t93-upstream-sync
 - **Touches**: tous les dossiers (`launcher/`, `app/api/`, `app/web/`, `app/dashboards/`, `app/importers/`, `database/migrations/`, `deploy/`) ; migration oui ; contrat d'API oui (nouvelles routes de Flavien)
@@ -35,20 +35,20 @@ d'intégration est `develop`.
 `git log --follow` sur le fichier du fork retrouve son ancêtre.
 
 ## Étapes
-- [ ] Branche depuis `develop` à jour ; `git merge --no-ff upstream/dev` (jamais de rebase,
+- [x] Branche depuis `develop` à jour ; `git merge --no-ff upstream/dev` (jamais de rebase,
       l'historique de Flavien reste)
-- [ ] Conflits résolus par lots, un commit de résolution final ; noter dans le rapport chaque
+- [x] Conflits résolus par lots, un commit de résolution final ; noter dans le rapport chaque
       fichier où le choix n'était pas évident
-- [ ] Fichiers créés par Flavien aux anciens chemins (`db_backup.py`, `docker.py`, `tests/`,
+- [x] Fichiers créés par Flavien aux anciens chemins (`db_backup.py`, `docker.py`, `tests/`,
       `.dockerignore`, `requirements-dev.txt`) : rangés dans la structure du fork ou écartés ;
       aucun `requirements*.txt` ni `.dockerignore` ne reste ([UV-PODMAN] : `.containerignore`, `uv add`)
-- [ ] **Migrations** : les numéros de Flavien (`V0.4.0_…`, `V0.5.0_migration_step_2_postgre`,
+- [x] **Migrations** : les numéros de Flavien (`V0.4.0_…`, `V0.5.0_migration_step_2_postgre`,
       corrections de noms de base et de clés primaires) contre ceux du fork (`V0.4.4` à `V0.4.6`) :
       un ordre Flyway unique, sans version en double ni migration déjà appliquée réécrite ;
       commit de migration séparé de la logique ([COMMITS])
-- [ ] Nouvelles routes de l'API : `app/api/openapi.json` et `api.d.ts` régénérés
+- [x] Nouvelles routes de l'API : `app/api/openapi.json` et `api.d.ts` régénérés
       (`ion repo contract`), jamais résolus à la main
-- [ ] `docs/moved.md` : une ligne pour les anciens noms de `upstream/dev` ; README et carte du repo
+- [x] `docs/moved.md` : une ligne pour les anciens noms de `upstream/dev` ; README et carte du repo
       si un dossier ou une commande change
 - [ ] `ion repo check` vert sur la branche
 

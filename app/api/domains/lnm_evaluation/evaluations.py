@@ -33,11 +33,11 @@ def get_apc_etudiant_evaluation(
                            niveau.libelle_niveau,
                            competence.libelle_competence,
                            competence.id_competence
-                   FROM ETU_competence_evaluation as eval
-                        INNER JOIN APC_apprentissage_critique as ac
+                   FROM ETU_competence_evaluation AS eval
+                        INNER JOIN APC_apprentissage_critique AS ac
                             ON eval.id_apprentissage_critique=ac.id_apprentissage_critique
-                        INNER JOIN APC_niveau as niveau ON ac.id_niveau=niveau.id_niveau
-                        INNER JOIN APC_competence as competence
+                        INNER JOIN APC_niveau AS niveau ON ac.id_niveau=niveau.id_niveau
+                        INNER JOIN APC_competence AS competence
                             ON niveau.id_competence=competence.id_competence
                    WHERE eval.id_etudiant = %(id_etudiant)s
                    """,
@@ -65,13 +65,13 @@ def get_classical_etudiant_evaluation(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT CAST(evaluation AS FLOAT) AS evaluation,
+                   SELECT CAST(evaluation AS FLOAT) AS "evaluation",
                           module.id_module,
                           module.code_module,
                           module.nom,
-                          DATE_FORMAT(date , '%Y-%m-%dT%H:%i') AS 'date'
-                   FROM ETU_classical_evaluation as eval
-                       JOIN MAQUETTE_module as module ON eval.id_module=module.id_module
+                          DATE_FORMAT(date , '%Y-%m-%dT%H:%i') AS "date"
+                   FROM ETU_classical_evaluation AS eval
+                       JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
                    WHERE eval.id_etudiant=%(id_etudiant)s
                    """,
         "params": {
@@ -98,11 +98,11 @@ def get_classical_module_evaluation(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT CAST(evaluation AS FLOAT) AS evaluation,
+                   SELECT CAST(evaluation AS FLOAT) AS "evaluation",
                           module.nom,
-                          DATE_FORMAT(date , '%Y-%m-%dT%H:%i') AS 'date'
-                   FROM ETU_classical_evaluation as eval
-                       JOIN MAQUETTE_module as module ON eval.id_module=module.id_module
+                          DATE_FORMAT(date , '%Y-%m-%dT%H:%i') AS "date"
+                   FROM ETU_classical_evaluation AS eval
+                       JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
                    WHERE eval.id_module=%(id_module)s
                    """,
         "params": {
@@ -129,7 +129,7 @@ def get_classical_module_evaluation_average(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT CAST(AVG(evaluation) AS FLOAT)  AS 'evaluation'
+                   SELECT CAST(AVG(evaluation) AS FLOAT)  AS "evaluation"
                    FROM ETU_classical_evaluation AS eval
                             JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
                    WHERE eval.id_module=%(id_module)s
@@ -160,11 +160,11 @@ def get_classical_evaluations_enseignant(
     request = {
         "request": """
                    SELECT ETU_classical_evaluation.evaluation,
-                          concat(LNM_etudiant.nom, ' ', LNM_etudiant.prenom) as etudiant,
+                          concat(LNM_etudiant.nom, ' ', LNM_etudiant.prenom) AS "etudiant",
                           MAQUETTE_module.nom,
-                          DATE_FORMAT(ETU_classical_evaluation.date , '%Y-%m-%dT%H:%i') AS 'date'  ,
+                          DATE_FORMAT(ETU_classical_evaluation.date , '%Y-%m-%dT%H:%i') AS "date"  ,
                           concat(LNM_filiere.nom_filiere, '_', LNM_promo.annee, '_',
-                              LNM_statut.nom_statut) AS 'promo'
+                              LNM_statut.nom_statut) AS "promo"
                    FROM ETU_classical_evaluation
                             JOIN MAQUETTE_module
                                 ON ETU_classical_evaluation.id_module = MAQUETTE_module.id_module

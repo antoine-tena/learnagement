@@ -28,10 +28,10 @@ def submit_university_wishes(
     request = {
         "request": """
                         SELECT
-                            COUNT(*) AS wishes_count,
+                            COUNT(*) AS "wishes_count",
                             MAX(CASE WHEN submission_date IS NOT NULL THEN 1 ELSE 0
-                                END) AS is_submitted
-                        FROM MOB_wishes
+                                END) AS "is_submitted"
+                        FROM MOB_wish
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
         "params": {
@@ -59,7 +59,7 @@ def submit_university_wishes(
     # Update the submission date for all submitted wishes
     request = {
         "request": """
-                        UPDATE MOB_wishes
+                        UPDATE MOB_wish
                         SET submission_date = NOW()
                         WHERE id_etudiant = %(id_etudiant)s
                     """,
@@ -92,7 +92,7 @@ def force_submit_wishes(
 ) -> object:
     update_request = {
         "request": """
-                        UPDATE MOB_wishes
+                        UPDATE MOB_wish
                         SET submission_date = NOW()
                         WHERE submission_date IS NULL
                     """,
@@ -119,24 +119,24 @@ def list_all_wishes_ri(
         "request": """
                         SELECT
                             e.id_etudiant,
-                            e.nom AS etudiant_nom,
-                            e.prenom AS etudiant_prenom,
-                            e.mail AS etudiant_mail,
+                            e.nom AS "etudiant_nom",
+                            e.prenom AS "etudiant_prenom",
+                            e.mail AS "etudiant_mail",
                             w.id_wish,
                             w.id_semestre,
                             w.priority,
                             w.submission_date,
                             u.id_partner_university,
-                            u.name AS university_name,
-                            u.country AS university_country,
-                            u.code AS university_code,
+                            u.name AS "university_name",
+                            u.country AS "university_country",
+                            u.code AS "university_code",
                             a.id_assignment,
-                            a.status AS assignment_status,
-                            f.nom_filiere AS filiere_nom
+                            a.status AS "assignment_status",
+                            f.nom_filiere AS "filiere_nom"
                         FROM LNM_etudiant e
                         JOIN LNM_promo p ON e.id_promo = p.id_promo
                         LEFT JOIN LNM_filiere f ON p.id_filiere = f.id_filiere
-                        LEFT JOIN MOB_wishes w ON e.id_etudiant = w.id_etudiant
+                        LEFT JOIN MOB_wish w ON e.id_etudiant = w.id_etudiant
                         LEFT JOIN MOB_partner_university u
                             ON u.id_partner_university = w.id_partner_university
                         LEFT JOIN MOB_assignment a ON a.id_etudiant = e.id_etudiant
@@ -165,7 +165,7 @@ def get_submitted_students(
             JOIN LNM_filiere f ON p.id_filiere = f.id_filiere
             WHERE p.annee = 4
               AND EXISTS (
-                  SELECT 1 FROM MOB_wishes w
+                  SELECT 1 FROM MOB_wish w
                   WHERE w.id_etudiant = e.id_etudiant
                     AND w.submission_date IS NOT NULL
               )
@@ -201,7 +201,7 @@ def reset_student_wishes(
 
     sql_request = SQLRequest(
         request="""
-            UPDATE MOB_wishes
+            UPDATE MOB_wish
             SET submission_date = NULL
             WHERE id_etudiant = %(id)s
         """,

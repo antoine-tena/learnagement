@@ -183,7 +183,7 @@ SELECT JSON_OBJECT(
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
             'id_stage', st.`id_stage`,
             'entreprise', st.`entreprise`,
-            'intitule', st.`intitulé`,
+            'intitule', st.intitule,
             'description', st.`description`,
             'adresse', st.`adresse`,
             'ville', st.`ville`,
@@ -206,7 +206,7 @@ SELECT JSON_OBJECT(
             'priority', w.`priority`,
             'submission_date', DATE_FORMAT(w.`submission_date`, '%Y-%m-%dT%H:%i:%s')
         ))
-        FROM `MOB_wishes` w
+        FROM `MOB_wish` w
         JOIN `MOB_partner_university` pu ON pu.`id_partner_university` = w.`id_partner_university`
         WHERE w.`id_etudiant` = {sid}
     ), JSON_ARRAY()),

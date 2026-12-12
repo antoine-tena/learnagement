@@ -31,16 +31,16 @@ def export_admin_places(current_user: Annotated[User, Depends(get_current_active
         request="""
             SELECT
                 u.id_partner_university,
-                u.name AS university_name,
+                u.name AS "university_name",
                 u.country,
-                IFNULL(u.S8_total_places, 0) AS S8_total,
-                IFNULL(u.S9_total_places, 0) AS S9_total,
-                IFNULL(u.S8_total_places, 0) AS S8_restant,
-                IFNULL(u.S9_total_places, 0) AS S9_restant,
+                COALESCE(u.S8_total_places, 0) AS "S8_total",
+                COALESCE(u.S9_total_places, 0) AS "S9_total",
+                COALESCE(u.S8_total_places, 0) AS "S8_restant",
+                COALESCE(u.S9_total_places, 0) AS "S9_restant",
                 f.nom_filiere,
                 pl.annee,
-                pl.number_of_places AS filiere_total,
-                pl.number_of_places AS filiere_restant
+                pl.number_of_places AS "filiere_total",
+                pl.number_of_places AS "filiere_restant"
             FROM MOB_partner_university u
             LEFT JOIN MOB_partner_university_places pl
                 ON u.id_partner_university = pl.id_partner_university

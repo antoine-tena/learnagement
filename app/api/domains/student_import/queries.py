@@ -7,7 +7,7 @@ ADMIN_ROLES = get_route_rule("POST", "/admin/etudiants/")
 
 GET_PROMOS = """
     SELECT LNM_promo.id_promo,
-           ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS promo
+           ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
     FROM LNM_promo
     JOIN ExplicitSecondaryKs_LNM_promo
         ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo

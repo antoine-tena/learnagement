@@ -8,7 +8,7 @@ Learnagement conserve des données relatives aux étudiants (`LNM_etudiant`) :
 
 - **Données nominatives et d'accès** : nom (`nom`), prénom (`prenom`), adresse e-mail (`mail`), identifiant de connexion (`login`), mot de passe haché pour les comptes internes (`password`), liens de calendrier personnel (`LNM_calendar`).
 - **Données de suivi de scolarité** : absences aux séances (`CLASS_absence`), groupes (`LNM_etudiant_as_groupe`), évaluations (`ETU_classical_evaluation`, `ETU_competence_evaluation`, `ETU_polypoint`), rendus (`LNM_rendu_module_as_etudiant`).
-- **Données conservées à des fins statistiques sans personne identifiable** : stages (`LNM_stage` : entreprise, intitulé, ville, dates, nature) et vœux/affectations de mobilité internationale (`MOB_wishes`, `MOB_assignment`).
+- **Données conservées à des fins statistiques sans personne identifiable** : stages (`LNM_stage` : entreprise, intitulé, ville, dates, nature) et vœux/affectations de mobilité internationale (`MOB_wish`, `MOB_assignment`).
 
 Les comptes enseignants (`LNM_enseignant`) et administratifs (`LNM_administratif`) ne sont pas concernés par la purge automatique des anciens étudiants.
 
@@ -30,7 +30,7 @@ Chaque jour, **après** l'exécution et la vérification de la sauvegarde (`depl
 - `login` et `password` sont mis à `NULL`, `password_updated` et `intern_account` à `0` ;
 - `anonymized_at` reçoit l'horodatage UTC de l'opération ;
 - les lignes de `CLASS_absence` et `LNM_calendar` de l'étudiant sont supprimées ;
-- les stages (`LNM_stage`) et vœux/affectations de mobilité (`MOB_wishes`, `MOB_assignment`) sont conservés pour les statistiques, rattachés uniquement à l'identifiant technique anonymisé.
+- les stages (`LNM_stage`) et vœux/affectations de mobilité (`MOB_wish`, `MOB_assignment`) sont conservés pour les statistiques, rattachés uniquement à l'identifiant technique anonymisé.
 
 Seul le **nombre d'étudiants anonymisés** est écrit dans les journaux ; aucun nom, prénom, mail ou identifiant n'est journalisé.
 

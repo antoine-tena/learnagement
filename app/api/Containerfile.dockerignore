@@ -32,3 +32,5 @@ pytest.ini
 **/*.log
 **/tmp
 **/*.md
+**/certs
+**/.venv
