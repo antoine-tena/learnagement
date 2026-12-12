@@ -71,15 +71,13 @@ CREATE TABLE LNM_etudiant (
 CREATE TABLE ExplicitSecondaryKs_LNM_etudiant (
     id_etudiant INTEGER PRIMARY KEY, ExplicitSecondaryK TEXT
 );
-CREATE TABLE LNM_enseignant (
-    id_enseignant INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT
-);
+CREATE TABLE LNM_enseignant (id_enseignant INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT,
+    `service statutaire` INTEGER DEFAULT 0, decharge INTEGER DEFAULT 0);
 CREATE TABLE ExplicitSecondaryKs_LNM_enseignant (
     id_enseignant INTEGER PRIMARY KEY, ExplicitSecondaryK TEXT
 );
-CREATE TABLE LNM_administratif (
-    id_administratif INTEGER PRIMARY KEY, nom TEXT, prenom TEXT, mail TEXT
-);
+CREATE TABLE LNM_administratif (id_administratif INTEGER PRIMARY KEY,
+    nom TEXT, prenom TEXT, mail TEXT);
 CREATE TABLE LNM_stage (
     id_stage INTEGER PRIMARY KEY, id_etudiant INTEGER, id_enseignant INTEGER,
     entreprise TEXT, intitule TEXT, description TEXT, ville TEXT,
@@ -92,6 +90,8 @@ CREATE TABLE LNM_calendar (
 CREATE TABLE LNM_groupe_type (id_groupe_type INTEGER PRIMARY KEY, groupe_type TEXT);
 CREATE TABLE LNM_seance_type (id_seance_type INTEGER PRIMARY KEY, type TEXT);
 CREATE TABLE LNM_discipline (id_discipline INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE MAQUETTE_discipline (id_discipline INTEGER PRIMARY KEY, nom TEXT);
+CREATE TABLE LNM_semestre (id_semestre INTEGER PRIMARY KEY, semestre TEXT);
 CREATE TABLE MAQUETTE_learning_unit (
     id_learning_unit INTEGER PRIMARY KEY, id_promo INTEGER,
     learning_unit_code TEXT, learning_unit_name TEXT
@@ -169,8 +169,8 @@ INSERT INTO ExplicitSecondaryKs_LNM_promo VALUES (1, 'IDU4');
 INSERT INTO LNM_etudiant VALUES
     (101, 'Etudiant', 'Alice', 'alice@etu.fr', 1, 0, 0, 0, 1, 12.0, 1);
 INSERT INTO ExplicitSecondaryKs_LNM_etudiant VALUES (101, 'Alice Etudiant');
-INSERT INTO LNM_enseignant VALUES (201, 'Enseignant', 'Bob', 'bob@univ.fr');
-INSERT INTO LNM_enseignant VALUES (202, 'Responsable', 'Claire', 'claire@univ.fr');
+INSERT INTO LNM_enseignant VALUES (201, 'Enseignant', 'Bob', 'bob@univ.fr', 0, 0);
+INSERT INTO LNM_enseignant VALUES (202, 'Responsable', 'Claire', 'claire@univ.fr', 0, 0);
 INSERT INTO ExplicitSecondaryKs_LNM_enseignant VALUES (201, 'Bob Enseignant');
 INSERT INTO ExplicitSecondaryKs_LNM_enseignant VALUES (202, 'Claire Responsable');
 INSERT INTO LNM_administratif VALUES (301, 'Admin', 'David', 'david@univ.fr');
@@ -252,6 +252,14 @@ ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
         "date_fin": "2026-08-31",
         "nature": "stage",
     },
+    ("POST", "/import/scraping/disciplines"): {"disciplines": ["Informatique"]},
+    ("POST", "/import/scraping/enseignants"): {
+        "enseignants": [{"prenom": "Alice", "nom": "Dupont", "mail": "alice@univ.fr"}]
+    },
+    ("POST", "/import/scraping/modules/heures"): {
+        "modules": [{"code_module": "INFO101", "h_cm": 12}]
+    },
+    ("POST", "/import/scraping/semestres"): {"semestres": [{"id_semestre": 5, "semestre": "S5"}]},
     ("PATCH", "/etudiants/{id_etudiant}/stages/{id_stage}"): {"id_enseignant": 202},
     ("PATCH", "/module/{id_module}"): {"id_responsable": 202},
     ("POST", "/modules"): {

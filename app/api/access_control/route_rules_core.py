@@ -146,5 +146,9 @@ ROUTE_RULES_CORE: dict[tuple[str, str], AccessRule] = {
         "predicate": is_current_user_filiere_responsible,
     },
     ("GET", "/groupe_types"): ["connected_user"],
+    ("POST", "/import/scraping/disciplines"): ["administratif"],
+    ("POST", "/import/scraping/enseignants"): ["administratif"],
+    ("POST", "/import/scraping/modules/heures"): ["administratif"],
+    ("POST", "/import/scraping/semestres"): ["administratif"],
     ("GET", "/m2c3"): ["connected_user"],
 }

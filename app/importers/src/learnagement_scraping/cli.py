@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from learnagement_scraping import browser, db, ical_sync, parsers
+from learnagement_scraping import api_client, browser, ical_sync, parsers
 
 PROGRAMS_TITLE = "Accéder aux programmes"
 DIRECTORY_TITLE = "Accéder au Trombinoscope"
@@ -67,47 +67,52 @@ def cli(context: click.Context, headless: bool, out: Path) -> None:
     context.obj = {"headless": headless, "out": out}
 
 
+def _api_client() -> api_client.ApiClient:
+    try:
+        return api_client.from_env()
+    except api_client.ApiImportError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 @cli.command()
 @click.pass_obj
 def disciplines(options: dict[str, object]) -> None:
-    """Enregistre les disciplines dans la base."""
+    """Enregistre les disciplines via l'API."""
     names = _read_options("discipline", headless=bool(options["headless"]))
-    connection = db.connect()
     try:
-        click.echo(f"{db.save_disciplines(connection, names)} disciplines enregistrées.")
-    finally:
-        connection.close()
+        count = _api_client().save_disciplines(names)
+    except api_client.ApiImportError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{count} disciplines enregistrées.")
 
 
 @cli.command()
 @click.pass_obj
 def semestres(options: dict[str, object]) -> None:
-    """Enregistre les semestres dans la base."""
+    """Enregistre les semestres via l'API."""
     labels = _read_options("semestre", headless=bool(options["headless"]))
-    connection = db.connect()
     try:
-        click.echo(f"{db.save_semesters(connection, labels)} semestres enregistrés.")
-    finally:
-        connection.close()
+        count = _api_client().save_semesters(labels)
+    except (api_client.ApiImportError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{count} semestres enregistrés.")
 
 
 @cli.command()
 @click.pass_obj
 def enseignants(options: dict[str, object]) -> None:
-    """Crée les enseignants de l'annuaire dans la base."""
+    """Crée les enseignants de l'annuaire via l'API."""
     credentials = browser.ask_credentials()
     with browser.open_browser(headless=bool(options["headless"])) as driver:
         browser.sign_in_intranet(driver, credentials)
         found = browser.walk_pages(driver, TEACHERS_PATH, parsers.teachers)
-    connection = db.connect()
     try:
-        count = db.save_teachers(
-            connection,
+        count = _api_client().save_teachers(
             [(teacher.prenom, teacher.nom, teacher.mail) for teacher in found],
         )
-        click.echo(f"{count} enseignants enregistrés.")
-    finally:
-        connection.close()
+    except api_client.ApiImportError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"{count} enseignants enregistrés.")
 
 
 @cli.command()
@@ -135,7 +140,7 @@ def etudiants(options: dict[str, object]) -> None:
 @click.option("--filiere", default="idu_4", show_default=True)
 @click.pass_obj
 def modules(options: dict[str, object], promotion: str, filiere: str) -> None:
-    """Exporte les fiches des modules et met à jour leurs volumes horaires dans la base."""
+    """Exporte les fiches des modules et met à jour leurs volumes horaires via l'API."""
     out = options["out"]
     assert isinstance(out, Path)
     credentials = browser.ask_credentials()
@@ -152,12 +157,10 @@ def modules(options: dict[str, object], promotion: str, filiere: str) -> None:
                 **parsers.module_details(driver.page_source),
             }
     _write_json(out / "modules.json", details)
-    connection = db.connect()
     try:
-        for code, module in details.items():
-            db.save_module_hours(connection, code, module)
-    finally:
-        connection.close()
+        _api_client().save_modules_hours(details)
+    except api_client.ApiImportError as exc:
+        raise click.ClickException(str(exc)) from exc
     click.echo(f"{len(details)} modules traités.")
 
 
