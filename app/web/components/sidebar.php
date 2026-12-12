@@ -87,5 +87,8 @@ function renderDropdown(array $item, string $indent = ''): void
             <?php endif; ?>
          <?php endforeach; ?>
       </ul>
+      <div class="mt-6 pt-4 border-t border-default px-2">
+         <?= $t->component('lang_switcher') ?>
+      </div>
    </div>
 </aside>

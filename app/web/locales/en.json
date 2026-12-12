@@ -1,0 +1,64 @@
+{
+  "common": {
+    "app_name": "Learnagement",
+    "no_content": "No content.",
+    "loading": "Loading...",
+    "welcome": "Welcome"
+  },
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "login": "Log in",
+    "logout": "Log out",
+    "profile": "Profile",
+    "resources": "Resources",
+    "directory": "Directory",
+    "internships": "Internships",
+    "international": "International",
+    "administration": "Administration",
+    "main": "Main",
+    "projects": "Projects",
+    "open_menu": "Open main menu",
+    "close_menu": "Close menu",
+    "language": "Language",
+    "switch_to_fr": "Switch to French",
+    "switch_to_en": "Switch to English"
+  },
+  "auth": {
+    "login_title": "Sign in — Learnagement",
+    "login_usmb": "USMB Login",
+    "login_sso": "Sign in with CAS - USMB",
+    "or_local": "or with a local account",
+    "email_label": "Email address",
+    "email_placeholder": "name@example.com",
+    "password_label": "Password",
+    "remember_me": "Remember me",
+    "forgot_password": "Forgot password?",
+    "login_local": "Sign in with a local account",
+    "login_button": "Sign in",
+    "logout_button": "Log out",
+    "activate_account": "Activate my account",
+    "invalid_credentials": "Invalid username or password",
+    "too_many_attempts": "Too many login attempts: please try again in one minute."
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "close": "Close",
+    "back": "Back",
+    "confirm": "Confirm",
+    "submit": "Submit"
+  },
+  "errors": {
+    "not_found": "Page not found.",
+    "forbidden": "Access denied.",
+    "server_error": "Internal server error.",
+    "invalid_email": "Invalid email address.",
+    "password_min_length": "Password must contain at least {min} characters.",
+    "unexpected": "An unexpected error occurred."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "common": {
+    "app_name": "Learnagement",
+    "loading": "Chargement..."
+  },
+  "nav": {
+    "home": "Accueil",
+    "login": "Se connecter",
+    "logout": "Se déconnecter",
+    "language": "Langue",
+    "switch_to_fr": "Passer en français",
+    "switch_to_en": "Passer en anglais",
+    "back_home": "Retour à l'accueil"
+  },
+  "auth": {
+    "login_label": "Login :",
+    "password_label": "Mot de passe :",
+    "submit": "Se connecter",
+    "activate_account": "Activer mon compte",
+    "invalid_credentials": "Identifiant ou mot de passe incorrect",
+    "invalid_email": "Adresse e-mail invalide",
+    "password_min_length": "Le mot de passe doit contenir au moins {min} caractères"
+  },
+  "home": {
+    "search_program": "Rechercher une filière"
+  },
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Confirmer"
+  },
+  "errors": {
+    "unexpected": "Une erreur inattendue est survenue."
+  }
+}
