@@ -12,16 +12,19 @@ from pathlib import Path
 from pwdlib import PasswordHash
 from pwdlib.hashers.bcrypt import BcryptHasher
 
-from launcher import docker, flyway
+from launcher import db_postgres, docker, flyway
 from launcher.config import GREEN, NC, RED
 from launcher.db_client import (
     ROOT_LOGIN,
     client_env,
+    db_container,
+    db_engine,
     exec_in_mysql,
     execute_sql,
-    mysql_container,
+    is_postgres,
     query_rows,
     run_mysql,
+    run_postgres,
 )
 from launcher.docker import docker_command
 from launcher.fake_data.install import offer_fake_data
@@ -49,7 +52,10 @@ def _sql_ident(name: str) -> str:
 
 
 def ensure_api_user() -> None:
-    """Crée ou met à jour le compte MySQL restreint de l'API (DML + EXECUTE uniquement)."""
+    """Crée ou met à jour le compte restreint de l'API (DML + EXECUTE uniquement)."""
+    if is_postgres():
+        db_postgres.ensure_postgres_api_user()
+        return
     api_user = _sql_quote(os.environ["MYSQL_API_USER_LOGIN"])
     api_password = _sql_quote(os.environ["MYSQL_API_USER_PASSWORD"])
     database = _sql_ident(os.environ["MYSQL_DB"])
@@ -68,7 +74,8 @@ def ensure_api_user() -> None:
 
 def sync_secondary_key_views() -> None:
     """Crée ou met à jour les vues ExplicitSecondaryKs_* dans la base."""
-    _sync_views(os.environ["MYSQL_DB"], query_rows, execute_sql)
+    database = os.environ["POSTGRES_DB"] if is_postgres() else os.environ["MYSQL_DB"]
+    _sync_views(database, query_rows, execute_sql, engine=db_engine())
 
 
 def prepare_init_files() -> None:
@@ -89,6 +96,9 @@ def prepare_initial_data() -> None:
 def create_administrator() -> None:
     """Crée le compte administrateur ; un compte déjà présent n'est pas une erreur."""
     hashed = password_hash.hash(os.environ["LEARNAGEMENT_ADMINISTRATOR_PASSWORD"])
+    if is_postgres():
+        db_postgres.create_postgres_administrator(hashed)
+        return
     request = (
         "INSERT INTO `LNM_administratif`"
         "(`id_administratif`, `nom`, `prenom`, `mail`, `login`, `password`, `password_updated`) "
@@ -122,8 +132,8 @@ def create_administrator() -> None:
 
 
 async def wait_for_mysql_healthy(timeout: int = 300, poll_interval: int = 2) -> None:
-    """Attend que le conteneur MySQL soit 'healthy' selon son healthcheck."""
-    container = mysql_container()
+    """Attend que le conteneur de base de données soit 'healthy' selon son healthcheck."""
+    container = db_container()
     command = [*docker_command(), "inspect", "--format={{.State.Health.Status}}", container]
     elapsed = 0
     while elapsed < timeout:
@@ -225,11 +235,14 @@ def _dump(
 
 def backup(folder: Path) -> None:
     """Sauvegarde séparément la structure, les données et les triggers."""
+    if is_postgres():
+        db_postgres.backup_postgres(folder)
+        return
     logger.info("%sBackUp DB%s", GREEN, NC)
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%d%H%M%S%f")
     subprocess.run(
-        [*docker_command(), "exec", "-i", mysql_container(), "mysqld", "--version"],
+        [*docker_command(), "exec", "-i", db_container(), "mysqld", "--version"],
         check=True,
     )
     _dump(folder / f"0_struct_{stamp}.sql", "--no-data", "--skip-triggers")
@@ -243,7 +256,11 @@ def _run_sql_folder(folder: Path) -> None:
         return
     for sql_file in sorted(folder.glob("*.sql")):
         logger.info("Exécution SQL : %s", sql_file.name)
-        run_mysql(sql_file.read_text(encoding="utf-8"), is_root=True)
+        sql = sql_file.read_text(encoding="utf-8")
+        if is_postgres():
+            run_postgres(sql)
+        else:
+            run_mysql(sql, is_root=True)
 
 
 def restore(folder: Path) -> None:
@@ -253,23 +270,27 @@ def restore(folder: Path) -> None:
 
 
 async def migrate_and_seed() -> None:
-    """Démarre MySQL, applique Flyway et charge les données initiales si neuve."""
-    await asyncio.to_thread(docker.compose_up, ["-d", f"data_mysql_{os.environ['INSTANCE_NAME']}"])
+    """Démarre la base, applique Flyway et charge les données initiales si neuve."""
+    engine = db_engine()
+    prefix = "data_postgres" if is_postgres() else "data_mysql"
+    service = f"{prefix}_{os.environ['INSTANCE_NAME']}"
+    await asyncio.to_thread(docker.compose_up, ["-d", service])
     await wait_for_mysql_healthy()
     was_empty = await asyncio.to_thread(
         flyway.apply_migrations,
         lambda sql: query_rows(sql, is_root=True),
-        lambda sql: run_mysql(sql, is_root=True),
+        lambda sql: execute_sql(sql, is_root=True),
+        engine=engine,
     )
     if was_empty:
         await asyncio.to_thread(_run_sql_folder, INIT_DIR)
 
 
 def extract_structure(target: Path) -> None:
-    """La structure seule (tables et leurs commentaires, vues, routines, triggers), sans données.
-
-    En root : les migrations créent les routines en root, l'utilisateur de l'app ne les lit pas.
-    """
+    """La structure seule (tables et leurs commentaires, vues, routines, triggers), sans données."""
+    if is_postgres():
+        db_postgres.extract_postgres_structure(target)
+        return
     logger.info("%sStructure DB%s -> %s", GREEN, NC, target)
     target.parent.mkdir(parents=True, exist_ok=True)
     _dump(target, "--no-data", "--routines", base=STRUCTURE_OPTIONS, is_root=True)

@@ -14,9 +14,10 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import Engine
+if TYPE_CHECKING:
+    from sqlalchemy.engine import Engine
 
 EXCLUDED_TABLES = frozenset({"flyway_schema_history"})
 EXCLUDED_PREFIX = "explicitsecondaryks_"
@@ -63,6 +64,8 @@ def _quote_ident(name: str, dialect: str) -> str:
 
 def fetch_table_numeric_columns(engine: Engine) -> TableColumns:
     """Retourne {table_lower: [colonnes numériques triées]} pour le schéma courant."""
+    from sqlalchemy import text
+
     dialect = engine.dialect.name
     schema_expr = "DATABASE()" if dialect == "mysql" else "current_schema()"
     query = text(
@@ -84,6 +87,8 @@ def fetch_table_numeric_columns(engine: Engine) -> TableColumns:
 
 
 def _make_count_fetcher(engine: Engine, raw_names: dict[str, str]) -> RowCountFetcher:
+    from sqlalchemy import text
+
     dialect = engine.dialect.name
 
     def fetch(table_lower: str) -> int:
@@ -96,6 +101,8 @@ def _make_count_fetcher(engine: Engine, raw_names: dict[str, str]) -> RowCountFe
 
 
 def _make_sum_fetcher(engine: Engine, raw_names: dict[str, str]) -> ColumnSumFetcher:
+    from sqlalchemy import text
+
     dialect = engine.dialect.name
 
     def fetch(table_lower: str, column: str) -> Decimal:
@@ -111,6 +118,8 @@ def _make_sum_fetcher(engine: Engine, raw_names: dict[str, str]) -> ColumnSumFet
 
 
 def _raw_table_names(engine: Engine) -> dict[str, str]:
+    from sqlalchemy import text
+
     dialect = engine.dialect.name
     schema_expr = "DATABASE()" if dialect == "mysql" else "current_schema()"
     query = text(
@@ -185,6 +194,8 @@ def _compare_single_table(
 
 def verify_urls(mysql_url: str, postgres_url: str) -> list[TableDiff]:
     """Ouvre les deux moteurs SQLAlchemy et renvoie les écarts détectés."""
+    from sqlalchemy import create_engine
+
     mysql_engine = create_engine(mysql_url)
     postgres_engine = create_engine(postgres_url)
     try:
