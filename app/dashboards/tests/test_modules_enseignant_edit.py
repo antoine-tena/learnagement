@@ -9,8 +9,8 @@ from requests import Response
 from requests.exceptions import HTTPError
 
 import app_tools
-from pages import modules_tools
-from pages.modules_enseignant_edit import callbacks, callbacks_sequencage
+from pages.curriculum import modules_data as modules_tools
+from pages.curriculum.modules_teacher_edit import callbacks, callbacks_sequencage
 
 
 class _Collector:

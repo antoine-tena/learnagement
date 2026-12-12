@@ -143,8 +143,11 @@ def test_app11_and_app11_new_dependances_empty_and_403(monkeypatch: pytest.Monke
     assert "Accès refusé" in msg
 
 
-def test_app5_modules_enseignant_view_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import modules_enseignant_view, modules_tools
+def test_curriculum_modules_teacher_view_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.curriculum import (
+        modules_data as modules_tools,
+        modules_teacher_view as modules_enseignant_view,
+    )
 
     cbs = collect(modules_enseignant_view.register_callbacks_view)
 

@@ -45,13 +45,13 @@ def import_apps():
         teacher_layout as grades_teacher_layout,
         register_callbacks as register_grades_teacher,
     )
-    from pages.modules_enseignant_edit import (
-        app5_enseignant_edit_layout,
-        register_callbacks_edit as register_callbacks_app5_enseignant_edit,
+    from pages.curriculum.modules_teacher_edit import (
+        teacher_edit_layout as modules_teacher_edit_layout,
+        register_callbacks_edit as register_modules_teacher_edit,
     )
-    from pages.modules_enseignant_view import (
-        app5_enseignant_view_layout,
-        register_callbacks_view as register_callbacks_app5_enseignant_view,
+    from pages.curriculum.modules_teacher_view import (
+        teacher_view_layout as modules_teacher_view_layout,
+        register_callbacks_view as register_modules_teacher_view,
     )
     from pages.teaching_load.staff import (
         staff_layout as teaching_load_staff_layout,
@@ -112,12 +112,12 @@ def import_apps():
         "app4_enseignant": (grades_teacher_layout, register_grades_teacher),
         "app4_etudiant": (grades_student_layout, register_grades_student),
         "app5_enseignant_view": (
-            app5_enseignant_view_layout,
-            register_callbacks_app5_enseignant_view,
+            modules_teacher_view_layout,
+            register_modules_teacher_view,
         ),
         "app5_enseignant_edit": (
-            app5_enseignant_edit_layout,
-            register_callbacks_app5_enseignant_edit,
+            modules_teacher_edit_layout,
+            register_modules_teacher_edit,
         ),
         "app7_administratif": (teaching_load_staff_layout, register_teaching_load_staff),
         "app7_enseignant": (teaching_load_teacher_layout, register_teaching_load_teacher),
