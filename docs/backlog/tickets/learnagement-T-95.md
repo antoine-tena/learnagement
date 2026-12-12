@@ -14,7 +14,7 @@ Un jeton dans une URL fuit : historique du navigateur, journaux d'Apache et de T
 `SameSite=Strict`, `Secure` en HTTPS. C'est le premier sujet que Flavien veut traiter : la PR doit
 être prête quand il s'y met, pour qu'il ne le refasse pas.
 
-- [ ] Fork, après learnagement#T-93 : `grep -rnE "[?&](jwt_)?token=" app lab` hors tests ne
+- [x] Fork, après learnagement#T-93 : `grep -rnE "[?&](jwt_)?token=" app lab` hors tests ne
       trouve rien (la reprise de `dev` n'a rien ramené)
 - [ ] Branche depuis `upstream/dev` à jour, suffixe `-pr`, à ses noms (`bugfix/`, `docs/git.md`) :
       le changement de learnagement#T-34 porté sur ses chemins, rien d'autre
