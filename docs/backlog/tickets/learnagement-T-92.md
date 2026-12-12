@@ -15,12 +15,12 @@ La CI complète ne part que d'une branche `release/**` : elle n'a jamais tourné
 ## Exécution sur le fork (`antoine-tena`)
 - Dernier run : https://github.com/antoine-tena/learnagement/actions/runs/48792455691
 - **10 jobs verts** : `importers`, `dashboards`, `backend-layers`, `web-php`, `web-js / pnpm`, `frontend / pnpm`, `images (api)`, `images (dashboards)`, `images (web)`, `charter / charter`, `api-contract / breaking`.
-- **Correctifs locaux déjà posés** : `workflow_dispatch:` et `systemctl --user start podman.socket` dans `.github/workflows/ci.yml`, `app/web/.nvmrc`, exclusion `^service/` pour mypy dans `app/assistant/pyproject.toml`, 5 corrections mypy dans `app/dashboards/`, et `-h 127.0.0.1` dans `launcher/db_client.py` (Flyway passe désormais sur E2E).
+- **Correctifs locaux déjà posés** : `workflow_dispatch:` et `systemctl --user start podman.socket` dans `.github/workflows/ci.yml`, `app/web/.nvmrc`, exclusion `^service/` pour mypy dans `app/assistant/pyproject.toml`, 5 corrections mypy dans `app/dashboards/`, `-h 127.0.0.1` dans `launcher/db_client.py` (Flyway passe désormais sur E2E), ajout de `pytest-cov` en dépendance dev dans `app/assistant/` (couverture de branches 89 %), et ajout de tests unitaires dans `app/api/tests/` (`test_mobility_algorithm.py`, `test_user_loader.py`) faisant passer la couverture de branches de `app/api/` de 77,12 % à **81,33 %** (`--cov-fail-under=80` vert).
 
 ## Blocages restants (externes / hors périmètre)
 1. **`antoine-tena/ion-repo/.github/workflows/python.yml`** (`backend / python` et `assistant / python`) :
    - Nom d'artefact invalide `app/api-coverage` (contient `/`).
-   - Impose `--cov --cov-branch --cov-fail-under=80` : échoue sur `backend / python` (77 % de couverture de branches contre 68 % dans `app/api/pyproject.toml`) et sur `assistant / python` (`app/assistant` n'a pas `pytest-cov`).
+   - ~~Impose `--cov --cov-branch --cov-fail-under=80`~~ : résolu côté dépôt (`app/api/` à 81,33 % de couverture de branches ; `pytest-cov` ajouté dans `app/assistant/` à 89 %).
 2. **`antoine-tena/ion-repo/.github/workflows/api-contract.yml`** (`api-contract / contract`) :
    - `pnpm/action-setup` échoue avec `No pnpm version is specified` même avec `generate: "false"`.
 3. **`secrets-scan / gitleaks`** :
