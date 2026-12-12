@@ -12,8 +12,8 @@ from requests import RequestException
 
 import app_tools
 from core.logging import logger
-from pages import dependances_tools
-from pages import modules_tools
+from . import dependencies_data as dependances_tools
+from . import modules_data as modules_tools
 
 # DEPRECATED Must be updated
 
@@ -183,7 +183,7 @@ def compute_graph(token, id_module):
         return [], [], [], [], [], [], [], go.Scatter(), []
 
 
-app11_layout = html.Div(
+dependencies_layout = html.Div(
     [
         html.H1("Dépendance des cours", style={"font-family": "verdana"}),
         dcc.Dropdown(

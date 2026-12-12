@@ -81,14 +81,17 @@ def import_apps():
         student_layout as internships_student_layout,
         register_callbacks as register_internships_student,
     )
-    from pages.dependances import app11_layout, register_callbacks as register_callbacks_app11
+    from pages.curriculum.dependencies import (
+        dependencies_layout,
+        register_callbacks as register_dependencies,
+    )
     from pages.dependances_new import (
         app11_new_layout,
         register_callbacks as register_callbacks_app11_new,
     )
-    from pages.mccc_administratif import (
-        app13_administratif_layout,
-        register_callbacks as register_callbacks_app13_administratif,
+    from pages.curriculum.assessment_rules import (
+        assessment_rules_layout,
+        register_callbacks as register_assessment_rules,
     )
     from pages.checks_administratif import (
         app14_administratif_layout,
@@ -126,9 +129,9 @@ def import_apps():
         "app10_administratif": (internships_staff_layout, register_internships_staff),
         "app10_enseignant": (internships_teacher_layout, register_internships_teacher),
         "app10_etudiant": (internships_student_layout, register_internships_student),
-        "app11": (app11_layout, register_callbacks_app11),
+        "app11": (dependencies_layout, register_dependencies),
         "app11_new": (app11_new_layout, register_callbacks_app11_new),
-        "app13_administratif": (app13_administratif_layout, register_callbacks_app13_administratif),
+        "app13_administratif": (assessment_rules_layout, register_assessment_rules),
         "app14_administratif": (app14_administratif_layout, register_callbacks_app14_administratif),
         "app15_administratif": (people_staff_layout, register_people_staff),
         "app16_administratif": (curriculum_staff_layout, register_curriculum_staff),

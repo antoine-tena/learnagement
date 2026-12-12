@@ -2,7 +2,7 @@ from dash import html, dcc, dash_table
 from dash.dependencies import Input, Output, State
 import dash_bootstrap_components as dbc
 import app_tools
-from pages import mccc_tools
+from . import assessment_rules_data as mccc_tools
 
 
 def update_table_m2c3(token, id_filiere, id_statut):
@@ -47,7 +47,7 @@ def update_table_m2c3(token, id_filiere, id_statut):
 
 
 # Définition de la mise en page de l'application
-app13_administratif_layout = html.Div(
+assessment_rules_layout = html.Div(
     children=[
         html.H1(children="Responsabilités de modules"),
         html.Div(

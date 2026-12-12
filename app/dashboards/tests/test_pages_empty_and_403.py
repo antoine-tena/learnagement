@@ -105,8 +105,13 @@ def test_grades_teacher_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "Accès refusé" in msg_403
 
 
-def test_app11_and_app11_new_dependances_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import dependances, dependances_new, dependances_tools, modules_tools
+def test_curriculum_dependencies_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages import dependances_new
+    from pages.curriculum import (
+        dependencies as dependances,
+        dependencies_data as dependances_tools,
+        modules_data as modules_tools,
+    )
 
     cbs11 = collect(dependances.register_callbacks)
     cbs11_new = collect(dependances_new.register_callbacks)
