@@ -9,7 +9,7 @@ import {
     wishesCountByUniversityId,
     wishesFilieresSet,
 } from './state.js';
-import { getDashboardRows } from './wishes_table.js';
+import { refreshKpis } from './kpis.js';
 
 export const fetchUniversityCatalog = async () => {
     let universities = [];
@@ -160,22 +160,6 @@ export async function refreshWishesFromServer() {
             filiereFilter.value = currentVal;
         }
     }
-}
-
-export function refreshKpis() {
-    const rows = getDashboardRows();
-    const submittedCount = rows.filter((row) => row.isSubmitted).length;
-    const incompleteCount = rows.filter((row) => !row.isSubmitted).length;
-    const recentCount = rows.filter((row) => row.isRecent && row.isSubmitted).length;
-    const targetedUniversitiesCount = new Set(
-        rows.flatMap((row) => row.wishes.map((wish) => String(wish.id_partner_university || '')))
-            .filter(Boolean)
-    ).size;
-
-    document.getElementById('kpiStudents').innerText = String(submittedCount);
-    document.getElementById('kpiIncomplete').innerText = String(incompleteCount);
-    document.getElementById('kpiUniversities').innerText = String(targetedUniversitiesCount);
-    document.getElementById('kpiRecent').innerText = String(recentCount);
 }
 
 export async function refreshAllData() {
