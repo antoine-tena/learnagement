@@ -8,6 +8,7 @@ from sqlalchemy import Connection
 from sqlalchemy.exc import DBAPIError
 
 from api.dependencies import db_request, get_connection
+from db.person_id import allocate_person_id, person_id_transaction
 from models.request import SQLRequest
 from models.user import User
 
@@ -40,8 +41,9 @@ def select_rows(user: User, conn: Connection, query: str) -> list[Row]:
 def insert_students(user: User, conn: Connection, students: list[Row]) -> None:
     """Écrit les étudiants ; un mail refusé par la base devient une erreur 409, pas une 500."""
     for student in students:
+        params = {**student, "id_etudiant": allocate_person_id(conn)}
         request = SQLRequest(
-            request=INSERT_STUDENT, params=student, allowedRolesRequester=ADMIN_ROLES
+            request=INSERT_STUDENT, params=params, allowedRolesRequester=ADMIN_ROLES
         )
         try:
             db_request(user, request, conn=conn)
@@ -68,7 +70,7 @@ def run_import(payload: StudentsImportPayload, current_user: User) -> Row:
     `with` et annulée si une requête échoue (ex. doublon détecté par la base).
     Le rôle est contrôlé par `db_request` dès la première lecture, avant toute écriture.
     """
-    with get_connection() as conn:
+    with person_id_transaction(get_connection) as conn:
         promos = select_rows(current_user, conn, GET_PROMOS)
         existing = select_rows(current_user, conn, GET_STUDENTS_IDENTIFIERS)
         other_people = select_rows(current_user, conn, GET_OTHER_PEOPLE_MAILS)

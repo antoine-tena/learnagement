@@ -155,8 +155,10 @@ def fake_db(monkeypatch: pytest.MonkeyPatch) -> FakeDb:
         inserted.append(request.params or {})
         return []
 
+    next_id = iter(range(10, 100))
     monkeypatch.setattr(service, "get_connection", fake_connection)
     monkeypatch.setattr(service, "db_request", fake_db_request)
+    monkeypatch.setattr(service, "allocate_person_id", lambda _conn: next(next_id))
     return inserted, state
 
 
@@ -218,16 +220,21 @@ def administrator() -> User:
     )
 
 
-def test_a_mail_refused_by_the_database_is_a_409_not_a_500(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # Un enseignant créé entre la lecture et l'écriture : seule la base le sait.
+def _patch_fake_conn(monkeypatch: pytest.MonkeyPatch, handler: object) -> None:
     @contextmanager
     def fake_connection() -> Iterator[str]:
         yield "conn"
 
     monkeypatch.setattr(service, "get_connection", fake_connection)
-    monkeypatch.setattr(service, "db_request", refusing_insert)
+    monkeypatch.setattr(service, "db_request", handler)
+    monkeypatch.setattr(service, "allocate_person_id", lambda _conn: 42)
+
+
+def test_a_mail_refused_by_the_database_is_a_409_not_a_500(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Un enseignant créé entre la lecture et l'écriture : seule la base le sait.
+    _patch_fake_conn(monkeypatch, refusing_insert)
 
     with pytest.raises(HTTPException) as error:
         run_import(payload([student("A", "a@u.fr")], id_promo=3), USER)
@@ -247,12 +254,7 @@ def test_another_database_error_is_not_hidden_as_a_conflict(
             raise DBAPIError("INSERT", None, OtherDatabaseError())
         return PROMOS if "FROM LNM_promo" in request.request else []
 
-    @contextmanager
-    def fake_connection() -> Iterator[str]:
-        yield "conn"
-
-    monkeypatch.setattr(service, "get_connection", fake_connection)
-    monkeypatch.setattr(service, "db_request", failing)
+    _patch_fake_conn(monkeypatch, failing)
 
     with pytest.raises(DBAPIError):
         run_import(payload([student("A", "a@u.fr")], id_promo=3), USER)
@@ -261,12 +263,7 @@ def test_another_database_error_is_not_hidden_as_a_conflict(
 def test_the_route_answers_409_for_a_mail_refused_by_the_database(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    @contextmanager
-    def fake_connection() -> Iterator[str]:
-        yield "conn"
-
-    monkeypatch.setattr(service, "get_connection", fake_connection)
-    monkeypatch.setattr(service, "db_request", refusing_insert)
+    _patch_fake_conn(monkeypatch, refusing_insert)
     app.dependency_overrides[get_current_active_user] = administrator
     try:
         response = TestClient(app, raise_server_exceptions=False).post(

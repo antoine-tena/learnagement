@@ -92,8 +92,8 @@ def create_administrator() -> None:
     request = (
         "INSERT INTO `LNM_administratif`"
         "(`id_administratif`, `nom`, `prenom`, `mail`, `login`, `password`, `password_updated`) "
-        "VALUES(NULL, 'Administrator', 'Administrator', 'administrator@lnm.fr', NULL, "
-        f"'{hashed}', '0')"
+        "SELECT COALESCE(MAX(`id`), 0) + 1, 'Administrator', 'Administrator', "
+        f"'administrator@lnm.fr', NULL, '{hashed}', '0' FROM `account_id`"
     )
     result = subprocess.run(
         [

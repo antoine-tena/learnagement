@@ -39,6 +39,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | enseignant | `teacher` | `LNM_enseignant` |
 | administratif | `staff` | `LNM_administratif` |
 | personne, dans une seule des trois tables (login, mail) | `person` | `LNM_etudiant`, `LNM_enseignant`, `LNM_administratif` |
+| numéro de personne unique sur les trois tables (attribué par l'API) | `person_id` | vue `account_id` |
 | utilisateur connecté, quel que soit son rôle | `user` | (modèle `User`) |
 | rôle | `role` | `LNM_role`, `LNM_*_as_role` |
 | groupe (CM, TD, TP) | `student_group` | `LNM_groupe`, `LNM_etudiant_as_groupe` |

@@ -100,4 +100,17 @@ BASE_REQUESTS = {
             WHERE MAQUETTE_module_sequence.id_module_sequence IS NULL;""",
         "allowedRolesRequester": ["administratif"],
     },
+    "get_person_id_duplicates": {
+        "request": """
+            SELECT a.id, a.source_table
+            FROM account_id a
+            WHERE a.id IN (
+                SELECT id
+                FROM account_id
+                GROUP BY id
+                HAVING COUNT(*) > 1
+            )
+            ORDER BY a.id, a.source_table;""",
+        "allowedRolesRequester": ["administratif"],
+    },
 }

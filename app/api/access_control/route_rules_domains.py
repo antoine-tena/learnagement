@@ -59,6 +59,7 @@ ROUTE_RULES_DOMAINS: dict[tuple[str, str], AccessRule] = {
         "roles": [],
         "predicate": is_current_user_module_responsible,
     },
+    ("GET", "/person_id_duplicates"): ["administratif"],
     ("GET", "/projects/auth"): "anonymous",
     ("POST", "/projects/{project_name}/pass"): ["connected_user"],
     ("GET", "/promos"): ["connected_user"],
