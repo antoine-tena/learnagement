@@ -214,7 +214,7 @@ def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_apc_hub_kpi_and_competence_ac_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
     from apc_dash import kpi
-    from apc_dash.apc20_competence_ac import queries as ac_queries
+    from apc_dash.competence_ac import queries as ac_queries
 
     cbs_kpi = collect(kpi.register_callbacks)
 

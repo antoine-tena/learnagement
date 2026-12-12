@@ -9,7 +9,7 @@ COLOR_MAP = {
     "COMP_IDU4": "#1FB985",
 }
 
-apc20_competence_ac_layout = html.Div(
+competence_ac_layout = html.Div(
     [
         # STORE AC
         dcc.Store(id="competence-data-store"),

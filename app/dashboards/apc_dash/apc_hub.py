@@ -21,8 +21,8 @@ from apc_dash.polytech_rag.app.ui.callbacks import register_callbacks as reg_rag
 # ── Imports des sous-pages APC ────────────────────────────────────────────────
 from apc_dash.apc20_heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
 from apc_dash.kpi import apc_layout as kpi_layout, register_callbacks as reg_kpi
-from apc_dash.apc20_competence_ac import (
-    apc20_competence_ac_layout,
+from apc_dash.competence_ac import (
+    competence_ac_layout,
     register_callbacks as reg_competence,
 )
 from apc_dash.app_reseaupolytech_etudiant import (
@@ -83,7 +83,7 @@ SUBPAGES = {
                         "boxShadow": "0 1px 4px rgba(0,0,0,0.08)",
                     },
                 ),
-                html.Div(apc20_competence_ac_layout),
+                html.Div(competence_ac_layout),
             ]
         ),
         "register": reg_competence,
