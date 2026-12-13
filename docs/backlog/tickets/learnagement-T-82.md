@@ -1,4 +1,17 @@
 # learnagement#T-82 · Chez Flavien : une PR qui ne fait que déplacer les fichiers
+
+> ⚠ **Pas sûr qu'il faille le faire.** Reprise d'une session en pause (`837dde04-4844-48cc-82ca-ecf6fadce001`),
+> retirée le 2026-12-13 ; à confirmer avec l'utilisateur avant de commencer.
+>
+> Étape suivante notée alors, sur `refactor/t82-move-structure-pr` :
+> - vérifier que l'instance de test (projet `learnagement_dev`) répond sur la branche, avec 143 lignes dans
+>   `MAQUETTE_module` et 589 dans `CLASS_session`, puis la nettoyer (arrêt, volumes `learnagement_dev_*`) ;
+> - compléter la notice (`deploy/`, `launcher/`, `docs/`, `Containerfile`, `mv` côté serveur) ;
+> - pousser la branche sur `origin`.
+>
+> Constaté le 2026-12-13 : 8 commits locaux non poussés (dernier `21cf6ed8`) ; la notice
+> `/tmp/claude-1000/t82-pr-notice.md` et le dossier `/tmp/claude-1000/inst` n'existent plus.
+
 - **Type**: task
 - **Priority**: 🟠 important
 - **Status**: todo — Flavien a validé la structure le 2026-12-11 ; la PR ne s'ouvre qu'avec l'accord de l'utilisateur

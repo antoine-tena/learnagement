@@ -1,4 +1,14 @@
 # learnagement#T-49 · Phase D : réécrire le code qui doit l'être
+
+> ⚠ **Pas sûr qu'il faille le faire.** Reprise d'une session en pause (`2a8355cb-cc16-4ed0-9ccd-f0d6c3eb36fd`),
+> retirée le 2026-12-13 ; à confirmer avec l'utilisateur avant de commencer.
+>
+> Étape suivante notée alors (« T-49c ») : sur `refactor/t49-sql-dead-code`, créer le worktree, fusionner
+> `develop`, résoudre les conflits de la V0.5.0 (learnagement#T-93), lancer les tests, fusionner. Ensuite
+> seulement, la suite de learnagement#T-48.
+>
+> Constaté le 2026-12-13 : la branche a 4 commits absents de `develop`, et 138 de retard.
+
 - **Type**: improvement
 - **Priority**: 🟡 normal
 - **Status**: todo
