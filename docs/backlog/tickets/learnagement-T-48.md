@@ -1,4 +1,13 @@
 # learnagement#T-48 · Phase C : découper et bien nommer, domaine par domaine
+
+> ⚠ **Pas sûr qu'il faille le faire.** Reprise d'une session en pause (`2a8355cb-cc16-4ed0-9ccd-f0d6c3eb36fd`),
+> retirée le 2026-12-13 ; à confirmer avec l'utilisateur avant de commencer.
+>
+> Étape suivante notée alors (« T-48c ») : reprendre `refactor/t48-dashboards-domains`, après
+> l'étape de learnagement#T-49.
+>
+> Constaté le 2026-12-13 : la branche a 21 commits absents de `develop`, et 138 de retard.
+
 - **Type**: improvement
 - **Priority**: 🟡 normal
 - **Status**: blocked — waiting for learnagement#T-47
