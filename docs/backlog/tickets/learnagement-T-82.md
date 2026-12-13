@@ -7,9 +7,9 @@
 > - vérifier que l'instance de test (projet `learnagement_dev`) répond sur la branche, avec 143 lignes dans
 >   `MAQUETTE_module` et 589 dans `CLASS_session`, puis la nettoyer (arrêt, volumes `learnagement_dev_*`) ;
 > - compléter la notice (`deploy/`, `launcher/`, `docs/`, `Containerfile`, `mv` côté serveur) ;
-> - pousser la branche sur `origin`.
+> - pousser la branche sur `origin` (fait le 2026-12-13).
 >
-> Constaté le 2026-12-13 : 8 commits locaux non poussés (dernier `21cf6ed8`) ; la notice
+> Constaté le 2026-12-13 : branche poussée sur `origin` (dernier `21cf6ed8`), aucune PR ouverte ; la notice
 > `/tmp/claude-1000/t82-pr-notice.md` et le dossier `/tmp/claude-1000/inst` n'existent plus.
 
 - **Type**: task
