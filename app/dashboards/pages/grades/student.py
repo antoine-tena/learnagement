@@ -6,6 +6,8 @@ from requests import RequestException
 
 import app_tools
 from . import data as notes_tools
+from . import selection, student_averages
+from .status import GRADED_STATUS, status_label
 
 student_layout = html.Div(
     [
@@ -41,11 +43,19 @@ student_layout = html.Div(
             id="affichage_classement_eleve",
             style={"textAlign": "center", "fontSize": 18, "marginTop": 5},
         ),
+        student_averages.averages_layout,
     ]
 )
 
 
+def _assessment_label(row) -> str:
+    status = row.get("assessment_status", GRADED_STATUS)
+    suffix = "" if status == GRADED_STATUS else f" ({status_label(status)})"
+    return f"Eval. du {row['date']}{suffix}"
+
+
 def register_callbacks(app):
+    student_averages.register_callbacks(app)
 
     @app.callback(
         Output("choix_matiere_eleve", "options"),
@@ -97,7 +107,7 @@ def register_callbacks(app):
 
         data_matiere = data_matiere[data_matiere["id_module"] == matiere_selectionnee]
         options_controles.extend(
-            {"label": "Eval. du " + str(row["date"]), "value": str(row["date"])}
+            {"label": _assessment_label(row), "value": str(row["date"])}
             for _, row in data_matiere.iterrows()
         )
         return options_controles
@@ -125,7 +135,7 @@ def register_callbacks(app):
             data_matiere is None
             or not isinstance(data_matiere, pd.DataFrame)
             or data_matiere.empty
-            or "id_module" not in data_matiere.columns
+            or not {"id_module", "assessment_status"}.issubset(data_matiere.columns)
         ):
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
@@ -135,25 +145,22 @@ def register_callbacks(app):
 
         try:
             if controle_selectionne == "moyenne":
-                avg_df = notes_tools.get_average_notes_promo(token, matiere_selectionnee)
-                if avg_df.empty or "evaluation" not in avg_df.columns:
-                    return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
-                notes_promo = avg_df["evaluation"]
-                note_eleve = notes_eleve.loc[:, "evaluation"].mean()
+                selected = selection.student_average(
+                    token, user_id, matiere_selectionnee, notes_eleve
+                )
             elif controle_selectionne:
-                promo_df = notes_tools.get_data_promo(token, matiere_selectionnee)
-                if promo_df.empty or not {"date", "evaluation"}.issubset(promo_df.columns):
-                    return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
-                notes_promo = promo_df[promo_df["date"] == controle_selectionne]["evaluation"]
-                selected_note = notes_eleve[notes_eleve["date"] == controle_selectionne]
-                if notes_promo.empty or selected_note.empty:
-                    return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
-                note_eleve = selected_note.iloc[0]["evaluation"]
+                selected = selection.student_assessment(
+                    token, matiere_selectionnee, controle_selectionne, notes_eleve
+                )
             else:
                 return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
         except RequestException as exc:
             msg = app_tools.api_error_message(exc)
             return go.Figure().update_layout(title=msg), msg
+        notes_promo, note_eleve = selected.promo_grades, selected.own_grade
+        if note_eleve is None or notes_promo.empty:
+            message = selected.notice or "Aucune donnée"
+            return go.Figure().update_layout(title=message), message
 
         # Calcul des informations
         classement, moyenne, mediane, ecart_type, X_notes, Y_notes, couleur = (
@@ -203,7 +210,7 @@ def register_callbacks(app):
 
         # affichage du classement :
         classement_text = (
-            f"Note : {note_eleve:.2f}/20 - Classement : {classement}e/{len(notes_promo)} ",
+            f"Note : {note_eleve:.2f}/20 - Classement : {classement}e/{len(notes_promo)} {selected.notice}",
         )
 
         return fig, classement_text
