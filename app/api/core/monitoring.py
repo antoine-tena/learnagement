@@ -13,12 +13,15 @@ REDACTED = "[filtered]"
 EMAIL_REDACTED = "[email]"
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _BEARER_RE = re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)
+# Le lien d'un agenda porte son jeton dans sa requête : elle disparaît de toute adresse.
+_URL_QUERY_RE = re.compile(r"(\bhttps?://[^\s?\"'<>]+)\?[^\s\"'<>]*", re.IGNORECASE)
 _SENSITIVE_KEYS = frozenset(
     {
         "authorization",
         "cookie",
         "cookies",
         "email",
+        "http.query",
         "jwt",
         "login",
         "mail",
@@ -34,6 +37,16 @@ _SENSITIVE_KEYS = frozenset(
         "x-api-key",
         "x-internal-token",
     }
+)
+_SCRUBBED_FIELDS = (
+    "message",
+    "logentry",
+    "exception",
+    "breadcrumbs",
+    "spans",
+    "extra",
+    "contexts",
+    "tags",
 )
 DEFAULT_TRACES_RATE = 0.1
 
@@ -51,6 +64,7 @@ def _parse_traces_rate(raw: str | None) -> float:
 
 def _scrub_string(value: str) -> str:
     cleaned = _EMAIL_RE.sub(EMAIL_REDACTED, value)
+    cleaned = _URL_QUERY_RE.sub(rf"\1?{REDACTED}", cleaned)
     return _BEARER_RE.sub(f"Bearer {REDACTED}", cleaned)
 
 
@@ -106,7 +120,7 @@ def scrub_event(event: Event, _hint: Hint | None = None) -> Event:
             cleaned.pop("user", None)
         else:
             cleaned["user"] = user
-    for field in ("message", "logentry", "exception", "breadcrumbs", "extra", "contexts", "tags"):
+    for field in _SCRUBBED_FIELDS:
         if field in cleaned:
             cleaned[field] = _scrub_value(cleaned[field])
     return cleaned  # type: ignore[return-value]
