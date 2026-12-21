@@ -79,6 +79,7 @@ def load_sessions(db: Database) -> dict[str, StoredSession]:
     groups = _linked(db, queries.GET_SESSION_GROUPS_SQL)
     teachers = _linked(db, queries.GET_SESSION_TEACHERS_SQL)
     unrecognized = _unrecognized_by_session(db)
+    erased = _linked(db, queries.GET_SESSION_ERASED_TEACHERS_SQL)
     sessions = {}
     for row in db.run(queries.GET_SESSIONS_SQL):
         state = SessionState(
@@ -99,6 +100,7 @@ def load_sessions(db: Database) -> dict[str, StoredSession]:
             frozenset(calendars[row["id"]]),
             as_datetime(row["snapshot_at"]),
             None if cancelled_at is None else as_datetime(cancelled_at),
+            frozenset(erased[row["id"]]),
         )
     return sessions
 

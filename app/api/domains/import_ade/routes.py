@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 
 from access_control.checker import check_route_access
 from api.dependencies import get_connection, get_current_active_user
+from core.clock import campus_now
 from models.user import User
 
 from .queries import ROUTE_SESSIONS, ROUTE_UNRECOGNIZED
@@ -30,7 +31,7 @@ def import_ade_sessions(
 ) -> AdeImportResult:
     check_route_access("POST", ROUTE_SESSIONS, current_user)
     with get_connection() as conn:
-        result = apply_snapshot(Database(current_user, conn), payload)
+        result = apply_snapshot(Database(current_user, conn), payload, campus_now())
     # Des nombres seulement : les textes d'ADE portent des noms d'enseignants.
     logger.info(
         "import_ade.completed",

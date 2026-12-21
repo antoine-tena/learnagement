@@ -28,6 +28,16 @@ GET_SESSION_GROUPS_SQL = (
 GET_SESSION_TEACHERS_SQL = (
     "SELECT id_seance_planned AS id, id_enseignant AS linked FROM EXT_seance_planned_as_enseignant"
 )
+GET_SESSION_ERASED_TEACHERS_SQL = (
+    "SELECT id_seance_planned AS id, id_enseignant AS linked "
+    "FROM EXT_seance_planned_erased_enseignant"
+)
+ERASE_EXPIRED_TEXTS_SQL = """
+    UPDATE EXT_seance_planned_unrecognized
+    SET raw_text = :erased
+    WHERE raw_text <> :erased AND id_seance_planned IN
+        (SELECT id_seance_planned FROM EXT_seance_planned WHERE end_date < :cutoff)
+"""
 GET_SESSION_UNRECOGNIZED_SQL = """
     SELECT id_seance_planned AS id, element, raw_text, reason
     FROM EXT_seance_planned_unrecognized

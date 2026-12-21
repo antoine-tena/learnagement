@@ -5,7 +5,6 @@ from collections.abc import Iterator
 import pytest
 from sqlalchemy import Engine
 
-import domains.import_ade.routes as routes
 from app import app
 from tests.access_matrix_fixtures import PROFILES
 from tests.ade_helpers import (
@@ -16,6 +15,7 @@ from tests.ade_helpers import (
     ade_event,
     client_for,
     dump,
+    patch_api,
     rows,
     snapshot,
 )
@@ -24,7 +24,7 @@ from tests.ade_helpers import (
 @pytest.fixture()
 def engine(monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     with ade_database() as (database, connect):
-        monkeypatch.setattr(routes, "get_connection", connect)
+        patch_api(monkeypatch, connect)
         yield database
     app.dependency_overrides.clear()
 
@@ -98,11 +98,19 @@ def test_unrecognized_part_is_counted_and_listed(engine: Engine) -> None:
     [
         snapshot(),
         snapshot(ade_event("a"), ade_event("a")),
+        snapshot(ade_event("a"), ade_event("a ")),
         snapshot(ade_event("a", end="2026-11-10T08:00:00+00:00")),
         snapshot(ade_event("a", start="2026-11-10T08:00:00")),
         snapshot(ade_event("a"), {"uid": "b"}),
     ],
-    ids=["empty", "duplicate-uid", "no-duration", "no-time-zone", "partial-event"],
+    ids=[
+        "empty",
+        "duplicate-uid",
+        "duplicate-uid-padded",
+        "no-duration",
+        "no-time-zone",
+        "partial-event",
+    ],
 )
 def test_unreadable_snapshot_changes_nothing(engine: Engine, payload: dict[str, object]) -> None:
     client = client_for(ADMIN)
@@ -111,6 +119,15 @@ def test_unreadable_snapshot_changes_nothing(engine: Engine, payload: dict[str, 
 
     assert client.post(SESSIONS_URL, json=payload).status_code == 422
     assert dump(engine) == before
+
+
+def test_duplicate_uid_is_named_in_the_answer(engine: Engine) -> None:
+    payload = snapshot(ade_event("a"), ade_event("a"))
+
+    response = client_for(ADMIN).post(SESSIONS_URL, json=payload)
+
+    assert response.status_code == 422
+    assert "un identifiant iCal apparaît deux fois" in response.json()["detail"][0]["msg"]
 
 
 def test_teacher_names_never_reach_the_logs(

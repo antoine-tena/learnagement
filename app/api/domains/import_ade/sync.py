@@ -5,8 +5,21 @@ from datetime import datetime
 from fastapi import HTTPException, status
 
 from . import queries
+from .forgetting import (
+    erase_expired_texts,
+    text_cutoff,
+    without_erased_teachers,
+    without_expired_texts,
+)
 from .recognition import naive_utc, recognize
-from .schemas import AdeImportPayload, AdeImportResult, SessionState, StoredSession
+from .schemas import (
+    AdeImportPayload,
+    AdeImportResult,
+    AdeSessionIn,
+    References,
+    SessionState,
+    StoredSession,
+)
 from .storage import (
     Database,
     as_datetime,
@@ -93,16 +106,27 @@ def _cancel_absent(
             result.cancelled += 1
 
 
-def apply_snapshot(db: Database, payload: AdeImportPayload) -> AdeImportResult:
+def _state_to_keep(
+    session: AdeSessionIn, stored: StoredSession | None, refs: References, cutoff: datetime
+) -> SessionState:
+    state = recognize(session, refs)
+    if stored is not None:
+        state = without_erased_teachers(state, stored.erased_teacher_ids, refs)
+    return without_expired_texts(state, cutoff)
+
+
+def apply_snapshot(db: Database, payload: AdeImportPayload, now: datetime) -> AdeImportResult:
     snapshot_at = naive_utc(payload.snapshot_at)
     _accept_snapshot(db, payload.calendar, snapshot_at)
+    cutoff = text_cutoff(now)
+    erase_expired_texts(db, cutoff)
     references = load_references(db)
     sessions = load_sessions(db)
     result = AdeImportResult(imported=len(payload.sessions))
     for session in payload.sessions:
-        state = recognize(session, references)
-        result.unrecognized_sessions += bool(state.unrecognized)
         stored = sessions.get(session.uid)
+        state = _state_to_keep(session, stored, references, cutoff)
+        result.unrecognized_sessions += bool(state.unrecognized)
         if stored is None:
             session_id = insert_session(db, session.uid, state, snapshot_at)
             db.run(queries.INSERT_CALENDAR_LINK_SQL, id=session_id, calendar=payload.calendar)

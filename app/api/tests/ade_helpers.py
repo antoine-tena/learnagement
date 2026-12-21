@@ -2,13 +2,16 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.pool import StaticPool
 
+import domains.import_ade.routes as routes
 from api.dependencies import get_current_active_user
 from app import app
 from models.user import User
@@ -16,6 +19,8 @@ from models.user import User
 SESSIONS_URL = "/import/ade/sessions"
 UNRECOGNIZED_URL = "/import/ade/unrecognized"
 CAPTURED_AT = "2026-10-01T02:00:00+00:00"
+# L'heure du serveur pendant les tests : les séances fictives restent récentes.
+NOW = datetime(2026, 10, 6, 12, tzinfo=UTC)
 
 ADMIN = User(
     id=301,
@@ -41,6 +46,9 @@ CREATE TABLE EXT_seance_planned_as_calendar (
 );
 CREATE TABLE EXT_seance_planned_as_groupe (id_seance_planned INTEGER, id_groupe INTEGER);
 CREATE TABLE EXT_seance_planned_as_enseignant (id_seance_planned INTEGER, id_enseignant INTEGER);
+CREATE TABLE EXT_seance_planned_erased_enseignant (
+    id_seance_planned INTEGER, id_enseignant INTEGER
+);
 CREATE TABLE EXT_seance_planned_move (
     id_seance_planned_move INTEGER PRIMARY KEY AUTOINCREMENT, id_seance_planned INTEGER,
     previous_date TEXT, previous_end_date TEXT, moved_at TEXT
@@ -107,6 +115,12 @@ def ade_database() -> Iterator[tuple[Engine, Any]]:
         engine.dispose()
 
 
+def patch_api(monkeypatch: pytest.MonkeyPatch, connect: Any, now: datetime = NOW) -> None:  # noqa: ANN401
+    """Branche les routes sur la base fictive, à l'heure donnée."""
+    monkeypatch.setattr(routes, "get_connection", connect)
+    monkeypatch.setattr(routes, "campus_now", lambda: now)
+
+
 def client_for(user: User | None) -> TestClient:
     app.dependency_overrides.clear()
     if user is not None:
@@ -126,6 +140,7 @@ def dump(engine: Engine) -> dict[str, list[tuple[Any, ...]]]:
         "EXT_seance_planned_as_calendar",
         "EXT_seance_planned_as_groupe",
         "EXT_seance_planned_as_enseignant",
+        "EXT_seance_planned_erased_enseignant",
         "EXT_seance_planned_move",
         "EXT_seance_planned_unrecognized",
         "EXT_calendar_import",

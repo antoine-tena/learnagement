@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine
 
-import domains.import_ade.routes as routes
 from app import app
 from tests.ade_helpers import (
     ADMIN,
@@ -16,6 +15,7 @@ from tests.ade_helpers import (
     ade_event,
     client_for,
     dump,
+    patch_api,
     rows,
     snapshot,
 )
@@ -27,7 +27,7 @@ CANCELLED_UIDS = "SELECT ical_uid FROM EXT_seance_planned WHERE cancelled_at IS 
 @pytest.fixture()
 def engine(monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     with ade_database() as (database, connect):
-        monkeypatch.setattr(routes, "get_connection", connect)
+        patch_api(monkeypatch, connect)
         yield database
     app.dependency_overrides.clear()
 

@@ -3,8 +3,16 @@
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 SESSIONS_MAX_COUNT = 10_000
 UID_MAX_LENGTH = 255
@@ -74,10 +82,14 @@ class StoredSession:
     calendars: frozenset[str]
     snapshot_at: datetime
     cancelled_at: datetime | None
+    erased_teacher_ids: frozenset[int]
 
 
 class AdeSessionIn(BaseModel):
-    uid: str = Field(min_length=1, max_length=UID_MAX_LENGTH)
+    # Sans les espaces de bord : MySQL tiendrait « a » et « a  » pour le même identifiant.
+    uid: Annotated[str, StringConstraints(strip_whitespace=True)] = Field(
+        min_length=1, max_length=UID_MAX_LENGTH
+    )
     summary: str = Field(max_length=SUMMARY_MAX_LENGTH)
     description: str = Field(default="", max_length=DESCRIPTION_MAX_LENGTH)
     start: AwareDatetime
@@ -119,6 +131,7 @@ class AdeImportResult(BaseModel):
 
 class UnrecognizedElementOut(BaseModel):
     element: str
+    # Vide une fois le texte effacé (30 jours après la séance).
     raw_text: str
     reason: str
 
