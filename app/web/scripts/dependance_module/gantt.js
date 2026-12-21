@@ -6,7 +6,7 @@ function updateGanttChart(tasksData) {
     const ganttContainer = document.getElementById('gantt-chart');
 
     if (!tasksData || tasksData.data.length === 0) {
-        ganttContainer.innerHTML = "<p style='color: gray; padding: 20px;'>Aucune donnée trouvée.</p>";
+        ganttContainer.innerHTML = `<p style='color: gray; padding: 20px;'>${tr('dependencies.no_data_found')}</p>`;
         ganttInitialized = false;
         return;
     }
@@ -20,7 +20,7 @@ function updateGanttChart(tasksData) {
 
     gantt.config.columns = [{
         name: "text",
-        label: "Détails du module",
+        label: tr('dependencies.module_details'),
         width: "200",
         tree: true,
         template: function(task) {
@@ -61,7 +61,7 @@ function updateGanttChart(tasksData) {
         if (moduleCode && !processedModules.has(moduleCode)) {
             treeData.push({
                 id: `group_${moduleCode}`,
-                text: `${moduleCode} (${task.name || "Module"  })`,
+                text: `${moduleCode} (${task.name || tr('dependencies.module')  })`,
                 is_group: true,
                 open: true,
                 type: gantt.config.types.project

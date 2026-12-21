@@ -261,14 +261,14 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
         $status = (int)($result['status'] ?? 502);
         if ($status !== 200) {
             http_response_code($status === 403 ? 403 : 404);
-            echo $status === 403 ? 'Accès refusé à ce projet.' : $t->render('base/404');
+            echo $status === 403 ? $t->e(t('errors.project_forbidden')) : $t->render('base/404');
             return;
         }
         $data = json_decode((string)($result['body'] ?? ''), true);
         $passToken = is_array($data) ? (string)($data['pass_token'] ?? '') : '';
         if ($passToken === '') {
             http_response_code(502);
-            echo 'Erreur lors de la création du laissez-passer.';
+            echo $t->e(t('errors.project_pass_failed'));
             return;
         }
         header('Location: ' . buildProjectUrl($projectName, $passToken));

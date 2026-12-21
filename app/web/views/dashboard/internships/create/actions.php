@@ -9,8 +9,8 @@
         $dateDebut = new DateTime($_POST['date_debut']);
         $dateFin = new DateTime($_POST['date_fin']);
         if ($dateDebut > $dateFin) {
-            $params['error'] = "La date de debut est après la date de fin";
-            throw new Exception("La date de debut est après la date de fin");
+            $params['error'] = t('flash.the_start_date_is_after');
+            throw new Exception(t('flash.the_start_date_is_after'));
         }
 
         $adresse      = $_POST['adresse'] !== '' ? $_POST['adresse'] : null;
@@ -32,10 +32,10 @@
             $_POST['nature'],
             $idEtudiant,
             $idEnseignant );
-        Alert::success("Stage créé avec succès.");
+        Alert::success(t('flash.internship_created_successfully'));
     } catch (\Throwable $th) {
         if (!isset($params['error']))
-            $params['error'] = "Une erreur est survenue lors de la création du stage."; # TODO: Create system log
+            $params['error'] = t('flash.an_error_occurred_while_creating'); # TODO: Create system log
         Alert::error($params['error']);
     }
     $t->router->redirect('dashboard-create-stage', query: $_POST);

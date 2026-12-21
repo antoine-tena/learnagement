@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Gestion des Mobilités — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('mobility_admin.mobility_management_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
 <section class="flex flex-col grow relative m-8 gap-6">
