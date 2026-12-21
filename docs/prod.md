@@ -328,3 +328,10 @@ l'instance.
 ```bash
 podman compose -f deploy/compose.yaml run --rm --no-deps flyway_<instance> repair
 ```
+
+## Séances prévues (`V0.5.8`)
+
+La migration `V0.5.8` refait `EXT_seance_planned`, qu'aucun code n'écrivait. S'il y a des lignes,
+ajoutées à la main, elle s'arrête avant tout changement. Les sauvegarder, vider la table, effacer
+l'échec de l'historique de Flyway (`flyway_<instance> repair`, comme ci-dessus), puis relancer
+l'instance.

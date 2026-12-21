@@ -166,6 +166,16 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : l'emploi du temps d'ADE arrive dans la base (`learnagement#T-110`, migration
+  `V0.5.8`).
+  - Nouvelles routes, réservées aux administratifs : `POST /import/ade/sessions` (l'instantané
+    d'un agenda) et `GET /import/ade/unrecognized` (ce qui n'a pas été reconnu).
+  - Nouvelle commande `learnagement-scraping ade-import`
+    ([app/importers](app/importers/README.md)) ; elle se lance à la main après `ical-sync`.
+  - `EXT_seance_planned`, qu'aucun code n'utilisait, change de colonnes : `duree_h` et
+    `id_enseignant` disparaissent, `end_date` et `ical_uid` arrivent. Si une ligne y a été ajoutée
+    à la main, la migration s'arrête ([docs/prod.md](docs/prod.md), « Séances prévues »).
+  - Une heure iCal sans fuseau est lue à l'heure de Paris (avant : UTC).
 - **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
   - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
     `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route

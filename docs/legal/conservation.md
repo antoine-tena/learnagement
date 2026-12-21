@@ -12,6 +12,13 @@ Learnagement conserve des données relatives aux étudiants (`LNM_etudiant`) :
 
 Les comptes enseignants (`LNM_enseignant`) et administratifs (`LNM_administratif`) ne sont pas concernés par la purge automatique des anciens étudiants.
 
+L'import de l'emploi du temps d'ADE (`learnagement#T-110`) relie une séance prévue à la fiche de
+l'enseignant ; le lien disparaît avec la fiche. Les lignes d'ADE qu'il n'a pas reconnues sont
+gardées telles quelles (`EXT_seance_planned_unrecognized`) et peuvent porter le nom d'un
+enseignant : seuls les administratifs les lisent, elles sont absentes des journaux et remplacées à
+chaque import de la séance. Il n'existe pas encore d'export ni d'effacement à la demande pour les
+enseignants.
+
 ## Combien de temps
 
 - **Durée de conservation active** : définie par la variable d'environnement `DATA_RETENTION_DAYS` (par défaut **365 jours**, soit 1 an, à valider par le DPO).

@@ -20,6 +20,8 @@ uv run learnagement-scraping disciplines
 | `profil` | Exporte le profil de l'étudiant connecté dans `out/` |
 | `notes` | Exporte son relevé de notes dans `out/` |
 | `stages` | Exporte ses polypoints et ses stages dans `out/` |
+| `ical-sync` | Relit les agendas ADE et écrit un instantané JSON par changement |
+| `ade-import` | Envoie le dernier instantané de chaque agenda à l'API (séances prévues) |
 
 Les commandes qui enregistrent des données appellent les routes d'import de l'API (jamais la base
 directement) et lisent `LEARNAGEMENT_API_URL` et `LEARNAGEMENT_API_TOKEN` dans l'environnement ou
@@ -27,6 +29,36 @@ un `.env`.
 
 `out/` contient des données personnelles : ce dossier est ignoré par git et ne doit pas être
 partagé.
+
+## L'emploi du temps d'ADE
+
+```bash
+uv run learnagement-scraping ical-sync --links-file <liens.json> --snapshots-dir <dossier>
+LEARNAGEMENT_API_URL=… LEARNAGEMENT_API_TOKEN=… \
+  uv run learnagement-scraping ade-import --snapshots-dir <dossier>
+```
+
+Le jeton est celui d'un administratif (il expire au bout de `SESSION_TIMEOUT` secondes) : la
+commande se lance à la main, la synchronisation de nuit ne l'appelle pas.
+
+L'API reconnaît chaque séance par son identifiant iCal : repasser le même instantané n'écrit rien.
+Une séance déplacée garde son ancien horaire (`EXT_seance_planned_move`) ; une séance à venir
+absente de l'agenda est marquée annulée, jamais effacée ; une séance passée reste telle quelle. Si
+l'instantané retire plus de dix séances et plus de la moitié de celles à venir, il est tenu pour
+partiel et rien n'est annulé (`--allow-mass-cancellation` pour confirmer). Un instantané plus
+ancien que le dernier importé est refusé.
+
+Ce qui est reconnu, sans rien deviner :
+
+| Élément | Règle |
+|---|---|
+| module | le code (`INFO732`, `INFO732_IDU`) du titre ; entre deux filières, les groupes de la séance tranchent |
+| type | entre parenthèses, sinon le seul type connu écrit en toutes lettres (`EXAMEN` = `Exam`, `PROJET` = `PROJ`) |
+| groupe | le nom du groupe, sans tirets ni casse ; `IDU-4-Promo` = `IDU4` |
+| enseignant | « NOM Prénom » ou « Prénom NOM », sans accents ni « (provisoire) » |
+
+Le reste est gardé avec son texte et une raison, et se consulte par
+`GET /import/ade/unrecognized`.
 
 ## Scripts autonomes
 

@@ -55,7 +55,7 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `archive/` : le code mort gardé pour mémoire (vide pour l'instant).
 - `app/api/` : l'API FastAPI (`app.py`) ; `api/` (routes, `dependencies/`), `auth/` (LNM et
   `authenticate_cas/`), `access_control/` (règles, prédicats, responsabilités), `domains/` (requêtes métier par
-  domaine : `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/`, `db/` (connexion
+  domaine : `import_ade/` (séances prévues d'ADE), `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/`, `db/` (connexion
   SQLAlchemy), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
   (pytest) ; les couches import-linter sont dans `pyproject.toml`.
 - `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `hash_pwd.php` (hash bcrypt pour les bêta-testeurs), `views/`
@@ -70,7 +70,9 @@ supprime un dossier, un domaine ou un point d'entrée.
   `-index`), hors de l'image Dash ; pas encore en production. `app/assistant/service/` : API IA
   FastAPI (`learnagement-ai-service`, projet `uv`, Ollama + Qdrant + routeur JSON + `eval/routing/`).
 - `app/importers/` : le paquet `learnagement_scraping` (commande `learnagement-scraping`) : `parsers.py`
-  (HTML vers données), `browser.py` (Selenium), `db.py` (écritures), `cli.py` ; `out/` est ignoré.
+  (HTML vers données), `browser.py` (Selenium), `api_client.py` (écritures, par l'API), `cli.py`,
+  `ical_sync.py` (instantanés d'ADE), `ade_import.py` et `ade_cli.py` (leur envoi à l'API) ;
+  `out/` est ignoré.
   `app/importers/scripts/` : les scripts autonomes de l'équipe (`ical2json.py` + `ical2json_lib/`
   emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `matching_26_27/` :
   maquette, heures saisies et emploi du temps comparés ; `scrapped_data/` : leurs sorties, ignoré).
