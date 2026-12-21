@@ -245,8 +245,8 @@ payload, authentification, format des réponses, erreurs, timeout, retry,
 modèle/provider, taille maximale des messages, et gestion des données
 pédagogiques.
 
-Références : [chatbot Groq](../../app/dashboards/apc_dash/apc20_chatbot_backend.py),
-[outils chatbot](../../app/dashboards/apc_dash/apc20_chatbot_tools/handlers.py).
+Références : [chatbot Groq](../../app/dashboards/apc_dash/chatbot_backend.py),
+[outils chatbot](../../app/dashboards/apc_dash/chatbot_tools/handlers.py).
 
 ## 4. Incohérences et risques identifiés
 
