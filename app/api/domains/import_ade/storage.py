@@ -43,13 +43,13 @@ def _ids_by_key(rows: Rows, key_of: Any) -> dict[str, set[int]]:  # noqa: ANN401
 
 def load_references(db: Database) -> References:
     return References(
-        modules={row["label"].upper(): row["id"] for row in db.run(queries.GET_MODULES)},
+        modules={row["label"].upper(): row["id"] for row in db.run(queries.GET_MODULES_SQL)},
         session_types={
-            row["label"].upper(): row["id"] for row in db.run(queries.GET_SESSION_TYPES)
+            row["label"].upper(): row["id"] for row in db.run(queries.GET_SESSION_TYPES_SQL)
         },
-        groups=_ids_by_key(db.run(queries.GET_GROUPS), lambda row: [group_key(row["label"])]),
+        groups=_ids_by_key(db.run(queries.GET_GROUPS_SQL), lambda row: [group_key(row["label"])]),
         teachers=_ids_by_key(
-            db.run(queries.GET_TEACHERS),
+            db.run(queries.GET_TEACHERS_SQL),
             lambda row: [
                 name_key(f"{row['last_name']} {row['first_name']}"),
                 name_key(f"{row['first_name']} {row['last_name']}"),
@@ -67,7 +67,7 @@ def _linked(db: Database, sql: str) -> defaultdict[int, set[Any]]:
 
 def _unrecognized_by_session(db: Database) -> defaultdict[int, list[Unrecognized]]:
     by_session: defaultdict[int, list[Unrecognized]] = defaultdict(list)
-    for row in db.run(queries.GET_SESSION_UNRECOGNIZED):
+    for row in db.run(queries.GET_SESSION_UNRECOGNIZED_SQL):
         miss = Unrecognized(row["element"], row["raw_text"], row["reason"])
         by_session[row["id"]].append(miss)
     return by_session
@@ -75,12 +75,12 @@ def _unrecognized_by_session(db: Database) -> defaultdict[int, list[Unrecognized
 
 def load_sessions(db: Database) -> dict[str, StoredSession]:
     """Toutes les séances gardées, par UID."""
-    calendars = _linked(db, queries.GET_SESSION_CALENDARS)
-    groups = _linked(db, queries.GET_SESSION_GROUPS)
-    teachers = _linked(db, queries.GET_SESSION_TEACHERS)
+    calendars = _linked(db, queries.GET_SESSION_CALENDARS_SQL)
+    groups = _linked(db, queries.GET_SESSION_GROUPS_SQL)
+    teachers = _linked(db, queries.GET_SESSION_TEACHERS_SQL)
     unrecognized = _unrecognized_by_session(db)
     sessions = {}
-    for row in db.run(queries.GET_SESSIONS):
+    for row in db.run(queries.GET_SESSIONS_SQL):
         state = SessionState(
             as_datetime(row["starts_at"]),
             as_datetime(row["ends_at"]),
@@ -116,20 +116,22 @@ def _session_params(state: SessionState, snapshot_at: datetime) -> dict[str, Any
 
 def _replace_details(db: Database, session_id: int, state: SessionState) -> None:
     for delete, insert, linked_ids in (
-        (queries.DELETE_GROUPS, queries.INSERT_GROUP, state.group_ids),
-        (queries.DELETE_TEACHERS, queries.INSERT_TEACHER, state.teacher_ids),
+        (queries.DELETE_GROUPS_SQL, queries.INSERT_GROUP_SQL, state.group_ids),
+        (queries.DELETE_TEACHERS_SQL, queries.INSERT_TEACHER_SQL, state.teacher_ids),
     ):
         db.run(delete, id=session_id)
         for linked in linked_ids:
             db.run(insert, id=session_id, linked=linked)
-    db.run(queries.DELETE_UNRECOGNIZED, id=session_id)
+    db.run(queries.DELETE_UNRECOGNIZED_SQL, id=session_id)
     for line_number, miss in enumerate(state.unrecognized):
-        db.run(queries.INSERT_UNRECOGNIZED, id=session_id, line_number=line_number, **asdict(miss))
+        db.run(
+            queries.INSERT_UNRECOGNIZED_SQL, id=session_id, line_number=line_number, **asdict(miss)
+        )
 
 
 def insert_session(db: Database, uid: str, state: SessionState, snapshot_at: datetime) -> int:
-    db.run(queries.INSERT_SESSION, uid=uid, **_session_params(state, snapshot_at))
-    session_id = int(db.run(queries.GET_SESSION_ID, uid=uid)[0]["id"])
+    db.run(queries.INSERT_SESSION_SQL, uid=uid, **_session_params(state, snapshot_at))
+    session_id = int(db.run(queries.GET_SESSION_ID_SQL, uid=uid)[0]["id"])
     _replace_details(db, session_id, state)
     return session_id
 
@@ -137,5 +139,5 @@ def insert_session(db: Database, uid: str, state: SessionState, snapshot_at: dat
 def update_session(
     db: Database, session_id: int, state: SessionState, snapshot_at: datetime
 ) -> None:
-    db.run(queries.UPDATE_SESSION, id=session_id, **_session_params(state, snapshot_at))
+    db.run(queries.UPDATE_SESSION_SQL, id=session_id, **_session_params(state, snapshot_at))
     _replace_details(db, session_id, state)

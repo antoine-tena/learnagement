@@ -23,16 +23,16 @@ MASS_CANCELLATION_RATIO = 0.5
 
 def _accept_snapshot(db: Database, calendar: str, snapshot_at: datetime) -> None:
     """Retient la date de l'instantané ; un plus ancien que le dernier appliqué est refusé."""
-    known = db.run(queries.GET_CALENDAR_SNAPSHOT, calendar=calendar)
+    known = db.run(queries.GET_CALENDAR_SNAPSHOT_SQL, calendar=calendar)
     if not known:
-        db.run(queries.INSERT_CALENDAR_SNAPSHOT, calendar=calendar, snapshot_at=snapshot_at)
+        db.run(queries.INSERT_CALENDAR_SNAPSHOT_SQL, calendar=calendar, snapshot_at=snapshot_at)
         return
     if snapshot_at < as_datetime(known[0]["snapshot_at"]):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Un instantané plus récent de cet agenda a déjà été importé",
         )
-    db.run(queries.UPDATE_CALENDAR_SNAPSHOT, calendar=calendar, snapshot_at=snapshot_at)
+    db.run(queries.UPDATE_CALENDAR_SNAPSHOT_SQL, calendar=calendar, snapshot_at=snapshot_at)
 
 
 def _reconcile(
@@ -45,14 +45,14 @@ def _reconcile(
 ) -> None:
     is_older = snapshot_at < stored.snapshot_at
     if calendar not in stored.calendars and not (is_older and stored.cancelled_at):
-        db.run(queries.INSERT_CALENDAR_LINK, id=stored.id, calendar=calendar)
+        db.run(queries.INSERT_CALENDAR_LINK_SQL, id=stored.id, calendar=calendar)
     # Un autre agenda a déjà donné un état plus récent de ce cours commun : il reste.
     if is_older or (stored.state == state and stored.cancelled_at is None):
         result.unchanged += 1
         return
     if (stored.state.starts_at, stored.state.ends_at) != (state.starts_at, state.ends_at):
         db.run(
-            queries.INSERT_MOVE,
+            queries.INSERT_MOVE_SQL,
             id=stored.id,
             previous_date=stored.state.starts_at,
             previous_end_date=stored.state.ends_at,
@@ -87,9 +87,9 @@ def _cancel_absent(
         result.cancellations_held = len(absent)
         return
     for stored in absent:
-        db.run(queries.DELETE_CALENDAR_LINK, id=stored.id, calendar=payload.calendar)
+        db.run(queries.DELETE_CALENDAR_LINK_SQL, id=stored.id, calendar=payload.calendar)
         if stored.calendars == {payload.calendar}:
-            db.run(queries.CANCEL_SESSION, id=stored.id, snapshot_at=snapshot_at)
+            db.run(queries.CANCEL_SESSION_SQL, id=stored.id, snapshot_at=snapshot_at)
             result.cancelled += 1
 
 
@@ -105,7 +105,7 @@ def apply_snapshot(db: Database, payload: AdeImportPayload) -> AdeImportResult:
         stored = sessions.get(session.uid)
         if stored is None:
             session_id = insert_session(db, session.uid, state, snapshot_at)
-            db.run(queries.INSERT_CALENDAR_LINK, id=session_id, calendar=payload.calendar)
+            db.run(queries.INSERT_CALENDAR_LINK_SQL, id=session_id, calendar=payload.calendar)
             result.created += 1
         else:
             _reconcile(db, stored, state, payload.calendar, snapshot_at, result)

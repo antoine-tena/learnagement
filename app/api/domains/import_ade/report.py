@@ -24,10 +24,10 @@ def _session(uid: str, rows: Rows) -> UnrecognizedSessionOut:
 
 
 def unrecognized_report(db: Database, limit: int, offset: int) -> UnrecognizedReport:
-    rows = db.run(queries.GET_UNRECOGNIZED_REPORT)
+    rows = db.run(queries.GET_UNRECOGNIZED_REPORT_SQL)
     by_uid = [(uid, list(lines)) for uid, lines in groupby(rows, key=lambda row: row["uid"])]
     return UnrecognizedReport(
-        total_sessions=db.run(queries.COUNT_LIVE_SESSIONS)[0]["total"],
+        total_sessions=db.run(queries.COUNT_LIVE_SESSIONS_SQL)[0]["total"],
         unrecognized_sessions=len(by_uid),
         counts=dict(Counter(row["element"] for row in rows)),
         sessions=[_session(uid, lines) for uid, lines in by_uid[offset : offset + limit]],
