@@ -8,8 +8,7 @@ import time
 import jwt
 import pytest
 
-SIGNING_KEY = "k" * 40
-os.environ["JWT_SIGNING_KEY"] = SIGNING_KEY
+SIGNING_KEY = os.environ.setdefault("JWT_SIGNING_KEY", "k" * 40)
 os.environ.setdefault("SESSION_TIMEOUT", "3600")
 os.environ["INSTANCE_URL"] = "http://learn.test"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
