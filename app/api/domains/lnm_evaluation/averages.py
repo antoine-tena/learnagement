@@ -8,20 +8,10 @@ from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
-from enum import StrEnum
 from typing import Any
 
 # Six décimales, comme la moyenne que rend la base.
 AVERAGE_QUANTUM = Decimal("0.000001")
-
-
-class AssessmentStatus(StrEnum):
-    """État d'une évaluation d'un étudiant ; la base n'accepte une note qu'avec `GRADED`."""
-
-    GRADED = "graded"
-    EXCUSED_ABSENCE = "excused_absence"
-    UNEXCUSED_ABSENCE = "unexcused_absence"
-    EXEMPTED = "exempted"
 
 
 @dataclass(frozen=True)

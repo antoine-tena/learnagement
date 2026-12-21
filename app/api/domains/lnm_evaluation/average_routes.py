@@ -11,9 +11,9 @@ from models.user import User
 
 from ._db import db_request
 from .average_queries import (
-    MODULE_SCOPE,
-    STUDENT_SCOPE,
-    TEACHER_SCOPE,
+    MODULE_SCOPE_SQL,
+    STUDENT_SCOPE_SQL,
+    TEACHER_SCOPE_SQL,
     read_graded_rows,
     read_learning_unit_links,
 )
@@ -25,7 +25,7 @@ MODULE_AVERAGE_PATH = "/evaluations/classical/modules/{id_module}/average"
 STUDENT_AVERAGES_PATH = "/evaluations/classical/etudiants/{id_etudiant}/averages"
 TEACHER_AVERAGES_PATH = "/evaluations/classical/enseignants/{id_enseignant}/averages"
 
-_TEACHER_STUDENTS = """
+_TEACHER_STUDENTS_SQL = """
     SELECT LNM_etudiant.id_etudiant,
            concat(LNM_etudiant.nom, ' ', LNM_etudiant.prenom) AS "etudiant",
            concat(LNM_filiere.nom_filiere, '_', LNM_promo.annee, '_',
@@ -38,7 +38,7 @@ _TEACHER_STUDENTS = """
         SELECT eval.id_etudiant
         FROM ETU_classical_evaluation AS eval
         JOIN MAQUETTE_module AS module ON module.id_module = eval.id_module
-        WHERE module.id_responsable = %(id_enseignant)s
+        WHERE module.id_responsable = :id_enseignant
     )
 """
 
@@ -59,7 +59,7 @@ def get_classical_module_evaluation_average(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     rule = get_route_rule("GET", MODULE_AVERAGE_PATH)
-    rows = read_graded_rows(current_user, MODULE_SCOPE, {"id_module": id_module}, rule)
+    rows = read_graded_rows(current_user, MODULE_SCOPE_SQL, {"id_module": id_module}, rule)
     return [_served(average) for average in module_averages(rows).values()]
 
 
@@ -76,7 +76,7 @@ def get_classical_etudiant_averages(
 ) -> dict[str, Rows]:
     rule = get_route_rule("GET", STUDENT_AVERAGES_PATH)
     params = {"id_etudiant": id_etudiant}
-    rows = read_graded_rows(current_user, STUDENT_SCOPE, params, rule)
+    rows = read_graded_rows(current_user, STUDENT_SCOPE_SQL, params, rule)
     names_by_module = {row["id_module"]: row for row in rows}
     averages = {id_module: avg for (_, id_module), avg in module_averages(rows).items()}
     modules = [
@@ -105,8 +105,8 @@ def get_classical_enseignant_averages(
 ) -> Rows:
     rule = get_route_rule("GET", TEACHER_AVERAGES_PATH)
     params = {"id_enseignant": id_enseignant}
-    rows = read_graded_rows(current_user, TEACHER_SCOPE, params, rule)
-    request = SQLRequest(request=_TEACHER_STUDENTS, params=params, allowedRolesRequester=rule)
+    rows = read_graded_rows(current_user, TEACHER_SCOPE_SQL, params, rule)
+    request = SQLRequest(request=_TEACHER_STUDENTS_SQL, params=params, allowedRolesRequester=rule)
     students = {row["id_etudiant"]: row for row in db_request(current_user, request)}
     names_by_module = {row["id_module"]: row["nom"] for row in rows}
     return [

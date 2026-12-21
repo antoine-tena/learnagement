@@ -35,11 +35,11 @@ def _replace_coefficient(
         return db_request(user, request, conn=conn)
 
     with get_connection() as conn:
-        if not run(target.exists):
+        if not run(target.exists_sql):
             raise HTTPException(status_code=404, detail=target.missing_message)
-        run(target.delete)
+        run(target.delete_sql)
         if coefficient is not None:
-            run(target.insert)
+            run(target.insert_sql)
 
 
 @router.get(
@@ -54,7 +54,7 @@ def get_classical_enseignant_assessments(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = SQLRequest(
-        request=queries.TEACHER_ASSESSMENTS,
+        request=queries.TEACHER_ASSESSMENTS_SQL,
         params={"id_enseignant": id_enseignant},
         allowedRolesRequester=get_route_rule("GET", TEACHER_ASSESSMENTS_PATH),
     )
@@ -72,7 +72,7 @@ def get_module_coefficients(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = SQLRequest(
-        request=queries.MODULE_COEFFICIENTS,
+        request=queries.MODULE_COEFFICIENTS_SQL,
         allowedRolesRequester=get_route_rule("GET", MODULE_COEFFICIENTS_PATH),
     )
     return db_request(current_user, request)

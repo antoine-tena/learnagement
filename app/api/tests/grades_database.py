@@ -92,7 +92,7 @@ def grades(monkeypatch: pytest.MonkeyPatch) -> Iterator[GradesDatabase]:
 
     @event.listens_for(engine, "connect")
     def _register_mysql_functions(dbapi: sqlite3.Connection, _record: object) -> None:
-        dbapi.create_function("DATE_FORMAT", 2, lambda day, _fmt: day.replace(" ", "T"))
+        dbapi.create_function("DATE_FORMAT", 2, lambda day, _fmt: day)
         dbapi.create_function("CONCAT", -1, lambda *parts: "".join(str(part) for part in parts))
 
     @contextmanager
