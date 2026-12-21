@@ -1,7 +1,7 @@
 # learnagement#T-111 · Deux étudiants peuvent faire le même stage
 - **Type**: bug
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch feat/t111-t115-internships-map, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium

@@ -1,7 +1,7 @@
 # learnagement#T-115 · La carte des stages
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch feat/t111-t115-internships-map, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
