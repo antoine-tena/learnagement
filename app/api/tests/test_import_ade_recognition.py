@@ -1,9 +1,11 @@
 """Les règles de reconnaissance d'un événement ADE (learnagement#T-110)."""
 
+from dataclasses import replace
 from typing import Any
 
 import pytest
 
+from domains.import_ade.description import name_key
 from domains.import_ade.recognition import recognize
 from domains.import_ade.schemas import AdeSessionIn, References, SessionState, Unrecognized
 from tests.ade_helpers import ade_event
@@ -105,3 +107,10 @@ def test_export_stamp_changes_nothing() -> None:
     first = _recognized(exported="01/10/2026 04:00")
     second = _recognized(exported="02/10/2026 04:00")
     assert first == second
+
+
+@pytest.mark.parametrize("line", ["OEILLET Camille", "ŒILLET CAMILLE"])
+def test_ligature_of_a_name_is_compared_as_two_letters(line: str) -> None:
+    references = replace(REFERENCES, teachers={name_key("Œillet Camille"): {30}})
+    state = recognize(AdeSessionIn(**ade_event("uid", lines=(line,))), references)
+    assert state.teacher_ids == (30,)

@@ -8,6 +8,8 @@ PROVISIONAL_PATTERN = re.compile(r"\(\s*provisoire\s*\)", re.IGNORECASE)
 NON_ALPHANUMERIC_PATTERN = re.compile(r"[^A-Z0-9]+")
 NON_LETTER_PATTERN = re.compile(r"[^A-Z]+")
 WHOLE_PROMO_SUFFIX = "PROMO"
+# NFKD ne sépare pas ces ligatures : « Œillet » et « OEILLET » sont le même nom.
+LIGATURES = str.maketrans({"Œ": "OE", "Æ": "AE"})
 
 
 def description_lines(description: str) -> list[str]:
@@ -17,9 +19,10 @@ def description_lines(description: str) -> list[str]:
 
 
 def fold(text: str) -> str:
-    """Majuscules sans accents."""
+    """Majuscules sans accents ni ligatures."""
     decomposed = unicodedata.normalize("NFKD", text)
-    return "".join(char for char in decomposed if not unicodedata.combining(char)).upper()
+    bare = "".join(char for char in decomposed if not unicodedata.combining(char))
+    return bare.upper().translate(LIGATURES)
 
 
 def group_key(name: str) -> str:

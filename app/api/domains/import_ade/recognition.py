@@ -26,7 +26,7 @@ GROUP_SHAPE_PATTERN = re.compile(
     r"^[A-Z]{2,}[A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+$|^[A-Z]{2,}\d[A-Za-z0-9_-]*$"
 )
 # « NOM Prénom » : le premier mot tout en majuscules, au moins deux mots.
-PERSON_SHAPE_PATTERN = re.compile(r"^[A-ZÀ-ÖØ-Þ'-]{2,}(?: +[A-Za-zÀ-ÿ'-]+)+$")
+PERSON_SHAPE_PATTERN = re.compile(r"^[A-ZÀ-ÖØ-ÞŒ'-]{2,}(?: +[A-Za-zÀ-ÿŒœ'-]+)+$")
 
 type Matches = tuple[set[int], set[int], list[Unrecognized]]
 
