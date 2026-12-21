@@ -82,7 +82,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   pour la production, `lab/` pour apprendre, et ses étapes), `glossary.md` (le nom de chaque mot
   du métier dans le code), `docs/mobility/` pour le module de mobilité, `kubernetes/` pour le socle Kubernetes, `adr/` (une décision
   d'architecture par fichier). `CONTRIBUTING.md`, à la
-  racine : comment contribuer aujourd'hui.
+  racine : comment contribuer aujourd'hui ; `SECURITY.md` : comment signaler une faille
+  (proposition).
 - `docs/backlog/` : le travail à faire ; `charter.toml` : les règles vérifiées ;
   `.claude/rules/ion-repo/` : les règles d'ion-repo pour Claude.
 - `tests/integration/` : les contrats entre services, sans base ni conteneur.
@@ -91,7 +92,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   Kubernetes, à la main seulement), `pr-report.yml` et `pr-comment.yml` (le
   rapport commenté sur chaque PR), `scripts/` (le calcul de ce rapport ; `student_branches.py`
   et ses modules : ce que font les branches des étudiants sur `upstream`, `docs/git.md`, avec leurs
-  tests), `student-branches.toml` (les branches déjà examinées), `CODEOWNERS`,
+  tests ; `check_docs.py` : liens internes et numéros d'ADR, `test_dependabot.py` : verrous et
+  Containerfile couverts), `student-branches.toml` (les branches déjà examinées), `CODEOWNERS`,
   `unverified-rules.txt` (les règles appliquées en relecture, lu par `charter.toml`).
 
 ## Notes
