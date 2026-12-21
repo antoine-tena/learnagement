@@ -65,18 +65,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
 
                 if (response.ok) {
-                    alert("Module créé avec succès !");
+                    alert(tr('dependencies.module_created_successfully'));
                     modal.close();
                     form.reset();
                     window.location.reload();
                 } else {
                     const error = await response.json();
-                    alert("Erreur lors de la création : " + (error.detail || response.statusText));
+                    alert(tr('dependencies.creation_error', { detail: error.detail || response.statusText }));
                 }
 
             } catch (err) {
                 console.error("Erreur de requête :", err);
-                alert("Impossible de joindre le serveur.");
+                alert(tr('dependencies.unable_to_reach_the_server'));
             }
         });
     }

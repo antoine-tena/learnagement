@@ -45,7 +45,7 @@ function createTag(filterId, text, value) {
 
     tag.innerHTML = `
         <span class="tag-text">${text}</span>
-        <button class="remove-tag" aria-label="Supprimer le filtre">&times;</button>
+        <button class="remove-tag" aria-label="${tr('dependencies.remove_the_filter')}">&times;</button>
     `;
 
     tag.querySelector('.remove-tag').addEventListener('click', function () {
