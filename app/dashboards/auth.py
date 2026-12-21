@@ -106,7 +106,7 @@ def decode_token(token, leeway=30) -> dict:
         raise jwt.InvalidTokenError("aucun jeton")
     try:
         header = jwt.get_unverified_header(token)
-        if header.get("alg") != JWT_ALGORITHM and _is_oidc_enabled():
+        if header.get("alg") == "RS256" and _is_oidc_enabled():
             payload = _decode_oidc_token(token, leeway)
         else:
             payload = jwt.decode(
@@ -173,9 +173,13 @@ class FlaskAuth(Dash):
         @self.server.route("/logout")
         def dash_logout():
             session.pop("token", None)
-            target = os.getenv("FRONT_PHP_URL", "").rstrip("/") + "/logout"
-            if _is_oidc_enabled() and _oidc_issuer():
+            front_url = os.getenv("FRONT_PHP_URL", "").strip().rstrip("/")
+            if front_url:
+                target = f"{front_url}/logout"
+            elif _is_oidc_enabled() and _oidc_issuer():
                 target = f"{_oidc_issuer()}/protocol/openid-connect/logout"
-            response = redirect(target or "/")
+            else:
+                target = "/"
+            response = redirect(target)
             response.delete_cookie(TOKEN_COOKIE, path="/")
             return response
