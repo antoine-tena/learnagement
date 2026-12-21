@@ -1,6 +1,8 @@
 # Done
 
 The closed tickets of Learnagement, most recent first, one line each:
+- **2026-12-22** · learnagement#T-115 · La carte des stages — page « Carte des stages » réservée au personnel (tuiles OpenStreetMap), `GET /etudiants/stages/locations` par filière suivie, villes situées dans `LNM_city` (remplie par le jeu fictif, vide en production), stages sans coordonnées comptés ; reprise de `feature/visu_stage` de roa250, sans saisie de coordonnées à la main (feat/t111-t115-internships-map) · opened 2026-12-21
+- **2026-12-22** · learnagement#T-111 · Deux étudiants peuvent faire le même stage — unique par étudiant et date de début (V0.5.8, MySQL et PostgreSQL), intitulé de 255 caractères, `409` dit en français et en anglais, migration qui s'arrête sans rien changer sur des données en double (feat/t111-t115-internships-map) · opened 2026-12-21
 - **2026-12-22** · learnagement#T-123 · Le semestre est porté par l'UE — ADR 0021, avec les chiffres des données libres (143 modules, 76 sans UE, une seule contradiction) ; la migration se fait avec learnagement#T-144 (docs/t118-t122-t123-t160-decisions) · opened 2026-12-21
 - **2026-12-22** · learnagement#T-122 · Ce que « promo » veut dire — ADR 0020 : classe (`program_year`, contenu de `LNM_promo`) et promotion diplômée (`graduating_cohort`) ; renommages listés dans learnagement#T-91 (docs/t118-t122-t123-t160-decisions) · opened 2026-12-21
 - **2026-12-22** · learnagement#T-118 · Comprendre MRDBF et l'écrire — `docs/mrdbf.md` : ancien moteur absent de `develop`, vues `ExplicitSecondaryKs_*` encore lues par 12 fichiers de l'API et le lien CAS ; cinq questions gardées pour learnagement#T-98 (docs/t118-t122-t123-t160-decisions) · opened 2026-12-21
