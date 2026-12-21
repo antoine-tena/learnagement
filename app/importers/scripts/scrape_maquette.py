@@ -11,7 +11,7 @@ contraintes (facultatif / "au choix : 1 parmi N") et le detail de la page du cou
 (presentation, objectifs, prerequis, plan du cours, competences, ... + toutes les
 sections trouvees dans `sections`).
 
-Dependances : pip install requests beautifulsoup4
+Dependances : celles de app/importers (uv sync)
 Usage       : python scrape_idu.py -o idu.json
               python scrape_idu.py -o idu.json --parcours alternance --workers 4
               python scrape_idu.py --no-details -o maquette_seule.json
