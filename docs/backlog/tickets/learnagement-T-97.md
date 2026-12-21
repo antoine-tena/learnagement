@@ -34,3 +34,19 @@ sauvegarde étiquetée par la version du schéma, rechargeable sur un code plus 
 | Instantané pris | porte l'étiquette de la version Flyway courante |
 | Sauvegarde prise en `V0.4.6`, restaurée sur le code courant | Flyway migre jusqu'à la dernière version, données intactes |
 | Destination injoignable | sonde rouge, alerte envoyée, aucun mot de passe dans le journal |
+
+## Vérification live Podman (2026-12-21, `test/t97-backup-sidecar-live`)
+
+- Tests unitaires : `uv run pytest launcher/tests/ -k backup` → `24 passed` avant correctif, `26 passed` après ajout de `launcher/tests/test_backup_readonly.py`.
+- Essai live dans Podman (`mysql:8.4`, `flyway/flyway:11-alpine`, `learnagement_prod_data_mysql_backup_prod` avec `restic 0.18.0`, réseau `t97_check_net`, nettoyage `trap EXIT`) :
+  - `BACKUP_REPOSITORY` local : `backup.sh once` initialise le dépôt, crée l'instantané étiqueté `schema:0.4.6` + `learnagement`, passe `backup.sh check` et `backup.sh health` (0).
+  - `schema-version latest` renvoie `0.4.6`, `dump latest` restitue les 77 561 octets du dump (données témoins `LNM_etudiant`/`LNM_revoked_token` et 10 triggers).
+  - Refus `ftp://`, `rclone::ftp`, `scp:` sans fuite de mot de passe ; destinations injoignables (`rest:` et `sftp:`) et mauvais mot de passe restic : sonde rouge, aucun secret dans stdout/stderr/`last_error`.
+  - Restauration par étapes (`V0.4.6` → dump en `root` → Flyway `migrate`) : les données témoins et les 10 triggers sont intacts jusqu'à `0.5.1`.
+  - `backup.sh restore` en `MYSQL_USER_LOGIN` échoue avec `ERROR 1419` (triggers / privilège `SUPER`), confirmant l'usage de `restore-backup` (chargement en `root`), déjà documenté dans `docs/prod.md`.
+- Bugs corrigés dans `deploy/backup/backup.sh` :
+  - `schema-version`, `dump` et `restore` passent désormais par un mode lecture seule (`ensure_repository readonly`) : ne lancent plus `restic init` sur un dépôt vide, ne polluent plus stdout et n'écrivent plus `last_error`.
+  - `snapshot_schema_version` échoue (code 1, message sur stderr) si le snapshot demandé est introuvable (avant : retournait `unknown` avec code 0, risquant un `DROP DATABASE` dans `restore-backup`).
+- Reste à noter / hors périmètre T-97 :
+  - Essai live `sftp:` complet avec un serveur SSH de test non lancé (aucune image de serveur SSH en cache local ; seul le cas `sftp:` injoignable a été vérifié).
+  - La migration `V0.5.2__person_id_no_auto_increment_and_view.sql` échoue sur MySQL 8.4 (`ERROR 1833`, contrainte FK `FK_absence_as_etudiant` sur `id_etudiant`) : défaut distinct de T-97.
