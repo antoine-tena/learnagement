@@ -294,10 +294,12 @@ l'interface et dépile les tâches.
   `send_default_pii=False` et les filtres `before_send` retirent mails, logins, jetons, cookies et
   corps de requête, en ne gardant que `user_id`. Les traces échantillonnent
   `MONITORING_TRACES_RATE` (0.1) avec le gabarit de route (`/etudiants/{id_etudiant}`).
-- **Sondes** (*Uptime Monitors*, rattachées au projet, seuil de confirmation `2`) : des adresses
-  publiques, `https://www.<DOMAIN>/health` (web), `https://dash.<DOMAIN>/health` (Dash) et, pour
-  l'API, une page du site qui l'appelle : elle n'est pas publiée. GlitchTip refuse un nom
-  d'hôte sans point, donc un nom de conteneur.
+- **Sondes** (*Uptime Monitors*, rattachées au projet, seuil de confirmation `2`) :
+  - web et Dash, sondes *GET* sur les adresses publiques : `https://www.<DOMAIN>/health` et
+    `https://www.<DOMAIN>/dash/health` ;
+  - API, qui n'est pas publiée et dont le certificat interne est auto-signé : sonde *TCP Port* sur
+    `learnagement_backend_python_<instance>:4000` (le processus écoute ; `/api/health` n'est pas
+    appelée). Une sonde *GET* refuse un nom d'hôte sans point, donc un nom de conteneur.
 - **Sauvegarde** : créer un moniteur *Heartbeat* (intervalle 1800 s, seuil `2`) et poser son
   adresse dans `BACKUP_HEARTBEAT_URL`, hôte remplacé par `glitchtip:8000` (sans le `/suivi`) :
   `http://glitchtip:8000/api/0/organizations/<org>/heartbeat_check/<uuid>/`. La sonde du conteneur
