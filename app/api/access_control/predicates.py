@@ -16,11 +16,13 @@ def is_current_user_module_participant(user: User, params: dict) -> bool:
         SQLRequest(
             request="""
             SELECT 1
-            FROM MAQUETTE_module_as_learning_unit malu
-            JOIN MAQUETTE_learning_unit lu ON lu.id_learning_unit = malu.id_learning_unit
-            JOIN LNM_etudiant e ON e.id_promo = lu.id_promo
-            WHERE malu.id_module = %(id_module)s
-              AND e.id_etudiant  = %(id_etudiant)s
+            FROM MAQUETTE_module_as_learning_unit
+            JOIN MAQUETTE_learning_unit
+              ON MAQUETTE_learning_unit.id_learning_unit
+               = MAQUETTE_module_as_learning_unit.id_learning_unit
+            JOIN LNM_etudiant ON LNM_etudiant.id_promo = MAQUETTE_learning_unit.id_promo
+            WHERE MAQUETTE_module_as_learning_unit.id_module = %(id_module)s
+              AND LNM_etudiant.id_etudiant  = %(id_etudiant)s
             LIMIT 1
         """,
             params={"id_module": params["id_module"], "id_etudiant": user.id},
@@ -98,11 +100,11 @@ def is_current_user_internship_responsible_for_student(
         user,
         SQLRequest(
             request="""
-            SELECT f.nom_filiere AS "filiere", p.annee AS "annee"
-            FROM LNM_etudiant e
-            JOIN LNM_promo p   ON p.id_promo   = e.id_promo
-            JOIN LNM_filiere f ON f.id_filiere = p.id_filiere
-            WHERE e.id_etudiant = %(id_etudiant)s
+            SELECT LNM_filiere.nom_filiere AS "filiere", LNM_promo.annee AS "annee"
+            FROM LNM_etudiant
+            JOIN LNM_promo   ON LNM_promo.id_promo     = LNM_etudiant.id_promo
+            JOIN LNM_filiere ON LNM_filiere.id_filiere = LNM_promo.id_filiere
+            WHERE LNM_etudiant.id_etudiant = %(id_etudiant)s
         """,
             params={"id_etudiant": id_student},
             allowedRolesRequester="connected_user",  # règle string : pas de récursion

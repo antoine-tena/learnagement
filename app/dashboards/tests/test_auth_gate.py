@@ -49,10 +49,10 @@ def with_session_token(client: FlaskClient, token: str | None) -> FlaskClient:
     return client
 
 
-def test_valid_session_token_runs_the_callback(client: FlaskClient) -> None:
-    response = with_session_token(client, signed_token(SIGNING_KEY)).post(
-        "/_dash-update-component", json=CALLBACK
-    )
+def test_valid_cookie_token_runs_the_callback(client: FlaskClient) -> None:
+    token = signed_token(SIGNING_KEY)
+    client.set_cookie("lnm_token", token)
+    response = with_session_token(client, token).post("/_dash-update-component", json=CALLBACK)
     assert response.status_code == 200
     assert "reserved-data" in response.get_data(as_text=True)
 
