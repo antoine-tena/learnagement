@@ -161,9 +161,9 @@ class FlaskAuth(Dash):
                 if AUTH_BOOTSTRAP_OUTPUT in callback_outputs(data.get("output", "")):
                     return
 
-                token = session.get("token")
-
-                if not is_token_valid(token):
+                # Le cookie lnm_token fait foi, pas la session Flask : la déconnexion PHP l'efface,
+                # et les callbacks doivent alors être refusés même si session["token"] est valide.
+                if not is_token_valid(token_from_cookie()):
                     session.pop("token", None)
                     # 204 : Dash n'actualise rien, sans erreur affichée. Au premier chargement,
                     # la barre latérale part avant le callback qui pose le jeton, puis repart.
