@@ -18,7 +18,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | Domaine (dossier) | Ce qu'il couvre | Préfixes des tables aujourd'hui |
 |---|---|---|
 | `people` | étudiants, enseignants, administratifs, rôles, groupes, responsabilités | `LNM_` |
-| `curriculum` | maquettes : filières, promos, semestres, UE, modules, séquençage, MCCC | `MAQUETTE_`, `LNM_` |
+| `curriculum` | maquettes : filières, classes, semestres, UE, modules, séquençage, MCCC | `MAQUETTE_`, `LNM_` |
 | `competencies` | approche par compétences (APC) | `APC_` |
 | `teaching_load` | charges et prévisionnel des enseignants | (calculées) |
 | `timetable` | emploi du temps : séances, séances importées d'ADE, calendriers | `CLASS_`, `EXT_`, `LNM_` |
@@ -27,7 +27,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | `deliverables` | rendus attendus dans un module | `LNM_` |
 | `internships` | stages | `LNM_` |
 | `mobility` | mobilité internationale | `MOB_`, `LNM_` |
-| `system` | requêtes et vues stockées en base, d'où l'interface est générée | `MRDBF_`, `VIEW_` |
+| `system` | contrôles, droits, projets, et les libellés de clés hérités de [MRDBF](mrdbf.md) | `ExplicitSecondaryKs_` (vues) |
 
 ## Les mots
 
@@ -54,9 +54,10 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | maquette | `curriculum` | |
 | écart d'heures avec la maquette (mesuré moins prévu) | `gap` | (calculé) |
 | filière | `program` | `LNM_filiere` |
-| promo | `cohort` | `LNM_promo` |
+| classe : une année d'étude d'une filière (IDU 4), dite « promo » dans l'interface | `program_year` | `LNM_promo` |
+| promotion : les diplômés d'une même année ([ADR 0020](adr/0020-promo-classe-et-promotion.md)) | `graduating_cohort` | (aucune) |
 | parcours | `track` | colonne `parcour` |
-| statut de la promo (étudiant ou apprenti) | `study_mode` | `LNM_statut` |
+| statut de la classe (étudiant ou apprenti) | `study_mode` | `LNM_statut` |
 | semestre | `semester` | `LNM_semestre` |
 | UE | `learning_unit` | `MAQUETTE_learning_unit` |
 | module | `module` | `MAQUETTE_module` |
@@ -133,8 +134,9 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 
 | Métier | Code | Table |
 |---|---|---|
-| requête stockée | `stored_query` | `MRDBF_system_request` |
-| vue stockée (affichage, contrôle, modification) | `stored_view` | `VIEW_display`, `VIEW_check`, `VIEW_updatable` |
+| requête stockée | `stored_query` | `MRDBF_system_request`, supprimée en `V0.3.8` |
+| vue stockée (affichage, contrôle, modification) | `stored_view` | `VIEW_*`, supprimées en `V0.3.8` |
+| libellé lisible d'une ligne, tiré de sa clé `SECONDARY` | `explicit_secondary_key` | vues `ExplicitSecondaryKs_*` |
 | projet (application du lab ou promue dans `app/projects/`) | `project` | |
 | laissez-passer d'accès à un projet (30 s, usage unique) | `project_pass` | `LNM_project_pass` |
 | jeton court transmis au projet | `project_token` | |
@@ -151,7 +153,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 
 ## Confirmé par Flavien (2026-12-09)
 
-- `LNM_statut` : le statut d'une promo, étudiant (FISE) ou apprenti (FISA), `study_mode`.
+- `LNM_statut` : le statut d'une classe, étudiant (FISE) ou apprenti (FISA), `study_mode`.
 - `MRDBF_` : « Meta Relational Data Base Framework ».
 - `LNM_universite` et `MOB_partner_university` : Flavien fusionnera les deux tables plus tard,
   avec les relations internationales ; le fork ne le fait pas.
