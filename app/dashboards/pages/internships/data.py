@@ -5,10 +5,13 @@ import os
 import pandas as pd
 import requests
 import io
+from requests import HTTPError
 
 import app_tools
 
 load_dotenv()
+
+START_DATE_TAKEN_MESSAGE = "Cet étudiant a déjà un stage qui commence à cette date."
 
 
 def get_stages_by_supervisorId(token, supervisorId):
@@ -71,6 +74,8 @@ def add_stage(
         )
         return "Data saved successfully"
     except Exception as e:
+        if isinstance(e, HTTPError) and e.response is not None and e.response.status_code == 409:
+            return START_DATE_TAKEN_MESSAGE
         logging.exception(e)
         return str(e)
 

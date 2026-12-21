@@ -140,6 +140,26 @@ def test_supervisor_assignment_and_removal(monkeypatch: pytest.MonkeyPatch) -> N
         cbs.by_name["cb_reset_internship_supervisor"](prev, curr, "IDU4", "tok")
 
 
+def test_a_taken_start_date_is_said_and_stays_on_the_button(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refused(**_kwargs: object) -> NoReturn:
+        response = Response()
+        response.status_code = 409
+        raise HTTPError("409 Client Error: Conflict for url: https://api", response=response)
+
+    monkeypatch.setattr(app_tools, "post_endpoint", refused)
+    status = stages_tools.add_stage(
+        "tok", "Acme", "Stage", "Mission", "Annecy", "2026-02-01", "2026-06-01", 10, 2
+    )
+    cbs = _Collector()
+    callbacks.register_callbacks(cbs)
+
+    assert status == "Cet étudiant a déjà un stage qui commence à cette date."
+    with pytest.raises(PreventUpdate):
+        cbs.by_name["button_text"](status)
+
+
 def test_stages_with_and_without_supervisor_ignore_the_other_empty_columns(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
