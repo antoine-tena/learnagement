@@ -83,6 +83,6 @@ export function getLanguageFlags(languagesString) {
 
     return languagesString.split(',').map((l) => {
         const lang = l.trim();
-        return flags[lang] ? `<span title="${escapeHtml(lang)}" class="text-base cursor-help">${flags[lang]}</span>` : escapeHtml(lang);
+        return flags[lang] ? `<span title="${escapeHtml(lang)}" class="text-base cursor-help">${escapeHtml(flags[lang])}</span>` : escapeHtml(lang);
     }).join(' ');
 }

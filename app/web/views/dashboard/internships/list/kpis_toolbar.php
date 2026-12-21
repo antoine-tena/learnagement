@@ -14,7 +14,7 @@
                         <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     </span>
                 </div>
-                <div class="text-4xl font-extrabold text-gray-900"><?= $total ?></div>
+                <div class="text-4xl font-extrabold text-gray-900"><?= $t->e($total) ?></div>
                 <div class="mt-1 text-xs"><?= $t->e(t('internships.all_students')) ?></div>
             </a>
 
@@ -63,7 +63,7 @@
                     <div class="relative flex-1 border border-black/8 rounded-lg py-2">
                         <?= $t->component("search_bar", props: [
                             "size" => "lg",
-                            "value"=> $t->e($recherche),
+                            "value"=> $recherche,
                             "placeholder" => t('internships.search_for_a_student_company')
                         ]) ?>
                     </div>
@@ -80,7 +80,7 @@
                                 class="text-sm text-[#0f2744] bg-slate-50 border border-black/8 rounded-lg pl-9 pr-8 py-2 outline-none focus:border-blue-500 focus:bg-white transition-colors appearance-none cursor-pointer min-w-44">
                             <option value=""><?= $t->e(t('internships.all_teachers')) ?></option>
                             <?php foreach ($enseignants as $ens): ?>
-                                <option value="<?= $ens['id_enseignant'] ?>"
+                                <option value="<?= $t->e($ens['id_enseignant']) ?>"
                                     <?= ($filtre_enseignant ?? '') == $ens['id_enseignant'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($ens['nom'] . ' ' . $ens['prenom']) ?>
                                 </option>

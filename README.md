@@ -166,6 +166,14 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-21** : la page d'activation d'un compte existe sur le site PHP, donc en production
+  (`learnagement#T-104`) : `/activateAccount?token=<jeton>`, la même adresse que sur le front
+  Next. Le jeton quitte l'adresse à l'ouverture et n'entre pas dans le journal d'Apache. L'API ne
+  renvoie que le jeton : l'administratif compose le lien avec l'adresse du site.
+- **2026-12-21** : la page `/init_password.php`, qui ne répondait plus, est retirée
+  (`learnagement#T-105`). Une page PHP qui échoue affiche « Une erreur inattendue est survenue » et
+  écrit la cause (sans son message) au journal du conteneur web (`learnagement#T-100`).
+
 - **2026-12-21** : l'agenda personnel de l'accueil est lu par l'API (`learnagement#T-99`). Le
   navigateur envoyait le lien iCal de chacun à un relais tiers, `corsproxy.io`.
   - Nouvelle route `GET /user/{id}/calendars/events` : les séances, en heures UTC.
@@ -308,7 +316,7 @@ Actuellement 4 instances en parallèle sont possibles.
   triggers), par défaut dans `database/backup/structure.sql`.
 - **2026-11-18** : un compte interne s'active par lien, plus en envoyant un hash à l'admin.
   `POST /account-activation` (`{"login"}`, administratif seulement) renvoie un jeton à usage
-  unique valable 7 jours ; la personne ouvre `/activateAccount?token=<jeton>` sur le front Next,
+  unique valable 7 jours ; la personne ouvre `/activateAccount?token=<jeton>` sur le site,
   qui envoie le mot de passe à `POST /account-activation/confirm` (`{"token", "password"}`, 12
   caractères au moins) : l'API le hache. Migration `V0.4.2__account_activation.sql`.
 - **2026-11-18** : phpMyAdmin ne démarre plus en production (`start --env prod`) : la base contient

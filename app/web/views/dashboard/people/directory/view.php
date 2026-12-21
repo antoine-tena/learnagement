@@ -2,13 +2,13 @@
 
 <?php $t->startSlot('title'); ?><?= $t->e(t('directory.staff_list_learnagement')) ?><?php $t->endSlot(); ?>
 
-<?= $t->startSlot('stylesheet') ?>
+<?php $t->startSlot('stylesheet'); ?>
     <style>
         <?= $t->stylesheet("dashboard/people/directory/style") ?>
     </style>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.bottom') ?>
+<?php $t->startSlot('script.bottom'); ?>
     <script>
         <?= $t->script("liste_personnel") ?>
     </script>
@@ -40,7 +40,7 @@
             <form method='post' action='?list=prof'>
                 <input type='text' name='query' placeholder='<?= $t->e(t('directory.enter_a_search')) ?>'>*
                 <input class='bouton' type='submit' name='bouton_recherche' value='<?= $t->e(t('directory.search')) ?>'>
-                <a href='<?= $t->router->href('dashboard-annuaire') ?>' class='bouton'><?= $t->e(t('directory.back')) ?></a>
+                <a href='<?= $t->e($t->router->href('dashboard-annuaire')) ?>' class='bouton'><?= $t->e(t('directory.back')) ?></a>
             </form>
         <?php elseif ($list == 'etu') : ?>
             <form method='post' action='?list=etu'>
@@ -49,7 +49,7 @@
                     <div id='barre_recherche'>
                         <input type='text' id='search_input' placeholder='<?= $t->e(t('directory.e_g_dupont')) ?>'>
                         <button type='button' id='btn_recherche' class='bouton'><?= $t->e(t('directory.search')) ?></button>
-                        <a href='<?= $t->router->href('dashboard-annuaire') ?>' class='bouton'><?= $t->e(t('directory.back')) ?></a>
+                        <a href='<?= $t->e($t->router->href('dashboard-annuaire')) ?>' class='bouton'><?= $t->e(t('directory.back')) ?></a>
                     </div>
                 </div>
             </form>
@@ -63,24 +63,25 @@
                     <?php foreach ($rows as $row) : ?>
                         <div class='<?= $list == 'prof' ? 'enseignant' : 'etudiant' ?>'>
                             <div id='<?= $list == 'prof' ? 'info_prof' : 'info_etu' ?>'>
-                                <?= $row['nom'] . " " . $row['prenom'] ?>
+                                <?= $t->e($row['nom'] . ' ' . $row['prenom']) ?>
                             </div>
-                            <?php if ($list == 'prof') : ?>
-                                <a id='mail_prof' href='mailto:<?= $row['mail'] ?>'>
-                                    <?= $row['mail'] ?>
-                                </a>
-                            <?php else: ?>
-                                <a id='mail_etu' href='mailto:<?= $row['mail'] ?>'>
-                                    <?= $row['mail'] ?>
-                                </a>
+                            <a id='<?= $list == 'prof' ? 'mail_prof' : 'mail_etu' ?>' href='<?= $t->mailto((string) $row['mail']) ?>'>
+                                <?= $t->e($row['mail']) ?>
+                            </a>
+                            <?php if ($list != 'prof') : ?>
                                 <p id='annee_filiere'>
-                                    <?= $row['promo'] ?>
+                                    <?= $t->e($row['promo']) ?>
                                 </p>
                             <?php endif; ?>
+                            <?php
+                                $pictureDir = getenv($list == 'prof' ? 'PERS_TROMBI_DIR' : 'ETU_TROMBI_DIR');
+                                $pictureName = strtolower($row['nom']) . '_' . strtolower($row['prenom']) . '.jpg';
+                                $defaultPicture = (string) getenv('DEFAULT_TROMBI_PICTURE');
+                            ?>
                             <div id='<?= $list == 'prof' ? 'photo_prof' : 'photo_etu' ?>'>
-                                <img src='<?= $list == 'prof' ? $t->e(getenv("PERS_TROMBI_DIR")) : $t->e(getenv("ETU_TROMBI_DIR"))?><?= strtolower($row['nom']) . "_" . strtolower($row['prenom']) . ".jpg" ?>'
-                                     onerror="this.src='<?= $t->e(getenv("DEFAULT_TROMBI_PICTURE"))?>'; this.onerror=null;"
-                                     alt='<?= $list == 'prof' ? $t->e(getenv("PERS_TROMBI_DIR")) : $t->e(getenv("ETU_TROMBI_DIR"))?><?= strtolower($row['nom']) . "_" . strtolower($row['prenom']) . ".jpg or default image not found" ?>'>
+                                <img src='<?= $t->e($pictureDir . rawurlencode($pictureName)) ?>'
+                                     onerror="this.src=<?= $t->e($t->js($defaultPicture)) ?>; this.onerror=null;"
+                                     alt='<?= $t->e($pictureDir . $pictureName . ' or default image not found') ?>'>
                             </div>
                         </div>
                     <?php endforeach; ?>

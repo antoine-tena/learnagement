@@ -38,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault(); // Empêche le rechargement de la page
 
             const formData = new FormData(form);
-            console.log("Données du formulaire :", Object.fromEntries(formData.entries()));
 
             const payload = {
                 code_module: formData.get('code_module'),
@@ -53,7 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 id_responsable: parseInt(formData.get('id_responsable')),
                 id_discipline: parseInt(formData.get('id_discipline'))
             };
-            console.log("Payload à envoyer :", payload);
 
             try {
                 const response = await fetch(window.location.href, {

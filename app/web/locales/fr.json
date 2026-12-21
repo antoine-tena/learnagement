@@ -34,9 +34,21 @@
     "switch_to_fr": "Passer en français",
     "switch_to_en": "Passer en anglais"
   },
+  "activate": {
+    "title": "Activer mon compte",
+    "password_label": "Mot de passe",
+    "confirmation_label": "Confirmation",
+    "submit": "Activer mon compte",
+    "missing_token": "Ouvrez le lien d'activation reçu de l'administration.",
+    "invalid_link": "Lien d'activation invalide ou expiré : demandez-en un nouveau.",
+    "success": "Compte activé : vous pouvez vous connecter.",
+    "password_mismatch": "Les deux mots de passe diffèrent.",
+    "password_too_long": "Le mot de passe doit contenir au plus {max} caractères.",
+    "too_many_attempts": "Trop d'essais : réessayez dans une minute.",
+    "back_to_login": "Retour à la connexion"
+  },
   "auth": {
     "login_title": "Connexion — Learnagement",
-    "init_password_title": "Mot de passe — Learnagement",
     "login_usmb": "Login USMB",
     "login_sso": "Se connecter / avec CAS - USMB",
     "or_local": "ou en local",
@@ -121,6 +133,8 @@
     "invalid_email": "Adresse e-mail invalide.",
     "password_min_length": "Le mot de passe doit contenir au moins {min} caractères.",
     "unexpected": "Une erreur inattendue est survenue.",
+    "unexpected_detail": "Elle a été enregistrée. Réessayez dans un instant.",
+    "back_home": "Retour à l'accueil",
     "project_forbidden": "Accès refusé à ce projet.",
     "project_pass_failed": "Erreur lors de la création du laissez-passer."
   },

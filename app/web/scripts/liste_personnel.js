@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filtres.forEach(filtre => {
                 const tag = document.createElement('div');
                 tag.className = 'filtre_tag';
-                tag.innerHTML = `<span>${filtre}</span> <button class="btn_remove" data-filtre="${filtre}"></button>`;
+                tag.innerHTML = `<span>${escapeHtml(filtre)}</span> <button class="btn_remove" data-filtre="${escapeHtml(filtre)}"></button>`;
                 filtresActifs.appendChild(tag);
             });
 
