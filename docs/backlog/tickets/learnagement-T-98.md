@@ -25,31 +25,29 @@ Court : Flavien prépare deux pré-productions de recette avant les vacances.
 
 ## Brouillon prêt à relire
 
-**Objet :** Re: [URGENT sécurité] Learnagement… — suite partie 2, PR prêtes et précisions courtes
+**Objet :** Re: [URGENT sécurité] Learnagement… — merci pour la PR #22, suite et précisions courtes
+**État au :** 2026-12-21
 
 Bonjour Flavien,
 
-Merci pour la validation de la partie 2 et de l'approche en deux temps. Je te sais pris par tes deux pré-productions de recette avant les vacances, donc je fais court :
+Merci pour la fusion de la PR #22 (retrait du jeton dans les URL, `67a5c03b`) le 14 décembre. Voici un point court pour la suite, à ton rythme :
 
-1. **PR de déplacement (`app/` et `lab/`)** : je la prépare (renommages purs, sans changement de comportement) et je te l'ouvre à ton rythme, dès que tu me diras que c'est bon pour toi.
+1. **PR de déplacement (`app/` et `lab/`)** : je la finalise depuis `upstream/dev` à jour (`fb314913`), en renommages purs sans changement de code ni de comportement. Je te l'ouvrirai dès qu'elle est prête, et les évolutions suivantes partiront ensuite en petites PR séparées.
 
-2. **Numéros de personnes uniques sur les 3 tables** : d'accord avec ta décision (plus d'`AUTO_INCREMENT`, vue `account_id`, attribution par l'API, pas de table mère ni de colonne `type`). Deux points d'attention pris en compte dans l'implémentation :
-   - *Deux ajouts simultanés* : l'attribution (`MAX + 1`) passe dans une transaction verrouillée pour éviter toute collision.
-   - *Ajout hors API* (SQL à la main / import) : couvert par un contrôle bien visible dans le tableau de bord administrateur si un numéro apparaît dans deux tables.
+2. **Trois sujets déjà prêts sur le fork à suivre en petites PR** (pour que tu ne les refasses pas de ton côté) :
+   - **Bibliothèque `.env` par conteneur (`packages/env_manifest/`)** : manifeste TOML déclaratif (`deploy/env.manifest.toml`), zéro dépendance hors bibliothèque standard Python, isolée du reste du projet.
+   - **Numéros de personnes uniques sur les 3 tables (ADR 0003)** : d'accord avec ta décision (plus d'`AUTO_INCREMENT`, vue `account_id`, attribution par l'API, pas de table mère ni de colonne `type`). Deux points d'attention couverts : `MAX + 1` dans une transaction verrouillée contre les ajouts simultanés, et contrôle bien visible dans le tableau de bord administrateur pour tout ajout hors API (SQL à la main / import).
+   - **Sauvegardes en sidecar** : conteneur incrémental (`restic`, chiffré, dédupliqué), destination configurable via `BACKUP_REPOSITORY` (répertoire local/monté, `sftp:`, `rclone:` ; FTP en clair écarté), instantanés étiquetés par version Flyway pour restaurer puis migrer sur un code plus récent.
 
-3. **Jeton dans les liens et bibliothèque `.env`** : ne les refais pas de ton côté.
-   - Le retrait du jeton dans les URL (cookie `HttpOnly` / `SameSite=Strict` / `Secure`) est déjà prêt en branche PR sur `dev`, prête à ouvrir dès que tes tests de recette passent.
-   - La bibliothèque indépendante de gestion des `.env` par conteneur (manifeste TOML déclaratif, zéro dépendance hors bibliothèque standard Python, isolée dans `packages/env_manifest/`) est aussi prête sur le fork et suivra en PR juste après.
-
-4. **Détail des alertes de production (promis le 9 déc.)** : **GlitchTip** auto-hébergé sur le serveur de l'instance (rien ne part chez un tiers), relié au SMTP de l'USMB (webhook optionnel).
-   - Déclencheurs : erreur HTTP 5xx, latence p95 > 2 s sur une route, sonde de disponibilité en échec 2 fois de suite (`/`, `/api/health`, Dash), heartbeat manqué de la sauvegarde.
+3. **Détail des alertes par mail (GlitchTip, promis le 9 déc.)** : auto-hébergé sur le serveur de l'instance (rien ne part chez un tiers), relié au SMTP de l'USMB (webhook optionnel).
+   - Déclencheurs : erreur HTTP 5xx, latence p95 > 2 s sur une route, sonde en échec 2 fois de suite (`/`, `/api/health`, Dash), heartbeat manqué de la sauvegarde.
    - Confidentialité : `send_default_pii=False`, filtrage avant envoi des mails, logins, jetons, cookies et corps de requête ; seuls le gabarit de route et l'`user_id` sont conservés.
 
-5. **Question c) reformulée (projets du lab)** : souhaites-tu qu'on génère un client API typé par langage depuis `openapi.json` (via OpenAPI Generator, non commité) pour que les projets du lab (Python, JS/TS, Java, PHP, etc.) appellent l'API sans réécrire les appels à la main ?
+4. **Question c) reformulée (projets du lab)** : souhaites-tu qu'on génère un client API typé par langage depuis `openapi.json` (via OpenAPI Generator, non commité) pour que les projets du lab (Python, JS/TS, Java, PHP, etc.) appellent l'API sans réécrire les appels à la main ?
 
-6. **Point 2 du mail du 8 déc. (le front : a, b ou c ; outils web du lab)** : pour rappel, la proposition **a)** garde PHP et Dash en production derrière une porte d'entrée commune et place Next.js dans `lab/javascript/nextjs/` (ses pages pouvant monter en prod une à une ensuite). Sans retour contraire de ta part, le fork suit **a)** — tu pourras toujours arbitrer autrement plus tard.
+5. **Point 2 du mail du 8 déc. (le front : a, b ou c ; outils web du lab)** : pour rappel, la proposition **a)** garde PHP et Dash en production derrière une porte d'entrée commune et place Next.js dans `lab/javascript/nextjs/` (ses pages pouvant monter en prod une à une ensuite). Sans retour contraire de ta part, le fork suit **a)** — tu pourras toujours arbitrer autrement plus tard.
 
-Bon courage pour tes pré-prods et bonnes fêtes si on ne se recroise pas avant !
+Bonnes fêtes de fin d'année !
 
 Antoine
 
