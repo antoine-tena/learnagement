@@ -28,9 +28,16 @@ ANY_INTERNSHIP_RESPONSIBILITY = {"type_objet": "stage", "filiere": "any", "annee
 
 INSERT_INTERNSHIP = """
     INSERT INTO LNM_stage (entreprise, intitule, description, ville,
-        date_debut, date_fin, nature, id_etudiant{teacher_column})
-    VALUES (%(entreprise)s, %(intitule)s, %(description)s, %(ville)s,
-        %(date_debut)s, %(date_fin)s, %(nature)s, %(id_etudiant)s{teacher_value})
+        date_debut, date_fin, nature, id_etudiant)
+    VALUES (:entreprise, :intitule, :description, :ville,
+        :date_debut, :date_fin, :nature, :id_etudiant)
+"""
+
+INSERT_INTERNSHIP_WITH_TEACHER = """
+    INSERT INTO LNM_stage (entreprise, intitule, description, ville,
+        date_debut, date_fin, nature, id_etudiant, id_enseignant)
+    VALUES (:entreprise, :intitule, :description, :ville,
+        :date_debut, :date_fin, :nature, :id_etudiant, :id_enseignant)
 """
 
 
@@ -99,11 +106,9 @@ def post_etudiant_stage(
     }
     if data.get("id_enseignant"):
         params["id_enseignant"] = data["id_enseignant"]
-        sql = INSERT_INTERNSHIP.format(
-            teacher_column=", `id_enseignant`", teacher_value=", %(id_enseignant)s"
-        )
+        sql = INSERT_INTERNSHIP_WITH_TEACHER
     else:
-        sql = INSERT_INTERNSHIP.format(teacher_column="", teacher_value="")
+        sql = INSERT_INTERNSHIP
     request = SQLRequest(
         request=sql,
         params=params,

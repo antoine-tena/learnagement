@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any
 
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status
 from jwt.exceptions import InvalidTokenError
 
 from auth.authenticate_tools import decode_access_token
@@ -18,16 +18,6 @@ from models.token import TokenData
 from models.user import User, UserInDB
 
 from .user_loader import get_user
-
-
-async def get_token_header(x_token: Annotated[str, Header()]) -> None:
-    if x_token != "fake-super-secret-token":
-        raise HTTPException(status_code=400, detail="X-Token header invalid")
-
-
-async def get_query_token(token: str) -> None:
-    if token != "jessica":
-        raise HTTPException(status_code=400, detail="No Jessica token provided")
 
 
 def _enforce_project_scope(request: Request, payload: dict[str, Any], user: UserInDB) -> None:

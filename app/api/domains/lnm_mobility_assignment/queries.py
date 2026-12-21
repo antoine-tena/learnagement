@@ -194,26 +194,23 @@ def save_assignments(assignments: list[dict], final_places: dict, current_user: 
         db_request(current_user, delete_pending, conn=conn)
 
         # --- 6b. Insérer les nouvelles affectations dans MOB_assignment ---
-        if assignments:
-            values_clause = []
-            params = {}
-            for i, assign in enumerate(assignments):
-                status = assign.get("status", "pending")
-                values_clause.append(f"(%(e{i})s, %(u{i})s, %(s{i})s, %(st{i})s)")
-                params[f"e{i}"] = assign["id_etudiant"]
-                params[f"u{i}"] = assign["id_partner_university"]
-                params[f"s{i}"] = assign["id_semestre"]
-                params[f"st{i}"] = status
-
-            query = f"""
-                INSERT INTO MOB_assignment (id_etudiant, id_partner_university, id_semestre, status)
-                VALUES {", ".join(values_clause)}
-                ON DUPLICATE KEY UPDATE
-                    id_partner_university = VALUES(id_partner_university),
-                    id_semestre           = VALUES(id_semestre),
-                    status                = VALUES(status)
-            """
+        insert_query = """
+            INSERT INTO MOB_assignment (id_etudiant, id_partner_university, id_semestre, status)
+            VALUES (:id_etudiant, :id_partner_university, :id_semestre, :status)
+            ON DUPLICATE KEY UPDATE
+                id_partner_university = VALUES(id_partner_university),
+                id_semestre           = VALUES(id_semestre),
+                status                = VALUES(status)
+        """
+        for assign in assignments:
             sql_request = SQLRequest(
-                request=query, params=params, allowedRolesRequester=["relations_internationales"]
+                request=insert_query,
+                params={
+                    "id_etudiant": assign["id_etudiant"],
+                    "id_partner_university": assign["id_partner_university"],
+                    "id_semestre": assign["id_semestre"],
+                    "status": assign.get("status", "pending"),
+                },
+                allowedRolesRequester=["relations_internationales"],
             )
             db_request(current_user, sql_request, conn=conn)

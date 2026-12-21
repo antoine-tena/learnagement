@@ -23,7 +23,7 @@ def get_metier_ac(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = {
-        "request": f"""
+        "request": """
             SELECT DISTINCT
                 metier.libelle_situation,
                 metier.id_situation_professionnelle,
@@ -46,8 +46,9 @@ def get_metier_ac(
                 ON module.id_module = acmodule.id_module
             JOIN LNM_semestre semestre
                 ON semestre.id_semestre = module.id_semestre
-            WHERE metier.id_situation_professionnelle = {id_metier}
+            WHERE metier.id_situation_professionnelle = :id_metier
         """,
+        "params": {"id_metier": id_metier},
         "allowedRolesRequester": ["connected_user"],
     }
 

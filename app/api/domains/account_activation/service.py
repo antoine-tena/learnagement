@@ -18,6 +18,29 @@ logger = structlog.get_logger(__name__)
 
 ACCOUNT_TABLES = ("LNM_administratif", "LNM_enseignant", "LNM_etudiant")
 
+_SELECT_INTERN_ACCOUNT_QUERIES = (
+    text(
+        "SELECT 1 FROM LNM_administratif WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
+    ),
+    text("SELECT 1 FROM LNM_enseignant WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"),
+    text("SELECT 1 FROM LNM_etudiant WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"),
+)
+
+_UPDATE_PASSWORD_QUERIES = (
+    text(
+        "UPDATE LNM_administratif SET password = :hashed "
+        "WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
+    ),
+    text(
+        "UPDATE LNM_enseignant SET password = :hashed "
+        "WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
+    ),
+    text(
+        "UPDATE LNM_etudiant SET password = :hashed "
+        "WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
+    ),
+)
+
 
 @dataclass(frozen=True)
 class ActivationToken:
@@ -27,14 +50,8 @@ class ActivationToken:
 
 def has_intern_account(conn: Connection, login: str) -> bool:
     """Vrai si un compte interne (hors CAS) porte ce login."""
-    for table in ACCOUNT_TABLES:
-        found = conn.execute(
-            text(
-                f"SELECT 1 FROM {table} WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
-            ),
-            {"login": login},
-        ).first()
-        if found:
+    for query in _SELECT_INTERN_ACCOUNT_QUERIES:
+        if conn.execute(query, {"login": login}).first():
             return True
     return False
 
@@ -89,13 +106,7 @@ def activate(conn: Connection, token: str, password: str, now: datetime) -> bool
         logger.info("account_activation.refused")
         return False
     hashed = password_hash.hash(password)
-    for table in ACCOUNT_TABLES:
-        conn.execute(
-            text(
-                f"UPDATE {table} SET password = :hashed "
-                "WHERE LOWER(login) = LOWER(:login) AND intern_account = 1"
-            ),
-            {"hashed": hashed, "login": login},
-        )
+    for query in _UPDATE_PASSWORD_QUERIES:
+        conn.execute(query, {"hashed": hashed, "login": login})
     logger.info("account_activation.done")
     return True
