@@ -166,6 +166,11 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : la comparaison des maquettes ne dépend plus d'une année (`learnagement#T-198`).
+  - Le dossier `app/importers/scripts/matching_26_27/` et ses scripts (dont les deux pages Dash,
+    ports 8051 et 8052) sont remplacés par la commande `learnagement-scraping matching --year
+    2026-2027 --module …` ([app/importers](app/importers/README.md)) : JSON ou CSV, et les
+    graphiques en images avec `--images`.
 - **2026-12-22** : l'emploi du temps d'ADE arrive dans la base (`learnagement#T-110`, migration
   `V0.5.8`).
   - Nouvelles routes, réservées aux administratifs : `POST /import/ade/sessions` (l'instantané

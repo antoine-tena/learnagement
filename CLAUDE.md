@@ -74,8 +74,9 @@ supprime un dossier, un domaine ou un point d'entrée.
   `ical_sync.py` (instantanés d'ADE), `ade_import.py` et `ade_cli.py` (leur envoi à l'API) ;
   `out/` est ignoré.
   `app/importers/scripts/` : les scripts autonomes de l'équipe (`ical2json.py` + `ical2json_lib/`
-  emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `matching_26_27/` :
-  maquette, heures saisies et emploi du temps comparés ; `scrapped_data/` : leurs sorties, ignoré).
+  emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `scrapped_data/` :
+  leurs sorties, ignoré). La comparaison maquette, heures saisies, emploi du temps est la commande
+  `matching` du paquet (`learnagement_scraping/matching/`).
 - `database/` : `migrations/` (schéma, migrations versionnées `VX.Y.Z__*.sql`), `open-data/`
   (jeux de données libres), `fake-data/` (README du jeu fictif, généré par `launcher/fake_data/`),
   `tools/` ; `database/data/` et `database/backup/` sont privés et

@@ -52,6 +52,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | Métier | Code | Table |
 |---|---|---|
 | maquette | `curriculum` | |
+| écart d'heures avec la maquette (mesuré moins prévu) | `gap` | (calculé) |
 | filière | `program` | `LNM_filiere` |
 | promo | `cohort` | `LNM_promo` |
 | parcours | `track` | colonne `parcour` |

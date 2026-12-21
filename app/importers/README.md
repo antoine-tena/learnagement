@@ -22,6 +22,7 @@ uv run learnagement-scraping disciplines
 | `stages` | Exporte ses polypoints et ses stages dans `out/` |
 | `ical-sync` | Relit les agendas ADE et écrit un instantané JSON par changement |
 | `ade-import` | Envoie le dernier instantané de chaque agenda à l'API (séances prévues) |
+| `matching` | Compare la maquette, les heures saisies et l'emploi du temps d'un module |
 
 Les commandes qui enregistrent des données appellent les routes d'import de l'API (jamais la base
 directement) et lisent `LEARNAGEMENT_API_URL` et `LEARNAGEMENT_API_TOKEN` dans l'environnement ou
@@ -60,6 +61,33 @@ Ce qui est reconnu, sans rien deviner :
 Le reste est gardé avec son texte et une raison, et se consulte par
 `GET /import/ade/unrecognized`.
 
+## Comparer maquette, saisie et emploi du temps
+
+Pour un module et une année scolaire, les heures CM, TD et TP de la maquette, celles saisies par un
+enseignant dans Learnagement et celles de l'emploi du temps ADE, avec leurs écarts (« mesuré moins
+maquette »). La commande ne lit que des fichiers locaux, sans toucher à la base. Méthode et premiers
+scripts de xio et de Maxence (maxencels576).
+
+```bash
+cd app/importers/scripts
+uv run learnagement-scraping matching --year 2026-2027 --module INFO732_IDU --teacher 8
+uv run --with matplotlib learnagement-scraping matching --year 2026-2027 --module INFO732_IDU \
+  --format csv --out scrapped_data/ecarts.csv --images scrapped_data/visus
+```
+
+| Fichier lu | D'où il vient | Autre place |
+|---|---|---|
+| `scrapped_data/idu_maquette.json` | `scrape_maquette.py` | `--maquette` |
+| `scrapped_data/learnagement.json` (avec `--teacher`) | export JSON de la base (phpMyAdmin) | `--export` |
+| `snapshots/<FILIERE>/*/edt.json` | `ical2json.py` | `--edt`, `--filiere` (défaut `IDU`), `--data-dir` |
+
+- L'année d'une séance est celle du projet ADE que porte son identifiant, sinon celle de sa date
+  (du 1er septembre au 31 août). La commande prend l'instantané le plus récent qui contient l'année.
+- La maquette et l'export sont ceux qu'on lui donne : pour une autre année, donner ses fichiers.
+- Sans `--teacher`, seuls la maquette et l'emploi du temps sont comparés.
+- Le module porte son suffixe `_IDU` ou `_PACY` (les seuls que le rapprochement sait lire).
+- La sortie et l'export de la base portent des noms : ils restent hors de git (`scrapped_data/`).
+
 ## Scripts autonomes
 
 `scripts/` garde tels quels les scripts de l'équipe, hors du paquet et de ses règles (ruff, mypy),
@@ -71,11 +99,6 @@ cd app/importers/scripts
 uv run python scrape_maquette.py -o idu_maquette.json   # catalogue des formations USMB -> JSON
 uv run python ical2json.py fetch <URL ADE ou fichier.ics> --filiere IDU   # -> snapshots/IDU/
 ```
-
-`matching_26_27/` compare les heures de la maquette, celles saisies par l'enseignant (export de la
-base) et l'emploi du temps (détail dans son README) ; ses graphiques demandent matplotlib :
-`uv run --with matplotlib python matching_26_27/visu_barchart.py`. Les sorties vont dans
-`scrapped_data/` (ignoré) ; `scrape_maquette.py` y écrit `idu_maquette.json` par défaut.
 
 ## Tests
 
