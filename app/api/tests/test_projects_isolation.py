@@ -86,7 +86,8 @@ def project_instance() -> Iterator[None]:
 def _absences(address: str, token: str, headers: dict[str, str] | None = None) -> int:
     client = TestClient(app, client=(address, 50000))
     authorization = {"Authorization": f"Bearer {token}"}
-    return client.get("/etudiants/10/absences", headers=authorization | (headers or {})).status_code
+    answer = client.get("/etudiants/10/absences", headers=authorization | (headers or {}))
+    return int(answer.status_code)
 
 
 def test_project_session_cookie_is_not_an_api_token() -> None:
