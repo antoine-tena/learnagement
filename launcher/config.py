@@ -34,7 +34,6 @@ CONTAINERS = {
         "glitchtip_postgres",
         "glitchtip_valkey",
         "glitchtip",
-        "glitchtip_worker",
     ],
     # Environnement de dev augmenté du service IA (Ollama, Qdrant, ai_service).
     "ia": [
@@ -67,7 +66,6 @@ CONTAINERS = {
         "glitchtip_postgres",
         "glitchtip_valkey",
         "glitchtip",
-        "glitchtip_worker",
         "keycloak",
     ],
 }
@@ -90,7 +88,6 @@ CONTAINER_APP_DIRS: dict[str, str | None] = {
     "glitchtip_postgres": None,
     "glitchtip_valkey": None,
     "glitchtip": None,
-    "glitchtip_worker": None,
     "keycloak": None,
     "ollama": None,
     "ollama_init": None,
@@ -120,7 +117,6 @@ COMPOSE_FRAGMENTS = {
     "glitchtip_postgres": "deploy/compose/glitchtip_postgres.yml",
     "glitchtip_valkey": "deploy/compose/glitchtip_valkey.yml",
     "glitchtip": "deploy/compose/glitchtip.yml",
-    "glitchtip_worker": "deploy/compose/glitchtip_worker.yml",
     "keycloak": "deploy/compose/keycloak.yml",
     "ollama": "deploy/compose/ollama.yml",
     "ollama_init": "deploy/compose/ollama_init.yml",
