@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Dashboard — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('home_dashboard.dashboard_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?= $t->startSlot('stylesheet') ?>
     <link rel="stylesheet" href="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.css" />
@@ -16,9 +16,9 @@
     <?php
         $heure   = (int) date('H');
         $salut   = match(true) {
-            $heure < 12 => 'Bonjour',
-            $heure < 18 => 'Bon après-midi',
-            default     => 'Bonsoir',
+            $heure < 12 => t('home_dashboard.good_morning'),
+            $heure < 18 => t('home_dashboard.good_afternoon'),
+            default     => t('home_dashboard.good_evening'),
         };
     ?>
 
@@ -28,7 +28,7 @@
             <div>
                 <p class="text-xs text-slate-400 mb-0.5"><?= date('l j F Y') ?></p>
                 <h1 class="text-2xl font-medium text-[#0f2744]">
-                    <?= $salut ?>, <?= htmlspecialchars($user['email']) ?> 👋
+                    <?= $t->e($salut) ?>, <?= htmlspecialchars($user['email']) ?> 👋
                 </h1>
             </div>
         </div>
@@ -36,10 +36,10 @@
             <?php if ($user['type'] !== 'administratif') : ?>
                 <a href="<?= ($user['type'] === 'etudiant') ? $t->router->href("dashboard-rendus-student") : $t->router->href("dashboard-rendus-enseignant") ?>" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                     <h2 class="text-xl font-semibold text-blue-700">
-                        📄 Rendus à venir
+                        📄 <?= $t->e(t('home_dashboard.upcoming_deliverables')) ?>
                     </h2>
                     <p class="text-gray-600">
-                        Consultez vos devoirs à rendre et leurs échéances.
+                        <?= $t->e(t('home_dashboard.check_your_deliverables_and_their')) ?>
                     </p>
                 </a>
             <?php endif; ?>
@@ -48,10 +48,10 @@
                 <a href="<?= $t->router->href("dashboard-profile") ?>"
                 class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                     <h2 class="text-xl font-semibold text-green-700">
-                        ⭐ Polypoints
+                        ⭐ <?= $t->e(t('home_dashboard.polypoints')) ?>
                     </h2>
                     <p class="text-gray-600">
-                        Suivez vos engagements et points acquis.
+                        <?= $t->e(t('home_dashboard.track_your_commitments_and_earned')) ?>
                     </p>
                 </a>
             <?php endif; ?>
@@ -59,10 +59,10 @@
             <a href="<?= $t->router->href("dashboard-ressource") ?>"
             class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                 <h2 class="text-xl font-semibold text-purple-700">
-                    📚 Ressources
+                    📚 <?= $t->e(t('home_dashboard.resources')) ?>
                 </h2>
                 <p class="text-gray-600">
-                    Accédez aux services et outils universitaires.
+                    <?= $t->e(t('home_dashboard.access_university_services_and_tools')) ?>
                 </p>
             </a>
         </section>
@@ -80,7 +80,7 @@
                         </button>
                         <button id="todaybtn"
                                 class="h-8 px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-[#0f2744] rounded-lg transition-colors">
-                            Aujourd'hui
+                            <?= $t->e(t('home_dashboard.today')) ?>
                         </button>
                         <button id="nextbtn"
                                 class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#0f2744] transition-colors">
@@ -110,11 +110,11 @@
                             <input id="calendar-link-input"
                                 type="url"
                                 name="url"
-                                placeholder="Coller un lien..."
+                                placeholder="<?= $t->e(t('home_dashboard.paste_a_link')) ?>"
                                 class="h-8 pl-2 pr-2 text-xs text-slate-700 placeholder-slate-400 bg-transparent outline-none w-48 border-0" />
                             <button id="calendar-link-submit" type="submit"
                                     class="h-8 px-3 text-xs font-medium text-white bg-[#0f2744] hover:bg-[#1a3a6b] transition-colors">
-                                Ajouter
+                                <?= $t->e(t('home_dashboard.add')) ?>
                             </button>
                         </form>
                     </div>
@@ -123,15 +123,15 @@
                     <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5">
                         <button data-view="day"
                                 class="view-btn h-7 px-3 text-xs font-medium rounded-md text-slate-500 hover:text-[#0f2744] transition-colors">
-                            Jour
+                            <?= $t->e(t('home_dashboard.day')) ?>
                         </button>
                         <button data-view="week"
                                 class="view-btn h-7 px-3 text-xs font-medium rounded-md text-slate-500 hover:text-[#0f2744] transition-colors">
-                            Semaine
+                            <?= $t->e(t('home_dashboard.week')) ?>
                         </button>
                         <button data-view="month"
                                 class="view-btn h-7 px-3 text-xs font-medium rounded-md text-slate-500 hover:text-[#0f2744] transition-colors">
-                            Mois
+                            <?= $t->e(t('home_dashboard.month')) ?>
                         </button>
                     </div>
                 </div>
@@ -159,13 +159,13 @@
             defaultView: 'week',
             week: {
                 startDayOfWeek: 1,
-                dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+                dayNames: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((day) => tr('calendar.' + day)),
                 taskView: false,
                 eventView: ['time'],
             },
             month: {
                 startDayOfWeek: 1,
-                dayNames: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+                dayNames: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((day) => tr('calendar.' + day)),
             },
             useFormPopup: false,
             useDetailPopup: true,

@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Dashboard Dash Plotly — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('system.dash_plotly_dashboard_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
 <?php
