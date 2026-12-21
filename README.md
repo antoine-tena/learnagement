@@ -181,6 +181,8 @@ Actuellement 4 instances en parallèle sont possibles.
     `2026-2027`, deux années consécutives.
   - Nouvelle route `GET /university/school-year` : l'année en cours à Paris, elle commence le
     1er septembre. La page d'administration et la carte des étudiants la lisent.
+  - La page enregistrait les quotas sous `2025-2026` quelle que soit l'année : après la mise à
+    jour, les vérifier et les ressaisir avant de lancer l'affectation.
 - **2026-12-21** : la saisie des vœux de mobilité se ferme vraiment (`learnagement#T-112`,
   migration `V0.5.4`).
   - « Clôturer l'étape 1 » (`POST /university/admin/wishes/force-submit`) clôt la saisie pour tous
