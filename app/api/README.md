@@ -114,7 +114,7 @@ project/
 │   │
 │   ├── api/                      # endpoints FastAPI
 │   │   ├── __init__.py
-│   │   ├── dependencies.py       # Depends() partagés (get_current_user...)
+│   │   ├── dependencies/         # Depends() partagés (get_current_user...)
 │   │   └── v1/                   # versioning
 │   │       ├── __init__.py
 │   │       ├── router.py         # agrège tous les routers v1
