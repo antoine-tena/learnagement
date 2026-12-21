@@ -10,8 +10,8 @@ $labelStyle = (!empty($disabled) && $disabled === true) ? ' style="opacity:.45"'
 ?>
 
 <label class="radio-wrap">
-    <input type="radio"<?= $nameAttr ?><?= $valueAttr ?><?= $checkedAttr ?><?= $disabledAttr ?>>
+    <input type="radio"<?= raw_html($nameAttr) ?><?= raw_html($valueAttr) ?><?= raw_html($checkedAttr) ?><?= raw_html($disabledAttr) ?>>
     <?php if (!empty($label)): ?>
-        <span class="radio-label"<?= $labelStyle ?>><?= htmlspecialchars($label) ?></span>
+        <span class="radio-label"<?= raw_html($labelStyle) ?>><?= htmlspecialchars($label) ?></span>
     <?php endif; ?>
 </label>

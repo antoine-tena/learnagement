@@ -44,7 +44,7 @@ function createTag(filterId, text, value) {
     tag.setAttribute('data-value', value);
 
     tag.innerHTML = `
-        <span class="tag-text">${text}</span>
+        <span class="tag-text">${escapeHtml(text)}</span>
         <button class="remove-tag" aria-label="${tr('dependencies.remove_the_filter')}">&times;</button>
     `;
 
@@ -79,7 +79,6 @@ function initDependanceFilters(dropdowns) {
             const filterId = this.id;
             const selectedText = this.options[this.selectedIndex].text;
             const selectedValue = this.value;
-            console.log(`Sélection dans ${filterId} :`, { value: selectedValue, text: selectedText });
 
             if (selectedValue === "") return;
 

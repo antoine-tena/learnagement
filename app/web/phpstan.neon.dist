@@ -1,8 +1,8 @@
 # PHPStan sur le PHP de web/ : web/tools/run.sh vendor/bin/phpstan analyse
-# Niveau 0, celui qui passe aujourd'hui ; la dette restante est dans phpstan-baseline.neon. Le
-# relever : niveau + 1, puis vendor/bin/phpstan analyse --generate-baseline.
+# Niveau 0, celui qui passe aujourd'hui. Le relever : niveau + 1.
+# Les règles de l'application (affichage échappé, pas de débogage) sont dans tools/phpstan/.
 includes:
-    - phpstan-baseline.neon
+    - tools/phpstan/rules.php
 
 parameters:
     level: 0

@@ -3,7 +3,7 @@
         $isEdit = (bool)$e['entreprise'] && $user['type'] === 'administratif';
         $modalTitle = $isEdit ? t('internships.edit_internship') : t('internships.internship_details');
     ?>
-    <div id="modal-<?= $e['id_etudiant'] ?>" tabindex="-1" aria-hidden="true"
+    <div id="modal-<?= $t->e($e['id_etudiant']) ?>" tabindex="-1" aria-hidden="true"
         class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
         <div class="relative p-4 w-full max-w-5xl max-h-full">
             <div class="relative bg-white rounded-2xl shadow">
@@ -14,16 +14,16 @@
                         <h3 class="text-lg font-bold"><?= $t->e($modalTitle) ?></h3>
                         <p class="text-sm mt-0.5"><?= $t->e($e['student_fullname']) ?> · <?= $t->e($e['filiere']) ?></p>
                     </div>
-                    <button data-modal-hide="modal-<?= $e['id_etudiant'] ?>"
+                    <button data-modal-hide="modal-<?= $t->e($e['id_etudiant']) ?>"
                         class="bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center">
                         <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/></svg>
                     </button>
                 </div>
 
                 <!-- Formulaire -->
-                <form action="<?= $t->router->href("dashboard-stage-post") ?>" method="POST" class="p-6 space-y-5">
+                <form action="<?= $t->e($t->router->href("dashboard-stage-post")) ?>" method="POST" class="p-6 space-y-5">
                     <input type="hidden" name="id_stage" value="<?= $t->e($e['id_stage'] ?? '') ?>">
-                    <input type="hidden" name="id_etudiant" value="<?= $e['id_etudiant'] ?>">
+                    <input type="hidden" name="id_etudiant" value="<?= $t->e($e['id_etudiant']) ?>">
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="col-span-full">
@@ -136,7 +136,7 @@
                                         class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors">
                                     <option value=""><?= $t->e(t('internships.none')) ?></option>
                                     <?php foreach ($enseignants as $ens): ?>
-                                        <option value="<?= $ens['id_enseignant'] ?>"
+                                        <option value="<?= $t->e($ens['id_enseignant']) ?>"
                                             <?= ($e['id_enseignant'] ?? '') == $ens['id_enseignant'] ? 'selected' : '' ?>>
                                             <?= htmlspecialchars($ens['nom'] . ' ' . $ens['prenom']) ?>
                                         </option>
@@ -149,7 +149,7 @@
                     <!-- Footer -->
                     <?php if ($user['type'] === 'administratif'): ?>
                         <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-                            <button type="button" data-modal-hide="modal-<?= $e['id_etudiant'] ?>"
+                            <button type="button" data-modal-hide="modal-<?= $t->e($e['id_etudiant']) ?>"
                                 class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
                                 <?= $t->e(t('internships.cancel')) ?>
                             </button>

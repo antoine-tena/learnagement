@@ -18,7 +18,7 @@
     <p class="text-sm text-slate-500"><?= $t->e(t('internship_form.fill_in_the_internship_information')) ?></p>
 </div>
 
-<form method="POST" action="<?= $t->router->href('dashboard-create-stage-post') ?>">
+<form method="POST" action="<?= $t->e($t->router->href('dashboard-create-stage-post')) ?>">
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -189,7 +189,7 @@
                             class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors">
                         <option value=""><?= $t->e(t('internship_form.none')) ?></option>
                         <?php foreach ($enseignants as $ens): ?>
-                            <option value="<?= $ens['id_enseignant'] ?>"
+                            <option value="<?= $t->e($ens['id_enseignant']) ?>"
                                 <?= ($_GET['id_enseignant'] ?? '') == $ens['id_enseignant'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($ens['nom'] . ' ' . $ens['prenom']) ?>
                             </option>
@@ -215,7 +215,7 @@
                             class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors">
                         <option value="" disabled <?= empty($_GET['id_etudiant']) ? 'selected' : '' ?>><?= $t->e(t('internship_form.select')) ?></option>
                         <?php foreach ($etudiants as $etu): ?>
-                            <option value="<?= $etu['id_etudiant'] ?>"
+                            <option value="<?= $t->e($etu['id_etudiant']) ?>"
                                 <?= ($_GET['id_etudiant'] ?? '') == $etu['id_etudiant'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($etu['nom'] . ' ' . $etu['prenom'] . ' (' . $etu['filiere'] . ' ' . $etu['annee'] . ')') ?>
                             </option>
@@ -236,7 +236,7 @@
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <?= $t->e(t('internship_form.create_the_internship')) ?>
                 </button>
-                <a href="<?= $t->router->href('dashboard-stage') ?>"
+                <a href="<?= $t->e($t->router->href('dashboard-stage')) ?>"
                    class="w-full text-center text-sm text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl transition-colors">
                     <?= $t->e(t('internship_form.cancel')) ?>
                 </a>

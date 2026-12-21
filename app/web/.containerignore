@@ -27,7 +27,6 @@ pnpm-lock.yaml
 eslint.config.js
 deptrac.yaml
 phpstan.neon.dist
-phpstan-baseline.neon
 .php-cs-fixer*
 **/data
 **/backup

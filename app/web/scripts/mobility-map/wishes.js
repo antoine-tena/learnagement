@@ -6,7 +6,7 @@ export async function refreshWishesFromServer() {
     const wishes = await fetchWishes();
     wishedUniversities.clear();
     wishes.forEach((wish) => {
-        wishedUniversities.set(`${wish.id_partner_university}-${wish.id_semestre}`, wish);
+        wishedUniversities.set(`${Number(wish.id_partner_university)}-${Number(wish.id_semestre)}`, wish);
     });
 }
 
@@ -72,16 +72,16 @@ export function renderWishesList() {
         .map((wish, index) => `
         <li class="rounded border border-gray-200 bg-gray-50 p-2">
             <div class="flex items-center gap-4 mb-1">
-                <span class="font-semibold text-lg text-gray-800">${index + 1}</span>
+                <span class="font-semibold text-lg text-gray-800">${Number(index) + 1}</span>
                 <div class="flex items-center justify-between gap-2 w-full">
-                    <div class="cursor-pointer flex-1 hover:text-primary transition-colors" onclick="window.flyToUniversity('${wish.id_partner_university}')" title="${tr('mobility_map.view_on_the_map')}">
+                    <div class="cursor-pointer flex-1 hover:text-primary transition-colors" onclick="window.flyToUniversity('${Number(wish.id_partner_university)}')" title="${tr('mobility_map.view_on_the_map')}">
                         <p class="text-sm text-gray-800"><strong class="font-semibold">[S${escapeHtml(wish.id_semestre)}] ${escapeHtml(wish.name)}</strong> (${escapeHtml(wish.code)})</p>
                         <p class="text-xs text-gray-600">${escapeHtml(wish.country)}</p>
                     </div>
                     <div class="flex items-center gap-1 ${isSubmitted || isClosed ? 'hidden' : ''}">
                         <button
                             type="button"
-                            onclick="window.moveWish(${wish.id_partner_university}, ${wish.id_semestre}, 'up')"
+                            onclick="window.moveWish(${Number(wish.id_partner_university)}, ${Number(wish.id_semestre)}, 'up')"
                             ${(index === 0) ? 'disabled' : ''}
                             class="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent transition"
                             title="${tr('mobility_map.move_the_wish_up')}"
@@ -90,7 +90,7 @@ export function renderWishesList() {
                         </button>
                         <button
                             type="button"
-                            onclick="window.moveWish(${wish.id_partner_university}, ${wish.id_semestre}, 'down')"
+                            onclick="window.moveWish(${Number(wish.id_partner_university)}, ${Number(wish.id_semestre)}, 'down')"
                             ${(index === wishes.length - 1) ? 'disabled' : ''}
                             class="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent transition"
                             title="${tr('mobility_map.move_the_wish_down')}"
@@ -99,7 +99,7 @@ export function renderWishesList() {
                         </button>
                         <button
                             type="button"
-                            onclick="window.deleteWish(${wish.id_partner_university}, ${wish.id_semestre})"
+                            onclick="window.deleteWish(${Number(wish.id_partner_university)}, ${Number(wish.id_semestre)})"
                             class="p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition ml-1"
                             title="${tr('mobility_map.delete_the_wish')}"
                         >

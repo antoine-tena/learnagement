@@ -12,12 +12,12 @@
         <?= $t->e(t('home.hero_subtitle')) ?>
     </p>
     <div class="flex gap-3 justify-center flex-wrap">
-        <a href="<?= $t->router->href('login') ?>" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-7 py-3 rounded-xl transition-colors">
+        <a href="<?= $t->e($t->router->href('login')) ?>" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-7 py-3 rounded-xl transition-colors">
             <?= $t->e(t('home.cta_space')) ?>
         </a>
     </div>
     <div class="flex gap-3 justify-center flex-wrap">
-        <a href="<?= $t->router->href('dashboard-mobility-map_open') ?>" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-7 py-3 rounded-xl transition-colors">
+        <a href="<?= $t->e($t->router->href('dashboard-mobility-map_open')) ?>" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-7 py-3 rounded-xl transition-colors">
             <?= $t->e(t('home.cta_mobility_map')) ?>
         </a>
     </div>

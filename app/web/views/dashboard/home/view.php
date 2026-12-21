@@ -2,7 +2,7 @@
 
 <?php $t->startSlot('title'); ?><?= $t->e(t('home_dashboard.dashboard_learnagement')) ?><?php $t->endSlot(); ?>
 
-<?= $t->startSlot('stylesheet') ?>
+<?php $t->startSlot('stylesheet'); ?>
     <link rel="stylesheet" href="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.css" />
 <?php $t->endSlot(); ?>
 
@@ -34,7 +34,7 @@
         </div>
         <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <?php if ($user['type'] !== 'administratif') : ?>
-                <a href="<?= ($user['type'] === 'etudiant') ? $t->router->href("dashboard-rendus-student") : $t->router->href("dashboard-rendus-enseignant") ?>" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
+                <a href="<?= $t->e($t->router->href($user['type'] === 'etudiant' ? 'dashboard-rendus-student' : 'dashboard-rendus-enseignant')) ?>" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                     <h2 class="text-xl font-semibold text-blue-700">
                         📄 <?= $t->e(t('home_dashboard.upcoming_deliverables')) ?>
                     </h2>
@@ -45,7 +45,7 @@
             <?php endif; ?>
 
             <?php if ($user['type'] === 'etudiant') : ?>
-                <a href="<?= $t->router->href("dashboard-profile") ?>"
+                <a href="<?= $t->e($t->router->href('dashboard-profile')) ?>"
                 class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                     <h2 class="text-xl font-semibold text-green-700">
                         ⭐ <?= $t->e(t('home_dashboard.polypoints')) ?>
@@ -56,7 +56,7 @@
                 </a>
             <?php endif; ?>
 
-            <a href="<?= $t->router->href("dashboard-ressource") ?>"
+            <a href="<?= $t->e($t->router->href('dashboard-ressource')) ?>"
             class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                 <h2 class="text-xl font-semibold text-purple-700">
                     📚 <?= $t->e(t('home_dashboard.resources')) ?>
@@ -95,7 +95,7 @@
 
                     <!-- Input lien + submit -->
                     <div class="flex items-center gap-2">
-                        <form method="POST" action="<?= $t->router->href('profile-calendar') ?>"
+                        <form method="POST" action="<?= $t->e($t->router->href('profile-calendar')) ?>"
                             class="flex items-center gap-0 rounded-lg overflow-hidden border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-[#0f2744] focus-within:border-transparent transition-all">
                             <input type="hidden" name="hasAgenda" value="<?= count($result) > 0 ?>">
                             <input type="hidden" name="idCalendar" value="<?= count($result) > 0 ? $t->e($result[0]['id_calendar']) : '' ?>">
@@ -135,110 +135,19 @@
                         </button>
                     </div>
                 </div>
-                <div id="calendar" class="flex-1"></div>
+                <p id="calendar-error" role="alert" hidden class="text-sm text-red-700"></p>
+                <div id="calendar" class="flex-1"
+                    data-events-path="<?= count($result) > 0 ? '/user/' . (int) $id . '/calendars/events' : '' ?>"></div>
             </div>
         </section>
     </section>
 </div>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.top') ?>
+<?php $t->startSlot('script.top'); ?>
     <script src="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.js"></script>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.bottom') ?>
-    <script>
-        const urls = [
-            <?php foreach($result as $agenda) : ?>
-                "<?= $agenda['url'] ?>"
-            <?php endforeach; ?>
-        ]
-        // TODO: CHANGER LE LIEN
-        const Calendar = tui.Calendar;
-        const calendar = new Calendar('#calendar', {
-            defaultView: 'week',
-            week: {
-                startDayOfWeek: 1,
-                dayNames: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((day) => tr('calendar.' + day)),
-                taskView: false,
-                eventView: ['time'],
-            },
-            month: {
-                startDayOfWeek: 1,
-                dayNames: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((day) => tr('calendar.' + day)),
-            },
-            useFormPopup: false,
-            useDetailPopup: true,
-            template: {
-                time(event) {
-                    return `
-                        <div style="color: white;">
-                            <strong>${event.title}</strong><br/>
-                            ${event.location ? `📍 ${event.location}<br/>` : ''}
-                            ${event.body ? `<small>${event.body}</small>` : ''}
-                        </div>
-                    `;
-                }
-            }
-        });
-
-        document.getElementById('nextbtn').addEventListener('click', () => {
-            calendar.next();
-        });
-        document.getElementById('prevbtn').addEventListener('click', () => {
-            calendar.prev();
-        });
-        document.getElementById('todaybtn').addEventListener('click', () => {
-            calendar.today();
-        });
-        document.querySelectorAll('button[data-view]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const view = e.target.dataset.view;
-                calendar.changeView(view, true);
-            });
-        });
-
-        urls.forEach(url => {
-            fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`)
-                .then(response => response.text())
-                .then(data => {
-                    const rawEvents = data.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g);
-                    const events = rawEvents.map(block => {
-                        const dtstart = block.match(/^DTSTART[^:]*:(.+)/m)?.[1].trim();
-                        const dtend = block.match(/^DTEND[^:]*:(.+)/m)?.[1].trim();
-                        const summary = block.match(/^SUMMARY:(.+)/m)?.[1].trim();
-                        const location = block.match(/^LOCATION:(.+)/m)?.[1].trim();
-
-                        const unfolded = block.replace(/\r?\n[ \t]/g, '');
-                        const description = unfolded.match(/^DESCRIPTION:(.+)/m)?.[1].trim()
-                            ?.replace(/\\n/g, '\n')   // sauts de ligne
-                            ?.replace(/\\,/g, ',')    // virgules
-                            ?.replace(/\\;/g, ';')    // points-virgules
-                            ?.replace(/\\\\/g, '\\'); // backslash
-
-                        const formatDate = (str) => {
-                            return new Date(
-                                str.replace(
-                                    /(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/,
-                                    "$1-$2-$3T$4:$5:$6"
-                                ))
-                        }
-
-                        return {
-                            id: crypto.randomUUID(),
-                            calendarId: '1',
-                            title: summary,
-                            category: 'time',
-                            start: formatDate(dtstart),
-                            end: formatDate(dtend),
-                            body: description,
-                            location: location,
-                        };
-                    });
-                    console.log(events);
-                    calendar.createEvents(events);
-                })
-                .catch(error => console.error('Error fetching calendar data:', error));
-        });
-    </script>
+<?php $t->startSlot('script.bottom'); ?>
+    <script type="module" defer src="/scripts/home/main.js"></script>
 <?php $t->endSlot(); ?>

@@ -1,4 +1,4 @@
-import { callbacks } from './state.js';
+import { escapeHtml, callbacks } from './state.js';
 
 window.submittedStudentsList = [];
 window.doublantsArray = [];
@@ -47,8 +47,8 @@ export async function fetchSubmittedStudents() {
                         const idSafe = 'quota_' + filiere.replace(/[^a-zA-Z0-9]/g, '_');
                         container.innerHTML += `
                             <div class="bg-white border border-gray-200 rounded p-2 flex flex-col justify-between">
-                                <label for="${idSafe}" class="text-xs font-semibold text-gray-700 mb-1 truncate" title="${filiere}">${filiere}</label>
-                                <input type="number" id="${idSafe}" data-filiere="${filiere}" class="filiere-quota-input w-full text-sm border-gray-300 rounded px-2 py-1" value="0" min="0">
+                                <label for="${escapeHtml(idSafe)}" class="text-xs font-semibold text-gray-700 mb-1 truncate" title="${escapeHtml(filiere)}">${escapeHtml(filiere)}</label>
+                                <input type="number" id="${escapeHtml(idSafe)}" data-filiere="${escapeHtml(filiere)}" class="filiere-quota-input w-full text-sm border-gray-300 rounded px-2 py-1" value="0" min="0">
                             </div>
                         `;
                     });
@@ -145,18 +145,18 @@ export function renderDoublantsList() {
 
         filiereCounters.innerHTML = Object.entries(filieresCount).map(([filiere, count]) => {
             const c = getFiliereColor(filiere);
-            return `<span class="${c.badge} text-xs font-bold px-2.5 py-1 rounded shadow-sm border">${filiere || 'N/A'}: ${count}</span>`;
+            return `<span class="${escapeHtml(c.badge)} text-xs font-bold px-2.5 py-1 rounded shadow-sm border">${escapeHtml(filiere || 'N/A')}: ${escapeHtml(count)}</span>`;
         }).join('');
 
         ul.innerHTML = window.doublantsArray.map((d) => {
             const c = getFiliereColor(d.filiere);
             return `
-            <li class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${c.bg} ${c.border} shadow-sm transition-all hover:shadow-md">
+            <li class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${escapeHtml(c.bg)} ${escapeHtml(c.border)} shadow-sm transition-all hover:shadow-md">
                 <div class="flex-1 min-w-0">
-                    <div class="text-xs font-bold text-gray-800 truncate" title="${d.nom} ${d.prenom}">${d.nom} ${d.prenom}</div>
+                    <div class="text-xs font-bold text-gray-800 truncate" title="${escapeHtml(d.nom)} ${escapeHtml(d.prenom)}">${escapeHtml(d.nom)} ${escapeHtml(d.prenom)}</div>
                     <div class="text-[10px] text-gray-600 mt-0.5 flex items-center gap-1.5">
-                        <span class="bg-white px-1 py-0.5 rounded font-medium border border-gray-200">ID: ${d.id_etudiant}</span>
-                        <span class="truncate font-bold text-xs ${c.text}">${d.filiere}</span>
+                        <span class="bg-white px-1 py-0.5 rounded font-medium border border-gray-200">ID: ${escapeHtml(d.id_etudiant)}</span>
+                        <span class="truncate font-bold text-xs ${escapeHtml(c.text)}">${escapeHtml(d.filiere)}</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -164,7 +164,7 @@ export function renderDoublantsList() {
                         <div class="text-[8px] uppercase font-bold text-gray-400 tracking-wider mb-0.5" title="${tr('mobility_admin.standardized_average')}">${tr('mobility_admin.sa')}</div>
                         <div class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded">${parseFloat(d.z_score).toFixed(2)}</div>
                     </div>
-                    <button type="button" onclick="window.removeDoublant(${d.id_etudiant})" class="flex-shrink-0 w-6 h-6 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1" title="${tr('mobility_admin.remove_this_student')}">
+                    <button type="button" onclick="window.removeDoublant(${Number(d.id_etudiant)})" class="flex-shrink-0 w-6 h-6 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1" title="${tr('mobility_admin.remove_this_student')}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>

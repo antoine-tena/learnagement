@@ -14,7 +14,7 @@
         <!-- Bouton de connexion OIDC / CAS -->
         <div class="flex items-center justify-center mt-4">
             <?php $ssoHref = isOidcEnabled() ? $t->router->href('oidc-login') : (getenv("CAS_HOST") . "/login?service=" . urlencode(getenv("INSTANCE_URL") . "/")); ?>
-            <a href="<?= $ssoHref ?>"
+            <a href="<?= $t->e($ssoHref) ?>"
                class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-colors duration-200">
                 <?= $t->e(t('auth.login_sso')) ?>
             </a>
@@ -26,7 +26,7 @@
                <i><?= $t->e(t('auth.or_local')) ?></i>
             </label>
         </div>
-      <form action="<?= $t->router->href('login-post') ?>" method="POST" class="space-y-5">
+      <form action="<?= $t->e($t->router->href('login-post')) ?>" method="POST" class="space-y-5">
 
         <!-- Email -->
         <div>

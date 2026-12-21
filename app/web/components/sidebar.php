@@ -13,10 +13,10 @@ function renderNavItem(array $item, int $depth = 0): void
 function renderItem(array $item, string $indent = ''): void { ?>
     <li>
         <a href="<?= htmlspecialchars($item['url'] ?? '#') ?>"
-           class="flex items-center px-2 py-1.5 <?= $indent ?> text-body rounded-base hover:text-fg-brand group transition-colors">
+           class="flex items-center px-2 py-1.5 <?= htmlspecialchars($indent) ?> text-body rounded-base hover:text-fg-brand group transition-colors">
             <?php if (!empty($item['icon'])): ?>
                <div class="w-5 h-5">
-                  <?= $item['icon'] ?>
+                  <?= raw_html($item['icon']) ?>
                </div>
             <?php endif; ?>
             <span class="ms-3"><?= htmlspecialchars($item['label']) ?></span>
@@ -29,12 +29,12 @@ function renderDropdown(array $item, string $indent = ''): void
     $id = 'dropdown-' . md5($item['label']); ?>
     <li>
         <button type="button"
-                class="flex items-center w-full justify-between px-2 py-1.5 <?= $indent ?> text-body rounded-base hover:text-fg-brand group transition-colors"
-                aria-controls="<?= $id ?>"
-                data-collapse-toggle="<?= $id ?>">
+                class="flex items-center w-full justify-between px-2 py-1.5 <?= htmlspecialchars($indent) ?> text-body rounded-base hover:text-fg-brand group transition-colors"
+                aria-controls="<?= htmlspecialchars($id) ?>"
+                data-collapse-toggle="<?= htmlspecialchars($id) ?>">
             <?php if (!empty($item['icon'])): ?>
                <div class="w-5 h-5">
-                  <?= $item['icon'] ?>
+                  <?= raw_html($item['icon']) ?>
                </div>
             <?php endif; ?>
             <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap">
@@ -45,7 +45,7 @@ function renderDropdown(array $item, string $indent = ''): void
             </svg>
         </button>
         <?php if (!empty($item['items'])): ?>
-            <ul id="<?= $id ?>" class="hidden py-1 space-y-0.5">
+            <ul id="<?= htmlspecialchars($id) ?>" class="hidden py-1 space-y-0.5">
                 <?php foreach ($item['items'] as $child): ?>
                     <?php renderNavItem($child, 1) ?>
                 <?php endforeach; ?>
