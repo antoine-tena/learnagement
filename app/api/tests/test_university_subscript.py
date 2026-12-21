@@ -45,7 +45,20 @@ def recorded(monkeypatch):
                      "already_exists": 0, "is_submitted": 0}]
         return [{"id_assignment": 1, "status": "pending"}]
 
-    monkeypatch.setattr(LNM_university, "db_request", fake_db_request)
+    for module in (
+        LNM_university.assignments,
+        LNM_university.campaign,
+        LNM_university.catalog,
+        LNM_university.catalog_admin,
+        LNM_university.exports_diagnostics,
+        LNM_university.exports_places,
+        LNM_university.exports_status,
+        LNM_university.exports_wishes,
+        LNM_university.wishes,
+        LNM_university.wishes_manage,
+        LNM_university.wishes_submission,
+    ):
+        monkeypatch.setattr(module, "db_request", fake_db_request)
     return calls
 
 
