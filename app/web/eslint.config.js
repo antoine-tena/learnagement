@@ -1,6 +1,7 @@
 // ESLint sur le JavaScript de app/web/ : pnpm --dir app/web lint
 import js from '@eslint/js';
 import globals from 'globals';
+import escapedHtml from './tools/eslint/escaped-html.js';
 
 // Les bibliothèques chargées par <script> dans les pages PHP.
 const PAGE_LIBRARIES = {
@@ -12,6 +13,9 @@ const PAGE_LIBRARIES = {
     tui: 'readonly',
     // Définie par scripts/i18n.js, chargé dans l'en-tête de chaque page.
     tr: 'readonly',
+    // Définie par scripts/escape.js, chargé de même.
+    escapeHtml: 'readonly',
+    rawHtml: 'readonly',
 };
 
 // dependance_module/ : scripts classiques qui partagent leurs variables de haut niveau, et les
@@ -38,15 +42,24 @@ export default [
             sourceType: 'module',
             globals: { ...globals.browser, ...PAGE_LIBRARIES },
         },
+        plugins: { learnagement: { rules: { 'escaped-html': escapedHtml } } },
         rules: {
             // Dette : des catch qui ignorent l'erreur ([EXCEPTIONS]), à rendre puis passer à "all".
             'no-unused-vars': ['error', { caughtErrors: 'none' }],
+            'no-console': ['error', { allow: ['error', 'warn'] }],
+            'learnagement/escaped-html': 'error',
         },
     },
     {
         // Scripts classiques : leurs déclarations de haut niveau servent aux autres scripts et aux
         // attributs onclick de la page.
-        files: ['scripts/i18n.js', 'scripts/liste_personnel.js', 'scripts/dependance_module/**/*.js', 'theme/**/*.js'],
+        files: [
+            'scripts/i18n.js',
+            'scripts/escape.js',
+            'scripts/liste_personnel.js',
+            'scripts/dependance_module/**/*.js',
+            'theme/**/*.js',
+        ],
         languageOptions: { sourceType: 'script' },
         rules: {
             'no-unused-vars': ['error', { vars: 'local', caughtErrors: 'none' }],
@@ -58,7 +71,12 @@ export default [
         rules: { 'no-redeclare': ['error', { builtinGlobals: false }] },
     },
     {
-        files: ['eslint.config.js', 'tests/**/*.mjs'],
+        // Les tests écrivent leur propre HTML et affichent ce qu'ils veulent.
+        files: ['tests/**/*.mjs'],
+        rules: { 'no-console': 'off', 'learnagement/escaped-html': 'off' },
+    },
+    {
+        files: ['eslint.config.js', 'tools/**/*.js', 'tests/**/*.mjs'],
         languageOptions: { globals: globals.node },
     },
 ];
