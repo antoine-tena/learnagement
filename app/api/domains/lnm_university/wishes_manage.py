@@ -11,6 +11,7 @@ from models.request import SQLRequest
 from models.user import User
 
 from ._db import db_request
+from .wish_phase import ensure_wishes_open
 
 router = APIRouter()
 
@@ -176,6 +177,7 @@ def delete_university_from_wishes(
     if current_user.id != id_etudiant:
         raise HTTPException(status_code=403, detail="Unauthorized access")
     with get_connection() as conn:
+        ensure_wishes_open(current_user, conn, id_etudiant)
         removed_priority = _load_editable_wish_priority(
             current_user, conn, id_etudiant, id_partner_university, id_semestre
         )
@@ -222,6 +224,7 @@ def move_university_wish(
         raise HTTPException(status_code=400, detail="Direction invalide. Utilisez 'up' ou 'down'.")
 
     with get_connection() as conn:
+        ensure_wishes_open(current_user, conn, id_etudiant)
         current_priority = _load_editable_wish_priority(
             current_user, conn, id_etudiant, id_partner_university, id_semestre
         )

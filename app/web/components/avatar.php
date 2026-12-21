@@ -6,6 +6,6 @@ $colorClass = !empty($color) ? " avatar-" . htmlspecialchars($color) : "";
 $tooltipAttr = !empty($tooltip) ? " data-tooltip=\"" . htmlspecialchars($tooltip) . "\"" : "";
 ?>
 
-<div class="avatar avatar-<?= htmlspecialchars($size) ?><?= $colorClass ?>"<?= $tooltipAttr ?>>
+<div class="avatar avatar-<?= htmlspecialchars($size) ?><?= raw_html($colorClass) ?>"<?= raw_html($tooltipAttr) ?>>
     <?= htmlspecialchars($initials) ?>
 </div>

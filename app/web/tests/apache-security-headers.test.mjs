@@ -18,6 +18,18 @@ for (const virtualHost of ['apache.conf', 'ssl.conf']) {
     });
 }
 
+for (const virtualHost of ['apache.conf', 'ssl.conf']) {
+    test(`${virtualHost} garde le jeton d’activation hors du journal d’accès`, () => {
+        const config = readFileSync(join(CONTAINER_DIR, virtualHost), 'utf8');
+        const logs = config.split('\n').filter((line) => line.trim().startsWith('CustomLog'));
+        assert.equal(logs.length, 2);
+        const activationLog = logs.find((line) => line.includes('=~ m#'));
+        assert.ok(activationLog.includes('%m /activateAccount'), activationLog);
+        assert.doesNotMatch(activationLog, /%r|%q|Referer/);
+        assert.ok(logs.some((line) => line.includes('vhost_combined') && line.includes('!~ m#')));
+    });
+}
+
 test('ssl.conf active HSTS et apache.conf ne l’active pas en HTTP', () => {
     const httpConf = readFileSync(join(CONTAINER_DIR, 'apache.conf'), 'utf8');
     const httpsConf = readFileSync(join(CONTAINER_DIR, 'ssl.conf'), 'utf8');

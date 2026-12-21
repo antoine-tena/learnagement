@@ -2,7 +2,7 @@
 
 <?php $t->startSlot('title'); ?><?= $t->e(t('home_dashboard.dashboard_learnagement')) ?><?php $t->endSlot(); ?>
 
-<?= $t->startSlot('stylesheet') ?>
+<?php $t->startSlot('stylesheet'); ?>
     <link rel="stylesheet" href="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.css" />
 <?php $t->endSlot(); ?>
 
@@ -34,7 +34,7 @@
         </div>
         <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <?php if ($user['type'] !== 'administratif') : ?>
-                <a href="<?= ($user['type'] === 'etudiant') ? $t->router->href("dashboard-rendus-student") : $t->router->href("dashboard-rendus-enseignant") ?>" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
+                <a href="<?= $t->e($t->router->href($user['type'] === 'etudiant' ? 'dashboard-rendus-student' : 'dashboard-rendus-enseignant')) ?>" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                     <h2 class="text-xl font-semibold text-blue-700">
                         📄 <?= $t->e(t('home_dashboard.upcoming_deliverables')) ?>
                     </h2>
@@ -45,7 +45,7 @@
             <?php endif; ?>
 
             <?php if ($user['type'] === 'etudiant') : ?>
-                <a href="<?= $t->router->href("dashboard-profile") ?>"
+                <a href="<?= $t->e($t->router->href('dashboard-profile')) ?>"
                 class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                     <h2 class="text-xl font-semibold text-green-700">
                         ⭐ <?= $t->e(t('home_dashboard.polypoints')) ?>
@@ -56,7 +56,7 @@
                 </a>
             <?php endif; ?>
 
-            <a href="<?= $t->router->href("dashboard-ressource") ?>"
+            <a href="<?= $t->e($t->router->href('dashboard-ressource')) ?>"
             class="bg-white rounded-xl shadow p-4 hover:shadow-md transition space-y-2">
                 <h2 class="text-xl font-semibold text-purple-700">
                     📚 <?= $t->e(t('home_dashboard.resources')) ?>
@@ -95,7 +95,7 @@
 
                     <!-- Input lien + submit -->
                     <div class="flex items-center gap-2">
-                        <form method="POST" action="<?= $t->router->href('profile-calendar') ?>"
+                        <form method="POST" action="<?= $t->e($t->router->href('profile-calendar')) ?>"
                             class="flex items-center gap-0 rounded-lg overflow-hidden border border-slate-200 bg-white focus-within:ring-2 focus-within:ring-[#0f2744] focus-within:border-transparent transition-all">
                             <input type="hidden" name="hasAgenda" value="<?= count($result) > 0 ?>">
                             <input type="hidden" name="idCalendar" value="<?= count($result) > 0 ? $t->e($result[0]['id_calendar']) : '' ?>">
@@ -144,7 +144,7 @@
 </div>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.top') ?>
+<?php $t->startSlot('script.top'); ?>
     <script src="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.js"></script>
 <?php $t->endSlot(); ?>
 

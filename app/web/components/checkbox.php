@@ -10,8 +10,8 @@ $labelStyle = (!empty($disabled) && $disabled === true) ? ' style="opacity:.45"'
 ?>
 
 <label class="check-wrap">
-    <input type="checkbox"<?= $nameAttr ?><?= $valueAttr ?><?= $checkedAttr ?><?= $disabledAttr ?>>
+    <input type="checkbox"<?= raw_html($nameAttr) ?><?= raw_html($valueAttr) ?><?= raw_html($checkedAttr) ?><?= raw_html($disabledAttr) ?>>
     <?php if (!empty($label)): ?>
-        <span class="check-label"<?= $labelStyle ?>><?= htmlspecialchars($label) ?></span>
+        <span class="check-label"<?= raw_html($labelStyle) ?>><?= htmlspecialchars($label) ?></span>
     <?php endif; ?>
 </label>

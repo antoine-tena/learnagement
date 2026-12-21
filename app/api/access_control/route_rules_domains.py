@@ -70,7 +70,7 @@ ROUTE_RULES_DOMAINS: dict[tuple[str, str], AccessRule] = {
     ("GET", "/university"): "anonymous",
     ("POST", "/university/admin"): ["relations_internationales"],
     ("POST", "/university/admin/assignment/run"): ["relations_internationales"],
-    ("GET", "/university/admin/assignment/status"): ["connected_user"],
+    ("GET", "/university/admin/assignment/status"): ["relations_internationales"],
     ("GET", "/university/admin/assignments/export"): ["relations_internationales"],
     ("GET", "/university/admin/campaign/doublant/{id_etudiant}"): ["relations_internationales"],
     ("POST", "/university/admin/campaign/launch"): ["relations_internationales"],

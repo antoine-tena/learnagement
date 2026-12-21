@@ -7,7 +7,6 @@ export const fetchUniversities = async () => {
         }
 
         universities = await response.json();
-        console.log('Universities: ', universities);
     } catch (error) {
         console.error(error.message);
     }
@@ -36,12 +35,12 @@ export const fetchCampaignStatus = async () => {
         const statusRes = await fetch('/api.php?path=/university/etudiant/' + window.ENV.USER_ID + '/campaign-status');
         if (statusRes.ok) {
             const statusData = await statusRes.json();
-            return statusData.is_open === true;
+            return { isOpen: statusData.is_open === true, isClosed: statusData.is_closed === true };
         }
     } catch (e) {
         console.error('Impossible de récupérer le statut de la campagne', e);
     }
-    return false;
+    return { isOpen: false, isClosed: false };
 };
 
 export const fetchAssignment = async () => {
@@ -113,6 +112,6 @@ export function getLanguageFlags(languagesString) {
 
     return languagesString.split(',').map((l) => {
         const lang = l.trim();
-        return flags[lang] ? `<span title="${escapeHtml(lang)}" class="text-base cursor-help">${flags[lang]}</span>` : escapeHtml(lang);
+        return flags[lang] ? `<span title="${escapeHtml(lang)}" class="text-base cursor-help">${escapeHtml(flags[lang])}</span>` : escapeHtml(lang);
     }).join(' ');
 }

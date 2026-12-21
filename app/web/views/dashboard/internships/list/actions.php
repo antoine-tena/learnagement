@@ -32,8 +32,10 @@
             $idEnseignant);
         Alert::success(t('flash.internship_updated_successfully'));
     } catch (\Throwable $th) {
+        // Ni le message ni le formulaire : ils peuvent porter des données personnelles.
+        getLogger()->error('Internship not updated: ' . errorLogLine($th));
         if (!isset($params['error']))
-            $params['error'] = t('flash.an_error_occurred_while_updating'); # TODO: Create system log
+            $params['error'] = t('flash.an_error_occurred_while_updating');
         Alert::error($params['error']);
     }
     $t->router->redirect('dashboard-stage');

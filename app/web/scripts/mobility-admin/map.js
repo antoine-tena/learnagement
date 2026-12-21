@@ -6,6 +6,7 @@ import {
     universitiesById,
     wishesCountByUniversityId,
 } from './state.js';
+import { safeWebUrl } from '../safe_url.js';
 
 const map = L.map('map').setView([48.85, 2.35], 4);
 
@@ -20,7 +21,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 const markers = L.markerClusterGroup();
 
 export function popupText(university) {
-    const uid = String(university.id_partner_university);
+    const uid = String(Number(university.id_partner_university));
 
     window.MobilityMapState.popupState.set(uid, {
         photos: null,
@@ -57,8 +58,8 @@ export function popupText(university) {
         S${university.annee == 4 ? '8' : '9'} :
         ${tr(university.number_of_places > 1 ? 'mobility_admin.places_count' : 'mobility_admin.place_count', { count: escapeHtml(university.number_of_places) })}<br/>
         ${tr('mobility_admin.requests_on_university', { count: escapeHtml(String(wishesCountByUniversityId.get(uid) || 0)) })}<br/>
-        ${university.note_min !== null ? `${tr('mobility_admin.min_score_line', { score: university.note_min })}<br/>` : ''}
-        <a href="${escapeHtml(university.website)}" target="_blank">${escapeHtml(university.website)}</a><br/>
+        ${university.note_min !== null ? `${tr('mobility_admin.min_score_line', { score: escapeHtml(university.note_min) })}<br/>` : ''}
+        <a href="${escapeHtml(safeWebUrl(university.website))}" target="_blank">${escapeHtml(university.website)}</a><br/>
 
     `;
 }

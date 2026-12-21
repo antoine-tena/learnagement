@@ -174,6 +174,30 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-21** : la saisie des vœux de mobilité se ferme vraiment (`learnagement#T-112`,
+  migration `V0.5.4`).
+  - « Clôturer l'étape 1 » (`POST /university/admin/wishes/force-submit`) clôt la saisie pour tous
+    les étudiants : ajouter, déplacer, supprimer ou soumettre un vœu reçoit ensuite `409`. Annuler
+    une soumission (`reset-wishes`) reçoit aussi `409`. Lancer une campagne rouvre la saisie.
+  - `GET /university/etudiant/{id}/campaign-status` rend aussi `is_closed` ; `is_open` vaut `false`
+    une fois la saisie close.
+  - Si l'étape 1 avait été clôturée avant cette mise à jour, la clôturer une nouvelle fois.
+- **2026-12-21** : l'avancement de l'affectation de mobilité est gardé en base
+  (`learnagement#T-102`, migration `V0.5.3`).
+  - `GET /university/admin/assignment/status` est réservé aux relations internationales (`403`
+    sinon). Il garde `is_running`, `progress`, `step` et `error`, et rend aussi `state`,
+    `error_code`, `run_id`, `requested_by`, `started_at`, `finished_at`, `parameters`,
+    `eligible_count` et `assigned_count`. `error` est une phrase fixe, sans détail technique.
+  - Un second lancement pendant un calcul reçoit `409` (avant : `400`). Un calcul dont le processus
+    est mort est abandonné au bout d'une minute sans signe de vie.
+- **2026-12-21** : la page d'activation d'un compte existe sur le site PHP, donc en production
+  (`learnagement#T-104`) : `/activateAccount?token=<jeton>`, la même adresse que sur le front
+  Next. Le jeton quitte l'adresse à l'ouverture et n'entre pas dans le journal d'Apache. L'API ne
+  renvoie que le jeton : l'administratif compose le lien avec l'adresse du site.
+- **2026-12-21** : la page `/init_password.php`, qui ne répondait plus, est retirée
+  (`learnagement#T-105`). Une page PHP qui échoue affiche « Une erreur inattendue est survenue » et
+  écrit la cause (sans son message) au journal du conteneur web (`learnagement#T-100`).
+
 - **2026-12-21** : l'agenda personnel de l'accueil est lu par l'API (`learnagement#T-99`). Le
   navigateur envoyait le lien iCal de chacun à un relais tiers, `corsproxy.io`.
   - Nouvelle route `GET /user/{id}/calendars/events` : les séances, en heures UTC.
@@ -316,9 +340,9 @@ Actuellement 4 instances en parallèle sont possibles.
   triggers), par défaut dans `database/backup/structure.sql`.
 - **2026-11-18** : un compte interne s'active par lien, plus en envoyant un hash à l'admin.
   `POST /account-activation` (`{"login"}`, administratif seulement) renvoie un jeton à usage
-  unique valable 7 jours ; la personne ouvre `/activateAccount?token=<jeton>` sur le front Next,
+  unique valable 7 jours ; la personne ouvre `/activateAccount?token=<jeton>` sur le site,
   qui envoie le mot de passe à `POST /account-activation/confirm` (`{"token", "password"}`, 12
-  caractères au moins) : l'API le hache. Migration `V0.4.2__account_activation.sql`.
+  caractères au moins, 72 octets au plus, une lettre accentuée en comptant deux) : l'API le hache. Migration `V0.4.2__account_activation.sql`.
 - **2026-11-18** : phpMyAdmin ne démarre plus en production (`start --env prod`) : la base contient
   des données personnelles et son port était joignable depuis tout le VPN. Il reste en dev. Pour
   consulter la base de prod : `docker exec -it learnagement_data_mysql_<instance> mysql …` sur le

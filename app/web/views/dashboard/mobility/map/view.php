@@ -150,9 +150,8 @@ crossorigin=""/>
 <!-- ToDo : Déplacer dans un fichier global ex db.js -->
 <script>
     window.ENV = {
-        USER_ID: "<?= $isPublic ? '0' : ($_SESSION['id'] ?? '0') ?>"
+        USER_ID: <?= $t->js((string) ($isPublic ? '0' : ($_SESSION['id'] ?? '0'))) ?>
     };
-    console.log("Environnement chargé :", window.ENV);
 </script>
 <?php $t->endSlot(); ?>
 

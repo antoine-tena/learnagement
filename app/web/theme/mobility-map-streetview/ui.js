@@ -69,7 +69,6 @@ function switchPopupTab(uid, tab) {
         const state = getState(uid);
         const streetContainer = document.getElementById(`streetview-${uid}`);
         const streetStatus = document.getElementById(`street-status-${uid}`);
-        console.log(uid, state, streetContainer, streetStatus);
         if (!state || !streetContainer || !streetStatus) {
             return;
         }
