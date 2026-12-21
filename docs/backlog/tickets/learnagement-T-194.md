@@ -1,7 +1,7 @@
 # learnagement#T-194 · Savoir ce que font les branches des étudiants
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t194-student-branches, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
