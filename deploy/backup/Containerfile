@@ -5,7 +5,7 @@ COPY --from=docker.io/restic/restic:0.18.0@sha256:4cf4a61ef9786f4de53e9de8c8f5c0
 RUN microdnf install -y openssh-clients \
     && microdnf clean all
 
-COPY backup.sh /opt/backup.sh
+COPY backup.sh heartbeat.sh /opt/
 RUN chmod +x /opt/backup.sh
 
 ENTRYPOINT ["/bin/bash", "/opt/backup.sh"]
