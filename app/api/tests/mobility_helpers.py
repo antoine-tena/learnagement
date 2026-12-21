@@ -5,13 +5,14 @@ import sqlite3
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy import Connection, Engine, create_engine, event, text
 
 import api.dependencies as api_dependencies
 import db.connection as db_connection
 import domains.lnm_mobility_assignment as assignment_package
-from api.dependencies import get_current_active_user
+from api.dependencies import Rows, get_current_active_user
 from app import app
+from models.request import SQLRequest
 from models.user import User
 
 # SQLite ne connaît pas l'upsert MySQL ; le jeu n'a aucune ligne à mettre à jour.
@@ -132,9 +133,11 @@ def use_sqlite(monkeypatch: pytest.MonkeyPatch, url: str) -> Engine:
         monkeypatch.setattr(module, "get_connection", db_connection.get_connection)
     real_db_request = assignment_package.db_request
 
-    def sqlite_db_request(user: User, request: object, **kwargs: object) -> object:
+    def sqlite_db_request(
+        user: User | None, request: SQLRequest, conn: Connection | None = None
+    ) -> Rows:
         request.request = MYSQL_UPSERT_PATTERN.sub("", request.request)
-        return real_db_request(user, request, **kwargs)
+        return real_db_request(user, request, conn=conn)
 
     monkeypatch.setattr(assignment_package, "db_request", sqlite_db_request)
     return engine

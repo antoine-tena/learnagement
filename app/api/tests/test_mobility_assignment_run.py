@@ -1,14 +1,17 @@
 """Le lancement de l'affectation vit en base : un seul à la fois, lisible par tout processus."""
 
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
-from sqlalchemy import Engine
+from sqlalchemy import Connection, Engine
 
+from api.dependencies import Rows
 from domains.lnm_mobility_assignment import assignment_routes, run_store
 from domains.lnm_mobility_assignment.schemas import AssignmentRunPayload
+from models.user import User
 from tests import mobility_helpers
 
 RUN_URL = "/university/admin/assignment/run"
@@ -40,7 +43,7 @@ def _open_run() -> int:
 
 
 def _launch(client: TestClient) -> Response:
-    return client.post(RUN_URL, json={"annee_scolaire": "2026-2027"})
+    return cast(Response, client.post(RUN_URL, json={"annee_scolaire": "2026-2027"}))
 
 
 def _run_rows(engine: Engine) -> list[tuple[object, ...]]:
@@ -87,13 +90,18 @@ def test_database_alone_refuses_a_second_running_run(
     real_query = run_store._query
     seen: list[str] = []
 
-    def blind_first_check(user: object, sql: str, *args: object) -> object:
+    def blind_first_check(
+        user: User,
+        sql: str,
+        params: dict[str, Any] | None = None,
+        conn: Connection | None = None,
+    ) -> Rows:
         # Comme deux lancements partis ensemble : aucun ne voit encore l'autre.
         is_first_check = "running_lock = 1" in sql and sql.lstrip().startswith("SELECT")
         if is_first_check and not seen:
             seen.append(sql)
             return []
-        return real_query(user, sql, *args)
+        return real_query(user, sql, params, conn)
 
     monkeypatch.setattr(run_store, "_query", blind_first_check)
 
