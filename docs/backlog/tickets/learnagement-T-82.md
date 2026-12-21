@@ -2,9 +2,9 @@
 
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: review — PR 1 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/23), PR 2 prête, à ouvrir après la fusion de la première
+- **Status**: review — PR 1 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/23), PR 2 et 3 prêtes, chacune à ouvrir après la fusion de la précédente
 - **Opened**: 2026-12-10
-- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low, refactor/move-structure-pr puis refactor/split-api-pr
+- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low, refactor/move-structure-pr, refactor/split-api-pr puis refactor/split-api-auth-pr
 - **Touches**: dépôt de Flavien, `dev` (tous les chemins) ; migration non ; contrat d'API non
 - **Origin**: mail à Flavien du 2026-12-11, validé par lui le même jour (« j'aime bien l'approche […] je valide ») ; remplace « tout en une fois » (2026-12-09)
 
@@ -21,8 +21,11 @@ l'utilisateur.
 - [x] PR 2, découper `LNM_university`, `MAQUETTE_module`, `LNM_mobility_assignment` et
       `LNM_etudiant` : `refactor/split-api-pr` (`f499ea04`), poussée sur `origin`, pas ouverte
 - [ ] Ouvrir la PR 2 une fois la PR 23 fusionnée
-- [ ] Découper le reste, une PR par application : API (`dependencies`, `access_auth`,
-      `authenticate_cas`), web, Dash, importeurs, lanceur
+- [x] PR 3, découper `dependencies`, `access_auth` et `authenticate_cas` :
+      `refactor/split-api-auth-pr` (`b90674d5`), poussée sur `origin`, pas ouverte ; texte à relire
+      dans `.pr/split-api-auth.md` de son worktree (ignoré par git)
+- [ ] Ouvrir la PR 3 une fois la PR 2 fusionnée
+- [ ] Découper le reste, une PR par application : web, Dash, importeurs, lanceur
 - [ ] Renommer (`user/` en `domains/`, mots de `docs/glossary.md`)
 - [ ] Corriger, un sujet par PR
 
