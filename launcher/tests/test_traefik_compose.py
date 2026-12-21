@@ -1,6 +1,7 @@
 """La compose avec et sans Traefik : ce que chaque mode publie, route et monte."""
 
 import subprocess
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -73,6 +74,8 @@ def test_traefik_publishes_the_port_of_each_front_in_local_mode() -> None:
     traefik_service = prod("local")["services"]["reverse_proxy_traefik_test"]
     assert "40080:40080" in traefik_service["ports"]
     assert "48050:48050" in traefik_service["ports"]
+    assert "--entrypoints.ep_front_php.address=:40080" in traefik_service["command"]
+    assert "--entrypoints.ep_front_dashplotly.address=:48050" in traefik_service["command"]
     assert "127.0.0.1:8080:8080" in traefik_service["ports"]
     assert "48080:48080" not in traefik_service["ports"]
     assert traefik_service["networks"]["learnagement_front_test"] == {"ipv4_address": "172.28.0.2"}
@@ -251,6 +254,17 @@ def test_a_stopped_podman_socket_says_how_to_start_it(monkeypatch: pytest.Monkey
         docker.subprocess, "run", FakeRun("/run/user/4242/podman/podman.sock false")
     )
     with pytest.raises(docker.ContainerSocketError, match="systemctl --user enable --now"):
+        docker.engine_socket_path()
+
+
+def test_a_directory_at_podman_socket_path_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_sock = tmp_path / "podman.sock"
+    fake_sock.mkdir()
+    monkeypatch.setenv("DOCKER_COMMAND", "/usr/bin/podman")
+    monkeypatch.setattr(docker.subprocess, "run", FakeRun(f"{fake_sock} true\n"))
+    with pytest.raises(docker.ContainerSocketError, match="n'est pas un socket Unix"):
         docker.engine_socket_path()
 
 

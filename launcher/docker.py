@@ -9,6 +9,7 @@ import logging
 import os
 import shlex
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -87,7 +88,7 @@ def is_compose_running(project_name: str) -> bool:
             check=True,
         )
         projects = json.loads(result.stdout)
-    except (subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError):
+    except subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError:
         return False
     return any(
         project["Name"] == project_name and project["Status"].startswith("running")
@@ -112,6 +113,12 @@ def _podman_socket(executable: str) -> str:
     if not path or exists != "true":
         raise ContainerSocketError(
             f"Le socket de podman est absent ({path or 'chemin inconnu'}) : {PODMAN_SOCKET_HINT}"
+        )
+    sock_path = Path(path)
+    if sock_path.exists() and not stat.S_ISSOCK(sock_path.lstat().st_mode):
+        raise ContainerSocketError(
+            f"Le chemin du socket de podman ({path}) n'est pas un socket Unix "
+            f"(supprimez-le s'il s'agit d'un dossier vide, puis : {PODMAN_SOCKET_HINT})"
         )
     return path
 
