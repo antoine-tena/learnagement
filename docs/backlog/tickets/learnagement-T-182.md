@@ -1,7 +1,7 @@
 # learnagement#T-182 · Changer tous les secrets en une commande
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t116-t182-doctor-secrets, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
