@@ -34,6 +34,19 @@
     "switch_to_fr": "Passer en français",
     "switch_to_en": "Passer en anglais"
   },
+  "activate": {
+    "title": "Activer mon compte",
+    "password_label": "Mot de passe",
+    "confirmation_label": "Confirmation",
+    "submit": "Activer mon compte",
+    "missing_token": "Ouvrez le lien d'activation reçu de l'administration.",
+    "invalid_link": "Lien d'activation invalide ou expiré : demandez-en un nouveau.",
+    "success": "Compte activé : vous pouvez vous connecter.",
+    "password_mismatch": "Les deux mots de passe diffèrent.",
+    "password_too_long": "Le mot de passe doit contenir au plus {max} caractères.",
+    "too_many_attempts": "Trop d'essais : réessayez dans une minute.",
+    "back_to_login": "Retour à la connexion"
+  },
   "auth": {
     "login_title": "Connexion — Learnagement",
     "login_usmb": "Login USMB",
