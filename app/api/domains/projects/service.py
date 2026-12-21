@@ -95,6 +95,16 @@ def _strip_pass_query(uri: str) -> str:
     return urlunsplit(("", "", path, urlencode(kept), ""))
 
 
+def _page_url(forwarded_proto: str, forwarded_host: str, forwarded_uri: str) -> str:
+    """L'adresse absolue de la page demandée, sans son laissez-passer.
+
+    Absolue : Traefik résout une redirection relative contre l'adresse de l'API, que le
+    navigateur ne joint pas.
+    """
+    scheme = "http" if forwarded_proto.lower() == "http" else "https"
+    return f"{scheme}://{forwarded_host}{_strip_pass_query(forwarded_uri)}"
+
+
 def _extract_pass_token(uri: str) -> str | None:
     split = urlsplit(uri or "/")
     for key, value in parse_qsl(split.query, keep_blank_values=True):
@@ -143,7 +153,8 @@ def authorize_forward_request(
             )
         _require_project_role(login, project.roles)
         session_jwt = create_project_session_token(login, project_name)
-        redirect = RedirectResponse(url=_strip_pass_query(forwarded_uri), status_code=302)
+        page_url = _page_url(forwarded_proto, forwarded_host, forwarded_uri)
+        redirect = RedirectResponse(url=page_url, status_code=302)
         is_secure = forwarded_proto.lower() == "https" or os.getenv("ENV", "dev") == "prod"
         redirect.set_cookie(
             key=PROJECT_SESSION_COOKIE,
