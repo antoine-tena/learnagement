@@ -53,6 +53,10 @@ app5_enseignant_view_layout = html.Div(
 ################################################
 # CallBack
 #
+def _has_columns(df, cols: list[str] | set[str]) -> bool:
+    return isinstance(df, pd.DataFrame) and not df.empty and set(cols).issubset(df.columns)
+
+
 def register_callbacks_view(app):
 
     #
@@ -71,7 +75,7 @@ def register_callbacks_view(app):
             df = modules_tools.get_moduleByEnseignantId(token, user_id)
         except RequestException:
             return options
-        if df.empty or "semestre" not in df.columns:
+        if not _has_columns(df, ["semestre"]):
             return options
         return options + [{"label": s, "value": s} for s in df["semestre"].drop_duplicates()]
 
@@ -91,7 +95,7 @@ def register_callbacks_view(app):
             df = modules_tools.get_moduleByEnseignantId(token, user_id)
         except RequestException as exc:
             return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
-        if df.empty or not set(cols).issubset(df.columns):
+        if not _has_columns(df, cols):
             return [html.P("Aucune donnée")]
         df = df[cols].drop_duplicates()
         if selected_semestre != "all":
@@ -113,7 +117,7 @@ def register_callbacks_view(app):
         except RequestException as exc:
             return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
         cols = ["code_module", "nom_module", "semestre", "nom"]
-        if df.empty or not set(cols).issubset(df.columns):
+        if not _has_columns(df, cols):
             return [html.P("Aucune donnée")]
         df = df[cols].drop_duplicates().replace([None], [""], regex=True)
         if selected_semestre != "all":
@@ -148,7 +152,7 @@ def register_callbacks_view(app):
             df = modules_tools.get_moduleByIntervenantId(token, user_id)
         except RequestException as exc:
             return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
-        if df.empty or not set(cols).issubset(df.columns):
+        if not _has_columns(df, cols):
             return [html.P("Aucune donnée"), html.Label("Total face à face : 0h")]
         df = (
             df[cols]
@@ -187,7 +191,7 @@ def register_callbacks_view(app):
             df = modules_tools.get_moduleByIntervenantId(token, user_id)
         except RequestException as exc:
             return [html.Div(app_tools.api_error_message(exc), className="alert alert-danger")]
-        if df.empty or not set(cols).issubset(df.columns):
+        if not _has_columns(df, cols):
             return [html.P("Aucune donnée")]
         df = (
             df[cols]

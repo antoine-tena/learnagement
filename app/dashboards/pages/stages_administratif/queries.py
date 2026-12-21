@@ -1,8 +1,13 @@
 from pages import stages_tools
 import app_tools
+import pandas as pd
 import plotly.graph_objects as go
 from dash import dash_table, dcc, html
 from requests import RequestException
+
+
+def _is_nonempty_df(df) -> bool:
+    return isinstance(df, pd.DataFrame) and not df.empty
 
 
 def get_entreprises(token):
@@ -14,9 +19,12 @@ def get_entreprises(token):
 
     # liste des entreprises
     entreprises = []
-    if "entreprise" in df_stages_with_supervisor.columns.tolist():
+    if _is_nonempty_df(df_stages_with_supervisor) and "entreprise" in df_stages_with_supervisor:
         entreprises = entreprises + df_stages_with_supervisor["entreprise"].tolist()
-    if "entreprise" in df_stages_without_supervisor.columns.tolist():
+    if (
+        _is_nonempty_df(df_stages_without_supervisor)
+        and "entreprise" in df_stages_without_supervisor
+    ):
         entreprises = entreprises + df_stages_without_supervisor["entreprise"].tolist()
     entreprises.sort()
     return entreprises
@@ -27,7 +35,9 @@ def get_teachers(token):
         dfi = app_tools.get_enseignants(token)
     except RequestException:
         return []
-    if dfi.empty or not {"ExplicitSecondaryK", "id_enseignant"}.issubset(dfi.columns):
+    if not _is_nonempty_df(dfi) or not {"ExplicitSecondaryK", "id_enseignant"}.issubset(
+        dfi.columns
+    ):
         return []
     intervenant_options = [
         {"label": row["ExplicitSecondaryK"], "value": row["id_enseignant"]}
@@ -47,7 +57,9 @@ def update_table_stages_with_supervisor(nom_promo, token):
     except RequestException as exc:
         return html.Div(app_tools.api_error_message(exc), className="alert alert-danger")
 
-    if nom_promo and not df.empty and "promo" in df.columns:
+    if not _is_nonempty_df(df):
+        return html.P("Aucune donnée")
+    if nom_promo and "promo" in df.columns:
         df = df[df["promo"] == nom_promo]
 
     if df.empty:
@@ -106,7 +118,9 @@ def update_table_stages_without_supervisor(nom_promo, token):
     except RequestException as exc:
         return html.Div(app_tools.api_error_message(exc), className="alert alert-danger")
 
-    if nom_promo and not df.empty and "promo" in df.columns:
+    if not _is_nonempty_df(df):
+        return html.P("Aucune donnée")
+    if nom_promo and "promo" in df.columns:
         df = df[df["promo"] == nom_promo]
 
     if df.empty:
@@ -159,9 +173,11 @@ def get_students_without_internship(token):
         df_students_without_stage = stages_tools.get_students_without_stage(token)
     except RequestException:
         return {}
-    if df_students_without_stage.empty or not {"nom", "prenom", "id_etudiant"}.issubset(
-        df_students_without_stage.columns
-    ):
+    if not _is_nonempty_df(df_students_without_stage) or not {
+        "nom",
+        "prenom",
+        "id_etudiant",
+    }.issubset(df_students_without_stage.columns):
         return {}
     df_students_without_stage.sort_values(by=["nom"], ascending=True, inplace=True)
     # liste des étudiants sans stage
@@ -184,7 +200,9 @@ def update_table_students_without_internship(nom_promo, token):
     except RequestException as exc:
         return html.Div(app_tools.api_error_message(exc), className="alert alert-danger")
 
-    if nom_promo and not df.empty and "promo" in df.columns:
+    if not _is_nonempty_df(df):
+        return html.P("Aucune donnée")
+    if nom_promo and "promo" in df.columns:
         df = df[df["promo"] == nom_promo]
 
     if df.empty:
@@ -219,26 +237,22 @@ def update_pie_chart(token, nom_promo=None):
         except RequestException as exc:
             return html.Div(app_tools.api_error_message(exc), className="alert alert-danger")
 
+        dfs = [
+            df if isinstance(df, pd.DataFrame) else pd.DataFrame()
+            for df in (
+                df_stages_with_supervisor,
+                df_stages_without_supervisor,
+                df_students_without_stage,
+            )
+        ]
         if nom_promo:
-            if not df_stages_with_supervisor.empty and "promo" in df_stages_with_supervisor.columns:
-                df_stages_with_supervisor = df_stages_with_supervisor[
-                    df_stages_with_supervisor["promo"] == nom_promo
-                ]
-            if (
-                not df_stages_without_supervisor.empty
-                and "promo" in df_stages_without_supervisor.columns
-            ):
-                df_stages_without_supervisor = df_stages_without_supervisor[
-                    df_stages_without_supervisor["promo"] == nom_promo
-                ]
-            if not df_students_without_stage.empty and "promo" in df_students_without_stage.columns:
-                df_students_without_stage = df_students_without_stage[
-                    df_students_without_stage["promo"] == nom_promo
-                ]
-
-        avec_stage_avec_tuteur = len(df_stages_with_supervisor)
-        avec_stage_sans_tuteur = len(df_stages_without_supervisor)
-        sans_stage = len(df_students_without_stage)
+            dfs = [
+                df[df["promo"] == nom_promo] if not df.empty and "promo" in df.columns else df
+                for df in dfs
+            ]
+        avec_stage_avec_tuteur, avec_stage_sans_tuteur, sans_stage = (len(df) for df in dfs)
+        if avec_stage_avec_tuteur == 0 and avec_stage_sans_tuteur == 0 and sans_stage == 0:
+            return html.P("Aucune donnée")
 
         fig_values = [avec_stage_avec_tuteur, avec_stage_sans_tuteur, sans_stage]
     else:

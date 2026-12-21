@@ -23,10 +23,14 @@ edge_color = "#555"
 node_radius = 0.05
 
 
+def _has_columns(df, cols: set[str]) -> bool:
+    return isinstance(df, pd.DataFrame) and not df.empty and cols.issubset(df.columns)
+
+
 def compute_graph(token, id_module):
     df = dependances_tools.get_list_dependance_by_idModule(token, id_module)
 
-    if not df.empty:
+    if _has_columns(df, {"id_sequence_prev", "id_sequence_next"}):
         # Créer le dag
         edges = [
             (row["id_sequence_prev"], row["id_sequence_next"])
@@ -35,6 +39,9 @@ def compute_graph(token, id_module):
         ]
 
         df = dependances_tools.get_list_sequence_dependance_by_idModule(token, id_module)
+        seq_cols = {"id_module_sequence", "type", "code_module", "nom", "commentaire"}
+        if not _has_columns(df, seq_cols):
+            return [], [], [], [], [], [], [], go.Scatter(), []
 
         nodes = [row["id_module_sequence"] for _, row in df.iterrows()]
 
