@@ -15,7 +15,8 @@ dans chaque requête, et elles gênent le typage et Postgres.
 
 - [ ] Lister tous les noms avec espace, accent ou majuscule mêlée
 - [ ] Faire avec Flavien, qui a commencé par `intitulé`, et avant learnagement#T-91
-- [ ] MRDBF lit-il ces noms (learnagement#T-118) ?
+- [x] MRDBF lit-il ces noms (learnagement#T-118) ? Non, sauf une colonne d'un index `SECONDARY`
+      (`docs/mrdbf.md`)
 
 ## Files
 
