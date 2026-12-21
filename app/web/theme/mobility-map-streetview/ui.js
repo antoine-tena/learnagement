@@ -124,7 +124,8 @@ function closeStreetViewModal() {
     modal.classList.remove('active');
 }
 
-document.getElementById('streetViewModal').addEventListener('click', (event) => {
+// Sur `document` : la page charge ce script avant que la fenêtre existe
+document.addEventListener('click', (event) => {
     if (event.target.id === 'streetViewModal') {
         closeStreetViewModal();
     }
