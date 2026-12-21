@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/theme/theme.css">
     <link rel="stylesheet" href="/theme/tailwind.extension.css">
     <?= $t->slot('stylesheet') ?>
+    <script src="/scripts/escape.js"></script>
     <?php if (function_exists('i18n_client_catalog')) : ?>
         <script>window.__LEARNAGEMENT_I18N__ = <?= $t->js(i18n_client_catalog()) ?>;</script>
         <script src="/scripts/i18n.js"></script>
