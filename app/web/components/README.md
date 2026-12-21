@@ -19,11 +19,10 @@ attributs `id`.
 
 | Famille | Composants |
 | --- | --- |
-| Structure | `header`, `navbar`, `sidebar` (reçoit `urls`), `footer`, `card`, `divider`, `tabs` |
+| Structure | `navbar`, `sidebar` (reçoit `urls`), `footer`, `card`, `divider`, `tabs` |
 | Formulaires | `input`, `select`, `checkbox`, `radio`, `toggle`, `search_bar`, `button` |
 | Retours | `alert`, `toast`, `badge`, `skeleton` (chargement) |
 | Personnes | `avatar`, `avatar_group` |
-| Démonstration | `howtouse.php` : une page autonome qui montre les composants (pas un composant) |
 
 Les propriétés acceptées sont en tête de chaque fichier (`$label = $label ?? ''`). Les styles sont
 dans `theme/theme/` (`buttons.css`, `forms.css`, `controls.css`, `surfaces.css`, `tokens.css`).

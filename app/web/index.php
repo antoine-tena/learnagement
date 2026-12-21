@@ -154,11 +154,6 @@
     registerAuthRoutes($t, $user);
     registerI18nRoutes($t);
 
-    /*$t->router->post('/inscription', 'inscription-post', function () use ($t, $user) {
-        requireGuest($user, $t->router);
-        echo $t->render('base/@post/inscription');
-    });*/
-
     $t->router->get('/dashboard', 'dashboard', function () use ($t, $user) {
         requireAuth($user, $t->router);
         echo $t->render('dashboard/home/view');
