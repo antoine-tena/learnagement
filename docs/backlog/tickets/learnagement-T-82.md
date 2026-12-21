@@ -31,9 +31,10 @@ l'utilisateur.
 - [ ] Ouvrir ces trois PR une fois la PR 3 fusionnée ; textes dans le `.pr/` de chaque worktree
       (`.claude/worktrees/split-*-pr`, ignoré par git)
 - [ ] Découper les importeurs (`ical2json.py`, `scrape_maquette.py`)
-- [ ] Ouvrir `bugfix/token-mobility-admin-pr` (`d377c985`, part de `upstream/dev`, n'attend aucune
-      autre PR) : jeton écrit dans le HTML de `mobility-admin.php` et `dependance_module.php`. Une
-      fois fusionnée, retirer aussi la ligne `USER_TOKEN` dans `refactor/split-web-pr` (conflit)
+- [x] PR 24 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/24,
+      `bugfix/token-mobility-admin-pr`) : jeton écrit dans le HTML de `mobility-admin.php` et
+      `dependance_module.php`
+- [ ] Une fois la PR 24 fusionnée, retirer aussi la ligne `USER_TOKEN` dans `refactor/split-web-pr` (conflit)
 - [ ] Renommer (`user/` en `domains/`, mots de `docs/glossary.md`)
 - [ ] Corriger, un sujet par PR ; d'abord : `start` sur une instance déjà lancée l'arrête (le
       `finally` de `start` appelle toujours `__stop__()`), à vérifier aussi dans `launcher/cli.py`
