@@ -130,3 +130,24 @@ def test_unknown_token_is_refused(client: TestClient) -> None:
 def test_short_password_is_refused(client: TestClient) -> None:
     confirm = {"token": "inconnu", "password": "court"}
     assert client.post("/account-activation/confirm", json=confirm).status_code == 422
+
+
+def test_password_over_72_bytes_is_refused(client: TestClient) -> None:
+    confirm = {"token": "inconnu", "password": "é" * 40}
+    response = client.post("/account-activation/confirm", json=confirm)
+    assert response.status_code == 422
+    error = response.json()["detail"][0]
+    assert error["type"] == "password_too_many_bytes"
+    assert error["loc"] == ["body", "password"]
+    assert error["ctx"] == {"max_bytes": 72}
+    assert "72 octets au plus" in error["msg"]
+
+
+def test_password_of_72_bytes_is_accepted(client: TestClient, engine: Engine) -> None:
+    app.dependency_overrides[get_current_active_user] = lambda: make_user(["administratif"])
+    token = client.post("/account-activation", json={"login": "jdupont"}).json()["token"]
+    confirm = {"token": token, "password": "é" * 36}
+    assert client.post("/account-activation/confirm", json=confirm).status_code == 200
+    with engine.begin() as conn:
+        hashed = stored_password(conn)
+    assert hashed is not None and verify_password("é" * 36, hashed)

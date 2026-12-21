@@ -38,7 +38,7 @@
                                 default       => '',
                             };
                             $mots = explode(' ', $e['student_fullname']);
-                            $initiales = implode('', array_map(fn($w) => strtoupper($w[0]), $mots));
+                            $initiales = implode('', array_map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)), $mots));
                         ?>
                         <tr class="hover:bg-gray-100 transition">
 

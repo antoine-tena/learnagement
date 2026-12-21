@@ -43,7 +43,7 @@
     "invalid_link": "Invalid or expired activation link: please request a new one.",
     "success": "Account activated: you can now sign in.",
     "password_mismatch": "The two passwords do not match.",
-    "password_too_long": "Password must contain at most {max} characters.",
+    "password_too_long": "Password too long: {max} bytes at most. A plain letter counts as 1, an accented letter as 2.",
     "too_many_attempts": "Too many attempts: please try again in one minute.",
     "back_to_login": "Back to sign in"
   },

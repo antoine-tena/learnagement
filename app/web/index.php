@@ -13,6 +13,7 @@
     require_once __DIR__ . "/utils/i18n.php";
     require_once __DIR__ . "/utils/errorPage.php";
     require_once __DIR__ . "/utils/activationRoutes.php";
+    require_once __DIR__ . "/utils/stageForm.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
@@ -180,7 +181,10 @@
 
     $t->router->post('/dashboard/stage', 'dashboard-stage-post', function () use ($t, $user) {
         requireAuth($user, $t->router);
-        echo $t->render('dashboard/internships/list/actions');
+        // La recherche est postée : un nom dans l'adresse finirait dans le journal d'Apache.
+        echo isset($_POST['q'])
+            ? $t->render('dashboard/internships/list/view')
+            : $t->render('dashboard/internships/list/actions');
     });
 
     $t->router->get('/dashboard/create-stage', 'dashboard-create-stage', function () use ($t, $user) {

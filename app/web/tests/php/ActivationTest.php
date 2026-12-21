@@ -90,6 +90,9 @@ registerTest('activation: the password rules are the ones the API answers', func
         assertStringContains('name="password"', $res['body']);
         $res = postActivation($base, 'jeton-ouvert', 'un mot de passe assez long', 'un autre mot de passe');
         assertStringContains('Les deux mots de passe diffèrent.', $res['body']);
+        $res = postActivation($base, 'jeton-ouvert', str_repeat('é', 40));
+        assertStringContains('72 octets au plus', $res['body']);
+        assertStringContains('name="password"', $res['body']);
         $res = postActivation($base, 'jeton-presse', 'un mot de passe assez long');
         assertStringContains('Trop d&#039;essais', $res['body']);
     });
