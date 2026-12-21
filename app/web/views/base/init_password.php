@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/base'); ?>
 
-<?php $t->startSlot('title'); ?>Mot de passe — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('auth.init_password_title')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
   <div class="flex grow items-center justify-center">
@@ -12,7 +12,7 @@
         <!-- Mot de passe -->
         <div>
           <label for="password" class="block mb-2 text-sm font-medium text-gray-700">
-            Mot de passe
+            <?= $t->e(t('auth.password_label')) ?>
           </label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -35,7 +35,7 @@
         <!-- Mot de passe -->
         <div>
           <label for="confirm" class="block mb-2 text-sm font-medium text-gray-700">
-            Confirmer le mot de passe
+            <?= $t->e(t('auth.confirm_password_label')) ?>
           </label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -57,7 +57,7 @@
 
         <!-- Bouton de connexion -->
         <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-colors duration-200">
-          Se connecter
+          <?= $t->e(t('auth.login_button')) ?>
         </button>
 
       </form>

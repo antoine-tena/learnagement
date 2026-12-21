@@ -14,6 +14,7 @@ import moins from "@/public/signe-moins-dune-ligne-en-position-horizontale.png"
 
 import ModulesOfApprentissageCritique from "@/app/filieres/apprentissagesCritiques/modulesOfApprentissageCritique"
 import Image from "next/image";
+import { useI18n } from "@/lib/I18nProvider";
 
 
 /**
@@ -24,6 +25,7 @@ import Image from "next/image";
  * @returns {JSX.Element} Composant React
  */
 export default function ListApprentissagesCritiques({idCompetence}:{idCompetence: number}) {
+    const { t } = useI18n();
     const [apprentissagesCritiques, setApprentissagesCritiques] = useState<apprentissagesCritiquesStruct>({})
     const [apcAsModule, setApcAsModule] = useState<ModulesOfAPC>({})
 
@@ -128,7 +130,7 @@ export default function ListApprentissagesCritiques({idCompetence}:{idCompetence
 
                          onClick={() => setLevelClicked(parseInt(level))}
                     >
-                        <p className={"font-semibold text-base/5"}>niveau {level}</p>
+                        <p className={"font-semibold text-base/5"}>{t("programs.level", { level })}</p>
                     </div>
                 ))}
             </div>
@@ -152,9 +154,9 @@ export default function ListApprentissagesCritiques({idCompetence}:{idCompetence
                                 {(apc.id_apprentissage_critique in apcAsModule) && (
                                     <>
                                         {idApcClicked > -1 && idApcClicked === apc.id_apprentissage_critique ? (
-                                            <Image src={moins} alt={"icon moins"} width={24} className={"w-6 h-6"} />
+                                            <Image src={moins} alt={t("programs.collapse_modules")} width={24} className={"w-6 h-6"} />
                                         ) : (
-                                            <Image src={plus} alt={"icon plus"} width={24} className={"w-6 h-6"} />
+                                            <Image src={plus} alt={t("programs.expand_modules")} width={24} className={"w-6 h-6"} />
                                         )}
                                     </>
                                 )}

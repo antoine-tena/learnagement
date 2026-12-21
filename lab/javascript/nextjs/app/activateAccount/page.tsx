@@ -6,10 +6,12 @@ import {useSearchParams} from "next/navigation";
 import axios from "axios";
 
 import AlertBox from "../indicators/alertBox";
+import { useI18n } from "@/lib/I18nProvider";
 
 const PASSWORD_MIN_LENGTH = 12
 
 function ActivationForm() {
+    const { t } = useI18n();
     /* Le lien d'activation porte le jeton ; le mot de passe part en clair sur HTTPS, l'API le hache */
     const token = useSearchParams().get('token') ?? ''
     const [pwd, setPwd] = useState('')
@@ -20,11 +22,11 @@ function ActivationForm() {
     async function activate(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (pwd.length < PASSWORD_MIN_LENGTH) {
-            setMessage(`Le mot de passe doit faire au moins ${PASSWORD_MIN_LENGTH} caractères.`)
+            setMessage(t("auth.password_min_length", { min: PASSWORD_MIN_LENGTH }))
             return
         }
         if (pwd !== confirmation) {
-            setMessage("Les deux mots de passe diffèrent.")
+            setMessage(t("activate.password_mismatch"))
             return
         }
         try {
@@ -33,33 +35,34 @@ function ActivationForm() {
             setIsActivated(true)
             setMessage(undefined)
         } catch {
-            setMessage("Lien d'activation invalide ou expiré : demandez-en un nouveau.")
+            setMessage(t("activate.invalid_link"))
         }
     }
 
     if (!token) {
-        return <p>Ouvrez le lien d&apos;activation reçu de l&apos;administration.</p>
+        return <p>{t("activate.missing_token")}</p>
     }
     if (isActivated) {
-        return <AlertBox text="Compte activé : vous pouvez vous connecter." color={"bg-usmb-green"}/>
+        return <AlertBox text={t("activate.success")} color={"bg-usmb-green"}/>
     }
     return (
         <>
             {message && <AlertBox text={message} color={"bg-usmb-red"}/>}
             <form className={"flex flex-col gap-2"} method='post' onSubmit={activate}>
-                <label htmlFor="pwd">Mot de passe</label>
+                <label htmlFor="pwd">{t("activate.password_label")}</label>
                 <input type="password" id="pwd" name="password" autoComplete="new-password" required={true}
                        minLength={PASSWORD_MIN_LENGTH} onChange={e => setPwd(e.target.value)}/>
-                <label htmlFor="confirmation">Confirmation</label>
+                <label htmlFor="confirmation">{t("activate.confirmation_label")}</label>
                 <input type="password" id="confirmation" name="confirmation" autoComplete="new-password"
                        required={true} onChange={e => setConfirmation(e.target.value)}/>
-                <button type="submit">Activer mon compte</button>
+                <button type="submit">{t("auth.activate_account")}</button>
             </form>
         </>
     )
 }
 
 export default function ActivateAccount() {
+    const { t } = useI18n();
     /* Page permettant d'activer son compte */
     return (
         <main className={"h-screen flex flex-col items-center justify-center"}>
@@ -67,7 +70,7 @@ export default function ActivateAccount() {
                 <Suspense>
                     <ActivationForm/>
                 </Suspense>
-                <Link href={"/connection"} className={"button-second"}>Retour</Link>
+                <Link href={"/connection"} className={"button-second"}>{t("actions.back")}</Link>
             </div>
         </main>
     );

@@ -17,23 +17,59 @@ function evalPhpJson(code) {
     return JSON.parse(stdout);
 }
 
-function collectKeys(obj, prefix = '') {
-    const keys = [];
+function flattenMessages(obj, prefix = '') {
+    const entries = {};
     for (const [key, value] of Object.entries(obj)) {
         const fullKey = prefix ? `${prefix}.${key}` : key;
         if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-            keys.push(...collectKeys(value, fullKey));
+            Object.assign(entries, flattenMessages(value, fullKey));
         } else {
-            keys.push(fullKey);
+            entries[fullKey] = value;
         }
     }
-    return keys.sort();
+    return entries;
+}
+
+function collectPlaceholders(message) {
+    return [...message.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
 }
 
 test('les dictionnaires fr.json et en.json possèdent exactement les mêmes clés', () => {
-    const fr = JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'fr.json'), 'utf8'));
-    const en = JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'en.json'), 'utf8'));
-    assert.deepEqual(collectKeys(en), collectKeys(fr));
+    const fr = flattenMessages(JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'fr.json'), 'utf8')));
+    const en = flattenMessages(JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'en.json'), 'utf8')));
+    assert.deepEqual(Object.keys(en).sort(), Object.keys(fr).sort());
+
+    for (const [key, frValue] of Object.entries(fr)) {
+        const enValue = en[key];
+        assert.equal(typeof frValue, 'string', `fr.${key} doit être une chaîne`);
+        assert.equal(typeof enValue, 'string', `en.${key} doit être une chaîne`);
+        assert.ok(frValue.trim().length > 0, `fr.${key} ne doit pas être vide`);
+        assert.ok(enValue.trim().length > 0, `en.${key} ne doit pas être vide`);
+        assert.deepEqual(
+            collectPlaceholders(enValue),
+            collectPlaceholders(frValue),
+            `Placeholders divergents pour ${key}`
+        );
+    }
+});
+
+test('toutes les clés t() utilisées dans views/base et layouts/dashboard existent en FR et EN', () => {
+    const fr = flattenMessages(JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'fr.json'), 'utf8')));
+    const en = flattenMessages(JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'en.json'), 'utf8')));
+    const viewFiles = [
+        'views/base/404.php',
+        'views/base/home.php',
+        'views/base/init_password.php',
+        'views/base/login.php',
+        'views/layouts/dashboard.php',
+    ];
+    for (const relPath of viewFiles) {
+        const source = readFileSync(join(WEB_DIR, relPath), 'utf8');
+        for (const [, key] of source.matchAll(/\bt\(\s*'([a-z0-9_.]+)'/g)) {
+            assert.ok(key in fr, `Clé manquante dans fr.json (${relPath}) : ${key}`);
+            assert.ok(key in en, `Clé manquante dans en.json (${relPath}) : ${key}`);
+        }
+    }
 });
 
 test('détection de la langue : priorité cookie > session > Accept-Language > fr par défaut', () => {

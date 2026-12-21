@@ -6,6 +6,7 @@
 // Composants importés:
 
 import React, {useEffect, useState} from "react";
+import { useI18n } from "@/lib/I18nProvider";
 
 /**
  * Composant de la liste des compétences
@@ -16,6 +17,7 @@ import React, {useEffect, useState} from "react";
  * @returns {JSX.Element} Composant React
  */
 export default function ListCompetences({infosCompetences, setIdCompetenceClicked}:{infosCompetences: infosCompetence[], setIdCompetenceClicked: (id_competence: number) => void}){
+    const { t } = useI18n();
     // La compétence cliquée ne vaut que pour la liste où elle l'a été ; sinon, la première
     const [clicked, setClicked] = useState<{competences: infosCompetence[], id_competence: number} | null>(null)
     const competenceClicked = clicked?.competences === infosCompetences
@@ -30,7 +32,7 @@ export default function ListCompetences({infosCompetences, setIdCompetenceClicke
 
     return(
         <div className={"mb-8"}>
-            <h4>Compétences de la filière</h4>
+            <h4>{t("programs.skills_title")}</h4>
             <div className={"w-full flex justify-center mb-8"}>
                 <p className={"w-4/5 border-t border-gray-300"}></p>
             </div>
@@ -51,7 +53,7 @@ export default function ListCompetences({infosCompetences, setIdCompetenceClicke
                     ))}
                 </div>
                 :
-                <p>Pas d’informations sur les compétences pour cette filière</p>}
+                <p>{t("programs.no_skills")}</p>}
             <div className={"w-full flex justify-center mt-8"}>
                 <p className={"w-4/5 border-t border-gray-300"}></p>
             </div>

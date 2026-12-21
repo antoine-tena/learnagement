@@ -21,16 +21,54 @@
     "invalid_email": "Invalid email address",
     "password_min_length": "Password must contain at least {min} characters"
   },
+  "activate": {
+    "password_mismatch": "The two passwords do not match.",
+    "invalid_link": "Invalid or expired activation link: please request a new one.",
+    "missing_token": "Open the activation link received from the administration.",
+    "success": "Account activated: you can now sign in.",
+    "password_label": "Password",
+    "confirmation_label": "Confirmation"
+  },
   "home": {
     "search_program": "Search for a program"
+  },
+  "homepage": {
+    "greeting": "Hello, {name}! 👋",
+    "teaching_load": "My teaching load",
+    "skills_by_program": "Skills by program",
+    "programs_load_error": "Unable to load programs ({error})."
+  },
+  "programs": {
+    "logo_alt": "Polytech logo",
+    "skills_title": "Program skills",
+    "no_skills": "No skill information available for this program",
+    "essential_components_title": "Essential components",
+    "no_essential_components": "No information available on essential components",
+    "level": "level {level}",
+    "expand_modules": "Show modules",
+    "collapse_modules": "Hide modules"
+  },
+  "modules": {
+    "hours_cm": "Lecture hours (CM): {hours}",
+    "hours_td": "Tutorial hours (TD): {hours}",
+    "hours_tp": "Lab hours (TP): {hours}",
+    "load_error": "It looks like an error occurred!",
+    "with_apc": "Modules (with APC)",
+    "without_apc": "Modules (without APC)",
+    "none_with_apc": "No modules with APC",
+    "none_without_apc": "No modules without APC",
+    "no_curriculum": "No curriculum to display"
   },
   "actions": {
     "save": "Save",
     "cancel": "Cancel",
     "close": "Close",
+    "back": "Back",
     "confirm": "Confirm"
   },
   "errors": {
-    "unexpected": "An unexpected error occurred."
+    "unexpected": "An unexpected error occurred.",
+    "http_status": "Error {status}",
+    "network": "Network error"
   }
 }
