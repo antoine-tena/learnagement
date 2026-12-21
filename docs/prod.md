@@ -300,11 +300,11 @@ l'interface et dépile les tâches.
   - API, qui n'est pas publiée et dont le certificat interne est auto-signé : sonde *TCP Port* sur
     `learnagement_backend_python_<instance>:4000` (le processus écoute ; `/api/health` n'est pas
     appelée). Une sonde *GET* refuse un nom d'hôte sans point, donc un nom de conteneur.
-- **Sauvegarde** : créer un moniteur *Heartbeat* (intervalle 1800 s, seuil `2`) et poser son
+- **Sauvegarde** : créer un moniteur *Heartbeat* (intervalle 300 s, seuil `2`) et poser son
   adresse dans `BACKUP_HEARTBEAT_URL`, hôte remplacé par `glitchtip:8000` (sans le `/suivi`) :
   `http://glitchtip:8000/api/0/organizations/<org>/heartbeat_check/<uuid>/`. La sonde du conteneur
-  de sauvegarde l'appelle toutes les 10 minutes tant que la dernière sauvegarde est réussie et
-  récente ; l'alerte tombe environ une heure après le dernier appel. `BACKUP_ALERT_URL`, appelée à
+  de sauvegarde l'appelle toutes les minutes tant que la dernière sauvegarde est réussie et
+  récente ; l'alerte tombe environ dix minutes après le dernier appel. `BACKUP_ALERT_URL`, appelée à
   l'échec, ne doit pas viser ce moniteur.
 - **Qui reçoit quoi** : les membres de l'équipe du projet, par le SMTP de `GLITCHTIP_EMAIL_URL`
   (ex. `smtp://user:pass@smtp.univ-smb.fr:587/?tls=True`), expéditeur

@@ -98,3 +98,15 @@ def test_the_backup_container_receives_the_heartbeat_address() -> None:
     services = yaml.safe_load(compose.render_compose(CONTAINERS["prod"], variables))["services"]
     environment = services["data_mysql_backup_test"]["environment"]
     assert environment["BACKUP_HEARTBEAT_URL"] == "${BACKUP_HEARTBEAT_URL:-}"
+
+
+def test_launcher_learns_the_backup_health_before_it_gives_up() -> None:
+    """[REGRESSION-TEST] T-79 : podman ne sonde qu'après `interval` ; à 10 minutes, le lanceur,
+    qui attend 5 minutes, abandonnait le démarrage de la production.
+    """
+    variables = compose_variables(ENV="prod", INSTANCE_PROTOCOL="https")
+    services = yaml.safe_load(compose.render_compose(CONTAINERS["prod"], variables))["services"]
+    for name, service in services.items():
+        interval = str(service.get("healthcheck", {}).get("interval", "0s"))
+        seconds = int(interval[:-1]) * {"s": 1, "m": 60, "h": 3600}[interval[-1]]
+        assert seconds < compose.READY_TIMEOUT_SECONDS, name
