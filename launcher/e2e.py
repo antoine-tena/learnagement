@@ -10,8 +10,7 @@ from pathlib import Path
 import click
 import dotenv
 
-from launcher import compose, db, docker, env, instance, security
-from launcher.access_urls import log_access_urls
+from launcher import compose, db, docker, env, instance, security, startup
 from launcher.config import CONTAINERS, GREEN, NC, PROD_ENV
 from launcher.fake_data import FakeDataSize
 from launcher.fake_data.install import write_fake_data
@@ -64,13 +63,6 @@ def _apply_e2e_env() -> dict[str, str]:
     dotenv.load_dotenv(env.ENV_FILE, override=True)
     os.environ.update(env_vars)
     return env_vars
-
-
-async def _wait_for_stack() -> None:
-    await db.wait_for_mysql_healthy()
-    await db.create_administrator_with_retry()
-    await compose.wait_for_all_ready()
-    await asyncio.to_thread(log_access_urls)
 
 
 def _cleanup_disposable() -> None:
@@ -139,7 +131,7 @@ def _start_and_walk(mode: str, domain: str, env_vars: dict[str, str]) -> None:
     try:
         asyncio.run(db.migrate_and_seed())
         docker.compose_up(["-d", "--build"])
-        asyncio.run(_wait_for_stack())
+        asyncio.run(startup.prepare_stack())
         _run_playwright(mode, domain, env_vars)
     except Exception:
         _show_container_logs()

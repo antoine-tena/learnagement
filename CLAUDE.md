@@ -24,7 +24,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   `.env.<conteneur>` via `packages/env_manifest/`), `git.py` (commit dans `.env.git`),
   `config.py` (conteneurs par environnement), `traefik.py` (mode et réglages de Traefik),
   `local_cert.py` (son certificat en mode local), `public_urls.py` et `access_urls.py` (adresses de
-  l'instance), `prod_questions.py` (questions de la production), `e2e.py` (instance jetable), `compose_tags.py` (lignes
+  l'instance), `prod_questions.py` (questions de la production), `e2e.py` (instance jetable), `startup.py` (ce qu'une instance lancée
+  prépare avant de servir : compte MySQL de l'API, vues, administrateur, sondes), `compose_tags.py` (lignes
   `# si:` des fragments compose), `dev_hooks.py` (hooks de pré-commit, posés par
   `bootstrap.py`), `security.py` (certificats :
   `python -m launcher.security`), `tools.py`, `tests/`.

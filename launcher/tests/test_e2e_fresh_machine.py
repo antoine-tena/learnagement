@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from launcher import db, docker, e2e, instance
+from launcher import db, docker, e2e, instance, startup
 
 CERT_PATHS = [
     Path("deploy/certs/internal/cert.pem"),
@@ -35,7 +35,7 @@ def fresh_instance(instance_dir: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         return None
 
     monkeypatch.setattr(db, "migrate_and_seed", no_wait)
-    monkeypatch.setattr(e2e, "_wait_for_stack", no_wait)
+    monkeypatch.setattr(startup, "prepare_stack", no_wait)
     monkeypatch.setattr(e2e, "_run_playwright", lambda *args: None)
     monkeypatch.setattr(e2e.subprocess, "run", lambda *args, **kwargs: None)
     return instance_dir
