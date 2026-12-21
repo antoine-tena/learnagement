@@ -201,6 +201,17 @@ def test_verify_pg_migration_detects_match_and_diffs() -> None:
     assert kinds == {"missing_table", "extra_table", "row_count", "numeric_sum"}
 
 
+def test_timestamps_keep_no_fraction_of_a_second_as_mysql_datetime_does() -> None:
+    declared = [
+        f"{path.name} : {line.strip()}"
+        for path in sorted(PG_MIGRATIONS_DIR.glob("V*.sql"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if re.search(r"\bTIMESTAMP\b(?!\(0\))", line.split("--")[0])
+    ]
+
+    assert not declared, declared
+
+
 def test_compose_renders_postgres_17_stack_when_db_engine_postgres() -> None:
     variables = compose_variables(ENV="dev", DB_ENGINE="postgres")
     rendered = yaml.safe_load(compose.render_compose(CONTAINERS["dev"], variables))
