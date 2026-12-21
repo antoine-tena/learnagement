@@ -1,7 +1,7 @@
 # learnagement#T-65 · Un projet du lab passe dans app/ en une commande
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: to verify — branch `feat/t65-lab-promote-command`, since 2026-12-11
+- **Status**: in progress — branch fix/t65-mes-absences, since 2026-12-21
 - **Opened**: 2026-12-08
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
 - **Session**: claude sonnet high
