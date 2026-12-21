@@ -35,6 +35,8 @@ E2E_OVERRIDES = {
     "PHPMYADMIN_PORT": "18880",
     "ADE_ICAL_SYNC": "false",
     "ADE_ICAL_LINKS_FILE": "/dev/null",
+    # Instance jetable : aucune sauvegarde, ni dans database/backup ni vers un dépôt
+    "BACKUP": "false",
 }
 DEFAULT_ANSWERS = {
     "ANSWER_MYSQL_ROOT_PASSWORD": "e2e-mysql-root-password",

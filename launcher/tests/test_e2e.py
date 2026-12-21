@@ -92,6 +92,13 @@ def test_e2e_and_skeleton_mount_dev_null_for_disabled_ade_ical() -> None:
     assert e2e.E2E_OVERRIDES["ADE_ICAL_LINKS_FILE"] == "/dev/null"
 
 
+def test_e2e_never_writes_a_backup_on_the_machine() -> None:
+    """[REGRESSION-TEST] T-79 : le dépôt restic d'un passage précédent, chiffré avec un autre mot de
+    passe, rendait la sauvegarde malade ; database/backup peut aussi porter de vraies sauvegardes.
+    """
+    assert e2e.E2E_OVERRIDES["BACKUP"] == "false"
+
+
 def test_compose_images_use_explicit_registry() -> None:
     """[REGRESSION-TEST] T-79 : Podman refuse les noms d'images courts sans registre."""
     compose_files = [
