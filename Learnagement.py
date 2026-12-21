@@ -507,6 +507,7 @@ def generate_env(env="dev"):
 @click.option("--restore", default=None, type=click.Path(exists=True, dir_okay=False),
               help="Rebuild the DB from a backupDB file (empty DB volume required, see --from-scratch)")
 def start(docker_options:str|None=None, restart:bool=False, rebuild:bool=False, test:bool=False, from_scratch:bool=False, env=None, restore=None):
+    launched = False   # rien à arrêter tant que cet appel n'a pas lancé l'instance
     try:
         logging.info(f"{GREEN}Starting application with: {locals()} {NC}")
 
@@ -559,6 +560,7 @@ def start(docker_options:str|None=None, restart:bool=False, rebuild:bool=False, 
             else:
                 db_backup.prepare_restore(restore)
 
+        launched = not test
         if rebuild and not test:
             asyncio.run(__start__(docker_option=["--build"] + docker_options, restore=bool(restore)))
             return
@@ -567,7 +569,8 @@ def start(docker_options:str|None=None, restart:bool=False, rebuild:bool=False, 
     except Exception as e:
         logging.error(f"{RED}An error occured while starting the application: {e}.{NC}")
     finally:
-        __stop__()
+        if launched:
+            __stop__()
 
 
 
