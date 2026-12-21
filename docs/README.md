@@ -14,6 +14,10 @@
 
 ## [Glossaire](glossary.md)
 
+## [Décisions d'architecture](adr/README.md)
+
+## [MRDBF, l'interface générée depuis la base](mrdbf.md)
+
 ## Useful tools
 - Existing backend endpoints: 127.0.0.1:```i```4000/docs#/
 - Firefox RESTED extension

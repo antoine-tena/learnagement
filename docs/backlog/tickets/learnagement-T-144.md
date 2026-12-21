@@ -16,7 +16,10 @@ passé : le bilan de l'an dernier devient faux.
 - [ ] Une version par année, ou des dates de validité ?
 - [ ] Que deviennent les notes et les séances rattachées au module ?
 - [ ] Commencer par une décision écrite et un essai sur une copie
-- [ ] Avec learnagement#T-123 et learnagement#T-122 : les mêmes tables, une seule migration
+- [ ] Avec learnagement#T-123 et learnagement#T-122 : les mêmes tables, une seule migration.
+      Le semestre passe sur l'UE ([ADR 0021](../../adr/0021-semestre-porte-par-l-ue.md)) ; une classe
+      n'a pas d'année scolaire aujourd'hui ([ADR 0020](../../adr/0020-promo-classe-et-promotion.md))
+- [ ] Avant la migration : `INFO101` (S1) dans `UE501`, et 76 modules sans UE
 
 ## Files
 
