@@ -1,6 +1,10 @@
 import { callbacks } from './state.js';
 
 let assignmentPollInterval = null;
+const ASSIGNMENT_ERROR_KEYS = {
+    internal: 'mobility_admin.assignment_error_internal',
+    interrupted: 'mobility_admin.assignment_error_interrupted',
+};
 window.assignedStudentsList = [];
 window.chartEtape3 = null;
 
@@ -23,7 +27,8 @@ function startAssignmentPolling() {
 
                 if (status.error) {
                     clearInterval(assignmentPollInterval);
-                    alert(tr('mobility_admin.algorithm_error', { detail: status.error }));
+                    const errorKey = ASSIGNMENT_ERROR_KEYS[status.error_code];
+                    alert(tr('mobility_admin.algorithm_error', { detail: errorKey ? tr(errorKey) : status.error }));
                     resetAssignmentUI();
                 } else if (status.progress >= 100 || !status.is_running) {
                     clearInterval(assignmentPollInterval);
@@ -60,7 +65,10 @@ export async function runAssignmentExec() {
             method: 'POST',
             body: JSON.stringify(payload),
         });
-        if (!response.ok) {
+        // 409 : un calcul tourne déjà (autre onglet, autre personne), la page le suit.
+        if (response.status === 409) {
+            alert(tr('mobility_admin.assignment_already_running'));
+        } else if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
 

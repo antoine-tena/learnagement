@@ -392,6 +392,9 @@
       "pending": "En attente",
       "declined_plural": "Refusés",
       "algorithm_error": "Erreur dans l'algorithme : {detail}",
+      "assignment_already_running": "Une affectation est déjà en cours.",
+      "assignment_error_internal": "l'affectation a échoué, aucune affectation n'a été modifiée. Le détail est dans le journal de l'API.",
+      "assignment_error_interrupted": "le calcul a été interrompu, aucune affectation n'a été modifiée. Relancez-le.",
       "error_detail": "Erreur: {detail}",
       "confirm_accept": "Êtes-vous sûr de vouloir accepter cette affectation ?",
       "confirm_decline": "Êtes-vous sûr de vouloir refuser cette affectation ?",
@@ -481,6 +484,9 @@
       "min_score_line": "Note min : {score}"
     },
     "mobility_map": {
+      "wishes_entry_closed": "Saisie des vœux close",
+      "wishes_can_no_longer_change": "Vos vœux ne peuvent plus être ajoutés, modifiés ni soumis.",
+      "wishes_closed_while_you_were_editing": "La saisie des vœux est close : votre modification n'a pas été enregistrée.",
       "available_after_the_campaign_launch": "Disponible après le lancement de la campagne",
       "loading_street_view": "Chargement du Street View...",
       "assignment_accepted": "Affectation acceptée",

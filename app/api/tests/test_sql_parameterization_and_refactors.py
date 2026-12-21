@@ -201,6 +201,8 @@ def test_move_university_wish_swaps_priorities(monkeypatch: pytest.MonkeyPatch) 
 
     def fake_db(user: User, req: SQLRequest, conn: object | None = None) -> list[dict[str, Any]]:
         captured.append(req)
+        if "FROM MOB_campaign" in req.request:
+            return [{"wishes_closed_at": None}]
         if "SELECT priority, submission_date" in req.request:
             return [{"priority": 2, "submission_date": None}]
         if "SELECT id_partner_university, id_semestre" in req.request:
@@ -213,7 +215,7 @@ def test_move_university_wish_swaps_priorities(monkeypatch: pytest.MonkeyPatch) 
 
     result = wishes_manage.move_university_wish(7, 60, 8, "up", user)
     assert result == {"message": "Voeu deplace.", "direction": "up"}
-    assert len(captured) == 5
+    assert len(captured) == 6  # la phase de saisie, puis les cinq requêtes du déplacement
 
     with pytest.raises(HTTPException) as exc_info:
         wishes_manage.move_university_wish(7, 60, 8, "sideways", user)

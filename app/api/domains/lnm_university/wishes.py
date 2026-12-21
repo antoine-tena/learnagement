@@ -3,12 +3,15 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, HTTPException
+from sqlalchemy.engine import Connection
 
 from api.dependencies import Rows, get_current_active_user
+from db.connection import get_connection
 from models.request import SQLRequest
 from models.user import User
 
 from ._db import db_request
+from .wish_phase import ensure_wishes_open, is_wish_phase_closed
 
 router = APIRouter()
 
@@ -54,7 +57,7 @@ _INSERT_WISH_QUERY = """
 """
 
 
-def _ensure_campaign_open(current_user: User, id_etudiant: int) -> None:
+def _ensure_campaign_open(current_user: User, conn: Connection, id_etudiant: int) -> None:
     student_data = db_request(
         current_user,
         SQLRequest(
@@ -62,6 +65,7 @@ def _ensure_campaign_open(current_user: User, id_etudiant: int) -> None:
             params={"id_etudiant": id_etudiant},
             allowedRolesRequester=_OWNER_STUDENT_RULE,
         ),
+        conn=conn,
     )
     if not student_data or student_data[0].get("mobility_z_score") is None:
         raise HTTPException(
@@ -74,7 +78,11 @@ def _ensure_campaign_open(current_user: User, id_etudiant: int) -> None:
 
 
 def _compute_next_wish_priority(
-    current_user: User, id_etudiant: int, id_partner_university: int, id_semestre: int
+    current_user: User,
+    conn: Connection,
+    id_etudiant: int,
+    id_partner_university: int,
+    id_semestre: int,
 ) -> int:
     rows = db_request(
         current_user,
@@ -87,6 +95,7 @@ def _compute_next_wish_priority(
             },
             allowedRolesRequester=_OWNER_STUDENT_RULE,
         ),
+        conn=conn,
     )
     summary = rows[0] if rows else {}
     if int(summary.get("is_submitted") or 0) > 0:
@@ -122,8 +131,11 @@ def get_campaign_status(
             allowedRolesRequester=_OWNER_STUDENT_RULE,
         ),
     )
-    is_open = bool(result and result[0].get("mobility_z_score") is not None)
-    return {"is_open": is_open}
+    is_launched = bool(result and result[0].get("mobility_z_score") is not None)
+    is_closed = is_wish_phase_closed(
+        current_user, _OWNER_STUDENT_RULE, {"id_etudiant": id_etudiant}
+    )
+    return {"is_open": is_launched and not is_closed, "is_closed": is_closed}
 
 
 @router.get(
@@ -169,20 +181,23 @@ def add_university_to_wishes(
         if payload
         else DEFAULT_MOBILITY_SEMESTER
     )
-    _ensure_campaign_open(current_user, id_etudiant)
-    next_priority = _compute_next_wish_priority(
-        current_user, id_etudiant, id_partner_university, id_semestre
-    )
-    return db_request(
-        current_user,
-        SQLRequest(
-            request=_INSERT_WISH_QUERY,
-            params={
-                "id_etudiant": id_etudiant,
-                "id_partner_university": id_partner_university,
-                "priority": next_priority,
-                "id_semestre": id_semestre,
-            },
-            allowedRolesRequester=_OWNER_STUDENT_RULE,
-        ),
-    )
+    with get_connection() as conn:
+        ensure_wishes_open(current_user, conn, id_etudiant)
+        _ensure_campaign_open(current_user, conn, id_etudiant)
+        next_priority = _compute_next_wish_priority(
+            current_user, conn, id_etudiant, id_partner_university, id_semestre
+        )
+        return db_request(
+            current_user,
+            SQLRequest(
+                request=_INSERT_WISH_QUERY,
+                params={
+                    "id_etudiant": id_etudiant,
+                    "id_partner_university": id_partner_university,
+                    "priority": next_priority,
+                    "id_semestre": id_semestre,
+                },
+                allowedRolesRequester=_OWNER_STUDENT_RULE,
+            ),
+            conn=conn,
+        )

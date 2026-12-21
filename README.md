@@ -166,6 +166,22 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-21** : la saisie des vœux de mobilité se ferme vraiment (`learnagement#T-112`,
+  migration `V0.5.4`).
+  - « Clôturer l'étape 1 » (`POST /university/admin/wishes/force-submit`) clôt la saisie pour tous
+    les étudiants : ajouter, déplacer, supprimer ou soumettre un vœu reçoit ensuite `409`. Annuler
+    une soumission (`reset-wishes`) reçoit aussi `409`. Lancer une campagne rouvre la saisie.
+  - `GET /university/etudiant/{id}/campaign-status` rend aussi `is_closed` ; `is_open` vaut `false`
+    une fois la saisie close.
+  - Si l'étape 1 avait été clôturée avant cette mise à jour, la clôturer une nouvelle fois.
+- **2026-12-21** : l'avancement de l'affectation de mobilité est gardé en base
+  (`learnagement#T-102`, migration `V0.5.3`).
+  - `GET /university/admin/assignment/status` est réservé aux relations internationales (`403`
+    sinon). Il garde `is_running`, `progress`, `step` et `error`, et rend aussi `state`,
+    `error_code`, `run_id`, `requested_by`, `started_at`, `finished_at`, `parameters`,
+    `eligible_count` et `assigned_count`. `error` est une phrase fixe, sans détail technique.
+  - Un second lancement pendant un calcul reçoit `409` (avant : `400`). Un calcul dont le processus
+    est mort est abandonné au bout d'une minute sans signe de vie.
 - **2026-12-21** : la page d'activation d'un compte existe sur le site PHP, donc en production
   (`learnagement#T-104`) : `/activateAccount?token=<jeton>`, la même adresse que sur le front
   Next. Le jeton quitte l'adresse à l'ouverture et n'entre pas dans le journal d'Apache. L'API ne
