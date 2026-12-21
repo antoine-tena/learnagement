@@ -32,6 +32,7 @@
             $_POST['nature'],
             $idEtudiant,
             $idEnseignant );
+        forgetStageForm();
         Alert::success(t('flash.internship_created_successfully'));
     } catch (\Throwable $th) {
         // Ni le message ni le formulaire : ils peuvent porter des données personnelles.
@@ -39,5 +40,6 @@
         if (!isset($params['error']))
             $params['error'] = t('flash.an_error_occurred_while_creating');
         Alert::error($params['error']);
+        rememberStageForm($_POST);
     }
-    $t->router->redirect('dashboard-create-stage', query: $_POST);
+    $t->router->redirect('dashboard-create-stage');
