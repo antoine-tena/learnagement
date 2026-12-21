@@ -259,7 +259,7 @@ Actuellement 4 instances en parallèle sont possibles.
     (`domains/maquette_module/`, marquées `ServiceTokenBearer` dans `app/api/openapi.json`).
   - Toute autre route (étudiants, enseignants, mobilité, administration…) ou méthode d'écriture
     (`POST`, `PATCH`, `PUT`, `DELETE`) renvoie `403` ; un jeton absent ou invalide renvoie `401`.
-  - Décision documentée dans [docs/adr/0001-acces-externe-jeton-service.md](docs/adr/0001-acces-externe-jeton-service.md).
+  - Décision documentée dans [docs/adr/0005-acces-externe-jeton-service.md](docs/adr/0005-acces-externe-jeton-service.md).
 - **2026-12-10** : `GET /etudiants` (annuaire minimal, `learnagement#T-72`).
   - Champs retirés de `GET /etudiants` : `id_etudiant` et `ExplicitSecondaryK` ; la route ne renvoie
     plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
