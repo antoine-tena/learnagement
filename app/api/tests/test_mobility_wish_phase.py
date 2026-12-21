@@ -20,9 +20,7 @@ WISHES_SQL = (
 
 @pytest.fixture
 def engine(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Engine:
-    database = mobility_helpers.use_sqlite(monkeypatch, f"sqlite:///{tmp_path}/mobility.db")
-    mobility_helpers.run_script(database, mobility_helpers.MOBILITY_SCHEMA)
-    mobility_helpers.run_script(database, mobility_helpers.MOBILITY_DATASET)
+    database = mobility_helpers.load_mobility_database(monkeypatch, tmp_path)
     mobility_helpers.run_script(database, "INSERT INTO LNM_etudiant VALUES (9, 1, 0.5)")
     return database
 

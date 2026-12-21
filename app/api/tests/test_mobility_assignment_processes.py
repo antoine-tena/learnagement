@@ -23,12 +23,9 @@ INTERRUPTED_ERROR = "Le calcul a été interrompu, aucune affectation n'a été 
 
 @pytest.fixture
 def database_url(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> str:
-    url = f"sqlite:///{tmp_path}/mobility.db"
-    database = mobility_helpers.use_sqlite(monkeypatch, url)
-    mobility_helpers.run_script(database, mobility_helpers.MOBILITY_SCHEMA)
-    mobility_helpers.run_script(database, mobility_helpers.MOBILITY_DATASET)
+    mobility_helpers.load_mobility_database(monkeypatch, tmp_path)
     monkeypatch.setattr(run_store, "ASSIGNMENT_RUN_STALE_SECONDS", STALE_SECONDS)
-    return url
+    return mobility_helpers.sqlite_url(tmp_path)
 
 
 @pytest.fixture

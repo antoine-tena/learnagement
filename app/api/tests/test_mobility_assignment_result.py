@@ -18,9 +18,7 @@ EXPECTED_ASSIGNMENTS = [
 def test_assignment_result_on_fixed_dataset(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    engine = mobility_helpers.use_sqlite(monkeypatch, f"sqlite:///{tmp_path}/mobility.db")
-    mobility_helpers.run_script(engine, mobility_helpers.MOBILITY_SCHEMA)
-    mobility_helpers.run_script(engine, mobility_helpers.MOBILITY_DATASET)
+    engine = mobility_helpers.load_mobility_database(monkeypatch, tmp_path)
     client = mobility_helpers.client_as(monkeypatch, mobility_helpers.RI_USER)
 
     # TestClient joue la tâche de fond avant de rendre la réponse.

@@ -2,6 +2,7 @@
 
 import re
 import sqlite3
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -122,6 +123,18 @@ def run_script(engine: Engine, script: str) -> None:
 def read_rows(engine: Engine, sql: str) -> list[tuple[object, ...]]:
     with engine.connect() as conn:
         return [tuple(row) for row in conn.execute(text(sql))]
+
+
+def load_mobility_database(monkeypatch: pytest.MonkeyPatch, directory: Path) -> Engine:
+    """Branche l'API sur une base neuve dans `directory`, remplie du jeu fixe."""
+    engine = use_sqlite(monkeypatch, sqlite_url(directory))
+    run_script(engine, MOBILITY_SCHEMA)
+    run_script(engine, MOBILITY_DATASET)
+    return engine
+
+
+def sqlite_url(directory: Path) -> str:
+    return f"sqlite:///{directory}/mobility.db"
 
 
 def use_sqlite(monkeypatch: pytest.MonkeyPatch, url: str) -> Engine:
