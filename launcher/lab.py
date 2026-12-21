@@ -74,7 +74,7 @@ def _check_container(
     engine = engine_cmd or docker_command()
     image_tag = f"learnagement-check-{name}"
 
-    build = _run_cmd([*engine, "build", "-t", image_tag, str(project_dir)], project_dir)
+    build = _run_cmd([*engine, "build", "-t", image_tag, "."], project_dir)
     if build.returncode != 0:
         errors.append(
             f"La construction de l'image a échoué : corrigez `{project_dir / 'Containerfile'}` "
