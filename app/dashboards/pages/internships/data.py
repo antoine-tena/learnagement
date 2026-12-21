@@ -46,6 +46,13 @@ def _recorded_stages(token):
     return rows if rows.empty else rows[rows["id_stage"].notna()]
 
 
+def get_internship_locations(token):
+    """Les nombres de stages par ville et par promo, dans les filières du lecteur."""
+    return app_tools.get_endpoint(
+        url=app_tools.get_python_backend_url("/etudiants/stages/locations"), token=token
+    )
+
+
 def get_students_without_stage(token):
     df = app_tools.get_endpoint(
         url=app_tools.get_python_backend_url("/etudiants/without_stage"), token=token
