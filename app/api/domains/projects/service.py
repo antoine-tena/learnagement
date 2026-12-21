@@ -12,7 +12,7 @@ from sqlalchemy import Connection, text
 
 from api.dependencies.user_loader import get_user
 from core.projects import get_project, project_name_from_host
-from models.user import User
+from models.user import UserInDB
 
 from .tokens import (
     PROJECT_SESSION_COOKIE,
@@ -35,7 +35,7 @@ class ProjectPass:
     expires_at: datetime
 
 
-def create_pass(conn: Connection, project_name: str, user: User, now: datetime) -> ProjectPass:
+def create_pass(conn: Connection, project_name: str, user: UserInDB, now: datetime) -> ProjectPass:
     """Crée un laissez-passer de 30 s si le projet existe et autorise le rôle."""
     project = get_project(project_name)
     if project is None:
@@ -53,7 +53,8 @@ def create_pass(conn: Connection, project_name: str, user: User, now: datetime) 
         {
             "digest": token_digest(token),
             "project_name": project_name,
-            "login": user.ExplicitSecondaryK,
+            # L'identifiant que `get_user` retrouve, pas la clé secondaire
+            "login": user.login,
             "expires_at": expires_at.replace(tzinfo=None),
         },
     )
@@ -108,7 +109,7 @@ def _without_project_session(cookie_header: str) -> str:
     return "; ".join(pair for pair in kept if pair)
 
 
-def _require_project_role(login: str, allowed_roles: list[str]) -> User:
+def _require_project_role(login: str, allowed_roles: list[str]) -> UserInDB:
     user = get_user(login)
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unknown user")
@@ -169,9 +170,7 @@ def authorize_forward_request(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid project session"
         )
     user = _require_project_role(login_value, project.roles)
-    project_token = create_project_request_token(
-        user.ExplicitSecondaryK, user.id, project_name, user.roles
-    )
+    project_token = create_project_request_token(user.login, user.id, project_name, user.roles)
     headers = {"X-Project-Token": project_token}
     # Traefik remplace l'en-tête Cookie de la requête par celui-ci, ou le retire s'il manque :
     # le projet ne reçoit jamais sa session

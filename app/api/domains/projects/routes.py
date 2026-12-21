@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from api.dependencies import get_current_active_user
 from db.connection import get_connection
-from models.user import User
+from models.user import UserInDB
 
 from . import service
 from .schemas import ProjectPassResponse
@@ -19,7 +19,7 @@ router = APIRouter()
 @router.post("/projects/{project_name}/pass", tags=["Projects"], response_model=ProjectPassResponse)
 def create_project_pass(
     project_name: str,
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[UserInDB, Depends(get_current_active_user)],
 ) -> ProjectPassResponse:
     """Délivre un laissez-passer à usage unique (30 s) pour ouvrir un projet."""
     with get_connection() as conn:
