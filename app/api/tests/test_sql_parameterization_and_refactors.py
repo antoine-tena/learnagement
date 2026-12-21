@@ -50,7 +50,9 @@ def test_calendar_uses_static_parameterized_sql_per_role(monkeypatch: pytest.Mon
         return []
 
     monkeypatch.setattr(lnm_calendar, "db_request", fake_db)
-    payload = lnm_calendar.CalendarUpdate(url="https://ade.example/ical", url_name="Cours")
+    payload = lnm_calendar.CalendarUpdate(
+        url="https://ade-usmb-ro.grenet.fr/ical", url_name="Cours"
+    )
 
     for role, expected_col in (
         ("etudiant", "id_etudiant"),
@@ -69,7 +71,7 @@ def test_calendar_uses_static_parameterized_sql_per_role(monkeypatch: pytest.Mon
         assert insert_req.params == {
             "url_name": "Cours",
             "user_id": 7,
-            "url": "https://ade.example/ical",
+            "url": "https://ade-usmb-ro.grenet.fr/ical",
         }
         assert f"AND {expected_col} = :user_id" in update_req.request
         assert update_req.params is not None
