@@ -84,6 +84,19 @@ def test_pgloader_config_has_safe_options_and_no_secrets() -> None:
     assert "ExplicitSecondaryKs_" in content
 
 
+def test_pgloader_config_is_readable_by_pgloader() -> None:
+    """Les trois formes que pgloader 3.6 refuse ou interprète mal, relevées sur une copie."""
+    commands = "\n".join(
+        line
+        for line in PGLOADER_CONFIG.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("--")
+    )
+    cast_targets = re.findall(r"^\s*type .+? to (.+?)(?= drop| using|,$)", commands, re.MULTILINE)
+    assert cast_targets == ["smallint", "smallint", "integer", "real", "float8", "timestamp"]
+    assert re.search(r"~/[^/]*/[a-z]", commands) is None
+    assert "ALTER SCHEMA 'learnagement' RENAME TO 'public'" in commands
+
+
 def test_verify_pg_migration_detects_match_and_diffs() -> None:
     mod = _load_verify_module()
     mysql_tables = {"lnm_etudiant": ["id_etudiant", "mobility_note"], "lnm_promo": ["id_promo"]}
@@ -130,7 +143,7 @@ def test_compose_renders_postgres_17_stack_when_db_engine_postgres() -> None:
     assert "phpmyadmin_test" not in services
 
     pg = services["data_postgres_test"]
-    assert pg["image"].startswith("postgres:17-alpine@sha256:")
+    assert pg["image"].startswith("docker.io/library/postgres:17-alpine@sha256:")
     assert pg["user"] == "70:70"
     assert "pg_isready" in pg["healthcheck"]["test"][1]
 
