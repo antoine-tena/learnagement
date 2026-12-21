@@ -110,6 +110,13 @@ def test_lab_promote_moves_project_and_commits_on_new_branch(tmp_path: Path) -> 
     )
     assert branch == "feat/project-mes-absences"
     assert not project_dir.exists()
+    log = subprocess.run(
+        ["git", "log", "-1", "--format=%s%n%b"], cwd=tmp_path, check=True, capture_output=True
+    ).stdout.decode()
+    subject, _, body = log.partition("\n")
+    assert len(subject) <= 50
+    assert "mes-absences" in subject + body
+    assert "T-65" not in log
     assert (tmp_path / "app" / "projects" / "mes-absences" / "learnagement.toml").is_file()
 
 

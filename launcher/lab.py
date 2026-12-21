@@ -24,6 +24,8 @@ from launcher.projects import (
     validate_api_routes,
 )
 
+COMMIT_SUBJECT_MAX_LENGTH = 50
+
 
 class LabError(click.ClickException):
     """Erreur explicite d'une commande `lab`."""
@@ -178,6 +180,14 @@ def lab_check(
     return errors
 
 
+def _promotion_message(name: str) -> list[str]:
+    """Un titre de 50 caractères au plus ; un nom trop long passe dans le corps."""
+    subject = f"feat(projects): promote {name}"
+    if len(subject) <= COMMIT_SUBJECT_MAX_LENGTH:
+        return ["-m", subject]
+    return ["-m", "feat(projects): promote a lab project", "-m", f"Projet : {name}."]
+
+
 def lab_promote(
     name: str,
     repo_root: Path = Path("."),
@@ -222,10 +232,7 @@ def lab_promote(
     if move.returncode != 0:
         raise LabError(f"Impossible de déplacer le projet : {move.stderr.strip()}")
 
-    commit = _run_cmd(
-        ["git", "commit", "-m", f"feat(projects): promote {name} from lab (learnagement#T-65)"],
-        repo_root,
-    )
+    commit = _run_cmd(["git", "commit", *_promotion_message(name)], repo_root)
     if commit.returncode != 0:
         raise LabError(f"Impossible de créer le commit : {commit.stderr.strip()}")
     return branch
