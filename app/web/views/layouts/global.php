@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $t->e($t->slot('title', 'Learnagement')) ?></title>
+    <title><?= $t->slot('title', 'Learnagement') ?></title>
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
     <link rel="icon" href="/assets/favicon.ico">
@@ -16,6 +16,11 @@
     <link rel="stylesheet" href="/theme/theme.css">
     <link rel="stylesheet" href="/theme/tailwind.extension.css">
     <?= $t->slot('stylesheet') ?>
+    <script src="/scripts/escape.js"></script>
+    <?php if (function_exists('i18n_client_catalog')) : ?>
+        <script>window.__LEARNAGEMENT_I18N__ = <?= $t->js(i18n_client_catalog()) ?>;</script>
+        <script src="/scripts/i18n.js"></script>
+    <?php endif; ?>
 </head>
 <body>
     <?= $t->slot('body') ?>
@@ -35,7 +40,7 @@
             'userId' => $_SESSION['user']['id'] ?? null,
         ];
 ?>
-    <script>window.__LEARNAGEMENT_MONITORING__ = <?= json_encode($monitoringConfig, JSON_UNESCAPED_SLASHES) ?>;</script>
+    <script>window.__LEARNAGEMENT_MONITORING__ = <?= $t->js($monitoringConfig) ?>;</script>
     <script type="module" src="/scripts/monitoring.js"></script>
 <?php endif; ?>
 </body>

@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Dashboard NextJS— Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('system.dashboard_nextjs_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
 <?php

@@ -34,16 +34,14 @@
   sort($options_modules);
   sort($options_filieres);
 
-  var_dump($options_modules);
-
-  array_unshift($options_semestres, "Année complète");
+  array_unshift($options_semestres, t('dependencies.full_year'));
 ?>
 
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Dépendance modules<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('dependencies.module_dependencies')) ?><?php $t->endSlot(); ?>
 
-<?= $t->startSlot('stylesheet') ?>
+<?php $t->startSlot('stylesheet'); ?>
     <link href="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.css" rel="stylesheet">
     <style>
       <?= $t->stylesheet("dashboard/curriculum/module_dependencies/filters") ?>
@@ -52,14 +50,14 @@
     </style>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.top') ?>
+<?php $t->startSlot('script.top'); ?>
   <script src="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.js"></script>
   <script src="https://cdn.dhtmlx.com/gantt/edge/ext/dhtmlxgantt_grouping.js"></script>
 
   <script>
-      const userId = <?= json_encode($user_id) ?>;
-      const userType = <?= json_encode($user_type) ?>;
-      const dataGantt = <?php echo json_encode($dataGantt); ?>;
+      const userId = <?= $t->js($user_id) ?>;
+      const userType = <?= $t->js($user_type) ?>;
+      const dataGantt = <?= $t->js($dataGantt) ?>;
   </script>
 
   <script>
@@ -79,22 +77,22 @@
       <div class="filters-section" id="filters-section">
           <?php if ($user_type === 'enseignant') { ?>
             <?= $t->component("select", props: [
-                  "label" => "Filière",
+                  "label" => t('dependencies.program'),
                   "minWidth" => 300,
                   "options" => $options_filieres,
                   "id" => "filiere-filter"
                 ]); ?>
           <?php } ?>
           <?= $t->component("select", props: [
-                  "label" => "Période",
+                  "label" => t('dependencies.period'),
                   "minWidth" => 300,
                   "options" => $options_semestres,
                   "id" => "periode-filter",
-                  "defaultText" => "Année complète"
+                  "defaultText" => t('dependencies.full_year')
                 ]); ?>
 
           <?= $t->component("select", props: [
-                  "label" => "Module",
+                  "label" => t('dependencies.module'),
                   "minWidth" => 300,
                   "options" => $options_modules,
                   "id" => "module-filter"
@@ -107,14 +105,14 @@
                 <!--
                 <?= $t->component("button", props: [
                     "id" => "btn-add-module",
-                    "label" => "Ajouter module",
+                    "label" => t('dependencies.add_module'),
                     "variant" => "primary",
                     "size" => "sm"
                 ]); ?>
 
                 <?= $t->component("button", props: [
                     "id" => "btn-add-sequence",
-                    "label" => "Ajouter séquence",
+                    "label" => t('dependencies.add_sequence'),
                     "variant" => "primary",
                     "size" => "sm"
                 ]); ?>
@@ -128,38 +126,38 @@
 
     <dialog id="modal-ajout-module">
   <div class="modal-header">
-    <h2>Nouveau module</h2>
-    <button class="btn-close" id="btn-cancel-module-cross" aria-label="Fermer">×</button>
+    <h2><?= $t->e(t('dependencies.new_module')) ?></h2>
+    <button class="btn-close" id="btn-cancel-module-cross" aria-label="<?= $t->e(t('dependencies.close')) ?>">×</button>
   </div>
   <div class="modal-body">
     <form id="form-ajout-module">
       <div class="form-grid">
 
         <div class="form-group">
-          <label for="code_module">Code module</label>
-          <input type="text" id="code_module" name="code_module" placeholder="ex: PROJ631" required>
+          <label for="code_module"><?= $t->e(t('dependencies.module_code')) ?></label>
+          <input type="text" id="code_module" name="code_module" placeholder="<?= $t->e(t('dependencies.e_g_proj631')) ?>" required>
         </div>
 
         <div class="form-group">
-          <label for="nom_module">Nom du module</label>
-          <input type="text" id="nom_module" name="nom_module" placeholder="ex: Projet Algorithmique" required>
+          <label for="nom_module"><?= $t->e(t('dependencies.module_name')) ?></label>
+          <input type="text" id="nom_module" name="nom_module" placeholder="<?= $t->e(t('dependencies.e_g_algorithmics_project')) ?>" required>
         </div>
 
         <div class="form-group full">
-          <label>Heures (CM · TD · TP· Proj· Perso) et ECTS</label>
+          <label><?= $t->e(t('dependencies.hours_lecture_tutorial_lab_project')) ?></label>
           <div class="input-row">
-            <input type="number" name="hCM" placeholder="CM" min="0" step="0.5">
-            <input type="number" name="hTD" placeholder="TD" min="0" step="0.5">
-            <input type="number" name="hTP" placeholder="TP" min="0" step="0.5">
-            <input type="number" name="hProjet" placeholder="Projet" min="0" step="0.5">
-            <input type="number" name="hPerso" placeholder="Perso" min="0" step="0.5">
+            <input type="number" name="hCM" placeholder="<?= $t->e(t('dependencies.lecture')) ?>" min="0" step="0.5">
+            <input type="number" name="hTD" placeholder="<?= $t->e(t('dependencies.tutorial')) ?>" min="0" step="0.5">
+            <input type="number" name="hTP" placeholder="<?= $t->e(t('dependencies.lab')) ?>" min="0" step="0.5">
+            <input type="number" name="hProjet" placeholder="<?= $t->e(t('dependencies.project')) ?>" min="0" step="0.5">
+            <input type="number" name="hPerso" placeholder="<?= $t->e(t('dependencies.personal')) ?>" min="0" step="0.5">
             <input type="number" name="ECTS" placeholder="ECTS" min="0" step="0.5">
 
           </div>
         </div>
 
         <div class="form-group full">
-          <label>Semestre</label>
+          <label><?= $t->e(t('dependencies.semester')) ?></label>
           <div class="semestre-pills">
             <input class="pill-input" type="radio" name="semestre" id="s1" value="1">
             <label class="pill-label" for="s1">S1</label>
@@ -185,9 +183,9 @@
         </div>
 
         <div class="form-group full">
-          <label for="id_responsable">Responsable</label>
+          <label for="id_responsable"><?= $t->e(t('dependencies.person_in_charge')) ?></label>
           <select name="id_responsable" id="id_responsable">
-            <option value="">— Sélectionner —</option>
+            <option value=""><?= $t->e(t('dependencies.select')) ?></option>
             <?php foreach ($enseignants as $enseignant) { ?>
               <option value="<?= htmlspecialchars($enseignant['id_enseignant']) ?>">
                 <?= htmlspecialchars($enseignant['prenom'] . ' ' . $enseignant['nom'] . ' ('. $enseignant['statut']. ') ') ?>
@@ -196,9 +194,9 @@
 
           </select>
 
-          <label for="id_responsable">Discipline</label>
+          <label for="id_responsable"><?= $t->e(t('dependencies.discipline')) ?></label>
           <select name="id_discipline" id="id_discipline">
-            <option value="">— Sélectionner —</option>
+            <option value=""><?= $t->e(t('dependencies.select')) ?></option>
             <?php foreach ($disciplines as $discipline) { ?>
               <option value="<?= htmlspecialchars($discipline['id_discipline']) ?>">
                 <?= htmlspecialchars($discipline['nom']) ?>
@@ -211,8 +209,8 @@
 
       </div>
       <div class="modal-footer" style="padding: 20px 0 0;">
-        <button type="button" class="btn" id="btn-cancel-module">Annuler</button>
-        <button type="submit" class="btn btn-primary">Créer le module</button>
+        <button type="button" class="btn" id="btn-cancel-module"><?= $t->e(t('dependencies.cancel')) ?></button>
+        <button type="submit" class="btn btn-primary"><?= $t->e(t('dependencies.create_the_module')) ?></button>
       </div>
     </form>
   </div>

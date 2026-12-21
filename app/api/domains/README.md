@@ -9,7 +9,7 @@ un `router` FastAPI que `app.py` monte ; les routes générées et la documentat
 | Domaine | Ce qu'il sert |
 | --- | --- |
 | `lnm_university/` | La mobilité côté étudiant et gestionnaire : universités partenaires, campagne, vœux, affectations, exports. |
-| `lnm_mobility_assignment/` | L'affectation automatique des places de mobilité (`algorithm.py`) et les quotas. |
+| `lnm_mobility_assignment/` | L'affectation automatique des places de mobilité (`algorithm.py`), le suivi de ses lancements (`run_store.py`) et les quotas. |
 | `maquette_module/` | Les modules de la maquette : vue d'ensemble, intervenants, enchaînement et dépendances (Gantt), modifications, maquette d'une filière (`program_curriculum.py`). |
 | `maquette_module_creation.py` | La création d'un module (`POST /modules`). |
 | `lnm_etudiant/` | Les étudiants : liste, parcours, stages et leur affectation selon la responsabilité « stage » (`student_internship_assignment.py`). |
@@ -18,7 +18,7 @@ un `router` FastAPI que `app.py` monte ; les routes générées et la documentat
 | `lnm_enseignant.py` | Les enseignants : service, modules, charge. |
 | `lnm_evaluation/` | Les évaluations et les compétences évaluées. |
 | `lnm_rendu_module.py` | Les rendus de module vus par un enseignant. |
-| `lnm_calendar.py` | Le calendrier des séances. |
+| `lnm_calendar.py` | Le lien d'agenda d'une personne et ses séances, lues par l'API chez ADE (`core/calendar_feed.py`). |
 | `lnm_filiere.py` | Les filières et statuts, en routes générées. |
 | `apc_competence.py`, `apc_data.py`, `apc_kpi_competence.py` | L'approche par compétences : référentiel, données et indicateurs pour les tableaux de bord. |
 | `account_activation/` | L'activation des comptes internes par un lien à usage unique. |

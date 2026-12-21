@@ -18,6 +18,8 @@ $tooltipAttr = !empty($tooltip) ? ' data-tooltip="' . htmlspecialchars($tooltip)
 $onclickAttr = !empty($onclick) ? ' onclick="' . htmlspecialchars($onclick) . '"' : "";
 
 // Build the inner content
+// Le libellé est du texte ; l'icône, du HTML fourni par l'appelant.
+$label = htmlspecialchars($label);
 $content = '';
 if (!empty($iconOnly) && $iconOnly === true) {
     $content = $label;
@@ -33,6 +35,6 @@ if (!empty($iconOnly) && $iconOnly === true) {
 }
 ?>
 
-<button type="<?= htmlspecialchars($type) ?>" class="<?= trim($classes) ?>"<?= $disabledAttr ?><?= $tooltipAttr ?><?= $onclickAttr ?>>
-    <?= $content ?>
+<button type="<?= htmlspecialchars($type) ?>" class="<?= raw_html(trim($classes)) ?>"<?= raw_html($disabledAttr) ?><?= raw_html($tooltipAttr) ?><?= raw_html($onclickAttr) ?>>
+    <?= raw_html($content) ?>
 </button>

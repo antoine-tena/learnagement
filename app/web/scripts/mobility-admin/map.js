@@ -6,6 +6,7 @@ import {
     universitiesById,
     wishesCountByUniversityId,
 } from './state.js';
+import { safeWebUrl } from '../safe_url.js';
 
 const map = L.map('map').setView([48.85, 2.35], 4);
 
@@ -20,7 +21,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 const markers = L.markerClusterGroup();
 
 export function popupText(university) {
-    const uid = String(university.id_partner_university);
+    const uid = String(Number(university.id_partner_university));
 
     window.MobilityMapState.popupState.set(uid, {
         photos: null,
@@ -30,35 +31,35 @@ export function popupText(university) {
 
     return `
         <div class="popup-tabs">
-            <button id="tab-photos-${uid}" type="button" class="popup-tab" onclick="window.switchPopupTab('${uid}', 'photos')">Photos</button>
+            <button id="tab-photos-${uid}" type="button" class="popup-tab" onclick="window.switchPopupTab('${uid}', 'photos')">${tr('mobility_admin.photos')}</button>
             <button id="tab-street-${uid}" type="button" class="popup-tab" onclick="window.switchPopupTab('${uid}', 'streetview')">StreetView</button>
         </div>
         <div id="panel-photos-${uid}" class="popup-panel hidden">
             <div class="popup-carousel">
                 <div class="popup-photo-frame">
-                    <img id="photo-image-${uid}" class="popup-photo" alt="Photo universite" />
+                    <img id="photo-image-${uid}" class="popup-photo" alt="${tr('mobility_admin.university_photo')}" />
                     <button id="photo-prev-${uid}" type="button" class="popup-carousel-btn left" onclick="window.prevPopupPhoto('${uid}')" disabled>‹</button>
                     <button id="photo-next-${uid}" type="button" class="popup-carousel-btn right" onclick="window.nextPopupPhoto('${uid}')" disabled>›</button>
                 </div>
             </div>
             <p id="photo-caption-${uid}" class="popup-photo-caption"></p>
-            <p id="photo-status-${uid}" class="popup-status">Chargement des photos...</p>
+            <p id="photo-status-${uid}" class="popup-status">${tr('mobility_admin.loading_photos')}</p>
         </div>
         <div id="panel-street-${uid}" class="popup-panel hidden">
             <div id="streetview-${uid}" class="popup-streetview"></div>
-            <p id="street-status-${uid}" class="popup-status">Chargement du Street View...</p>
+            <p id="street-status-${uid}" class="popup-status">${tr('mobility_admin.loading_street_view')}</p>
             <div class="popup-streetview-actions">
-                <button id="street-open-${uid}" type="button" class="popup-streetview-expand" onclick="window.openStreetViewModal('${uid}')" disabled>Ouvrir en grand</button>
+                <button id="street-open-${uid}" type="button" class="popup-streetview-expand" onclick="window.openStreetViewModal('${uid}')" disabled>${tr('mobility_admin.open_full_screen')}</button>
             </div>
         </div>
         <b>${escapeHtml(university.name)}</b> (${escapeHtml(university.code)})<br/>
         <em class="text-[0.75rem]">${escapeHtml(university.address)}, ${escapeHtml(university.country)}</em><br/>
         ${getLanguageFlags(university.languages)}<br/>
         S${university.annee == 4 ? '8' : '9'} :
-        ${escapeHtml(university.number_of_places)} place${university.number_of_places > 1 ? 's' : ''}<br/>
-        Demandes sur cette universite : ${escapeHtml(String(wishesCountByUniversityId.get(uid) || 0))}<br/>
-        ${university.note_min !== null ? `Note min : ${university.note_min}<br/>` : ''}
-        <a href="${escapeHtml(university.website)}" target="_blank">${escapeHtml(university.website)}</a><br/>
+        ${tr(university.number_of_places > 1 ? 'mobility_admin.places_count' : 'mobility_admin.place_count', { count: escapeHtml(university.number_of_places) })}<br/>
+        ${tr('mobility_admin.requests_on_university', { count: escapeHtml(String(wishesCountByUniversityId.get(uid) || 0)) })}<br/>
+        ${university.note_min !== null ? `${tr('mobility_admin.min_score_line', { score: escapeHtml(university.note_min) })}<br/>` : ''}
+        <a href="${escapeHtml(safeWebUrl(university.website))}" target="_blank">${escapeHtml(university.website)}</a><br/>
 
     `;
 }

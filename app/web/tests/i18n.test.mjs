@@ -2,7 +2,7 @@
 // pnpm --dir app/web test
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -53,23 +53,64 @@ test('les dictionnaires fr.json et en.json possèdent exactement les mêmes clé
     }
 });
 
-test('toutes les clés t() utilisées dans views/base et layouts/dashboard existent en FR et EN', () => {
-    const fr = flattenMessages(JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'fr.json'), 'utf8')));
-    const en = flattenMessages(JSON.parse(readFileSync(join(WEB_DIR, 'locales', 'en.json'), 'utf8')));
-    const viewFiles = [
-        'views/base/404.php',
-        'views/base/home.php',
-        'views/base/init_password.php',
-        'views/base/login.php',
-        'views/layouts/dashboard.php',
-    ];
-    for (const relPath of viewFiles) {
-        const source = readFileSync(join(WEB_DIR, relPath), 'utf8');
-        for (const [, key] of source.matchAll(/\bt\(\s*'([a-z0-9_.]+)'/g)) {
-            assert.ok(key in fr, `Clé manquante dans fr.json (${relPath}) : ${key}`);
-            assert.ok(key in en, `Clé manquante dans en.json (${relPath}) : ${key}`);
+function listSources(directory, extension) {
+    return readdirSync(join(WEB_DIR, directory), { recursive: true })
+        .filter((name) => name.endsWith(extension))
+        .map((name) => join(directory, name));
+}
+
+function readCatalog(locale) {
+    return JSON.parse(readFileSync(join(WEB_DIR, 'locales', `${locale}.json`), 'utf8'));
+}
+
+// Une clé est le premier argument de t() ou tr(), ou l'une des deux branches d'un ternaire.
+function collectKeys(source, call) {
+    const keys = [];
+    for (const [, expression] of source.matchAll(new RegExp(`\\b${call}\\(([^{}\\[\\]\n]*)`, 'g'))) {
+        for (const [, key] of expression.matchAll(/(?:^|[?:]\s*)'([a-z0-9_]+\.[a-z0-9_.]*[a-z0-9])'/g)) {
+            keys.push(key);
         }
     }
+    return keys;
+}
+
+function assertKeysExist(files, call, section) {
+    for (const locale of ['fr', 'en']) {
+        const catalog = readCatalog(locale);
+        const messages = flattenMessages(section ? catalog[section] : catalog);
+        for (const relPath of files) {
+            for (const key of collectKeys(readFileSync(join(WEB_DIR, relPath), 'utf8'), call)) {
+                assert.ok(key in messages, `Clé manquante dans ${locale}.json (${relPath}) : ${key}`);
+            }
+        }
+    }
+}
+
+test('toutes les clés t() des pages PHP existent en FR et EN', () => {
+    const files = [
+        'index.php',
+        ...listSources('views', '.php'),
+        ...listSources('components', '.php'),
+        ...listSources('utils', '.php').filter((file) => !file.endsWith('i18n.php')),
+    ];
+    assertKeysExist(files, 't', null);
+});
+
+test('toutes les clés tr() du JavaScript existent en FR et EN', () => {
+    const files = [...listSources('scripts', '.js'), ...listSources('theme', '.js'), ...listSources('views', '.php')];
+    assertKeysExist(files, 'tr', 'js');
+});
+
+test('le JavaScript reçoit les textes de la langue choisie, complétés par le français', () => {
+    const catalog = evalPhpJson(`
+        $_COOKIE['lnm_lang'] = 'en';
+        $GLOBALS['__i18n_catalog_cache']['en'] = i18n_load_catalog('en');
+        unset($GLOBALS['__i18n_catalog_cache']['en']['js']['calendar']['sun']);
+        echo json_encode(i18n_client_catalog());
+    `);
+
+    assert.equal(catalog.calendar.mon, 'Mon');
+    assert.equal(catalog.calendar.sun, 'Dim');
 });
 
 test('détection de la langue : priorité cookie > session > Accept-Language > fr par défaut', () => {

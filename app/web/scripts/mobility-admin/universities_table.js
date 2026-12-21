@@ -27,12 +27,12 @@ export function renderUniversitiesAdminTable() {
     rows.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
 
     if (rows.length === 0) {
-        body.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">Aucune universite ne correspond a la recherche.</td></tr>';
+        body.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">${tr('mobility_admin.no_university_matches')}</td></tr>`;
         return;
     }
 
     body.innerHTML = rows.map((u) => {
-        const key = String(u.rowKey);
+        const key = String(Number(u.rowKey));
         const isExpanded = expandedUniversityRows.has(key);
         const wishesCount = wishesCountByUniversityId.get(String(u.id_partner_university || '')) || 0;
         const s8Filieres = (u.filieres || []).filter((f) => Number(f.annee) === 4);
@@ -40,12 +40,12 @@ export function renderUniversitiesAdminTable() {
 
         const renderFiliereRow = (f) => {
             const index = u.filieres.indexOf(f);
-            const filiereText = f.nom_filiere || f.nom_long || `Filiere ${f.id_filiere}`;
+            const filiereText = f.nom_filiere || f.nom_long || tr('mobility_admin.program_number_plain', { id: f.id_filiere });
             return `
                 <div class="grid grid-cols-[2fr_1fr_auto] gap-2 items-center rounded border border-gray-200 bg-white p-2">
                     <div class="text-xs text-gray-700">${escapeHtml(filiereText)}</div>
-                    <input type="number" min="0" value="${escapeHtml(String(f.number_of_places ?? 0))}" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityPlace('${escapeHtml(key)}', ${index}, this.value)" />
-                    <button type="button" class="text-xs px-2 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100" onclick="window.removeUniversityPlace('${escapeHtml(key)}', ${index})">Supprimer</button>
+                    <input type="number" min="0" value="${escapeHtml(String(f.number_of_places ?? 0))}" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityPlace('${Number(key)}', ${index}, this.value)" />
+                    <button type="button" class="text-xs px-2 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100" onclick="window.removeUniversityPlace('${Number(key)}', ${index})">${tr('mobility_admin.delete')}</button>
                 </div>
             `;
         };
@@ -56,14 +56,14 @@ export function renderUniversitiesAdminTable() {
         return `
             <tr class="hover:bg-gray-100 transition">
                 <td class="px-6 py-4">
-                    <div class="font-semibold text-gray-900">${escapeHtml(u.name || 'Nouvelle universite')}</div>
+                    <div class="font-semibold text-gray-900">${escapeHtml(u.name || tr('mobility_admin.new_university'))}</div>
                 </td>
                 <td class="px-6 py-4 text-gray-600">${escapeHtml(u.country || '-')}</td>
                 <td class="px-6 py-4 text-gray-600">${escapeHtml(u.code || '-')}</td>
                 <td class="px-6 py-4 text-gray-900 font-semibold">${escapeHtml(String(wishesCount))}</td>
                 <td class="px-6 py-4">
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition" onclick="window.toggleUniversityPlacesEditor('${escapeHtml(key)}')">Editer les places</button>
+                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition" onclick="window.toggleUniversityPlacesEditor('${Number(key)}')">${tr('mobility_admin.edit_places')}</button>
                     </div>
                 </td>
             </tr>
@@ -72,49 +72,49 @@ export function renderUniversitiesAdminTable() {
                 <td colspan="5" class="px-6 py-4">
                     <div class="space-y-3">
                         <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
-                            <input type="text" value="${escapeHtml(u.name || '')}" placeholder="Nom universite" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityMeta('${escapeHtml(key)}', 'name', this.value)" />
-                            <input type="text" value="${escapeHtml(u.country || '')}" placeholder="Pays" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityMeta('${escapeHtml(key)}', 'country', this.value)" />
-                            <input type="text" value="${escapeHtml(u.code || '')}" placeholder="Code" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityMeta('${escapeHtml(key)}', 'code', this.value)" />
+                            <input type="text" value="${escapeHtml(u.name || '')}" placeholder="${tr('mobility_admin.university_name')}" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityMeta('${Number(key)}', 'name', this.value)" />
+                            <input type="text" value="${escapeHtml(u.country || '')}" placeholder="${tr('mobility_admin.country')}" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityMeta('${Number(key)}', 'country', this.value)" />
+                            <input type="text" value="${escapeHtml(u.code || '')}" placeholder="${tr('mobility_admin.code')}" class="border rounded px-2 py-1 text-xs" onchange="window.updateUniversityMeta('${Number(key)}', 'code', this.value)" />
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-3">
                             <div class="rounded border bg-white p-3">
-                                <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-600 mb-2">Semestre 8 (S8)</h4>
+                                <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-600 mb-2">${tr('mobility_admin.semester_8_s8')}</h4>
                                 <div class="mb-3">
-                                    <label class="text-[10px] uppercase font-semibold text-gray-500 mb-1 block">Places globales S8</label>
-                                    <input type="number" value="${escapeHtml(String(u.S8_total_places || 0))}" min="0" class="border rounded px-2 py-1 text-xs w-full" onchange="window.updateUniversityMeta('${escapeHtml(key)}', 'S8_total_places', Number(this.value))" />
+                                    <label class="text-[10px] uppercase font-semibold text-gray-500 mb-1 block">${tr('mobility_admin.total_places_s8')}</label>
+                                    <input type="number" value="${escapeHtml(String(u.S8_total_places || 0))}" min="0" class="border rounded px-2 py-1 text-xs w-full" onchange="window.updateUniversityMeta('${Number(key)}', 'S8_total_places', Number(this.value))" />
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 mb-2">
                                     <select id="addPlaceFiliereS8-${escapeHtml(key)}" class="border rounded px-2 py-1 text-xs flex-1">
-                                        ${Array.from(filieresById.values()).sort((a, b) => String(a.nom_filiere).localeCompare(String(b.nom_filiere))).map((f) => `<option value="${escapeHtml(String(f.id_filiere))}">${escapeHtml(f.nom_filiere || f.nom_long || 'Filiere')}</option>`).join('')}
+                                        ${Array.from(filieresById.values()).sort((a, b) => String(a.nom_filiere).localeCompare(String(b.nom_filiere))).map((f) => `<option value="${escapeHtml(String(f.id_filiere))}">${escapeHtml(f.nom_filiere || f.nom_long || tr('mobility_admin.program'))}</option>`).join('')}
                                     </select>
-                                    <button type="button" class="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700 hover:bg-gray-300" onclick="window.addUniversityPlace('${escapeHtml(key)}', 4)">Ajouter</button>
+                                    <button type="button" class="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700 hover:bg-gray-300" onclick="window.addUniversityPlace('${Number(key)}', 4)">${tr('mobility_admin.add')}</button>
                                 </div>
                                 <div class="space-y-2">
-                                    ${filiereRowsS8 || '<div class="text-xs text-gray-500">Aucune place configuree.</div>'}
+                                    ${filiereRowsS8 || `<div class="text-xs text-gray-500">${tr('mobility_admin.no_place_configured')}</div>`}
                                 </div>
                             </div>
 
                             <div class="rounded border bg-white p-3">
-                                <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-600 mb-2">Semestre 9 (S9)</h4>
+                                <h4 class="text-xs font-semibold uppercase tracking-wide text-gray-600 mb-2">${tr('mobility_admin.semester_9_s9')}</h4>
                                 <div class="mb-3">
-                                    <label class="text-[10px] uppercase font-semibold text-gray-500 mb-1 block">Places globales S9</label>
-                                    <input type="number" value="${escapeHtml(String(u.S9_total_places || 0))}" min="0" class="border rounded px-2 py-1 text-xs w-full" onchange="window.updateUniversityMeta('${escapeHtml(key)}', 'S9_total_places', Number(this.value))" />
+                                    <label class="text-[10px] uppercase font-semibold text-gray-500 mb-1 block">${tr('mobility_admin.total_places_s9')}</label>
+                                    <input type="number" value="${escapeHtml(String(u.S9_total_places || 0))}" min="0" class="border rounded px-2 py-1 text-xs w-full" onchange="window.updateUniversityMeta('${Number(key)}', 'S9_total_places', Number(this.value))" />
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 mb-2">
                                     <select id="addPlaceFiliereS9-${escapeHtml(key)}" class="border rounded px-2 py-1 text-xs flex-1">
-                                        ${Array.from(filieresById.values()).sort((a, b) => String(a.nom_filiere).localeCompare(String(b.nom_filiere))).map((f) => `<option value="${escapeHtml(String(f.id_filiere))}">${escapeHtml(f.nom_filiere || f.nom_long || 'Filiere')}</option>`).join('')}
+                                        ${Array.from(filieresById.values()).sort((a, b) => String(a.nom_filiere).localeCompare(String(b.nom_filiere))).map((f) => `<option value="${escapeHtml(String(f.id_filiere))}">${escapeHtml(f.nom_filiere || f.nom_long || tr('mobility_admin.program'))}</option>`).join('')}
                                     </select>
-                                    <button type="button" class="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700 hover:bg-gray-300" onclick="window.addUniversityPlace('${escapeHtml(key)}', 5)">Ajouter</button>
+                                    <button type="button" class="text-xs px-2 py-1 rounded bg-gray-200 text-gray-700 hover:bg-gray-300" onclick="window.addUniversityPlace('${Number(key)}', 5)">${tr('mobility_admin.add')}</button>
                                 </div>
                                 <div class="space-y-2">
-                                    ${filiereRowsS9 || '<div class="text-xs text-gray-500">Aucune place configuree.</div>'}
+                                    ${filiereRowsS9 || `<div class="text-xs text-gray-500">${tr('mobility_admin.no_place_configured')}</div>`}
                                 </div>
                             </div>
                         </div>
 
                         <div class="flex items-center justify-end gap-2">
-                            <button type="button" class="text-xs px-3 py-1.5 rounded bg-green-600 text-white hover:bg-green-700" onclick="window.saveUniversityDraft('${escapeHtml(key)}')">Enregistrer</button>
+                            <button type="button" class="text-xs px-3 py-1.5 rounded bg-green-600 text-white hover:bg-green-700" onclick="window.saveUniversityDraft('${Number(key)}')">${tr('mobility_admin.save')}</button>
                         </div>
                     </div>
                 </td>
@@ -172,7 +172,7 @@ export function addUniversityPlace(rowKey, annee) {
 
     const alreadyExists = university.filieres.some((f) => String(f.id_filiere) === filiereId && Number(f.annee) === Number(annee));
     if (alreadyExists) {
-        window.alert(`Cette filière a déjà été ajoutée pour le semestre S${annee === 4 ? '8' : '9'}.`);
+        window.alert(tr('mobility_admin.program_already_added', { semester: annee === 4 ? '8' : '9' }));
         return;
     }
 
@@ -180,7 +180,7 @@ export function addUniversityPlace(rowKey, annee) {
 
     university.filieres.push({
         id_filiere: Number.parseInt(filiereId, 10),
-        nom_filiere: filiereMeta?.nom_filiere || 'Filiere',
+        nom_filiere: filiereMeta?.nom_filiere || tr('mobility_admin.program'),
         nom_long: filiereMeta?.nom_long || '',
         annee,
         number_of_places: 1,
@@ -223,7 +223,7 @@ export async function saveUniversityDraft(rowKey) {
     };
 
     if (!payload.name || !payload.country) {
-        window.alert('Nom et pays sont obligatoires.');
+        window.alert(tr('mobility_admin.name_and_country_are_required'));
         return;
     }
 
@@ -237,7 +237,7 @@ export async function saveUniversityDraft(rowKey) {
     }
 
     if (callbacks.refreshAllData) await callbacks.refreshAllData();
-    window.alert('Université mise à jour avec succès !');
+    window.alert(tr('mobility_admin.university_updated_successfully'));
 }
 
 callbacks.renderUniversitiesAdminTable = renderUniversitiesAdminTable;

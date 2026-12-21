@@ -3,7 +3,7 @@ $isPublic = !empty($isPublic);
 $t->extend('layouts/dashboard');
 ?>
 
-<?php $t->startSlot('title'); ?>Carte de Mobilité — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('mobility_map.mobility_map_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
 <section class="relative flex-1 min-h-[70vh]">
@@ -41,37 +41,37 @@ $t->extend('layouts/dashboard');
         <div id="mapControls" class="flex items-center gap-2">
             <button onclick="document.getElementById('filterForm').classList.toggle('hidden')"
                 class="bg-white hover:bg-gray-100 text-gray-800 font-semibold py-2 px-4 border border-gray-400 rounded shadow text-sm">
-                Filtres
+                <?= $t->e(t('mobility_map.filters')) ?>
             </button>
             <?php if (!$isPublic): ?>
             <button id="wishesBtn" onclick="document.getElementById('wishesPanel').classList.toggle('hidden')"
                 class="bg-white hover:bg-gray-100 text-gray-800 font-semibold py-2 px-4 border border-gray-400 rounded shadow text-sm">
-                Voeux
+                <?= $t->e(t('mobility_map.wishes')) ?>
             </button>
             <?php endif; ?>
             <div id="campaignOpenBadge" class="hidden bg-blue-50 text-blue-800 font-semibold py-2 px-4 border border-blue-200 rounded shadow text-sm flex items-center gap-2 pointer-events-none">
-                <span class="text-blue-500">ℹ️</span> Campagne en cours
+                <span class="text-blue-500">ℹ️</span> <?= $t->e(t('mobility_map.campaign_in_progress')) ?>
             </div>
             <div id="wishesSubmittedBadge" class="hidden bg-green-50 text-green-800 font-semibold py-2 px-4 border border-green-200 rounded shadow text-sm flex items-center gap-2 pointer-events-none">
-                <span class="text-green-500">✅</span> Vœux soumis
+                <span class="text-green-500">✅</span> <?= $t->e(t('mobility_map.wishes_submitted')) ?>
             </div>
         </div>
 
         <form id="filterForm" onsubmit="return false;" class="hidden bg-white p-4 rounded-lg shadow-lg border border-gray-200">
             <div class="flex flex-wrap justify-center items-center gap-4">
                 <div class="flex flex-col">
-                    <label for="semestreSelect" class="text-xs font-semibold text-gray-600 mb-1">Semestre</label>
+                    <label for="semestreSelect" class="text-xs font-semibold text-gray-600 mb-1"><?= $t->e(t('mobility_map.semester')) ?></label>
                     <select name="semestre" id="semestreSelect" onchange="updateMap()" class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary min-w-24">
-                    <option>Tous</option>
+                    <option value="Tous"><?= $t->e(t('mobility_map.all_2')) ?></option>
                     <option value="S8">S8</option>
                     <option value="S9">S9</option>
                     </select>
                 </div>
                 <?php if ($isPublic): ?>
                 <div class="flex flex-col">
-                    <label for="filiereSelect" class="text-xs font-semibold text-gray-600 mb-1">Filière</label>
+                    <label for="filiereSelect" class="text-xs font-semibold text-gray-600 mb-1"><?= $t->e(t('mobility_map.program')) ?></label>
                     <select name="filiere" id="filiereSelect" onchange="updateMap()" class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary min-w-24">
-                        <option>Toutes</option>
+                        <option value="Toutes"><?= $t->e(t('mobility_map.all')) ?></option>
                         <option value="BAT">BAT</option>
                         <option value="EIT">EIT</option>
                         <option value="IDU">IDU</option>
@@ -82,7 +82,7 @@ $t->extend('layouts/dashboard');
                 <?php endif; ?>
                 <div class="flex flex-col">
                     <div class="flex justify-between items-center mb-1">
-                        <label for="noteMinRange" class="text-xs font-semibold text-gray-600">Note minimale</label>
+                        <label for="noteMinRange" class="text-xs font-semibold text-gray-600"><?= $t->e(t('mobility_map.minimum_score')) ?></label>
                         <span id="noteMinValue" class="text-xs font-bold text-gray-700">20</span>
                     </div>
                     <input type="range" name="notemin" id="noteMinRange" min="0" max="20" value="20" class="w-32 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary" oninput="document.getElementById('noteMinValue').innerText = this.value; updateMap()">
@@ -92,15 +92,14 @@ $t->extend('layouts/dashboard');
 
         <aside id="wishesPanel" class="hidden w-[min(92vw,22rem)] max-h-[80vh] overflow-y-auto bg-white/95 p-4 rounded-lg shadow-lg border border-gray-200 backdrop-blur-sm">
             <div class="mb-3 flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-800">Mes voeux</h2>
+                <h2 class="text-sm font-semibold text-gray-800"><?= $t->e(t('mobility_map.my_wishes')) ?></h2>
                 <span id="wishesCount" class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">0/5</span>
             </div>
             <div id="campaignClosedNotice" class="hidden mb-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <p class="text-xs font-bold text-amber-800">Inscriptions non disponibles.</p>
-                <p class="text-xs text-amber-700 mt-0.5">La campagne n'est pas encore lancée. Revenez après l'annonce
-                    officielle pour soumettre vos vœux.</p>
+                <p class="text-xs font-bold text-amber-800"><?= $t->e(t('mobility_map.registration_not_available')) ?></p>
+                <p class="text-xs text-amber-700 mt-0.5"><?= $t->e(t('mobility_map.the_campaign_has_not_started')) ?></p>
             </div>
-            <p id="wishesEmpty" class="text-sm text-gray-500">Aucun voeu pour le moment.</p>
+            <p id="wishesEmpty" class="text-sm text-gray-500"><?= $t->e(t('mobility_map.no_wish_yet')) ?></p>
             <ul id="wishesList" class="space-y-2"></ul>
         </aside>
     </div>
@@ -109,8 +108,8 @@ $t->extend('layouts/dashboard');
         <div class="bg-white border border-amber-300 rounded-xl shadow-lg px-5 py-3 flex items-center gap-3">
             <span class="text-amber-500 text-xl">⏳</span>
             <div>
-                <p class="text-sm font-bold text-gray-800">La procédure de mobilité n'a pas encore commencé.</p>
-                <p class="text-xs text-gray-500 mt-0.5">Vous pouvez explorer les universités. L'inscription aux vœux sera disponible après le lancement officiel de la campagne.</p>
+                <p class="text-sm font-bold text-gray-800"><?= $t->e(t('mobility_map.the_mobility_procedure_has_not')) ?></p>
+                <p class="text-xs text-gray-500 mt-0.5"><?= $t->e(t('mobility_map.you_can_browse_the_universities')) ?></p>
             </div>
         </div>
     </div>
@@ -151,9 +150,8 @@ crossorigin=""/>
 <!-- ToDo : Déplacer dans un fichier global ex db.js -->
 <script>
     window.ENV = {
-        USER_ID: "<?= $isPublic ? '0' : ($_SESSION['id'] ?? '0') ?>"
+        USER_ID: <?= $t->js((string) ($isPublic ? '0' : ($_SESSION['id'] ?? '0'))) ?>
     };
-    console.log("Environnement chargé :", window.ENV);
 </script>
 <?php $t->endSlot(); ?>
 

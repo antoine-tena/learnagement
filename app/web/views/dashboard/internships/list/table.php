@@ -4,14 +4,14 @@
                 <table class="w-full text-sm text-left">
                     <thead class="text-xs uppercase border-b bg-primary text-on-primary">
                         <tr>
-                            <th class="px-6 py-4 font-semibold">Étudiant</th>
-                            <th class="px-6 py-4 font-semibold">Programme</th>
-                            <th class="px-6 py-4 font-semibold">Statut</th>
-                            <th class="px-6 py-4 font-semibold">Entreprise</th>
-                            <th class="px-6 py-4 font-semibold">Intitulé</th>
-                            <th class="px-6 py-4 font-semibold">Période</th>
-                            <th class="px-6 py-4 font-semibold">Tuteur</th>
-                            <th class="px-6 py-4 font-semibold text-right">Actions</th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.student')) ?></th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.program')) ?></th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.status')) ?></th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.company')) ?></th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.title')) ?></th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.period')) ?></th>
+                            <th class="px-6 py-4 font-semibold"><?= $t->e(t('internships.supervisor')) ?></th>
+                            <th class="px-6 py-4 font-semibold text-right"><?= $t->e(t('internships.actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-500">
@@ -20,7 +20,7 @@
                             <td colspan="7" class="px-6 py-16 text-center">
                                 <div class="flex flex-col items-center gap-3 text-gray-500">
                                     <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    <p class="font-medium">Aucun étudiant trouvé</p>
+                                    <p class="font-medium"><?= $t->e(t('internships.no_student_found')) ?></p>
                                 </div>
                             </td>
                         </tr>
@@ -32,9 +32,9 @@
                                 default       => '',
                             };
                             $badgeLabel = match($e['status']) {
-                                'no-internship'  => 'Sans stage',
-                                'pending' => 'Sans tuteur',
-                                'completed'     => 'Complet',
+                                'no-internship'  => t('internships.no_internship'),
+                                'pending' => t('internships.no_supervisor'),
+                                'completed'     => t('internships.complete'),
                                 default       => '',
                             };
                             $mots = explode(' ', $e['student_fullname']);
@@ -57,8 +57,8 @@
                             <td class="px-6 py-4 whitespace-nowrap text-gray-600"><?= $t->e($e['filiere']) ?></td>
 
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold <?= $badgeClass ?>">
-                                    <?= $badgeLabel ?>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold <?= $t->e($badgeClass) ?>">
+                                    <?= $t->e($badgeLabel) ?>
                                 </span>
                             </td>
 
@@ -96,7 +96,7 @@
                                 <?php elseif ($e['entreprise']): ?>
                                     <span class="inline-flex items-center gap-1 text-xs text-yellow-600 font-medium">
                                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                                        À assigner
+                                        <?= $t->e(t('internships.to_be_assigned')) ?>
                                     </span>
                                 <?php else: ?>
                                     <span class="text-gray-500">—</span>
@@ -108,23 +108,23 @@
                                     <?php if ($user['type'] === 'administratif'): ?>
                                         <?php if ($e['entreprise']): ?>
                                             <button
-                                                data-modal-target="modal-<?= $e['id_etudiant'] ?>"
-                                                data-modal-toggle="modal-<?= $e['id_etudiant'] ?>"
+                                                data-modal-target="modal-<?= $t->e($e['id_etudiant']) ?>"
+                                                data-modal-toggle="modal-<?= $t->e($e['id_etudiant']) ?>"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition"
                                             >
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                Modifier
+                                                <?= $t->e(t('internships.edit')) ?>
                                             </button>
                                         <?php else: ?>
-                                            <a href="<?= $t->router->href('dashboard-create-stage', query: ['id_etudiant' => $e['id_etudiant']]) ?>"
+                                            <a href="<?= $t->e($t->router->href('dashboard-create-stage', query: ['id_etudiant' => $e['id_etudiant']])) ?>"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100 transition">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                                                Ajouter stage
+                                                <?= $t->e(t('internships.add_internship')) ?>
                                             </a>
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <?php if ($e['entreprise']): ?>
-                                            <form action="<?= $t->router->href("dashboard-stage-post") ?>" method="POST">
+                                            <form action="<?= $t->e($t->router->href("dashboard-stage-post")) ?>" method="POST">
                                                 <input type="hidden" name="id_stage" value="<?= $t->e($e['id_stage'] ?? '') ?>">
                                                 <input type="hidden" name="entreprise" value="<?= $t->e($e['entreprise'] ?? '') ?>">
                                                 <input type="hidden" name="intitule" value="<?= $t->e($e['intitule'] ?? '') ?>">
@@ -143,20 +143,20 @@
                                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg hover:bg-blue-100 transition
                                                     <?= $user['id'] === $e['id_enseignant'] ? 'text-red-700 bg-red-50' : 'text-blue-700 bg-blue-50' ?>">
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                                    <?= $user['id'] === $e['id_enseignant'] ? 'Retirer' : 'Remplacer' ?> tuteur
+                                                    <?= $t->e(t($user['id'] === $e['id_enseignant'] ? 'internships.remove_supervisor' : 'internships.replace_supervisor')) ?>
                                                 </button>
                                             </form>
                                         <?php endif; ?>
                                         <button
-                                            data-modal-target="modal-<?= $e['id_etudiant'] ?>"
-                                            data-modal-toggle="modal-<?= $e['id_etudiant'] ?>"
+                                            data-modal-target="modal-<?= $t->e($e['id_etudiant']) ?>"
+                                            data-modal-toggle="modal-<?= $t->e($e['id_etudiant']) ?>"
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                             </svg>
-                                            Détail
+                                            <?= $t->e(t('internships.details')) ?>
                                         </button>
                                     <?php endif; ?>
                                 </div>

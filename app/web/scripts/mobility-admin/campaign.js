@@ -1,10 +1,10 @@
-import { callbacks } from './state.js';
+import { escapeHtml, callbacks } from './state.js';
 
 window.submittedStudentsList = [];
 window.doublantsArray = [];
 
 export async function forceSubmitWishesExec() {
-    if (!confirm('Êtes-vous sûr de vouloir forcer la clôture de tous les dossiers de vœux incomplets ?\n\nTous les étudiants ayant fait au moins 1 choix verront leur dossier verrouillé et soumis.')) return;
+    if (!confirm(tr('mobility_admin.confirm_force_submit'))) return;
 
     try {
         const response = await fetch('/api.php?path=/university/admin/wishes/force-submit', {
@@ -14,16 +14,16 @@ export async function forceSubmitWishesExec() {
             throw new Error(`Response status: ${response.status}`);
         }
 
-        alert('Tous les vœux incomplets ont été clôturés avec succès.');
+        alert(tr('mobility_admin.all_incomplete_wishes_have_been'));
         if (callbacks.refreshAllData) callbacks.refreshAllData();
     } catch (error) {
-        alert('Erreur de connexion.');
+        alert(tr('mobility_admin.connection_error'));
     }
 }
 
 export function forceSubmitWishesUI() {
     window.requireConfirmation(
-        'Vous êtes sur le point de clôturer définitivement toutes les soumissions de vœux. Tous les étudiants ayant fait au moins 1 choix verront leur dossier verrouillé.',
+        tr('mobility_admin.you_are_about_to_permanently'),
         forceSubmitWishesExec
     );
 }
@@ -47,13 +47,13 @@ export async function fetchSubmittedStudents() {
                         const idSafe = 'quota_' + filiere.replace(/[^a-zA-Z0-9]/g, '_');
                         container.innerHTML += `
                             <div class="bg-white border border-gray-200 rounded p-2 flex flex-col justify-between">
-                                <label for="${idSafe}" class="text-xs font-semibold text-gray-700 mb-1 truncate" title="${filiere}">${filiere}</label>
-                                <input type="number" id="${idSafe}" data-filiere="${filiere}" class="filiere-quota-input w-full text-sm border-gray-300 rounded px-2 py-1" value="0" min="0">
+                                <label for="${escapeHtml(idSafe)}" class="text-xs font-semibold text-gray-700 mb-1 truncate" title="${escapeHtml(filiere)}">${escapeHtml(filiere)}</label>
+                                <input type="number" id="${escapeHtml(idSafe)}" data-filiere="${escapeHtml(filiere)}" class="filiere-quota-input w-full text-sm border-gray-300 rounded px-2 py-1" value="0" min="0">
                             </div>
                         `;
                     });
                 } else {
-                    container.innerHTML = '<span class="text-xs text-gray-400 italic">Aucune filière trouvée.</span>';
+                    container.innerHTML = `<span class="text-xs text-gray-400 italic">${tr('mobility_admin.no_program_found')}</span>`;
                 }
             }
         }
@@ -69,7 +69,7 @@ export async function addDoublantToList() {
     const score = parseFloat(scoreInput.value);
 
     if (!id || isNaN(score)) {
-        alert('Veuillez renseigner un ID et un score valide.');
+        alert(tr('mobility_admin.please_enter_a_valid_id'));
         return;
     }
 
@@ -99,7 +99,7 @@ export async function addDoublantToList() {
         renderDoublantsList();
     } catch (error) {
         console.error('Erreur vérification doublant', error);
-        alert("Erreur lors de la vérification de l'étudiant.");
+        alert(tr('mobility_admin.error_while_checking_the_student'));
     }
 }
 
@@ -116,7 +116,7 @@ export function renderDoublantsList() {
 
     if (window.doublantsArray.length > 0) {
         header.classList.remove('hidden');
-        countSpan.textContent = window.doublantsArray.length + (window.doublantsArray.length > 1 ? ' Total' : ' Total');
+        countSpan.textContent = tr('mobility_admin.total', { count: window.doublantsArray.length });
 
         const filieresCount = {};
         window.doublantsArray.forEach((d) => {
@@ -145,26 +145,26 @@ export function renderDoublantsList() {
 
         filiereCounters.innerHTML = Object.entries(filieresCount).map(([filiere, count]) => {
             const c = getFiliereColor(filiere);
-            return `<span class="${c.badge} text-xs font-bold px-2.5 py-1 rounded shadow-sm border">${filiere || 'N/A'}: ${count}</span>`;
+            return `<span class="${escapeHtml(c.badge)} text-xs font-bold px-2.5 py-1 rounded shadow-sm border">${escapeHtml(filiere || 'N/A')}: ${escapeHtml(count)}</span>`;
         }).join('');
 
         ul.innerHTML = window.doublantsArray.map((d) => {
             const c = getFiliereColor(d.filiere);
             return `
-            <li class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${c.bg} ${c.border} shadow-sm transition-all hover:shadow-md">
+            <li class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${escapeHtml(c.bg)} ${escapeHtml(c.border)} shadow-sm transition-all hover:shadow-md">
                 <div class="flex-1 min-w-0">
-                    <div class="text-xs font-bold text-gray-800 truncate" title="${d.nom} ${d.prenom}">${d.nom} ${d.prenom}</div>
+                    <div class="text-xs font-bold text-gray-800 truncate" title="${escapeHtml(d.nom)} ${escapeHtml(d.prenom)}">${escapeHtml(d.nom)} ${escapeHtml(d.prenom)}</div>
                     <div class="text-[10px] text-gray-600 mt-0.5 flex items-center gap-1.5">
-                        <span class="bg-white px-1 py-0.5 rounded font-medium border border-gray-200">ID: ${d.id_etudiant}</span>
-                        <span class="truncate font-bold text-xs ${c.text}">${d.filiere}</span>
+                        <span class="bg-white px-1 py-0.5 rounded font-medium border border-gray-200">ID: ${escapeHtml(d.id_etudiant)}</span>
+                        <span class="truncate font-bold text-xs ${escapeHtml(c.text)}">${escapeHtml(d.filiere)}</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <div class="text-right">
-                        <div class="text-[8px] uppercase font-bold text-gray-400 tracking-wider mb-0.5" title="Moyenne Centrée Réduite">MCR</div>
+                        <div class="text-[8px] uppercase font-bold text-gray-400 tracking-wider mb-0.5" title="${tr('mobility_admin.standardized_average')}">${tr('mobility_admin.sa')}</div>
                         <div class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded">${parseFloat(d.z_score).toFixed(2)}</div>
                     </div>
-                    <button type="button" onclick="window.removeDoublant(${d.id_etudiant})" class="flex-shrink-0 w-6 h-6 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1" title="Retirer cet étudiant">
+                    <button type="button" onclick="window.removeDoublant(${Number(d.id_etudiant)})" class="flex-shrink-0 w-6 h-6 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1" title="${tr('mobility_admin.remove_this_student')}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
@@ -187,7 +187,7 @@ export async function launchCampaignExec() {
         progressContainer.classList.remove('hidden');
         progressBar.style.width = '0%';
         progressPercent.textContent = '0%';
-        progressText.textContent = 'Nettoyage et initialisation...';
+        progressText.textContent = tr('mobility_admin.cleaning_up_and_initializing');
 
         let currentProgress = 0;
         const simulateProgress = setInterval(() => {
@@ -198,9 +198,9 @@ export async function launchCampaignExec() {
                 progressPercent.textContent = Math.floor(currentProgress) + '%';
 
                 if (currentProgress > 30 && currentProgress < 60) {
-                    progressText.textContent = 'Calcul des Z-scores en cours...';
+                    progressText.textContent = tr('mobility_admin.computing_z_scores');
                 } else if (currentProgress >= 60) {
-                    progressText.textContent = 'Sauvegarde des données...';
+                    progressText.textContent = tr('mobility_admin.saving_data');
                 }
             }
         }, 500);
@@ -216,11 +216,11 @@ export async function launchCampaignExec() {
         clearInterval(simulateProgress);
         progressBar.style.width = '100%';
         progressPercent.textContent = '100%';
-        progressText.textContent = 'Campagne lancée avec succès !';
+        progressText.textContent = tr('mobility_admin.campaign_launched_successfully');
 
         if (response.ok) {
             setTimeout(() => {
-                alert('Campagne lancée et scores calculés avec succès !');
+                alert(tr('mobility_admin.campaign_launched_and_scores_computed'));
                 window.doublantsArray = [];
                 renderDoublantsList();
                 progressContainer.classList.add('hidden');
@@ -231,13 +231,13 @@ export async function launchCampaignExec() {
             }, 500);
         } else {
             const err = await response.json();
-            alert('Erreur: ' + (err.detail || 'Impossible de lancer la campagne'));
+            alert(tr('mobility_admin.error_detail', { detail: err.detail || tr('mobility_admin.unable_to_launch_the_campaign') }));
             progressContainer.classList.add('hidden');
             document.getElementById('campaignLaunchControls').classList.remove('hidden');
         }
     } catch (e) {
         console.error('Erreur lancement campagne', e);
-        alert('Erreur lors du lancement de la campagne.');
+        alert(tr('mobility_admin.error_while_launching_the_campaign'));
         document.getElementById('campaignProgressContainer').classList.add('hidden');
         document.getElementById('campaignLaunchControls').classList.remove('hidden');
     }
@@ -245,7 +245,7 @@ export async function launchCampaignExec() {
 
 export function launchCampaign() {
     window.requireConfirmation(
-        'Êtes-vous sûr de vouloir lancer la campagne ? Cela calculera les Moyennes Centrées Réduites de tous les étudiants de 4ème/5ème année et écrasera les affectations/vœux des doublants ajoutés.',
+        tr('mobility_admin.are_you_sure_you_want'),
         launchCampaignExec
     );
 }
@@ -254,7 +254,7 @@ export async function resetStudentWishes(idParam) {
     const id = typeof idParam === 'string' || typeof idParam === 'number' ? idParam : null;
     if (!id) return;
 
-    if (!confirm("Êtes-vous sûr de vouloir annuler la soumission de cet étudiant ? Il repassera en statut 'En cours'.")) {
+    if (!confirm(tr('mobility_admin.are_you_sure_you_want_2'))) {
         return;
     }
 
@@ -267,15 +267,15 @@ export async function resetStudentWishes(idParam) {
         }
 
         if (response.ok) {
-            alert('Soumission annulée avec succès.');
+            alert(tr('mobility_admin.submission_cancelled'));
             fetchSubmittedStudents();
             if (callbacks.refreshAllData) {
                 callbacks.refreshAllData();
             }
         } else {
-            alert("Erreur lors de l'annulation.");
+            alert(tr('mobility_admin.error_while_cancelling'));
         }
     } catch (error) {
-        alert('Erreur de connexion.');
+        alert(tr('mobility_admin.connection_error'));
     }
 }

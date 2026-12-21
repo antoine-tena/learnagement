@@ -8,12 +8,12 @@ if (json_decode($body, true)) {
     $response = forwardToBackend("modules", "POST", $body, 'application/json', ["Authorization: Bearer $token"]);
     if ($response['status'] === 0) {
         http_response_code(502);
-        echo json_encode(["detail" => "API injoignable."]);
+        echo json_body(["detail" => t('dependencies.api_unreachable')]);
     } else {
         http_response_code($response['status']);
-        echo $response['body'];
+        echo relayed_body($response['body']);
     }
 } else {
     http_response_code(400);
-    echo json_encode(["detail" => "Aucune donnée reçue."]);
+    echo json_body(["detail" => t('dependencies.no_data_received')]);
 }

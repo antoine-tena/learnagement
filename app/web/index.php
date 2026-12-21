@@ -11,13 +11,14 @@
     require_once __DIR__ . "/utils/oidc.php";
     require_once __DIR__ . "/utils/projects.php";
     require_once __DIR__ . "/utils/i18n.php";
+    require_once __DIR__ . "/utils/errorPage.php";
+    require_once __DIR__ . "/utils/activationRoutes.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
     use Firebase\JWT\Key;
 
     loadEnv(".");
-    monitoring_init();
 
     create_session();
     $r = new Router('');
@@ -29,6 +30,8 @@
         assetsPath: __DIR__ . '/assets',
         baseUrl: ''
     );
+    registerErrorPage($t);
+    monitoring_init();
     $user = getCurrentUser();
 
     // Global variables for templates
@@ -153,11 +156,7 @@
     require_once(__DIR__ . '/utils/auth_routes.php');
     registerAuthRoutes($t, $user);
     registerI18nRoutes($t);
-
-    /*$t->router->post('/inscription', 'inscription-post', function () use ($t, $user) {
-        requireGuest($user, $t->router);
-        echo $t->render('base/@post/inscription');
-    });*/
+    registerActivationRoutes($t);
 
     $t->router->get('/dashboard', 'dashboard', function () use ($t, $user) {
         requireAuth($user, $t->router);
@@ -261,14 +260,14 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
         $status = (int)($result['status'] ?? 502);
         if ($status !== 200) {
             http_response_code($status === 403 ? 403 : 404);
-            echo $status === 403 ? 'Accès refusé à ce projet.' : $t->render('base/404');
+            echo $status === 403 ? $t->e(t('errors.project_forbidden')) : $t->render('base/404');
             return;
         }
         $data = json_decode((string)($result['body'] ?? ''), true);
         $passToken = is_array($data) ? (string)($data['pass_token'] ?? '') : '';
         if ($passToken === '') {
             http_response_code(502);
-            echo 'Erreur lors de la création du laissez-passer.';
+            echo $t->e(t('errors.project_pass_failed'));
             return;
         }
         header('Location: ' . buildProjectUrl($projectName, $passToken));

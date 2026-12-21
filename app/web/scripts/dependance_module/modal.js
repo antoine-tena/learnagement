@@ -38,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
             e.preventDefault(); // Empêche le rechargement de la page
 
             const formData = new FormData(form);
-            console.log("Données du formulaire :", Object.fromEntries(formData.entries()));
 
             const payload = {
                 code_module: formData.get('code_module'),
@@ -53,7 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 id_responsable: parseInt(formData.get('id_responsable')),
                 id_discipline: parseInt(formData.get('id_discipline'))
             };
-            console.log("Payload à envoyer :", payload);
 
             try {
                 const response = await fetch(window.location.href, {
@@ -65,18 +63,18 @@ document.addEventListener("DOMContentLoaded", () => {
                     });
 
                 if (response.ok) {
-                    alert("Module créé avec succès !");
+                    alert(tr('dependencies.module_created_successfully'));
                     modal.close();
                     form.reset();
                     window.location.reload();
                 } else {
                     const error = await response.json();
-                    alert("Erreur lors de la création : " + (error.detail || response.statusText));
+                    alert(tr('dependencies.creation_error', { detail: error.detail || response.statusText }));
                 }
 
             } catch (err) {
                 console.error("Erreur de requête :", err);
-                alert("Impossible de joindre le serveur.");
+                alert(tr('dependencies.unable_to_reach_the_server'));
             }
         });
     }

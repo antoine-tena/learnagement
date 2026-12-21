@@ -95,6 +95,137 @@
         "title": "AssignmentRunPayload",
         "type": "object"
       },
+      "AssignmentRunStatus": {
+        "description": "Le dernier lancement ; sans aucun lancement, `state` et `run_id` sont vides.",
+        "properties": {
+          "assigned_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Count"
+          },
+          "eligible_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Count"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "is_running": {
+            "default": false,
+            "title": "Is Running",
+            "type": "boolean"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssignmentRunPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "default": 0,
+            "title": "Progress",
+            "type": "integer"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "default": "",
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "title": "AssignmentRunStatus",
+        "type": "object"
+      },
       "Body_login_for_access_token_token_post": {
         "properties": {
           "client_id": {
@@ -152,6 +283,42 @@
           "password"
         ],
         "title": "Body_login_for_access_token_token_post",
+        "type": "object"
+      },
+      "CalendarEvent": {
+        "description": "Une séance d'agenda, ses bornes en UTC.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end",
+          "location",
+          "description"
+        ],
+        "title": "CalendarEvent",
         "type": "object"
       },
       "CalendarUpdate": {
@@ -507,6 +674,24 @@
         ],
         "title": "ProjectPassResponse",
         "type": "object"
+      },
+      "RunErrorCode": {
+        "enum": [
+          "internal",
+          "interrupted"
+        ],
+        "title": "RunErrorCode",
+        "type": "string"
+      },
+      "RunState": {
+        "enum": [
+          "running",
+          "succeeded",
+          "failed",
+          "abandoned"
+        ],
+        "title": "RunState",
+        "type": "string"
       },
       "SemesterIn": {
         "properties": {
@@ -5280,7 +5465,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentRunStatus"
+                }
               }
             },
             "description": "Successful Response"
@@ -5915,7 +6102,7 @@
     },
     "/university/admin/wishes/force-submit": {
       "post": {
-        "description": "Force the submission of all existing student wishes that have not been submitted yet.",
+        "description": "Close the wishes phase for every student, then force the submission of all existing wishes that have not been submitted yet.",
         "operationId": "force_submit_wishes_university_admin_wishes_force_submit_post",
         "responses": {
           "200": {
@@ -6642,6 +6829,54 @@
           }
         ],
         "summary": "Update User Calendar URL",
+        "tags": [
+          "calendar"
+        ]
+      }
+    },
+    "/user/{id}/calendars/events": {
+      "get": {
+        "description": "Downloads the user's iCal calendars and returns their events (times in UTC)",
+        "operationId": "get_user_calendar_events_user__id__calendars_events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarEvent"
+                  },
+                  "title": "Response Get User Calendar Events User  Id  Calendars Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Lien d'agenda refusé : son hôte n'est pas autorisé"
+          },
+          "502": {
+            "description": "Agenda injoignable ou illisible"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get User Calendar Events",
         "tags": [
           "calendar"
         ]

@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             // Update UI
-            if (pageInfo) pageInfo.textContent = `Page ${currentPage} sur ${totalPages}`;
+            if (pageInfo) pageInfo.textContent = tr('directory.page_of', { page: currentPage, total: totalPages });
 
             // Update buttons state
             if (btnPrev) btnPrev.disabled = (currentPage === 1);
@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
             filtres.forEach(filtre => {
                 const tag = document.createElement('div');
                 tag.className = 'filtre_tag';
-                tag.innerHTML = `<span>${filtre}</span> <button class="btn_remove" data-filtre="${filtre}"></button>`;
+                tag.innerHTML = `<span>${escapeHtml(filtre)}</span> <button class="btn_remove" data-filtre="${escapeHtml(filtre)}"></button>`;
                 filtresActifs.appendChild(tag);
             });
 
@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (btnPrev) btnPrev.disabled = (numPage === 1);
             if (btnNext) btnNext.disabled = (numPage >= dynamicTotalPages);
-            if (pageInfo) pageInfo.textContent = `Page ${numPage} sur ${dynamicTotalPages}`;
+            if (pageInfo) pageInfo.textContent = tr('directory.page_of', { page: numPage, total: dynamicTotalPages });
         }
 
         // Event Listeners Etudiants

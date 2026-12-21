@@ -1,10 +1,18 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from access_control.rules import get_route_rule
 from api.dependencies import Rows, db_request, get_current_active_user
+from core.calendar_feed import (
+    CalendarLinkRefusedError,
+    CalendarUnavailableError,
+    fetch_calendar_events,
+    secure_calendar_url,
+)
+from core.ical import CalendarEvent
+from core.logging import logger
 from db.dialect import upsert_clause
 from models.request import SQLRequest
 from models.user import User
@@ -76,6 +84,11 @@ class CalendarUpdate(BaseModel):
     url: str
     url_name: str = "Planning des cours"
 
+    @field_validator("url")
+    @classmethod
+    def _host_is_allowed(cls, url: str) -> str:
+        return secure_calendar_url(url)
+
 
 def _upsert_calendar_query(main_role: str | None) -> str:
     """L'ajout d'un calendrier, qui remplace celui du même utilisateur."""
@@ -108,6 +121,32 @@ def get_user_calendar_urls(
         allowedRolesRequester=get_route_rule("GET", "/user/{id}/calendars"),
     )
     return db_request(current_user, request)
+
+
+@router.get(
+    "/user/{id:int}/calendars/events",
+    tags=["calendar"],
+    summary="Get User Calendar Events",
+    description="Downloads the user's iCal calendars and returns their events (times in UTC)",
+    responses={
+        422: {"description": "Lien d'agenda refusé : son hôte n'est pas autorisé"},
+        502: {"description": "Agenda injoignable ou illisible"},
+    },
+)
+def get_user_calendar_events(
+    id: int,
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> list[CalendarEvent]:
+    events: list[CalendarEvent] = []
+    for calendar_link in get_user_calendar_urls(id, current_user):
+        try:
+            events.extend(fetch_calendar_events(calendar_link["url"]))
+        except CalendarLinkRefusedError as error:
+            raise HTTPException(status_code=422, detail="Lien d'agenda refusé") from error
+        except CalendarUnavailableError as error:
+            logger.warning("calendar.unavailable", user_id=current_user.id, reason=str(error))
+            raise HTTPException(status_code=502, detail="Agenda injoignable") from error
+    return events
 
 
 @router.post(

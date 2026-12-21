@@ -80,7 +80,7 @@ export async function loadDiagnostics() {
         chartGlobal = new Chart(ctxGlobal, {
             type: 'pie',
             data: {
-                labels: ['Mobilités déjà validées', 'Mobilités non validées'],
+                labels: [tr('mobility_admin.mobilities_already_confirmed'), tr('mobility_admin.mobilities_not_confirmed')],
                 datasets: [{
                     data: [data.validated_mobility, data.remaining_students],
                     backgroundColor: ['#3b82f6', '#9ca3af'],
@@ -109,7 +109,7 @@ export async function loadDiagnostics() {
         chartWishes = new Chart(ctxWishes, {
             type: 'pie',
             data: {
-                labels: ['Vœux soumis', 'En cours (non soumis)', 'Retardataires (0 vœu)'],
+                labels: [tr('mobility_admin.wishes_submitted'), tr('mobility_admin.in_progress_not_submitted'), tr('mobility_admin.late_0_wishes')],
                 datasets: [{
                     data: [data.wishes_submitted, data.wishes_in_progress, data.retardataires],
                     backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'],
@@ -138,9 +138,9 @@ export async function loadDiagnostics() {
         chartDist = new Chart(ctxDist, {
             type: 'bar',
             data: {
-                labels: ['1 vœu', '2 vœux', '3 vœux', '4 vœux', '5 vœux'],
+                labels: [tr('mobility_admin.1_wish'), tr('mobility_admin.2_wishes'), tr('mobility_admin.3_wishes'), tr('mobility_admin.4_wishes'), tr('mobility_admin.5_wishes')],
                 datasets: [{
-                    label: "Nombre d'étudiants",
+                    label: tr('mobility_admin.number_of_students'),
                     data: [dist['1'], dist['2'], dist['3'], dist['4'], dist['5']],
                     backgroundColor: '#6366f1',
                     borderRadius: 4,

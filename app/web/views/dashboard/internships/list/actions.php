@@ -6,8 +6,8 @@
         $dateDebut = new DateTime($_POST['date_debut']);
         $dateFin = new DateTime($_POST['date_fin']);
         if ($dateDebut > $dateFin) {
-            $params['error'] = "La date de debut est après la date de fin";
-            throw new Exception("La date de debut est après la date de fin");
+            $params['error'] = t('flash.the_start_date_is_after');
+            throw new Exception(t('flash.the_start_date_is_after'));
         }
 
         $adresse      = $_POST['adresse'] !== '' ? $_POST['adresse'] : null;
@@ -30,10 +30,12 @@
             $_POST['nature'],
             $_POST['id_etudiant'],
             $idEnseignant);
-        Alert::success("Stage mis à jour avec succès.");
+        Alert::success(t('flash.internship_updated_successfully'));
     } catch (\Throwable $th) {
+        // Ni le message ni le formulaire : ils peuvent porter des données personnelles.
+        getLogger()->error('Internship not updated: ' . errorLogLine($th));
         if (!isset($params['error']))
-            $params['error'] = "Une erreur est survenue lors de la mise à jour du stage."; # TODO: Create system log
+            $params['error'] = t('flash.an_error_occurred_while_updating');
         Alert::error($params['error']);
     }
     $t->router->redirect('dashboard-stage');
