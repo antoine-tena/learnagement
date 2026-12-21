@@ -762,9 +762,9 @@ LOCK TABLES `MOB_assignment` WRITE;
 /*!40000 ALTER TABLE `MOB_assignment` ENABLE KEYS */;
 UNLOCK TABLES;
 
-LOCK TABLES `MOB_filiere_quotas` WRITE;
-/*!40000 ALTER TABLE `MOB_filiere_quotas` DISABLE KEYS */;
-/*!40000 ALTER TABLE `MOB_filiere_quotas` ENABLE KEYS */;
+LOCK TABLES `MOB_filiere_quota` WRITE;
+/*!40000 ALTER TABLE `MOB_filiere_quota` DISABLE KEYS */;
+/*!40000 ALTER TABLE `MOB_filiere_quota` ENABLE KEYS */;
 UNLOCK TABLES;
 
 LOCK TABLES `MOB_partner_university` WRITE;
@@ -868,7 +868,7 @@ LOCK TABLES `MOB_partner_university_places` WRITE;
 /*!40000 ALTER TABLE `MOB_partner_university_places` ENABLE KEYS */;
 UNLOCK TABLES;
 
-LOCK TABLES `MOB_wishes` WRITE;
-/*!40000 ALTER TABLE `MOB_wishes` DISABLE KEYS */;
-/*!40000 ALTER TABLE `MOB_wishes` ENABLE KEYS */;
+LOCK TABLES `MOB_wish` WRITE;
+/*!40000 ALTER TABLE `MOB_wish` DISABLE KEYS */;
+/*!40000 ALTER TABLE `MOB_wish` ENABLE KEYS */;
 UNLOCK TABLES;

@@ -88,4 +88,38 @@ def test_e2e_and_skeleton_mount_dev_null_for_disabled_ade_ical() -> None:
     skeleton = env.load_env_file(Path("deploy/env.skeleton"))
     assert skeleton["ADE_ICAL_SYNC"] == "false"
     assert skeleton["ADE_ICAL_LINKS_FILE"] == "/dev/null"
+    assert e2e.E2E_OVERRIDES["ADE_ICAL_SYNC"] == "false"
     assert e2e.E2E_OVERRIDES["ADE_ICAL_LINKS_FILE"] == "/dev/null"
+
+
+def test_compose_images_use_explicit_registry() -> None:
+    """[REGRESSION-TEST] T-79 : Podman refuse les noms d'images courts sans registre."""
+    compose_files = [
+        *sorted(Path("deploy/compose").glob("*.yml")),
+        *sorted(Path("app").glob("*/compose.yaml")),
+        *sorted(Path("app").glob("*/service/compose.yaml")),
+    ]
+    for path in compose_files:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped.startswith("image:"):
+                continue
+            image = stripped.removeprefix("image:").strip()
+            registry = image.split("/", 1)[0]
+            has_registry = "." in registry or ":" in registry or registry == "localhost"
+            assert "/" in image and has_registry, (
+                f"{path}: image sans préfixe de registre explicite : {image}"
+            )
+
+
+def test_e2e_local_mode_ports_do_not_collide() -> None:
+    """[REGRESSION-TEST] T-79 : TRAEFIK_HTTPS_PORT et FRONT_PHP_PORT distincts en mode local."""
+    ports = [
+        e2e.E2E_OVERRIDES["TRAEFIK_HTTP_PORT"],
+        e2e.E2E_OVERRIDES["TRAEFIK_HTTPS_PORT"],
+        e2e.E2E_OVERRIDES["TRAEFIK_API_PORT"],
+        e2e.E2E_OVERRIDES["FRONT_PHP_PORT"],
+        e2e.E2E_OVERRIDES["FRONT_DASH_PORT"],
+        e2e.E2E_OVERRIDES["PHPMYADMIN_PORT"],
+    ]
+    assert len(ports) == len(set(ports)), f"Ports E2E en collision : {ports}"

@@ -3,7 +3,7 @@
     # deploy/traefik/ portent le reste (certificats, transport vers les fronts en https).
     reverse_proxy_traefik_${INSTANCE_NAME}:
         container_name: learnagement_reverse_proxy_traefik_${INSTANCE_NAME}
-        image: traefik:v3.7@sha256:8771d62653c04d3de87c50268eae1a37506c4b3e70fa7a16cd2bfb5e45c38ee3
+        image: docker.io/library/traefik:v3.7@sha256:8771d62653c04d3de87c50268eae1a37506c4b3e70fa7a16cd2bfb5e45c38ee3
         restart: unless-stopped
         command:
             - --ping=true
@@ -19,6 +19,7 @@
             - --entrypoints.web.http.redirections.entrypoint.to=websecure
             - --entrypoints.web.http.redirections.entrypoint.scheme=https
             # Mode local : chaque front reste joignable par son port, sans DNS
+            - --entrypoints.ep_front_php.address=:${FRONT_PHP_PORT} # si: local
             - --entrypoints.ep_front_dashplotly.address=:${FRONT_DASH_PORT} # si: local
             - --entrypoints.ep_auth_keycloak.address=:${KEYCLOAK_PORT} # si: local keycloak
             # Mode domain : le certificat vient de Let's Encrypt

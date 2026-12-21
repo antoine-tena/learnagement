@@ -1,7 +1,7 @@
     # Base vectorielle du RAG (environnement ia). Version figée : la changer volontairement.
     qdrant_${INSTANCE_NAME}:
         container_name: learnagement_qdrant_${INSTANCE_NAME}
-        image: qdrant/qdrant:v1.20.0
+        image: docker.io/qdrant/qdrant:v1.20.0
         restart: unless-stopped
         networks:
             - learnagement_back_${INSTANCE_NAME}

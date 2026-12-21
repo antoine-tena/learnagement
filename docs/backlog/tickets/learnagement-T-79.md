@@ -26,3 +26,13 @@ pas. Il doit pouvoir se relancer.
 - `tests/e2e/test_guards.py` : 2 passed
 - `launcher/tests/test_e2e.py` : 4 passed (dans les 192 tests de `launcher/tests/`)
 - Reste à vérifier : exécution sur une instance complète (`uv run python Learnagement.py e2e --mode local` et `--mode domain`).
+
+## Vérification E2E locale v2 (2026-12-21, `fix/t79-e2e-local-verify-v2`)
+- Correctifs appliqués et vérifiés :
+  - `V0.3.8__data_Polytech_Annecy_Chambery.sql` (`MOB_filiere_quotas` → `MOB_filiere_quota`, `MOB_wishes` → `MOB_wish`) et `deploy/compose/flyway.yml` (`healthcheck: ["CMD", "true"]`) ; les 19 migrations Flyway (`v0.5.2`), `V0.3.8` et `V0.99.9__fake_data.sql` passent en E2E.
+  - Préfixes de registre explicites (`docker.io/` / `docker.io/library/`) ajoutés sur les 15 lignes `image:` courtes de `deploy/compose/*.yml` (test de régression dans `launcher/tests/test_e2e.py`).
+  - Cause `learnagement_ade_ical_sync_prod` unhealthy : `deploy/env.prod` pose `ADE_ICAL_SYNC=true` alors que `launcher/e2e.py` ne surchargeait que `ADE_ICAL_LINKS_FILE=/dev/null` (`is_file()` faux sur `/dev/null` → `last_error`). Corrigé avec `ADE_ICAL_SYNC=false` dans `E2E_OVERRIDES`.
+  - Cause `socket_proxy_tecnativa_prod` unhealthy : `podman.socket` arrêté et `/run/user/1000/podman/podman.sock` transformé en dossier vide par un montage précédent (`podman info` renvoyait `true` → HAProxy 503 `SC--`). Vérification `stat.S_ISSOCK` ajoutée dans `launcher/docker.py:_podman_socket()` ; après suppression du dossier vide et démarrage de `podman.socket`, `/_ping` renvoie `200 OK`.
+  - Collisions/régressions Traefik corrigées pendant l'essai : `FRONT_PHP_PORT` et `INSTANCE_PORT` passés de `18443` à `18444` dans `launcher/e2e.py` (collision avec `TRAEFIK_HTTPS_PORT=18443` → `rootlessport conflict with ID 4`), et `--entrypoints.ep_front_php.address=:${FRONT_PHP_PORT} # si: local` restauré dans `deploy/compose/traefik.yml` (perdu lors du merge `26efe279`).
+- Blocage externe restant avant Playwright :
+  - `learnagement_glitchtip_worker_prod` échoue au démarrage : `crun: executable file '/code/./bin/run-celery-with-beat.sh' not found`. Dans `docker.io/glitchtip/glitchtip:7.0.1`, `/code/bin/run-worker.sh` s'arrête explicitement en code 1 (`A dedicated worker is no longer supported. GlitchTip runs one process that serves HTTP and consumes the task queue: run ./bin/start.sh as a single deployment and remove this one.`). À corriger dans un ticket dédié : supprimer `glitchtip_worker` (`launcher/config.py`, `deploy/compose/glitchtip_worker.yml`, `deploy/env.manifest.toml`, `README.md`, `docs/prod.md`, `launcher/tests/test_compose_env.py`) et aligner `deploy/compose/glitchtip.yml` sur `./bin/start.sh` et `VALKEY_URL`.

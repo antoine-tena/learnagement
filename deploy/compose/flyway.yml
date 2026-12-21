@@ -1,6 +1,6 @@
     flyway_${INSTANCE_NAME}:
         container_name: learnagement_flyway_${INSTANCE_NAME}
-        image: flyway/flyway:11-alpine@sha256:df06535dfd6559ae5f0628c4761013dfa4ea6a30cf6e34294931d8091f55a18f
+        image: docker.io/flyway/flyway:11-alpine@sha256:df06535dfd6559ae5f0628c4761013dfa4ea6a30cf6e34294931d8091f55a18f
         restart: "no"
         networks:
             - learnagement_back_${INSTANCE_NAME}
@@ -24,7 +24,9 @@
             - ../database/migrations-postgres:/flyway/sql:ro # si: data_postgres
         command: migrate
         healthcheck:
-            test: ["CMD", "flyway", "-v"]
+            # Conteneur éphémère (restart: "no") : lancer `flyway -v` toutes les 5 s
+            # empile des JVM qui saturent le conteneur pendant `flyway migrate`.
+            test: ["CMD", "true"]
             interval: 5s
             timeout: 5s
             retries: 1
