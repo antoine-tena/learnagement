@@ -75,7 +75,8 @@ def test_podman_and_docker_ignore_the_same_files(app_dir: str) -> None:
 def test_the_prod_stage_copies_the_code_and_never_names_the_env(app_dir: str) -> None:
     containerfile = (ROOT / app_dir / "Containerfile").read_text(encoding="utf-8")
     stages = re.findall(r"^FROM .* AS (\w+)$", containerfile, re.MULTILINE)
-    assert stages == ["base", "dev", "prod"]
+    # web : les bibliothèques des pages se copient dans une étape à part, avant la base
+    assert [stage for stage in stages if stage != "libraries"] == ["base", "dev", "prod"]
     prod_stage = containerfile.split("AS prod")[1]
     assert "COPY" in prod_stage and ". /" in prod_stage
     assert "COPY .env" not in containerfile
