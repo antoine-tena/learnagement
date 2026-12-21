@@ -22,11 +22,12 @@ AS $$
     SELECT lastval();
 $$;
 
--- ROUND(x, n) sur un réel : PostgreSQL n'arrondit à n décimales que les nombres exacts.
+-- ROUND(x, n) sur un réel : comme MySQL, à l'entier pair le plus proche à la demie (0.0625 -> 0.062).
 CREATE OR REPLACE FUNCTION round(value DOUBLE PRECISION, decimals INTEGER)
 RETURNS DOUBLE PRECISION
 LANGUAGE sql
 IMMUTABLE
 AS $$
-    SELECT round(value::NUMERIC, decimals)::DOUBLE PRECISION;
+    SELECT round(value * power(10::DOUBLE PRECISION, decimals))
+        / power(10::DOUBLE PRECISION, decimals);
 $$;
