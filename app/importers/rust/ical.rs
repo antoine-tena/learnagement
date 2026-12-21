@@ -1,5 +1,5 @@
-use chrono::{DateTime, NaiveDateTime, SecondsFormat, Utc};
-use chrono_tz::Europe::Paris;
+use crate::dates;
+use jiff::Timestamp;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -167,10 +167,8 @@ pub fn parse_vevents(text: &str) -> Vec<HashMap<String, String>> {
     events
 }
 
-pub fn parse_dt_utc(value: &str) -> Result<DateTime<Utc>, String> {
-    let ndt = NaiveDateTime::parse_from_str(value, "%Y%m%dT%H%M%SZ")
-        .map_err(|e| format!("date invalide ({e})"))?;
-    Ok(DateTime::<Utc>::from_naive_utc_and_offset(ndt, Utc))
+pub fn parse_dt_utc(value: &str) -> Result<Timestamp, String> {
+    dates::parse_utc(value).map_err(|e| format!("date invalide ({e})"))
 }
 
 pub fn valider_ics(text: &str) -> Result<Vec<HashMap<String, String>>, ImportErrorPayload> {
@@ -499,8 +497,7 @@ pub fn convert_event(
         .and_then(find_code_matiere)
         .or_else(|| find_code_matiere(&summary));
 
-    let start_l = start.with_timezone(&Paris);
-    let end_l = end.with_timezone(&Paris);
+    let start_l = dates::paris_time(start);
     let uid = ev.get("UID").cloned();
     let (id_activite, uid_indices) = uid.as_deref().map(decode_uid).unwrap_or((None, None));
 
@@ -531,13 +528,13 @@ pub fn convert_event(
         code_ue: desc.code_ue,
         type_cours: desc.type_cours,
         type_connu: desc.type_connu,
-        debut: start_l.to_rfc3339_opts(SecondsFormat::Secs, false),
-        fin: end_l.to_rfc3339_opts(SecondsFormat::Secs, false),
-        debut_utc: start.to_rfc3339_opts(SecondsFormat::Secs, false),
-        fin_utc: end.to_rfc3339_opts(SecondsFormat::Secs, false),
-        date: start_l.format("%Y-%m-%d").to_string(),
-        jour_semaine: start_l.format("%A").to_string(),
-        duree_minutes: (end - start).num_seconds() / 60,
+        debut: dates::rfc3339_paris(start),
+        fin: dates::rfc3339_paris(end),
+        debut_utc: dates::rfc3339_utc(start),
+        fin_utc: dates::rfc3339_utc(end),
+        date: start_l.strftime("%Y-%m-%d").to_string(),
+        jour_semaine: start_l.strftime("%A").to_string(),
+        duree_minutes: (end.as_second() - start.as_second()) / 60,
         salles: parse_rooms(
             ev.get("LOCATION").map(String::as_str).unwrap_or(""),
             known_rooms,

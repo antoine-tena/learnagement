@@ -87,7 +87,9 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `tests/e2e/` : le parcours Playwright de bout en bout sur une instance jetable (`Learnagement.py e2e`).
 - `.github/` : `workflows/ci.yml` (la CI d'une release), `workflows/kubernetes-images.yml` (images
   Kubernetes, à la main seulement), `pr-report.yml` et `pr-comment.yml` (le
-  rapport commenté sur chaque PR), `scripts/` (le calcul de ce rapport), `CODEOWNERS`,
+  rapport commenté sur chaque PR), `scripts/` (le calcul de ce rapport ; `student_branches.py`
+  et ses modules : ce que font les branches des étudiants sur `upstream`, `docs/git.md`, avec leurs
+  tests), `student-branches.toml` (les branches déjà examinées), `CODEOWNERS`,
   `unverified-rules.txt` (les règles appliquées en relecture, lu par `charter.toml`).
 
 ## Notes
