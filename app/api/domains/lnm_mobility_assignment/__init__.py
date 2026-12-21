@@ -7,7 +7,6 @@ from db.connection import get_connection
 
 from .algorithm import run_round_robin_assignment
 from .assignment_routes import (
-    assignment_progress,
     execute_assignment_task,
     get_assignment_status,
     run_mobility_assignment,
@@ -23,7 +22,12 @@ from .queries import (
 )
 from .quotas_routes import get_mobility_quotas, get_student_quota, save_mobility_quotas
 from .quotas_routes import router as _quotas_router
-from .schemas import AssignmentRunPayload, MobilityQuota, MobilityQuotasUpdatePayload
+from .schemas import (
+    AssignmentRunPayload,
+    AssignmentRunStatus,
+    MobilityQuota,
+    MobilityQuotasUpdatePayload,
+)
 
 router = APIRouter()
 router.include_router(_assignment_router)
@@ -31,9 +35,9 @@ router.include_router(_quotas_router)
 
 __all__ = [
     "AssignmentRunPayload",
+    "AssignmentRunStatus",
     "MobilityQuota",
     "MobilityQuotasUpdatePayload",
-    "assignment_progress",
     "db_request",
     "execute_assignment_task",
     "get_assignment_status",

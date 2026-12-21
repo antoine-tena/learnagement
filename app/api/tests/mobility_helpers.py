@@ -1,13 +1,17 @@
 """Base SQLite aux tables de la mobilité, avec un jeu fixe, pour les tests de bout en bout."""
 
 import re
+import sqlite3
 
 import pytest
-from sqlalchemy import Engine, create_engine, text
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, event, text
 
 import api.dependencies as api_dependencies
 import db.connection as db_connection
 import domains.lnm_mobility_assignment as assignment_package
+from api.dependencies import get_current_active_user
+from app import app
 from models.user import User
 
 # SQLite ne connaît pas l'upsert MySQL ; le jeu n'a aucune ligne à mettre à jour.
@@ -35,7 +39,17 @@ CREATE TABLE MOB_wish (
 CREATE TABLE MOB_assignment (
     id_assignment INTEGER PRIMARY KEY AUTOINCREMENT, id_etudiant INTEGER UNIQUE,
     id_partner_university INTEGER, id_semestre INTEGER, status TEXT
-)
+);
+CREATE TABLE MOB_assignment_run (
+    id_assignment_run INTEGER PRIMARY KEY AUTOINCREMENT, requested_by INTEGER, parameters TEXT,
+    state TEXT, running_lock INTEGER UNIQUE, progress INTEGER NOT NULL DEFAULT 0, step TEXT,
+    eligible_count INTEGER, assigned_count INTEGER, error_code TEXT, started_at TEXT,
+    heartbeat_at TEXT, finished_at TEXT
+);
+CREATE TABLE MOB_campaign (
+    id_campaign INTEGER PRIMARY KEY, wishes_closed_at TEXT, wishes_closed_by INTEGER
+);
+INSERT INTO MOB_campaign VALUES (1, NULL, NULL)
 """
 
 # Promo 1 : 4A filière 1 ; promo 2 : 4A filière 2 ; promo 3 : 5A.
@@ -76,6 +90,28 @@ RI_USER = User(
 )
 
 
+def student_user(id_etudiant: int) -> User:
+    return User(
+        id=id_etudiant,
+        prenom="Etu",
+        nom="Fictif",
+        ExplicitSecondaryK=f"etu.{id_etudiant}",
+        main_role="etudiant",
+        roles=["connected_user", "etudiant"],
+        responsibilities=[],
+    )
+
+
+def client_as(monkeypatch: pytest.MonkeyPatch, user: User) -> TestClient:
+    """Client HTTP de l'API, connecté comme `user`."""
+    monkeypatch.setitem(app.dependency_overrides, get_current_active_user, lambda: user)
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def _register_mysql_functions(dbapi_conn: sqlite3.Connection, _record: object) -> None:
+    dbapi_conn.create_function("NOW", 0, lambda: "2026-12-10 12:00:00")
+
+
 def run_script(engine: Engine, script: str) -> None:
     with engine.begin() as conn:
         for statement in script.split(";"):
@@ -90,6 +126,7 @@ def read_rows(engine: Engine, sql: str) -> list[tuple[object, ...]]:
 def use_sqlite(monkeypatch: pytest.MonkeyPatch, url: str) -> Engine:
     """Branche l'API sur la base SQLite `url`, comme le ferait une base du lanceur."""
     engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    event.listen(engine, "connect", _register_mysql_functions)
     monkeypatch.setattr(db_connection, "_engine", engine)
     for module in (db_connection, api_dependencies, assignment_package):
         monkeypatch.setattr(module, "get_connection", db_connection.get_connection)

@@ -4,8 +4,6 @@ from pathlib import Path
 
 import pytest
 
-import domains.lnm_mobility_assignment as assignment_package
-from domains.lnm_mobility_assignment.schemas import AssignmentRunPayload
 from tests import mobility_helpers
 
 EXPECTED_ASSIGNMENTS = [
@@ -23,9 +21,10 @@ def test_assignment_result_on_fixed_dataset(
     engine = mobility_helpers.use_sqlite(monkeypatch, f"sqlite:///{tmp_path}/mobility.db")
     mobility_helpers.run_script(engine, mobility_helpers.MOBILITY_SCHEMA)
     mobility_helpers.run_script(engine, mobility_helpers.MOBILITY_DATASET)
-    payload = AssignmentRunPayload(annee_scolaire="2026-2027")
+    client = mobility_helpers.client_as(monkeypatch, mobility_helpers.RI_USER)
 
-    assignment_package.execute_assignment_task(payload, mobility_helpers.RI_USER)
+    # TestClient joue la tâche de fond avant de rendre la réponse.
+    client.post("/university/admin/assignment/run", json={"annee_scolaire": "2026-2027"})
 
     saved = mobility_helpers.read_rows(
         engine,

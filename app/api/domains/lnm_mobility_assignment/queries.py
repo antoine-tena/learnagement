@@ -1,5 +1,9 @@
 """Requêtes SQL et préparation des données pour l'affectation de mobilité."""
 
+from contextlib import nullcontext
+
+from sqlalchemy import Connection
+
 from models.request import SQLRequest
 from models.user import User
 
@@ -175,7 +179,12 @@ def get_available_places(current_user: User) -> dict:
     }
 
 
-def save_assignments(assignments: list[dict], final_places: dict, current_user: User) -> None:
+def save_assignments(
+    assignments: list[dict],
+    final_places: dict,
+    current_user: User,
+    conn: Connection | None = None,
+) -> None:
     """
     Étape 6: Sauvegarder les affectations (statut 'pending') dans MOB_assignment
     et mettre à jour les places restantes en base de données.
@@ -183,8 +192,10 @@ def save_assignments(assignments: list[dict], final_places: dict, current_user: 
     Met à jour :
       - S8_remaining_places / S9_remaining_places dans MOB_partner_university
       - remaining_places dans MOB_partner_university_places
+
+    Avec `conn`, écrit dans la transaction de l'appelant.
     """
-    with get_connection() as conn:
+    with nullcontext(conn) if conn else get_connection() as conn:
         # --- 6a. Supprimer les affectations précédentes non validées pour éviter les fantômes ---
         delete_pending = SQLRequest(
             request="DELETE FROM MOB_assignment WHERE status = 'pending'",
