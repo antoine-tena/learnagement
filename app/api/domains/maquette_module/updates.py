@@ -9,6 +9,44 @@ from models.user import User
 
 from ._db import db_request
 
+UPDATE_MODULE_SQL = """
+    UPDATE MAQUETTE_module
+    SET id_responsable = :id_responsable
+    WHERE id_module = :id_module
+"""
+
+UPDATE_SEQUENCING_SQL = """
+    UPDATE MAQUETTE_module_sequencage
+    SET id_intervenant_principal = :id_intervenant_principal
+    WHERE id_module_sequencage = :id_sequencage
+      AND id_module = :id_module
+"""
+
+UPDATE_SEQUENCE_SQL = """
+    UPDATE MAQUETTE_module_sequence
+    SET id_intervenant_principal = :id_intervenant_principal
+    WHERE id_module_sequence = :id_sequence
+      AND id_module_sequencage IN (
+          SELECT id_module_sequencage
+          FROM MAQUETTE_module_sequencage
+          WHERE id_module = :id_module
+      )
+"""
+
+UPDATE_SESSION_SQL = """
+    UPDATE CLASS_session
+    SET id_enseignant = :id_enseignant
+    WHERE id_session = :id_session
+      AND id_module_sequence IN (
+          SELECT MAQUETTE_module_sequence.id_module_sequence
+          FROM MAQUETTE_module_sequence
+          JOIN MAQUETTE_module_sequencage
+              ON MAQUETTE_module_sequencage.id_module_sequencage
+                  = MAQUETTE_module_sequence.id_module_sequencage
+          WHERE MAQUETTE_module_sequencage.id_module = :id_module
+      )
+"""
+
 router = APIRouter()
 
 
@@ -27,22 +65,18 @@ def update_module(
     if "id_responsable" not in data:
         raise HTTPException(status_code=422, detail="Champ manquant : id_responsable")
 
-    request = {
-        "request": """
-            UPDATE MAQUETTE_module
-            SET id_responsable = %(id_responsable)s
-            WHERE id_module = %(id_module)s
-        """,
-        "params": {
+    request = SQLRequest(
+        request=UPDATE_MODULE_SQL,
+        params={
             "id_responsable": data["id_responsable"],
             "id_module": id_module,
         },
-        "allowedRolesRequester": {
+        allowedRolesRequester={
             "roles": ["responsable_etudes"],
             "predicate": is_current_user_module_responsible,
         },
-    }
-    return db_request(current_user, SQLRequest(**request))
+    )
+    return db_request(current_user, request)
 
 
 @router.patch(
@@ -61,25 +95,19 @@ def update_sequencage(
     if "id_intervenant_principal" not in data:
         raise HTTPException(status_code=422, detail="Champ manquant : id_intervenant_principal")
 
-    request = {
-        # ToDo refactor when SQLAlchemy Core is up
-        "request": """
-            UPDATE MAQUETTE_module_sequencage
-            SET id_intervenant_principal = %(id_intervenant_principal)s
-            WHERE id_module_sequencage = %(id_sequencage)s  AND
-                  id_module = %(id_module)s
-        """,
-        "params": {
+    request = SQLRequest(
+        request=UPDATE_SEQUENCING_SQL,
+        params={
             "id_intervenant_principal": data["id_intervenant_principal"],
             "id_sequencage": id_sequencage,
             "id_module": id_module,  # required for predicate
         },
-        "allowedRolesRequester": {
+        allowedRolesRequester={
             "roles": [],
             "predicate": is_current_user_module_responsible,
         },
-    }
-    return db_request(current_user, SQLRequest(**request))
+    )
+    return db_request(current_user, request)
 
 
 @router.patch(
@@ -98,29 +126,19 @@ def update_sequence(
     if "id_intervenant_principal" not in data:
         raise HTTPException(status_code=422, detail="Champ manquant : id_intervenant_principal")
 
-    request = {
-        # ToDo refactor when SQLAlchemy Core is up
-        "request": """
-               UPDATE MAQUETTE_module_sequence
-               SET id_intervenant_principal = %(id_intervenant_principal)s
-               WHERE id_module_sequence = %(id_sequence)s AND
-                     id_module_sequencage IN (
-                          SELECT MAQUETTE_module_sequencage.id_module_sequencage
-                          FROM  MAQUETTE_module_sequencage
-                          WHERE MAQUETTE_module_sequencage.id_module = %(id_module)s
-                     )
-           """,
-        "params": {
+    request = SQLRequest(
+        request=UPDATE_SEQUENCE_SQL,
+        params={
             "id_intervenant_principal": data["id_intervenant_principal"],
             "id_sequence": id_sequence,
             "id_module": id_module,  # required for predicate
         },
-        "allowedRolesRequester": {
+        allowedRolesRequester={
             "roles": [],
             "predicate": is_current_user_module_responsible,
         },
-    }
-    return db_request(current_user, SQLRequest(**request))
+    )
+    return db_request(current_user, request)
 
 
 @router.patch(
@@ -139,29 +157,16 @@ def update_session(
     if "id_enseignant" not in data:
         raise HTTPException(status_code=422, detail="Champ manquant : id_enseignant")
 
-    request = {
-        # ToDo refactor when SQLAlchemy Core is up
-        "request": """
-               UPDATE CLASS_session
-               SET id_enseignant = %(id_enseignant)s
-               WHERE id_session = %(id_session)s AND
-                     id_module_sequence IN (
-                          SELECT MAQUETTE_module_sequence.id_module_sequence
-                          FROM MAQUETTE_module_sequence
-                          JOIN MAQUETTE_module_sequencage
-                              ON MAQUETTE_module_sequencage.id_module_sequencage
-                                  = MAQUETTE_module_sequence.id_module_sequencage
-                          WHERE MAQUETTE_module_sequencage.id_module = %(id_module)s
-                     )
-           """,
-        "params": {
+    request = SQLRequest(
+        request=UPDATE_SESSION_SQL,
+        params={
             "id_enseignant": data["id_enseignant"],
             "id_session": id_session,
             "id_module": id_module,  # required for predicate
         },
-        "allowedRolesRequester": {
+        allowedRolesRequester={
             "roles": [],
             "predicate": is_current_user_module_responsible,
         },
-    }
-    return db_request(current_user, SQLRequest(**request))
+    )
+    return db_request(current_user, request)
