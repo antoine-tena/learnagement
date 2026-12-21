@@ -1,7 +1,7 @@
 # learnagement#T-78 · Les pages de Dash en erreur sur le jeu fictif
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: to verify — branch fix/t78-dash-roles-pages, since 2026-12-21
+- **Status**: in progress — branch fix/t70-t79-t78-e2e, since 2026-12-21
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet medium
 - **Touches**: `app/dashboards/pages/`, `app/dashboards/apc_dash/`, leurs tests ; migration non ; contrat d'API non

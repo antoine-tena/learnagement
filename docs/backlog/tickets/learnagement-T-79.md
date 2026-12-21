@@ -1,7 +1,7 @@
 # learnagement#T-79 · Un parcours de toutes les pages sur une instance lancée
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: to verify — `feat/t79-e2e-page-walkthrough`
+- **Status**: in progress — branch fix/t70-t79-t78-e2e, since 2026-12-21
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `tests/` (nouveau dossier de bout en bout), `launcher/` (commande), `.github/workflows/ci.yml` ; migration non ; contrat d'API non

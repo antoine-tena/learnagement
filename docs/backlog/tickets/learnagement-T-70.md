@@ -1,7 +1,7 @@
 # learnagement#T-70 · Suivi de production : routes lentes, plantages, alertes par mail
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: to verify — branch feat/t70-production-monitoring, since 2026-12-10
+- **Status**: in progress — branch fix/t70-t79-t78-e2e, since 2026-12-21
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `deploy/compose/` (nouveau fragment), `deploy/env.*`, `launcher/config.py`, `app/api/app.py`, `app/dashboards/main.py`, `app/web/` (init), `docs/prod.md` ; migration non ; contrat d'API non
