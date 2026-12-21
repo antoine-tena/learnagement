@@ -6,7 +6,7 @@ import requests
 # ==========================================
 # LAYOUT DE LA PAGE
 # ==========================================
-app16_layout = html.Div(
+metier_erreur_layout = html.Div(
     [
         html.H1(
             "Audit Sémantique des Données", style={"textAlign": "center", "marginBottom": "5px"}

@@ -2,7 +2,7 @@
 
 import json
 
-import apc_dash.reseaupolytech_tools as app_reseaupolytech_tools
+from apc_dash import reseaupolytech_tools
 import dash
 from dash import ALL, Input, Output, State, callback_context, html
 import dash_leaflet as dl
@@ -57,7 +57,7 @@ def register_reseau_polytech_callbacks(app):
                 fillOpacity=0.9,
                 children=[dl.Tooltip(school)],
             )
-            for school, coords in app_reseaupolytech_tools.coords_ecoles.items()
+            for school, coords in reseaupolytech_tools.coords_ecoles.items()
         ]
 
     @app.callback(
@@ -87,9 +87,9 @@ def register_reseau_polytech_callbacks(app):
         visible = {"display": "block"}
         if not selected_school or selected_school == "ALL":
             return [], "", hidden, hidden, [], []
-        if app_reseaupolytech_tools.df_filtered:
-            filieres = app_reseaupolytech_tools.df_filtered[
-                app_reseaupolytech_tools.df_filtered["Ecole"] == selected_school
+        if reseaupolytech_tools.df_filtered:
+            filieres = reseaupolytech_tools.df_filtered[
+                reseaupolytech_tools.df_filtered["Ecole"] == selected_school
             ]["Formation"].tolist()
         else:
             filieres = []
@@ -135,14 +135,14 @@ def register_reseau_polytech_callbacks(app):
             return dash.no_update, dash.no_update, dash.no_update, dash.no_update
         filiere_name = json.loads(ctx.triggered[0]["prop_id"].split(".")[0])["index"]
         competences, metiers = [], []
-        for school in app_reseaupolytech_tools.data:
-            for f in app_reseaupolytech_tools.data[school]:
+        for school in reseaupolytech_tools.data:
+            for f in reseaupolytech_tools.data[school]:
                 if (
-                    app_reseaupolytech_tools.reparer_texte(f["formation"].replace("-", " ").title())
+                    reseaupolytech_tools.reparer_texte(f["formation"].replace("-", " ").title())
                     == filiere_name
                 ):
                     competences = [
-                        app_reseaupolytech_tools.reparer_texte(c) for c in f.get("competences", [])
+                        reseaupolytech_tools.reparer_texte(c) for c in f.get("competences", [])
                     ]
                     raw = (f.get("metiers") or []) + (f.get("secteurs") or [])
                     for item in raw:

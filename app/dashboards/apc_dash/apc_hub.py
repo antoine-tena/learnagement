@@ -3,7 +3,7 @@ Hub APC : regroupe toutes les sous-pages APC sous un seul item de menu.
 
 Architecture :
 - Une navbar interne avec un onglet par sous-page
-- Une zone de KPI affichée en haut (sera enrichie quand on intégrera apc20_KPI)
+- Une zone de KPI affichée en haut (sera enrichie quand on intégrera kpi)
 - Une zone de contenu qui affiche la sous-page sélectionnée
 - Routing par URL : /<role>/apc_hub/<subpage_key>
 """
