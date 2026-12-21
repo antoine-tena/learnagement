@@ -213,6 +213,21 @@ function t(string $key, array $params = [], ?string $locale = null): string
     return i18n_interpolate($message ?? $key, $params);
 }
 
+/**
+ * Les textes affichés par le JavaScript (section `js`), complétés par le français.
+ *
+ * @return array<string, mixed>
+ */
+function i18n_client_catalog(): array
+{
+    $fallback = i18n_load_catalog(I18N_DEFAULT_LOCALE)['js'] ?? [];
+    $localized = i18n_load_catalog(i18n_get_locale())['js'] ?? [];
+    return array_replace_recursive(
+        is_array($fallback) ? $fallback : [],
+        is_array($localized) ? $localized : []
+    );
+}
+
 function i18n_sanitize_redirect(?string $target): string
 {
     if ($target === null) {

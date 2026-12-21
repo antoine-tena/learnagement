@@ -1,7 +1,7 @@
 # learnagement#T-92 · La CI complète tourne une fois sur le fork
 - **Type**: task
 - **Priority**: 🟡 normal
-- **Status**: blocked — en attente de correctifs dans `antoine-tena/ion-repo` et d'arbitrages `gitleaks` / `OSV-Scanner (Cargo)` (fix `/dev/null` ADE iCal posé sur `fix/t92-ci-local`, à relancer en E2E après merge)
+- **Status**: blocked — en attente des accords sur `gitleaks` et `OSV-Scanner`, et de la réparation de l'E2E (learnagement#T-70, T-78, T-79)
 - **Opened**: 2026-12-11
 - **Effort**: S · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet medium
 - **Touches**: `.github/workflows/ci.yml` ; migration non ; contrat d'API non
@@ -12,25 +12,18 @@ La CI complète ne part que d'une branche `release/**` : elle n'a jamais tourné
 - [x] La lancer sans publier de version (déclenchement à la main via `workflow_dispatch`), après learnagement#T-90
 - [ ] Corriger chaque rouge ; ce qui vient d'ion-repo se corrige là-bas
 
-## Exécution sur le fork (`antoine-tena`)
-- Dernier run : https://github.com/antoine-tena/learnagement/actions/runs/48792455691
-- **10 jobs verts** : `importers`, `dashboards`, `backend-layers`, `web-php`, `web-js / pnpm`, `frontend / pnpm`, `images (api)`, `images (dashboards)`, `images (web)`, `charter / charter`, `api-contract / breaking`.
-- **Correctifs locaux déjà posés** : `workflow_dispatch:` et `systemctl --user start podman.socket` dans `.github/workflows/ci.yml`, `app/web/.nvmrc`, exclusion `^service/` pour mypy dans `app/assistant/pyproject.toml`, 5 corrections mypy dans `app/dashboards/`, `-h 127.0.0.1` dans `launcher/db_client.py` (Flyway passe désormais sur E2E), ajout de `pytest-cov` en dépendance dev dans `app/assistant/` (couverture de branches 89 %), ajout de tests unitaires dans `app/api/tests/` (`test_mobility_algorithm.py`, `test_user_loader.py`) faisant passer la couverture de branches de `app/api/` de 77,12 % à **81,33 %** (`--cov-fail-under=80` vert), et réapplication de `42e5f090` sur `fix/t92-ci-local` (`ADE_ICAL_LINKS_FILE=/dev/null` dans `deploy/env.skeleton` et `launcher/e2e.py`, test de régression dans `launcher/tests/test_e2e.py` ; `launcher/tests/` : 267/267 verts).
-- **Vérification locale `ci.yml` (2026-12-21)** : YAML valide (14 jobs), tous les répertoires/lockfiles/Containerfiles/scripts référencés existent (`uv.lock`, `Cargo.lock`, `composer.lock`, `deptrac.yaml`, `tests/run.php`, `openapi.json`, scripts `pnpm` `lint`/`build`/`format:check`, CLI `Learnagement.py e2e --mode`), aucun appel SQL natif dans `app/web/`, `cargo fmt --check` OK. Non exécutés localement : `web-php` (`php`/`composer` absents), `e2e` complet et `images` (`podman`).
+## Exécution sur le fork (`antoine-tena`), 2026-12-21
+- Dernier run : https://github.com/antoine-tena/learnagement/actions/runs/50891794871
+- Réglés : `backend / python` et `assistant / python` (nom d'artefact corrigé dans ion-repo, `707c859`, épinglé dans `ci.yml`), `api-contract / contract` (`frontend: lab/javascript/nextjs`, `generate: ""` : « false » s'exécutait comme commande et échouait), `charter / charter` (l'ancien épinglage ignorait la règle `stack-versions`). Aucune release d'ion-repo nécessaire : les workflows sont cités par sha.
 
-## Blocages restants (externes / hors périmètre)
-1. **`antoine-tena/ion-repo/.github/workflows/python.yml`** (`backend / python` et `assistant / python`) :
-   - Nom d'artefact invalide `app/api-coverage` (contient `/`).
-   - ~~Impose `--cov --cov-branch --cov-fail-under=80`~~ : résolu côté dépôt (`app/api/` à 81,33 % de couverture de branches ; `pytest-cov` ajouté dans `app/assistant/` à 89 %).
-2. **`antoine-tena/ion-repo/.github/workflows/api-contract.yml`** (`api-contract / contract`) :
-   - `pnpm/action-setup` échoue avec `No pnpm version is specified` même avec `generate: "false"`.
-3. **`secrets-scan / gitleaks`** :
-   - 9 détections lors du run CI (commits de 2023 et 2026-03 sur `webApp/vendor/firebase/php-jwt/README.md` et un commit 2023).
-   - Revérifié localement (2026-12-21, `gitleaks detect`) : **11 détections** sur l'historique courant (7 `private-key` dans `webApp/vendor/firebase/php-jwt/README.md` de 2026-03 à 2026-04, 1 `private-key` du 2023-06-12 `e012ae30`, et 3 `generic-api-key` dans des tests : `backend/tests/conftest.py` `67ef647d`, `front_DashPlotly/tests/test_token_cookie_auth.py` `e28b1aef`, `app/api/tests/test_postgres_compat.py` `3bfddc06`). Aucune config `.gitleaks.toml` à la racine.
-4. **`security / audit`** (`OSV-Scanner (Cargo)`) :
-   - `app/importers/Cargo.lock` : `RUSTSEC-2026-0543` (`chrono 0.4.46`) et `RUSTSEC-2026-0555` (`chrono-tz 0.10.4`), tous deux sans version corrective (`FIXED VERSION: --`). Confirmé localement le 2026-12-21 (`osv-scanner 2.7.0`).
-5. **`e2e (local)` & `e2e (domain)`** :
-   - Flyway passe, puis `learnagement_ade_ical_sync_prod` échouait au montage de `/etc/learnagement/ade_ical_links.json` (`mkdir /etc/learnagement: permission denied` sur le runner GitHub). Correctif `/dev/null` (`42e5f090`) appliqué sur `fix/t92-ci-local` (`deploy/env.skeleton`, `launcher/e2e.py`, `launcher/tests/test_e2e.py`) ; à reconfirmer sur runner GitHub après merge.
+## Blocages restants (accord de l'utilisateur ou autre ticket)
+1. **`secrets-scan / gitleaks`** : 10 détections sur les branches et tags d'`origin` (`gitleaks` 8.30.1).
+   - 7 `private-key` dans `webApp/vendor/firebase/php-jwt/README.md` (2026-03 et 04) : la clé d'exemple de la bibliothèque, identique à celle de son README public.
+   - 2 `generic-api-key` : valeurs de test (`app/api/tests/test_postgres_compat.py` `3bfddc06`, `backend/tests/conftest.py` `67ef647d`).
+   - 1 `private-key` de 2023 (`e012ae30`) : une vraie clé SSH RSA, chiffrée par phrase de passe, publiée aussi chez l'amont, supprimée de l'arbre depuis ; à considérer comme compromise et à retirer de tout service qui l'accepte.
+   - Exclusions préparées et vérifiées (0 détection), **non ajoutées** ([WAIVERS], accord requis), sans réécriture de l'historique. `.gitleaksignore`, une empreinte par ligne : `<commit>:webApp/vendor/firebase/php-jwt/README.md:private-key:113` pour `58969cc71675d001668891a6dc73616a67447808`, `485a6f12d19f63852f2246171c1f53d8bab5fa03`, `7423b3e949ba2411802c9b44226aeec05b28ea8d`, `a8a53c63ca35c50308b7dc9ad774873aa2bcdac6`, `ad6b24b6ecb77e2c9f97b4627a70526cdfccf4f4`, `8d247e81569125cbb637516a79c685f0660c5e22`, `15ba747d9f816a533da0640c5bc5ad72a6fdfb75` ; puis `3bfddc06d146f5fd99fc02d6c7acb11b1416e6b4:app/api/tests/test_postgres_compat.py:generic-api-key:170` et `67ef647db1b694eba044889f91c09d3e2e51b6f8:backend/tests/conftest.py:generic-api-key:12`. Pour `e012ae30`, `.gitleaks.toml` (`[extend] useDefault = true`, puis sur la règle `private-key` un `[[rules.allowlists]]` avec `commits = ["e012ae30624daa70ecc518eb84e5eba70cedbce1"]`).
+2. **`security / audit`** (`OSV-Scanner (Cargo)`) : `RUSTSEC-2026-0543` (`chrono`) et `RUSTSEC-2026-0555` (`chrono-tz`) signalent des crates **abandonnées** (toutes versions), pas une faille : aucune version corrigée n'existera. Le code les utilise (`app/importers/rust/ical.rs`, dates des emplois du temps ADE). Au choix : migrer vers `jiff`, ou dérogation datée dans `app/importers/osv-scanner.toml` (`[[IgnoredVulns]]`, `id`, `ignoreUntil`, `reason`), non ajoutée.
+3. **`e2e (local)` et `e2e (domain)`** : `learnagement_backend_python_prod` et `learnagement_glitchtip_prod` ne démarrent pas (`failed to start`) ; relève de learnagement#T-70, T-78 et T-79.
 
 ## Done when
 Une exécution verte de `ci.yml` sur `antoine-tena`.

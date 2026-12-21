@@ -111,7 +111,7 @@ export function hydrateCatalogState(universityCatalogRows) {
     );
 
     const filiereSelect = document.getElementById('filiereSelect');
-    filiereSelect.innerHTML = '<option value="toutes">Toutes</option>' + buildFiliereOptionsHtml();
+    filiereSelect.innerHTML = `<option value="toutes">${tr('mobility_admin.all')}</option>` + buildFiliereOptionsHtml();
 }
 
 export async function refreshWishesFromServer() {
@@ -139,7 +139,7 @@ export async function refreshWishesFromServer() {
             if (wish.filiere_nom) {
                 wishesFilieresSet.add(wish.filiere_nom);
             } else {
-                wishesFilieresSet.add('Non renseignée');
+                wishesFilieresSet.add(tr('mobility_admin.not_provided_2'));
             }
         }
         if (wish.id_wish) {
@@ -155,7 +155,7 @@ export async function refreshWishesFromServer() {
     const filiereFilter = document.getElementById('wishesFiliereFilter');
     if (filiereFilter) {
         const currentVal = filiereFilter.value;
-        filiereFilter.innerHTML = '<option value="toutes">Toutes</option>' + Array.from(wishesFilieresSet).sort().map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+        filiereFilter.innerHTML = `<option value="toutes">${tr('mobility_admin.all')}</option>` + Array.from(wishesFilieresSet).sort().map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
         if (Array.from(wishesFilieresSet).includes(currentVal)) {
             filiereFilter.value = currentVal;
         }

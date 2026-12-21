@@ -103,6 +103,7 @@ globalThis.setTimeout = () => undefined;
 console.log = () => undefined;
 console.error = () => undefined;
 
+await import(pathToFileURL(join(WEB_DIR, 'scripts', 'i18n.js')).href);
 await import(pathToFileURL(join(WEB_DIR, scriptSrc)).href);
 
 const hiddenElements = [...elements]

@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Rendu — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('deliverables.deliverable_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
 <?php
@@ -13,17 +13,17 @@
 <div class="p-4 space-y-8">
     <!-- Titre principal -->
     <h1 class="text-3xl font-bold text-gray-800 border-b pb-3">
-        Étudiants
+        <?= $t->e(t('deliverables.students')) ?>
     </h1>
 
     <!-- Sous-titre -->
     <h2 class="text-2xl font-semibold text-blue-700">
-        Devoirs à rendre
+        <?= $t->e(t('deliverables.assignments_to_hand_in')) ?>
     </h2>
 
     <?php if (empty($rendus)): ?>
         <p class="text-gray-600">
-            Aucun devoir à rendre pour le moment. Profitez-en pour vous détendre ou avancer sur vos autres projets !
+            <?= $t->e(t('deliverables.no_assignment_to_hand_in')) ?>
         </p>
     <?php else: ?>
         <!-- Formulaire des rendus -->
@@ -43,7 +43,7 @@
                             <?= htmlspecialchars($rendu['description']) ?>
                         </p>
                         <p class='text-sm text-gray-500'>
-                            À rendre avant le <?= htmlspecialchars($rendu['date']) ?>
+                            <?= $t->e(t('deliverables.due_before', ['date' => $rendu['date']])) ?>
                         </p>
                     </div>
                 </label>
@@ -55,7 +55,7 @@
                     type="submit"
                     class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg transition disabled:opacity-50"
                 >
-                    Valider les éléments finis
+                    <?= $t->e(t('deliverables.confirm_finished_items')) ?>
                 </button>
             </div>
         </form>

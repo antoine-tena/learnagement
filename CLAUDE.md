@@ -59,7 +59,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   SQLAlchemy), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
   (pytest) ; les couches import-linter sont dans `pyproject.toml`.
 - `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `hash_pwd.php` (hash bcrypt pour les bêta-testeurs), `views/`
-  (pages, dont `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
+  (pages, dont `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `locales/` (dictionnaires FR/EN, lus par `utils/i18n.php` ; leur section `js` arrive au navigateur par `scripts/i18n.js`), `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
   `pnpm --dir app/web test`) ; `tools/run.sh` (PHP, ou podman sans PHP) et la
   configuration de PHP-CS-Fixer, PHPStan, deptrac, ESLint, Prettier (`package.json`).
 - `app/dashboards/` : les tableaux de bord Dash (`main.py`, `clock.py` (date du jour à Paris), `core/logging.py` (journal), `main_app/`, `pages/` : un paquet par domaine (`attendance/`, `competencies/`, `curriculum/`, `deliverables/`, `grades/`, `internships/`, `people/`, `teaching_load/`), plus `checks_administratif/`, `checks_tools.py` et `dependances_new.py` en attente de T-49), `apc_dash/` (approche par compétences, sans préfixes `apc20_`/`app_` : `chatbot_tools/`, `competence_ac/`, `heatmap_apc/`, `ens_contribution/`, `ens_fiche_module/`, `ens_reseau_gaps/`, `metier_orientation/`, `reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
@@ -97,7 +97,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   fork `antoine-tena/learnagement` est `origin`. Le fork intègre sur `develop` et livre par
   `release/vX.Y.Z` puis `main` ; `upstream/dev` se fusionne dans `develop` à chaque synchro.
   Un changement pour Flavien part d'une branche créée depuis `upstream/dev` à jour (suffixe
-  `-pr`), avec seulement les commits de son sujet ; jamais `main` ni `develop` en PR. Titre et
+  `-pr`), avec seulement les commits de son sujet ; jamais `main` ni `develop` en PR. Jamais plus
+  de deux PR ouvertes à la fois chez lui, les suivantes attendent sur leur branche. Titre et
   corps de la PR : `docs/pull-request-flavien.md` (le ticket réécrit pour lui).
 - Les `.env` sont générés par le lanceur à partir de `deploy/env.skeleton` et
   `deploy/env.<env>`, puis filtrés par conteneur dans `deploy/.env.<conteneur>` d'après

@@ -16,6 +16,10 @@
     <link rel="stylesheet" href="/theme/theme.css">
     <link rel="stylesheet" href="/theme/tailwind.extension.css">
     <?= $t->slot('stylesheet') ?>
+    <?php if (function_exists('i18n_client_catalog')) : ?>
+        <script>window.__LEARNAGEMENT_I18N__ = <?= json_encode(i18n_client_catalog(), JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+        <script src="/scripts/i18n.js"></script>
+    <?php endif; ?>
 </head>
 <body>
     <?= $t->slot('body') ?>

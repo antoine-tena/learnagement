@@ -15,7 +15,7 @@ async function downloadExport(path, filenamePrefix) {
         a.click();
         window.URL.revokeObjectURL(url);
     } catch (error) {
-        alert('Erreur de connexion.');
+        alert(tr('mobility_admin.connection_error'));
     }
 }
 
