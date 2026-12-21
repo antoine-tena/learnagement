@@ -72,4 +72,6 @@ AFTER LOAD DO
     $$ ALTER TABLE MOB_partner_university RENAME COLUMN s8_remaining_places TO "S8_remaining_places" $$,
     $$ ALTER TABLE MOB_partner_university RENAME COLUMN s8_total_places TO "S8_total_places" $$,
     $$ ALTER TABLE MOB_partner_university RENAME COLUMN s9_remaining_places TO "S9_remaining_places" $$,
-    $$ ALTER TABLE MOB_partner_university RENAME COLUMN s9_total_places TO "S9_total_places" $$;
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN s9_total_places TO "S9_total_places" $$,
+    -- « reset sequences » ne voit pas les colonnes IDENTITY : voir R__identity_sequences.sql.
+    $$ SELECT reset_identity_sequences() $$;
