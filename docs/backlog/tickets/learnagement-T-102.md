@@ -1,7 +1,7 @@
 # learnagement#T-102 · L'affectation de mobilité garde son avancement en base
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t102-t112-mobility-campaign, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high

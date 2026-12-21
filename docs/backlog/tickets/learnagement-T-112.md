@@ -1,7 +1,7 @@
 # learnagement#T-112 · Les vœux de mobilité se ferment vraiment à la fin de la phase 1
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t102-t112-mobility-campaign, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
