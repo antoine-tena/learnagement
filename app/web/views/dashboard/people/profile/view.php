@@ -37,7 +37,7 @@
 <!-- En-tête profil -->
 <div class="flex items-center gap-4 mb-8">
     <div class="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white text-xl font-medium shrink-0">
-        <?= $t->e(strtoupper(mb_substr($student['prenom'], 0, 1) . mb_substr($student['nom'], 0, 1))) ?>
+        <?= $t->e(mb_strtoupper(mb_substr($student['prenom'], 0, 1) . mb_substr($student['nom'], 0, 1))) ?>
     </div>
     <div>
         <h1 class="text-2xl font-medium text-[#0f2744]">

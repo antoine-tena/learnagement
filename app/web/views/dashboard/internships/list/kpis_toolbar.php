@@ -55,7 +55,7 @@
 
         <!-- Barre d'outils -->
         <div class="bg-white border border-black/8 rounded-xl mb-5">
-            <form method="GET">
+            <form method="POST" action="<?= $t->e($t->router->href('dashboard-stage')) ?>">
                 <input type="hidden" name="filtre" value="<?= $t->e($filtre) ?>">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3">
 

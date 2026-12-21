@@ -17,9 +17,11 @@ $sans_stage  = array_values(array_filter($etudiants, fn($e) => $e['status'] === 
 $sans_tuteur = array_values(array_filter($etudiants, fn($e) => $e['status'] === 'pending'));
 $complets    = array_values(array_filter($etudiants, fn($e) => $e['status'] === 'completed'));
 
-$filtre    = $_GET['filtre'] ?? 'tous';
-$recherche = $_GET['q'] ?? '';
-$filtre_enseignant = $_GET['id_enseignant'] ?? '';
+// Une recherche arrive par POST, les filtres des compteurs par l'adresse.
+$saisie = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
+$filtre    = $saisie['filtre'] ?? 'tous';
+$recherche = (string) ($_POST['q'] ?? '');
+$filtre_enseignant = $saisie['id_enseignant'] ?? '';
 
 $liste = match($filtre) {
     'sans_stage'  => $sans_stage,
@@ -36,12 +38,12 @@ if ($recherche !== '' || $filtre_enseignant !== '') {
 
         // Filtre recherche — au moins un champ doit correspondre si renseigné
         if ($recherche !== '') {
-            $q = strtolower($recherche);
+            $q = mb_strtolower($recherche);
             $match =
-                str_contains(strtolower($e['student_fullname'] ?? ''), $q) ||
-                str_contains(strtolower($e['mail']             ?? ''), $q) ||
-                str_contains(strtolower($e['filiere']          ?? ''), $q) ||
-                str_contains(strtolower($e['entreprise']       ?? ''), $q);
+                str_contains(mb_strtolower($e['student_fullname'] ?? ''), $q) ||
+                str_contains(mb_strtolower($e['mail']             ?? ''), $q) ||
+                str_contains(mb_strtolower($e['filiere']          ?? ''), $q) ||
+                str_contains(mb_strtolower($e['entreprise']       ?? ''), $q);
             if (!$match)
                 return false;
         }

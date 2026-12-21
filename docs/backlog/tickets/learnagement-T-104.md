@@ -16,6 +16,10 @@ compte interne ne peut donc pas y être activé par lien.
 - [x] Écrire la page en PHP, à côté de `init_password.php`, qui ne sert plus à rien aujourd'hui
 - [x] Le jeton est dans l'adresse : le sortir de l'historique et du `Referer` dès l'ouverture
 - [ ] Mot de passe oublié : le même mécanisme peut-il servir ?
+- [ ] Le web affiche le lien complet, prêt à copier, à la personne qui vient de créer le jeton
+      (décidé ; l'API ne change pas de réponse ; le lien n'est ni journalisé ni mis dans une adresse
+      de Learnagement) : **aucun écran web ne crée ce jeton** aujourd'hui, `POST /account-activation`
+      n'est appelée que par l'API elle-même. Rien n'a été inventé ; l'écran reste à décider.
 
 Écrit : `/activateAccount` (`app/web/utils/activationRoutes.php`, `utils/activation.php`,
 `views/base/activate_account.php`), jeton hors de l'adresse, du `Referer` et du journal d'Apache,

@@ -22,9 +22,9 @@
         // récupération via API
         $rows = get_enseignants($token);
         if (isset($_POST["query"]) && !empty($_POST["query"])) {
-            $query = strtolower($_POST["query"]);
+            $query = mb_strtolower($_POST["query"]);
             $rows = array_filter($rows, function($row) use ($query) {
-                return strpos(strtolower($row["mail"]), $query) !== false;
+                return strpos(mb_strtolower($row["mail"]), $query) !== false;
             });
         }
     } elseif ($list === 'etu') {

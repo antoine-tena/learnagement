@@ -10,6 +10,9 @@
     $etudiants = get_etudiants_stage_assignable($token);
 
     $enseignants = get_enseignants($token);
+
+    $saisie = takeStageForm();
+    $selectedStudentId = $saisie['id_etudiant'] ?? studentIdFromAddress($_GET['id_etudiant'] ?? null);
 ?>
 
 <!-- En-tête -->
@@ -43,7 +46,7 @@
                             <input type="text" id="entreprise" name="entreprise" required
                                    maxlength="100"
                                    placeholder="<?= $t->e(t('internship_form.e_g_schneider_electric')) ?>"
-                                   value="<?= htmlspecialchars($_GET['entreprise'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($saisie['entreprise'] ?? '') ?>"
                                    class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                         </div>
 
@@ -54,7 +57,7 @@
                             <input type="text" id="intitule" name="intitule" required
                                    maxlength="50"
                                    placeholder="<?= $t->e(t('internship_form.e_g_back_end_developer')) ?>"
-                                   value="<?= htmlspecialchars($_GET['intitule'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($saisie['intitule'] ?? '') ?>"
                                    class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                         </div>
 
@@ -65,7 +68,7 @@
                             <input type="text" id="nature" name="nature" required
                                     maxlength="50"
                                     placeholder="<?= $t->e(t('internship_form.e_g_building_a_website')) ?>"
-                                    value="<?= htmlspecialchars($_GET['nature'] ?? '') ?>"
+                                    value="<?= htmlspecialchars($saisie['nature'] ?? '') ?>"
                                     class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                         </div>
                     </div>
@@ -77,7 +80,7 @@
                         <textarea id="description" name="description" required rows="4"
                                   placeholder="<?= $t->e(t('internship_form.describe_the_tasks_context_and')) ?>"
                                   class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400 resize-none"
-                        ><?= htmlspecialchars($_GET['description'] ?? '') ?></textarea>
+                        ><?= htmlspecialchars($saisie['description'] ?? '') ?></textarea>
                     </div>
                 </div>
             </div>
@@ -98,17 +101,17 @@
                         <input type="text" id="adresse" name="adresse"
                                maxlength="190"
                                placeholder="<?= $t->e(t('internship_form.e_g_35_rue_joseph')) ?>"
-                               value="<?= htmlspecialchars($_GET['adresse'] ?? '') ?>"
+                               value="<?= htmlspecialchars($saisie['adresse'] ?? '') ?>"
                                class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1.5" for="code_GETal"><?= $t->e(t('internship_form.postcode')) ?></label>
-                            <input type="text" id="code_GETal" name="code_GETal"
+                            <label class="block text-xs font-medium text-slate-600 mb-1.5" for="code_postal"><?= $t->e(t('internship_form.postcode')) ?></label>
+                            <input type="text" id="code_postal" name="code_postal"
                                    maxlength="10"
                                    placeholder="<?= $t->e(t('internship_form.e_g_92500')) ?>"
-                                   value="<?= htmlspecialchars($_GET['code_GETal'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($saisie['code_postal'] ?? '') ?>"
                                    class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                         </div>
 
@@ -117,7 +120,7 @@
                             <input type="text" id="ville" name="ville" required
                                    maxlength="38"
                                    placeholder="<?= $t->e(t('internship_form.e_g_rueil_malmaison')) ?>"
-                                   value="<?= htmlspecialchars($_GET['ville'] ?? '') ?>"
+                                   value="<?= htmlspecialchars($saisie['ville'] ?? '') ?>"
                                    class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                         </div>
 
@@ -126,7 +129,7 @@
                             <input type="text" id="pays" name="pays"
                                    maxlength="38"
                                    placeholder="<?= $t->e(t('internship_form.e_g_france')) ?>"
-                                   value="<?= htmlspecialchars($_GET['pays'] ?? 'France') ?>"
+                                   value="<?= htmlspecialchars($saisie['pays'] ?? 'France') ?>"
                                    class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
                         </div>
                     </div>
@@ -153,7 +156,7 @@
                             <?= $t->e(t('internship_form.start_date')) ?> <span class="text-red-500">*</span>
                         </label>
                         <input type="date" id="date_debut" name="date_debut" required
-                               value="<?= htmlspecialchars($_GET['date_debut'] ?? '') ?>"
+                               value="<?= htmlspecialchars($saisie['date_debut'] ?? '') ?>"
                                class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors">
                     </div>
 
@@ -162,7 +165,7 @@
                             <?= $t->e(t('internship_form.end_date')) ?> <span class="text-red-500">*</span>
                         </label>
                         <input type="date" id="date_fin" name="date_fin" required
-                               value="<?= htmlspecialchars($_GET['date_fin'] ?? '') ?>"
+                               value="<?= htmlspecialchars($saisie['date_fin'] ?? '') ?>"
                                class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors">
                     </div>
 
@@ -190,7 +193,7 @@
                         <option value=""><?= $t->e(t('internship_form.none')) ?></option>
                         <?php foreach ($enseignants as $ens): ?>
                             <option value="<?= $t->e($ens['id_enseignant']) ?>"
-                                <?= ($_GET['id_enseignant'] ?? '') == $ens['id_enseignant'] ? 'selected' : '' ?>>
+                                <?= ($saisie['id_enseignant'] ?? '') == $ens['id_enseignant'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($ens['nom'] . ' ' . $ens['prenom']) ?>
                             </option>
                         <?php endforeach; ?>
@@ -213,10 +216,10 @@
                     </label>
                     <select id="id_etudiant" name="id_etudiant" required
                             class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors">
-                        <option value="" disabled <?= empty($_GET['id_etudiant']) ? 'selected' : '' ?>><?= $t->e(t('internship_form.select')) ?></option>
+                        <option value="" disabled <?= $selectedStudentId === '' ? 'selected' : '' ?>><?= $t->e(t('internship_form.select')) ?></option>
                         <?php foreach ($etudiants as $etu): ?>
                             <option value="<?= $t->e($etu['id_etudiant']) ?>"
-                                <?= ($_GET['id_etudiant'] ?? '') == $etu['id_etudiant'] ? 'selected' : '' ?>>
+                                <?= $selectedStudentId == $etu['id_etudiant'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($etu['nom'] . ' ' . $etu['prenom'] . ' (' . $etu['filiere'] . ' ' . $etu['annee'] . ')') ?>
                             </option>
                         <?php endforeach; ?>
