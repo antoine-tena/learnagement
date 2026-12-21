@@ -58,7 +58,7 @@ $t->extend('layouts/dashboard');
         </div>
 
         <?php if (!$isPublic): ?>
-        <div id="unassignedNotice" role="status" class="hidden w-[min(92vw,22rem)] rounded-lg border border-amber-300 bg-white p-4 shadow-lg">
+        <div id="unassignedNotice" role="status" class="hidden w-[22rem] max-w-[calc(100vw-7rem)] rounded-lg border border-amber-300 bg-white p-4 shadow-lg">
             <p class="text-sm font-bold text-gray-800"><?= $t->e(t('mobility_map.unassigned_title')) ?></p>
             <p class="mt-1 text-xs text-gray-700"><?= $t->e(t('mobility_map.unassigned_what_happened')) ?></p>
             <p class="mt-2 text-xs font-semibold text-gray-800"><?= $t->e(t('mobility_map.unassigned_who_to_contact')) ?></p>
