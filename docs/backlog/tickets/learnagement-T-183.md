@@ -1,7 +1,7 @@
 # learnagement#T-183 · Dire comment signaler une faille
 - **Type**: task
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: to verify — Flavien : `SECURITY.md` à valider, signalement privé à activer sur son dépôt
 - **Opened**: 2026-12-21
 - **Effort**: XS · **Owner**: — · **Due**: —
 - **Session**: claude sonnet low
@@ -13,8 +13,8 @@ tous.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Qui reçoit : Flavien, ou une adresse du projet ?
-- [ ] Dire clairement ce qui est permis : son instance oui, la production non
+- [x] Qui reçoit : les responsables du dépôt, par le signalement privé de GitHub (proposition)
+- [x] Dire clairement ce qui est permis : son instance oui, la production non
 - [ ] Activer le signalement privé de GitHub sur le dépôt de Flavien
 
 ## Files
@@ -24,3 +24,9 @@ tous.
 ## Done when
 
 Le fichier existe avec un vrai contact et un délai de réponse, validés par Flavien.
+
+## Reste
+
+Le fichier est écrit, marqué comme proposition, sans adresse ni délai. Le signalement privé est
+désactivé sur le dépôt de Flavien (vérifié le 2026-12-22) : à activer, et le délai de réponse à
+fixer. Puis retirer le bandeau « Proposition » et fermer. Pas de `security.txt` avant.

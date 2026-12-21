@@ -13,3 +13,4 @@ status line counts the open boxes ("urgent N").
 - [ ] Répondre au mail du 2026-12-11 : colonne `type` (learnagement#T-71), PR de déplacements (learnagement#T-82), priorités, limites et rythme (learnagement#T-89) — Flavien
 - [ ] Demander à la DSI d'autoriser l'adresse du service CAS pour Keycloak (`https://<DOMAIN>/auth/realms/learnagement/broker/cas/endpoint`) sur `cas-uds.grenet.fr` (learnagement#T-83) — Flavien
 - [ ] Décider comment enregistrer absent, dispensé et défaillant à une évaluation (aujourd'hui aucune valeur à part d'un zéro, learnagement#T-109) — Flavien
+- [ ] Valider `SECURITY.md` (canal, permissions, délai de réponse) et [activer le signalement privé des failles](https://github.com/FlavienVernier/learnagement/settings/security_analysis) sur le dépôt (learnagement#T-183) — Flavien
