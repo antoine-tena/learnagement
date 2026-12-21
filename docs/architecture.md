@@ -2,7 +2,7 @@
 
 Où va le repo. L'état actuel est décrit par le [README](../README.md) et la carte du
 [CLAUDE.md](../CLAUDE.md) ; chaque étape ci-dessous a son ticket dans le
-[backlog](backlog/backlog.md). Ce qui existe déjà est signalé comme tel ; le reste est à faire.
+[backlog](backlog/README.md). Ce qui existe déjà est signalé comme tel ; le reste est à faire.
 
 ## Ce que le repo tient ensemble
 

@@ -7,7 +7,7 @@ dans le langage de son choix (T-50).
 
 ## Démarrer
 
-1. Installer Docker, Python 3.12 ou plus et [uv](https://docs.astral.sh/uv/getting-started/installation/).
+1. Installer Docker, Python 3.14 ou plus et [uv](https://docs.astral.sh/uv/getting-started/installation/).
 2. Lancer l'application : `python3 bootstrap.py` (le [README](README.md) détaille les modes).
 3. Installer une fois les vérifications de commit : `uvx pre-commit install`.
 4. Se connecter avec un utilisateur de test du jeu de données libres « small » (liste dans le
@@ -15,7 +15,7 @@ dans le langage de son choix (T-50).
 
 ## Choisir quoi faire
 
-- Le [backlog](docs/backlog/backlog.md) est la seule liste du travail à faire. Un ticket dont
+- Le [backlog](docs/backlog/README.md) est la seule liste du travail à faire. Un ticket dont
   l'`Owner` est `—` est libre : y écrire son login GitHub pour le prendre.
 - Avant de nommer quoi que ce soit, lire le [glossaire](docs/glossary.md) : le code parle anglais,
   avec les mots du métier, et les textes de l'interface restent en français.
