@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/base'); ?>
 
-<?php $t->startSlot('title'); ?>Connexion — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('auth.login_title')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
   <div class="flex grow items-center justify-center">
@@ -9,21 +9,21 @@
     <div class="rounded-2xl shadow-lg p-8 w-[75%]">
         <hr>
         <label for="email" class="block mb-2 text-sm font-medium text-gray-700 text-center">
-            <i> Login USMB</i>
+            <i><?= $t->e(t('auth.login_usmb')) ?></i>
         </label>
         <!-- Bouton de connexion OIDC / CAS -->
         <div class="flex items-center justify-center mt-4">
             <?php $ssoHref = isOidcEnabled() ? $t->router->href('oidc-login') : (getenv("CAS_HOST") . "/login?service=" . urlencode(getenv("INSTANCE_URL") . "/")); ?>
             <a href="<?= $ssoHref ?>"
                class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-colors duration-200">
-                Se connecter / avec CAS - USMB
+                <?= $t->e(t('auth.login_sso')) ?>
             </a>
         </div>
         <div>
             <br>
             <hr>
             <label for="email" class="block mb-2 text-sm font-medium text-gray-700 text-center">
-               <i> ou en local</i>
+               <i><?= $t->e(t('auth.or_local')) ?></i>
             </label>
         </div>
       <form action="<?= $t->router->href('login-post') ?>" method="POST" class="space-y-5">
@@ -31,7 +31,7 @@
         <!-- Email -->
         <div>
           <label for="email" class="block mb-2 text-sm font-medium text-gray-700">
-            Adresse e-mail
+            <?= $t->e(t('auth.email_label')) ?>
           </label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -45,7 +45,7 @@
               id="email"
               name="email"
               required
-              placeholder="nom@exemple.com"
+              placeholder="<?= $t->e(t('auth.email_placeholder')) ?>"
               class="border border-gray-300 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-3"
             />
           </div>
@@ -54,7 +54,7 @@
         <!-- Mot de passe -->
         <div>
           <label for="password" class="block mb-2 text-sm font-medium text-gray-700">
-            Mot de passe
+            <?= $t->e(t('auth.password_label')) ?>
           </label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -83,17 +83,17 @@
               class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300"
             />
             <label for="remember" class="ml-2 text-sm text-gray-600">
-              Se souvenir de moi
+              <?= $t->e(t('auth.remember_me')) ?>
             </label>
           </div>
           <a href="#" class="text-sm font-medium text-blue-600 hover:underline">
-            Mot de passe oublié ?
+            <?= $t->e(t('auth.forgot_password')) ?>
           </a>
         </div>
 
         <!-- Bouton de connexion -->
         <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-semibold rounded-xl text-sm px-5 py-3 text-center transition-colors duration-200">
-          Se connecter / avec un compte local
+          <?= $t->e(t('auth.login_local')) ?>
         </button>
 
       </form>
