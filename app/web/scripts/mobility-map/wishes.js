@@ -10,6 +10,27 @@ export async function refreshWishesFromServer() {
     });
 }
 
+function closedNoticeHtml() {
+    return `
+        <li class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800" role="status">
+            <strong class="block">${tr('mobility_map.wishes_entry_closed')}</strong>
+            ${tr('mobility_map.wishes_can_no_longer_change')}
+        </li>
+    `;
+}
+
+// La saisie a été close pendant que la page restait ouverte : l'API répond 409.
+async function handleClosedPhase(response) {
+    if (response.status !== 409) return false;
+    window.MobilityMapState.wishesClosed = true;
+    document.getElementById('campaignOpenBadge')?.classList.add('hidden');
+    alert(tr('mobility_map.wishes_closed_while_you_were_editing'));
+    await refreshWishesFromServer();
+    renderWishesList();
+    window.updateMap();
+    return true;
+}
+
 export function renderWishesList() {
     const wishesList = document.getElementById('wishesList');
     const wishesEmpty = document.getElementById('wishesEmpty');
@@ -18,10 +39,13 @@ export function renderWishesList() {
         .sort((a, b) => (a.priority ?? 999) - (b.priority ?? 999));
 
     wishesCount.innerText = String(wishes.length) + '/5';
+    const isClosed = window.MobilityMapState.wishesClosed === true;
 
     if (wishes.length === 0) {
-        wishesList.innerHTML = '';
-        if (window.MobilityMapState.campaignOpen !== false) {
+        wishesList.innerHTML = isClosed ? closedNoticeHtml() : '';
+        if (isClosed) {
+            wishesEmpty.classList.add('hidden');
+        } else if (window.MobilityMapState.campaignOpen !== false) {
             wishesEmpty.classList.remove('hidden');
         }
         return;
@@ -39,12 +63,12 @@ export function renderWishesList() {
             if (campaignOpenBadge) campaignOpenBadge.classList.add('hidden');
             if (wishesSubmittedBadge) wishesSubmittedBadge.classList.remove('hidden');
         } else {
-            if (campaignOpenBadge) campaignOpenBadge.classList.remove('hidden');
+            if (campaignOpenBadge && !isClosed) campaignOpenBadge.classList.remove('hidden');
             if (wishesSubmittedBadge) wishesSubmittedBadge.classList.add('hidden');
         }
     }
 
-    wishesList.innerHTML = wishes
+    wishesList.innerHTML = (isClosed ? closedNoticeHtml() : '') + wishes
         .map((wish, index) => `
         <li class="rounded border border-gray-200 bg-gray-50 p-2">
             <div class="flex items-center gap-4 mb-1">
@@ -54,7 +78,7 @@ export function renderWishesList() {
                         <p class="text-sm text-gray-800"><strong class="font-semibold">[S${escapeHtml(wish.id_semestre)}] ${escapeHtml(wish.name)}</strong> (${escapeHtml(wish.code)})</p>
                         <p class="text-xs text-gray-600">${escapeHtml(wish.country)}</p>
                     </div>
-                    <div class="flex items-center gap-1 ${isSubmitted ? 'hidden' : ''}">
+                    <div class="flex items-center gap-1 ${isSubmitted || isClosed ? 'hidden' : ''}">
                         <button
                             type="button"
                             onclick="window.moveWish(${Number(wish.id_partner_university)}, ${Number(wish.id_semestre)}, 'up')"
@@ -87,6 +111,8 @@ export function renderWishesList() {
         </li>
         `)
         .join('');
+
+    if (isClosed) return;
 
     wishesList.innerHTML += `
         <button
@@ -122,7 +148,11 @@ export async function addUniversityToWishes(universityId, idSemestre) {
             body: JSON.stringify({ id_semestre: idSemestre }),
         });
 
-        if (!response.ok && response.status !== 409) {
+        if (await handleClosedPhase(response)) {
+            document.getElementById('wishesPanel').classList.remove('hidden');
+            return;
+        }
+        if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
 
@@ -147,6 +177,7 @@ export async function deleteWish(idPartnerUniversity, idSemestre) {
             },
         });
 
+        if (await handleClosedPhase(response)) return;
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
@@ -172,6 +203,7 @@ export async function moveWish(idPartnerUniversity, idSemestre, direction) {
             },
         });
 
+        if (await handleClosedPhase(response)) return;
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }
@@ -199,6 +231,7 @@ export async function submitWishes() {
             },
         });
 
+        if (await handleClosedPhase(response)) return;
         if (!response.ok) {
             throw new Error(`Response status: ${response.status}`);
         }

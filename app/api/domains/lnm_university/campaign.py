@@ -14,6 +14,7 @@ from models.user import User
 from ._db import db_request
 from .assignments import sync_db_remaining_places
 from .schemas import CampaignLaunchRequestPayload, DoublantScore
+from .wish_phase import reopen_wishes
 
 router = APIRouter()
 
@@ -214,6 +215,8 @@ def launch_mobility_campaign(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> object:
     with get_connection() as conn:
+        # Le lancement ouvre la saisie des vœux ; d'abord, pour verrouiller la campagne.
+        reopen_wishes(current_user, conn)
         doublant_ids: set[int] = set()
         for doublant in payload.doublants or []:
             doublant_ids.add(doublant.id_etudiant)

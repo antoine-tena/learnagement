@@ -1,6 +1,6 @@
 """Routes d'exécution et de suivi de l'algorithme d'affectation mobilité."""
 
-import time
+from functools import partial
 from typing import Annotated
 
 import structlog
@@ -10,6 +10,8 @@ from access_control.checker import check_route_access
 from api.dependencies import get_current_active_user
 from models.user import User
 
+from . import run_store
+from ._db import get_connection
 from .algorithm import run_round_robin_assignment
 from .queries import (
     get_available_places,
@@ -19,11 +21,9 @@ from .queries import (
     save_assignments,
     sort_students_by_z_score,
 )
-from .schemas import AssignmentRunPayload
-
-# FixMe global variable that store app data must be store in data area (BD or other) not in API
-# backend
-assignment_progress = {"is_running": False, "progress": 0, "step": "", "error": None}
+from .run_errors import RunAbandonedError, RunAlreadyActiveError
+from .run_heartbeat import keep_run_alive
+from .schemas import AssignmentRunPayload, AssignmentRunStatus
 
 logger = structlog.get_logger(__name__)
 router = APIRouter()
@@ -33,60 +33,51 @@ router = APIRouter()
     "/university/admin/assignment/status",
     tags=["admin", "mobility"],
     summary="Get assignment progress",
-    response_model=None,
+    response_model=AssignmentRunStatus,
 )
 def get_assignment_status(
-    current_user: Annotated[User, Depends(get_current_active_user)],  # to require connected user
-) -> object:
-    return assignment_progress
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> AssignmentRunStatus:
+    check_route_access("GET", "/university/admin/assignment/status", current_user)
+    return AssignmentRunStatus.from_row(run_store.read_latest_run(current_user))
 
 
-def execute_assignment_task(payload: AssignmentRunPayload, current_user: User) -> None:
-    global assignment_progress
-    assignment_progress = {"is_running": True, "progress": 0, "step": "Démarrage...", "error": None}
+def _compute_and_save(run_id: int, payload: AssignmentRunPayload, current_user: User) -> None:
+    record_step = partial(run_store.record_progress, current_user, run_id)
+    record_step(10, "Étape 1 : Récupération des étudiants éligibles...")
+    students = get_eligible_students(current_user=current_user)
+    record_step(30, "Étape 2 : Tri des étudiants...")
+    sorted_students = sort_students_by_z_score(students)
+    record_step(50, "Étape 3 : Récupération des vœux et places disponibles...")
+    wishes = get_student_wishes(current_user)
+    places = get_available_places(current_user)
+
+    record_step(70, "Étape 4 : Exécution de l'algorithme Round-Robin...")
+    # Les quotas enregistrés pour l'année, sinon ceux envoyés au lancement.
+    quotas_from_db = get_mobility_quotas_from_db(payload.annee_scolaire, current_user)
+    active_quotas = quotas_from_db if quotas_from_db else payload.mobility_quotas
+    outcome = run_round_robin_assignment(sorted_students, wishes, places, active_quotas)
+
+    record_step(90, "Étape 5 : Sauvegarde des affectations...")
+    # Une seule transaction : les affectations et le succès du lancement, ou rien.
+    with get_connection() as conn:
+        save_assignments(outcome["assignments"], outcome["final_places"], current_user, conn)
+        # Retenu au dernier moment, le battement continue pendant la sauvegarde ; un lancement
+        # abandonné entre-temps annule la transaction entière.
+        run_store.hold_run(current_user, run_id, conn)
+        counts = (len(students), len(outcome["assignments"]))
+        run_store.mark_succeeded(current_user, run_id, counts, conn)
+
+
+def execute_assignment_task(run_id: int, payload: AssignmentRunPayload, current_user: User) -> None:
     try:
-        time.sleep(0.5)
-        assignment_progress["progress"] = 10
-        assignment_progress["step"] = "Étape 1 : Récupération des étudiants éligibles..."
-        students = get_eligible_students(current_user=current_user)
-
-        time.sleep(0.5)
-        assignment_progress["progress"] = 30
-        assignment_progress["step"] = "Étape 2 : Tri des étudiants..."
-        sorted_students = sort_students_by_z_score(students)
-
-        time.sleep(0.5)
-        assignment_progress["progress"] = 50
-        assignment_progress["step"] = "Étape 3 : Récupération des vœux et places disponibles..."
-        wishes = get_student_wishes(current_user)
-        places = get_available_places(current_user)
-
-        time.sleep(0.5)
-        assignment_progress["progress"] = 70
-        assignment_progress["step"] = "Étape 4 : Exécution de l'algorithme Round-Robin..."
-
-        # Récupération des quotas persistés depuis la base de données
-        quotas_from_db = get_mobility_quotas_from_db(payload.annee_scolaire, current_user)
-        # S'ils sont vides, on utilise ceux du payload en fallback
-        active_quotas = quotas_from_db if quotas_from_db else payload.mobility_quotas
-
-        result = run_round_robin_assignment(sorted_students, wishes, places, active_quotas)
-        assignments = result["assignments"]
-        final_places = result["final_places"]
-
-        time.sleep(0.5)
-        assignment_progress["progress"] = 90
-        assignment_progress["step"] = "Étape 5 : Sauvegarde des affectations..."
-        save_assignments(assignments, final_places, current_user)
-
-        time.sleep(0.5)
-        assignment_progress["progress"] = 100
-        assignment_progress["step"] = "Terminé !"
-        assignment_progress["is_running"] = False
-    except Exception as e:
-        logger.exception("mobility.assignment_failed")
-        assignment_progress["error"] = str(e)
-        assignment_progress["is_running"] = False
+        with keep_run_alive(current_user, run_id):
+            _compute_and_save(run_id, payload, current_user)
+    except RunAbandonedError:
+        logger.warning("mobility.assignment_abandoned", run_id=run_id)
+    except Exception:
+        logger.exception("mobility.assignment_failed", run_id=run_id)
+        run_store.mark_failed(current_user, run_id)
 
 
 @router.post(
@@ -106,8 +97,10 @@ def run_mobility_assignment(
     Seuls les administrateurs RI pourront lancer cette route.
     """
     check_route_access("POST", "/university/admin/assignment/run", current_user)
-    if assignment_progress["is_running"]:
-        raise HTTPException(status_code=400, detail="Une affectation est déjà en cours.")
+    try:
+        run_id = run_store.create_run(current_user, payload)
+    except RunAlreadyActiveError as error:
+        raise HTTPException(status_code=409, detail="Une affectation est déjà en cours.") from error
 
-    background_tasks.add_task(execute_assignment_task, payload, current_user)
+    background_tasks.add_task(execute_assignment_task, run_id, payload, current_user)
     return {"message": "Algorithme d'affectation démarré en arrière-plan."}

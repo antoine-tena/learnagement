@@ -17,6 +17,8 @@ Le système de mobilité s'appuie sur une structure relationnelle conçue pour g
 *   **`MOB_wish`** : Vœux des étudiants. Attributs clés : `priority` (de 1 à 6), `id_partner_university`, `id_semestre` (8 ou 9).
     *   **Marqueur de validation :** La colonne `date_soumission`. Si elle est `NULL`, le panier est "En cours". Si elle a une valeur, le panier est "Soumis" (verrouillé).
 *   **`MOB_assignment`** : Résultats d'affectation finaux. Ne contient que les étudiants qui ont obtenu une place. `status` : `'pending'`, `'accepted'`, `'declined'`.
+*   **`MOB_campaign`** : Une seule ligne. `wishes_closed_at` vide : la saisie des vœux est ouverte ; remplie (UTC, avec la personne) : elle est close pour tous.
+*   **`MOB_assignment_run`** : Une ligne par lancement de l'algorithme : qui, quand, paramètres, étape, résultat, erreur. `running_lock` vaut 1 pendant le calcul et NULL ensuite ; son index unique interdit deux calculs à la fois.
 
 ### Note d'Architecture Cruciale : `id_promo` vs `id_filiere`
 Historiquement, les places dans la table `MOB_partner_university_places` étaient liées à un `id_promo`. **Cette approche a été abandonnée et migrée vers l'utilisation de `id_filiere`.**
@@ -43,6 +45,9 @@ L'administration déclenche l'ouverture (`POST /university/admin/campaign/launch
 ### Phase 2 : Soumission des Vœux (Espace Étudiant)
 Les étudiants parcourent le catalogue, ajoutent des universités à leur panier (jusqu'à 6 vœux), et valident définitivement leur liste.
 
+### Saisie ouverte ou close
+Le lancement de la campagne ouvre la saisie, « Clôturer l'étape 1 » la ferme (`lnm_university/wish_phase.py`). Chaque route qui écrit un vœu verrouille la ligne de `MOB_campaign` dans la même transaction que son écriture : une clôture simultanée attend les écritures commencées et les soumet, les suivantes reçoivent `409`. Il n'y a pas de réouverture pour un seul étudiant.
+
 ### Phase 3 : Diagnostic et Suivi (Administration)
 L'administration dispose d'un tableau de bord en temps réel pour suivre les soumissions et générer des exports. À la fin de cette phase, l'administration clique sur "Clôturer l'étape 1", ce qui force automatiquement la soumission des paniers des retardataires.
 
@@ -50,7 +55,8 @@ L'administration dispose d'un tableau de bord en temps réel pour suivre les sou
 L'administration lance l'algorithme en tâche de fond (`POST /university/admin/assignment/run`).
 1.  Les étudiants sont triés par `mobility_z_score` décroissant.
 2.  Pour chaque étudiant, l'algorithme valide le vœu si et seulement si 3 conditions sont remplies : **Places globales > 0**, **Places filière > 0**, et **Quota de départ administration > 0**.
-3.  Le traitement est asynchrone (`BackgroundTasks`).
+3.  Le traitement est asynchrone (`BackgroundTasks`) et son avancement est en base (`MOB_assignment_run`) : tous les processus de l'API le lisent. Un second lancement reçoit `409`.
+4.  Le processus qui calcule bat toutes les 5 secondes (`run_heartbeat.py`). Sans battement depuis 60 secondes, le calcul est tenu pour mort : le lancement suivant l'abandonne. Les affectations et le succès du lancement sont enregistrés dans une seule transaction, annulée si le lancement a été abandonné entre-temps.
 
 ---
 
@@ -120,7 +126,7 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 |---|---|---|---|
 | **GET** | `/university/` | `connected_user` | Récupère le catalogue public des universités |
 | **GET** | `/university/etudiant/{id}` | `etudiant` | Récupère les infos générales de l'étudiant |
-| **GET** | `/university/etudiant/{id}/campaign-status` | `etudiant` | Vérifie si la campagne est ouverte |
+| **GET** | `/university/etudiant/{id}/campaign-status` | `etudiant` | Campagne ouverte (`is_open`), saisie close (`is_closed`) |
 | **GET** | `/university/etudiant/{id}/wishes` | `etudiant` | Liste le panier actuel de l'étudiant |
 | **POST** | `/university/etudiant/{id}/wish/{id_univ}` | `etudiant` | Ajoute une université au panier |
 | **DELETE** | `/university/etudiant/{id}/wish/{id_univ}/semestre/{id_sem}`| `etudiant` | Retire un vœu du panier |
@@ -150,4 +156,4 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 | **GET** | `/university/admin/mobility/diagnostics/export/{cat}` | Export ciblé (Soumis, Retardataires...) |
 | **GET** | `/university/admin/mobility/submitted-students` | Liste des étudiants soumis pour suivi administratif |
 | **POST** | `/university/admin/assignment/run` | Lance l'algorithme d'affectation (Tâche Asynchrone) |
-| **GET** | `/university/admin/assignment/status` | Vérifie la progression de l'algorithme |
+| **GET** | `/university/admin/assignment/status` | Dernier lancement : avancement, résultat, erreur |
