@@ -144,6 +144,7 @@
   },
   "flash": {
     "an_error_occurred_while_adding": "Une erreur est survenue lors de l'ajout de l'agenda.",
+    "calendar_link_refused": "Ce lien n'est pas un lien d'agenda ADE. Copiez-le depuis l'export iCal d'ADE.",
     "the_calendar_was_created_successfully": "L'agenda a été créé avec succès.",
     "the_url_is_required": "L'url est requise.",
     "an_error_occurred_while_updating": "Une erreur est survenue lors de la mise à jour du stage.",
@@ -525,6 +526,8 @@
       "days_only": "Durée : {days}"
     },
     "calendar": {
+      "link_refused": "Le lien enregistré n'est pas un lien d'agenda ADE. Collez celui de l'export iCal d'ADE pour voir vos cours.",
+      "unavailable": "L'agenda ne répond pas pour le moment. Réessayez dans quelques minutes.",
       "sun": "Dim",
       "mon": "Lun",
       "tue": "Mar",

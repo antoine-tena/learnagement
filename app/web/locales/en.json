@@ -144,6 +144,7 @@
   },
   "flash": {
     "an_error_occurred_while_adding": "An error occurred while adding the calendar.",
+    "calendar_link_refused": "This is not an ADE calendar link. Copy it from ADE's iCal export.",
     "the_calendar_was_created_successfully": "The calendar was created successfully.",
     "the_url_is_required": "The URL is required.",
     "an_error_occurred_while_updating": "An error occurred while updating the internship.",
@@ -525,6 +526,8 @@
       "days_only": "Duration: {days}"
     },
     "calendar": {
+      "link_refused": "The saved link is not an ADE calendar link. Paste the one from ADE's iCal export to see your classes.",
+      "unavailable": "The calendar is not responding right now. Try again in a few minutes.",
       "sun": "Sun",
       "mon": "Mon",
       "tue": "Tue",

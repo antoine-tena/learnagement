@@ -135,7 +135,9 @@
                         </button>
                     </div>
                 </div>
-                <div id="calendar" class="flex-1"></div>
+                <p id="calendar-error" role="alert" hidden class="text-sm text-red-700"></p>
+                <div id="calendar" class="flex-1"
+                    data-events-path="<?= count($result) > 0 ? '/user/' . (int) $id . '/calendars/events' : '' ?>"></div>
             </div>
         </section>
     </section>
@@ -146,99 +148,6 @@
     <script src="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.js"></script>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.bottom') ?>
-    <script>
-        const urls = [
-            <?php foreach($result as $agenda) : ?>
-                "<?= $agenda['url'] ?>"
-            <?php endforeach; ?>
-        ]
-        // TODO: CHANGER LE LIEN
-        const Calendar = tui.Calendar;
-        const calendar = new Calendar('#calendar', {
-            defaultView: 'week',
-            week: {
-                startDayOfWeek: 1,
-                dayNames: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((day) => tr('calendar.' + day)),
-                taskView: false,
-                eventView: ['time'],
-            },
-            month: {
-                startDayOfWeek: 1,
-                dayNames: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((day) => tr('calendar.' + day)),
-            },
-            useFormPopup: false,
-            useDetailPopup: true,
-            template: {
-                time(event) {
-                    return `
-                        <div style="color: white;">
-                            <strong>${event.title}</strong><br/>
-                            ${event.location ? `📍 ${event.location}<br/>` : ''}
-                            ${event.body ? `<small>${event.body}</small>` : ''}
-                        </div>
-                    `;
-                }
-            }
-        });
-
-        document.getElementById('nextbtn').addEventListener('click', () => {
-            calendar.next();
-        });
-        document.getElementById('prevbtn').addEventListener('click', () => {
-            calendar.prev();
-        });
-        document.getElementById('todaybtn').addEventListener('click', () => {
-            calendar.today();
-        });
-        document.querySelectorAll('button[data-view]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const view = e.target.dataset.view;
-                calendar.changeView(view, true);
-            });
-        });
-
-        urls.forEach(url => {
-            fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`)
-                .then(response => response.text())
-                .then(data => {
-                    const rawEvents = data.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g);
-                    const events = rawEvents.map(block => {
-                        const dtstart = block.match(/^DTSTART[^:]*:(.+)/m)?.[1].trim();
-                        const dtend = block.match(/^DTEND[^:]*:(.+)/m)?.[1].trim();
-                        const summary = block.match(/^SUMMARY:(.+)/m)?.[1].trim();
-                        const location = block.match(/^LOCATION:(.+)/m)?.[1].trim();
-
-                        const unfolded = block.replace(/\r?\n[ \t]/g, '');
-                        const description = unfolded.match(/^DESCRIPTION:(.+)/m)?.[1].trim()
-                            ?.replace(/\\n/g, '\n')   // sauts de ligne
-                            ?.replace(/\\,/g, ',')    // virgules
-                            ?.replace(/\\;/g, ';')    // points-virgules
-                            ?.replace(/\\\\/g, '\\'); // backslash
-
-                        const formatDate = (str) => {
-                            return new Date(
-                                str.replace(
-                                    /(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/,
-                                    "$1-$2-$3T$4:$5:$6"
-                                ))
-                        }
-
-                        return {
-                            id: crypto.randomUUID(),
-                            calendarId: '1',
-                            title: summary,
-                            category: 'time',
-                            start: formatDate(dtstart),
-                            end: formatDate(dtend),
-                            body: description,
-                            location: location,
-                        };
-                    });
-                    console.log(events);
-                    calendar.createEvents(events);
-                })
-                .catch(error => console.error('Error fetching calendar data:', error));
-        });
-    </script>
+<?php $t->startSlot('script.bottom'); ?>
+    <script type="module" defer src="/scripts/home/main.js"></script>
 <?php $t->endSlot(); ?>

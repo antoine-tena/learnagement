@@ -61,7 +61,7 @@ function python_endpoint($method, $path, $data, $token) {
     }
 
     if ($status >= 400) {
-        throw new Exception("HTTP error: " . $status);
+        throw new Exception("HTTP error: " . $status, $status);
     }
 
     if ($result['body'] == "[]") {

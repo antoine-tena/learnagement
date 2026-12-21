@@ -18,7 +18,7 @@ un `router` FastAPI que `app.py` monte ; les routes générées et la documentat
 | `lnm_enseignant.py` | Les enseignants : service, modules, charge. |
 | `lnm_evaluation/` | Les évaluations et les compétences évaluées. |
 | `lnm_rendu_module.py` | Les rendus de module vus par un enseignant. |
-| `lnm_calendar.py` | Le calendrier des séances. |
+| `lnm_calendar.py` | Le lien d'agenda d'une personne et ses séances, lues par l'API chez ADE (`core/calendar_feed.py`). |
 | `lnm_filiere.py` | Les filières et statuts, en routes générées. |
 | `apc_competence.py`, `apc_data.py`, `apc_kpi_competence.py` | L'approche par compétences : référentiel, données et indicateurs pour les tableaux de bord. |
 | `account_activation/` | L'activation des comptes internes par un lien à usage unique. |

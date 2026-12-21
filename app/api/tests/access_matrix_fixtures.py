@@ -294,6 +294,6 @@ ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
     },
     ("PUT", "/university/admin/{id_partner_university}"): {"name": "EPFL", "country": "Suisse"},
     ("POST", "/university/etudiant/{id_etudiant}/assignment/decision"): {"decision": "accept"},
-    ("POST", "/user/{id}/calendars"): {"url": "https://example.com/1.ics"},
-    ("PATCH", "/user/{id}/calendars/{id_calendar}"): {"url": "https://example.com/1.ics"},
+    ("POST", "/user/{id}/calendars"): {"url": "https://ade-usmb-ro.grenet.fr/1.ics"},
+    ("PATCH", "/user/{id}/calendars/{id_calendar}"): {"url": "https://ade-usmb-ro.grenet.fr/1.ics"},
 }
