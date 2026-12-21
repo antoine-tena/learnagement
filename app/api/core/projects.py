@@ -10,7 +10,9 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, Field
 
 PATH_CONVERTER = re.compile(r":\w+}")
-REPO_ROOT = Path(__file__).resolve().parents[3]
+# `app/api/core/projects.py` dans le dépôt ; dans le conteneur, `/app/core/projects.py`, sans
+# dépôt autour : les fiches viennent alors de PROJECTS_MANIFEST.
+REPO_DEPTH = 3
 PROD_ENV = "prod"
 
 
@@ -46,9 +48,13 @@ def allows_route(project: ProjectManifest, method: str, route_path: str) -> bool
 
 def _scan_manifest_dirs() -> dict[str, ProjectManifest]:
     projects: dict[str, ProjectManifest] = {}
-    roots = [REPO_ROOT / "app" / "projects"]
+    parents = Path(__file__).resolve().parents
+    if len(parents) <= REPO_DEPTH:
+        return projects
+    repo_root = parents[REPO_DEPTH]
+    roots = [repo_root / "app" / "projects"]
     if os.getenv("ENV", "dev") != PROD_ENV:
-        lab_root = REPO_ROOT / "lab"
+        lab_root = repo_root / "lab"
         if lab_root.is_dir():
             roots.extend(lab_root.glob("*/*/projects"))
 
