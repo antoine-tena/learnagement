@@ -1,6 +1,7 @@
 # Done
 
 The closed tickets of Learnagement, most recent first, one line each:
+- **2026-12-22** · learnagement#T-205 · Le rang et l'histogramme des notes sont justes — 16, 12,5, 12,5 et 8 donnent les rangs 1, 2, 2 et 4 (« 1er », puis « 2e »), l'histogramme compte les étudiants par tranche [n, n + 1[ et sa somme vaut l'effectif (fix/mobility-quota-grades-rank) · opened 2026-12-21
 - **2026-12-22** · learnagement#T-206 · Le quota de mobilité ne révèle plus la filière d'un autre — `GET /university/etudiant/{id}/quota` réservé à l'étudiant lui-même et aux relations internationales, `403` sinon (avant : tout compte connecté) ; matrice des droits sur la vraie table `MOB_filiere_quota` (fix/mobility-quota-grades-rank) · opened 2026-12-21
 - **2026-12-21** · learnagement#T-109 · Une note peut être décimale — `DECIMAL(4,2)` de 0 à 20 (V0.5.5, MySQL et PostgreSQL), une seule note par étudiant, module, type et date, migration qui s'arrête sans rien changer sur une note hors bornes ou en double, plus de conversion en flottant dans l'API, rang Dash au centième ; absent, dispensé et défaillant restent à décider (`urgent.md`).
 - **2026-12-21** · learnagement#T-200 · L'affectation de mobilité prend les quotas de la bonne année — l'API calcule l'année scolaire à Paris (`GET /university/school-year`), la page d'administration l'affiche et l'envoie, la carte des étudiants lit la même, `422` sans année ou mal formée ; 1 place en 2025-2026 et 3 en 2026-2027 vérifiées.
