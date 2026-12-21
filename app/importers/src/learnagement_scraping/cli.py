@@ -242,8 +242,9 @@ def ical_sync_cmd(links_file: Path, snapshots_dir: Path, alert_url: str) -> None
     try:
         report = ical_sync.sync_all(links_file, snapshots_dir, alert_url=effective_alert)
     except ical_sync.IcalSyncError as exc:
-        ical_sync.send_alert(effective_alert, f"synchronisation ADE iCal impossible ({exc})")
-        raise click.ClickException(str(exc)) from exc
+        msg = ical_sync.redact_secrets(str(exc))
+        ical_sync.send_alert(effective_alert, f"synchronisation ADE iCal impossible ({msg})")
+        raise click.ClickException(msg) from exc
 
     for result in report.results:
         if result.status == "updated":
