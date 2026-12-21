@@ -79,7 +79,6 @@
             "type": "integer"
           },
           "annee_scolaire": {
-            "default": "2025-2026",
             "title": "Annee Scolaire",
             "type": "string"
           },
@@ -92,6 +91,9 @@
             "type": "array"
           }
         },
+        "required": [
+          "annee_scolaire"
+        ],
         "title": "AssignmentRunPayload",
         "type": "object"
       },
@@ -387,6 +389,19 @@
           "prenom"
         ],
         "title": "CasUserProvision",
+        "type": "object"
+      },
+      "CurrentSchoolYear": {
+        "properties": {
+          "annee_scolaire": {
+            "title": "Annee Scolaire",
+            "type": "string"
+          }
+        },
+        "required": [
+          "annee_scolaire"
+        ],
+        "title": "CurrentSchoolYear",
         "type": "object"
       },
       "DisciplinesImportPayload": {
@@ -6729,6 +6744,33 @@
           }
         ],
         "summary": "Submit university wishes",
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    "/university/school-year": {
+      "get": {
+        "description": "L'année scolaire en cours à Paris, celle des quotas que les pages lisent",
+        "operationId": "get_school_year_university_school_year_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentSchoolYear"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get current school year",
         "tags": [
           "mobility"
         ]

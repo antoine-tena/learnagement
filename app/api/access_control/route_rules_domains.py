@@ -114,6 +114,7 @@ ROUTE_RULES_DOMAINS: dict[tuple[str, str], AccessRule] = {
         "owner": {"role": "etudiant", "id": "id_etudiant"},
     },
     ("GET", "/university/etudiant/{id_etudiant}/quota"): ["connected_user"],
+    ("GET", "/university/school-year"): ["connected_user"],
     ("POST", "/university/etudiant/{id_etudiant}/wish/{id_partner_university}"): {
         "roles": [],
         "owner": {"role": "etudiant", "id": "id_etudiant"},
