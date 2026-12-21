@@ -1,7 +1,7 @@
 # learnagement#T-92 · La CI complète tourne une fois sur le fork
 - **Type**: task
 - **Priority**: 🟡 normal
-- **Status**: blocked — en attente des accords sur `gitleaks` et `OSV-Scanner`, et de la réparation de l'E2E (learnagement#T-70, T-78, T-79)
+- **Status**: in progress — branch fix/t92-jiff-dates, since 2026-12-21
 - **Opened**: 2026-12-11
 - **Effort**: S · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet medium
 - **Touches**: `.github/workflows/ci.yml` ; migration non ; contrat d'API non
