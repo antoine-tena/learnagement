@@ -30,6 +30,7 @@ const WISHES = [
 // Réponse de chaque route, l'identifiant de l'étudiant remplacé par ID.
 export const API_RESPONSES = {
     'university': UNIVERSITIES,
+    'university/school-year': { annee_scolaire: '2026-2027' },
     'university/etudiant/ID/wishes': WISHES,
     'university/etudiant/ID/campaign-status': { is_open: true },
     'university/etudiant/ID/quota': { S8: 2, S9: 1, filiere: 'IDU' },

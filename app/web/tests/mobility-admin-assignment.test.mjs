@@ -8,6 +8,7 @@ globalThis.window = globalThis;
 globalThis.__LEARNAGEMENT_I18N__ = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url), 'utf8')).js;
 await import('../scripts/i18n.js');
 const { runAssignmentExec } = await import('../scripts/mobility-admin/assignment.js');
+const { fetchMobilityQuotas, saveMobilityQuotas } = await import('../scripts/mobility-admin/quotas.js');
 
 function fakePage(statusResponse) {
     const alerts = [];
@@ -17,6 +18,7 @@ function fakePage(statusResponse) {
     globalThis.setInterval = (callback) => polls.push(callback);
     globalThis.clearInterval = () => undefined;
     globalThis.document = {
+        querySelectorAll: () => [],
         getElementById: (id) => {
             if (!elements.has(id)) {
                 elements.set(id, { style: {}, innerText: '', classList: { add: () => undefined, remove: () => undefined } });
@@ -52,4 +54,24 @@ test('un calcul interrompu est annoncé dans la langue de la page', async () => 
         page.alerts.at(-1),
         'Algorithm error: the computation was interrupted, no assignment was changed. Run it again.',
     );
+});
+
+test('l’année scolaire des quotas vient de l’API : affichée, puis envoyée au lancement', async () => {
+    const { elements } = fakePage({});
+    const requests = [];
+    globalThis.fetch = async (url, options = {}) => {
+        requests.push({ url, body: options.body ? JSON.parse(options.body) : null });
+        const answer = url.endsWith('school-year') ? { annee_scolaire: '2026-2027' } : [];
+        return { ok: true, status: 200, json: async () => answer };
+    };
+
+    await fetchMobilityQuotas();
+    await saveMobilityQuotas().catch(() => undefined);
+    await runAssignmentExec();
+
+    const bodyOf = (path) => requests.find((request) => request.url.endsWith(path) && request.body).body;
+    assert.equal(elements.get('quotasSchoolYear').innerText, '2026-2027');
+    assert.equal(requests[1].url.includes('annee_scolaire=2026-2027'), true);
+    assert.equal(bodyOf('mobility-quotas').annee_scolaire, '2026-2027');
+    assert.equal(bodyOf('assignment/run').annee_scolaire, '2026-2027');
 });
