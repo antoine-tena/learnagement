@@ -1,7 +1,7 @@
 # learnagement#T-22 · Interface multilingue
 - **Type**: idea
 - **Priority**: ⚪ background
-- **Status**: in-progress
+- **Status**: in progress — branch feat/t22-externalisation, since 2026-12-21
 - **Opened**: 2026-10-30
 - **Effort**: L · **Owner**: — · **Due**: —
 - **Origin**: ancien `ToDo/ToDo.md`
