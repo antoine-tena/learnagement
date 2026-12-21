@@ -24,6 +24,8 @@ build-backend = "maturin"
 python-source = "src"
 module-name = "learnagement_scraping._rust"
 features = ["pyo3/extension-module"]
+# la construction échoue si Cargo.lock ne suit plus Cargo.toml (option --locked de cargo)
+locked = true
 
 [dependency-groups]
 dev = [

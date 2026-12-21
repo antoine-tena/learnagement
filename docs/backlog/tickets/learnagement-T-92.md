@@ -27,7 +27,10 @@ La CI complète ne part que d'une branche `release/**` : elle n'a jamais tourné
 ## `OSV-Scanner (Cargo)`, réglé le 2026-12-21
 `chrono` et `chrono-tz` (`RUSTSEC-2026-0543` et `0555`, abandonnées) sont remplacées par `jiff` 1.1.1 dans `app/importers/`, sans dérogation ; `osv-scanner` ne détecte plus rien sur `Cargo.lock`. La lecture des dates est dans `rust/dates.rs`, leur comportement figé par `tests/test_ical_dates.py`. Comparé à `chrono` sur 93 547 cas, seuls changent : l'heure d'été appliquée à partir de 2100, la seconde 60 lue comme 59, les années négatives ou au-delà de 9999 (et le 9999-12-31) refusées. Pas encore vérifié par un run de `ci.yml`.
 
-Vu en passant, non corrigé : `app/importers/Containerfile` ne copie pas `Cargo.lock`, l'image est construite avec d'autres versions que celles que l'audit lit.
+L'image de l'importeur suit maintenant ce `Cargo.lock` : elle le copie, et `locked = true` (`[tool.maturin]`) fait échouer la construction quand il ne suit plus `Cargo.toml`. Vu en passant, non corrigé : dans `ci.yml`, `cargo test` et `cargo clippy` passent avant, sans `--locked`, et réécriraient un `Cargo.lock` en retard.
+
+## `gitleaks`, vérifié le 2026-12-21, exclusions pas encore ajoutées
+Les 7 clés de `php-jwt` sont celle du README public de la bibliothèque, les 2 `generic-api-key` des valeurs de test. Essai sur un clone jetable d'`origin` : avec les 9 empreintes, il reste une détection. Elles attendent l'accord direct de l'utilisateur ([WAIVERS]).
 
 ## Done when
 Une exécution verte de `ci.yml` sur `antoine-tena`.
