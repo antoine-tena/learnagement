@@ -17,7 +17,7 @@ function setPhotoSlide(uid, photoIndex) {
     if (!state.photos || state.photos.length === 0) {
         image.style.display = 'none';
         caption.innerText = '';
-        status.innerText = 'Aucune photo trouvee pour cette universite';
+        status.innerText = tr('mobility_map.no_photo_found_for_this');
         prevBtn.disabled = true;
         nextBtn.disabled = true;
         return;
@@ -30,7 +30,7 @@ function setPhotoSlide(uid, photoIndex) {
     image.style.display = 'block';
     image.src = photo.thumbUrl;
     image.onclick = () => window.open(photo.fullUrl, '_blank');
-    caption.innerText = `Photo ${safeIndex + 1}/${state.photos.length}`;
+    caption.innerText = tr('mobility_map.photo_index', { index: safeIndex + 1, total: state.photos.length });
     status.innerText = '';
     prevBtn.disabled = safeIndex === 0;
     nextBtn.disabled = safeIndex === state.photos.length - 1;

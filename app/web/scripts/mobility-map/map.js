@@ -28,49 +28,49 @@ export function popupText(university) {
 
     return `
         <div class="popup-tabs">
-            <button id="tab-photos-${uid}" type="button" class="popup-tab" onclick="window.switchPopupTab('${uid}', 'photos')">Photos</button>
+            <button id="tab-photos-${uid}" type="button" class="popup-tab" onclick="window.switchPopupTab('${uid}', 'photos')">${tr('mobility_map.photos')}</button>
             <button id="tab-street-${uid}" type="button" class="popup-tab" onclick="window.switchPopupTab('${uid}', 'streetview')">StreetView</button>
         </div>
         <div id="panel-photos-${uid}" class="popup-panel hidden">
             <div class="popup-carousel">
                 <div class="popup-photo-frame">
-                    <img id="photo-image-${uid}" class="popup-photo" alt="Photo universite" />
+                    <img id="photo-image-${uid}" class="popup-photo" alt="${tr('mobility_map.university_photo')}" />
                     <button id="photo-prev-${uid}" type="button" class="popup-carousel-btn left" onclick="window.prevPopupPhoto('${uid}')" disabled>‹</button>
                     <button id="photo-next-${uid}" type="button" class="popup-carousel-btn right" onclick="window.nextPopupPhoto('${uid}')" disabled>›</button>
                 </div>
             </div>
             <p id="photo-caption-${uid}" class="popup-photo-caption"></p>
-            <p id="photo-status-${uid}" class="popup-status">Chargement des photos...</p>
+            <p id="photo-status-${uid}" class="popup-status">${tr('mobility_map.loading_photos')}</p>
         </div>
         <div id="panel-street-${uid}" class="popup-panel hidden">
             <div id="streetview-${uid}" class="popup-streetview"></div>
-            <p id="street-status-${uid}" class="popup-status">Chargement du Street View...</p>
+            <p id="street-status-${uid}" class="popup-status">${tr('mobility_map.loading_street_view')}</p>
             <div class="popup-streetview-actions">
-                <button id="street-open-${uid}" type="button" class="popup-streetview-expand" onclick="window.openStreetViewModal('${uid}')" disabled>Ouvrir en grand</button>
+                <button id="street-open-${uid}" type="button" class="popup-streetview-expand" onclick="window.openStreetViewModal('${uid}')" disabled>${tr('mobility_map.open_full_screen')}</button>
             </div>
         </div>
         <b>${escapeHtml(university.name)}</b> (${escapeHtml(university.code)})<br/>
         <em class="text-[0.75rem]">${escapeHtml(university.address)}, ${escapeHtml(university.country)}</em><br/>
         ${getLanguageFlags(university.languages)}<br/>
         S${university.annee == 4 ? '8' : '9'} :
-        ${escapeHtml(university.number_of_places)} place${university.number_of_places > 1 ? 's' : ''}<br/>
-        ${university.note_min !== null ? `Note min : ${university.note_min}<br/>` : ''}
+        ${tr(university.number_of_places > 1 ? 'mobility_map.places_count' : 'mobility_map.place_count', { count: escapeHtml(university.number_of_places) })}<br/>
+        ${university.note_min !== null ? `${tr('mobility_map.min_score_line', { score: university.note_min })}<br/>` : ''}
         <a href="${escapeHtml(university.website)}" target="_blank">${escapeHtml(university.website)}</a><br/>
         ${
             (assignment && String(assignment.id_partner_university) === uid) ?
                 (assignment.status === 'pending' ? `
                     <div class="mt-3 flex gap-2">
-                        <button onclick="window.submitDecision('declined')" class="flex-1 px-2 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold rounded border border-red-200 transition">Refuser</button>
-                        <button onclick="window.submitDecision('accepted')" class="flex-1 px-2 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded shadow-sm transition">Accepter</button>
+                        <button onclick="window.submitDecision('declined')" class="flex-1 px-2 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold rounded border border-red-200 transition">${tr('mobility_map.decline')}</button>
+                        <button onclick="window.submitDecision('accepted')" class="flex-1 px-2 py-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded shadow-sm transition">${tr('mobility_map.accept')}</button>
                     </div>
                 ` : assignment.status === 'accepted' ? `
-                    <div class="mt-3 text-xs font-semibold p-2 rounded text-center bg-green-50 text-green-700 border border-green-200">Affectation acceptée</div>
+                    <div class="mt-3 text-xs font-semibold p-2 rounded text-center bg-green-50 text-green-700 border border-green-200">${tr('mobility_map.assignment_accepted')}</div>
                 ` : `
-                    <div class="mt-3 text-xs font-semibold p-2 rounded text-center bg-red-50 text-red-700 border border-red-200">Affectation refusée</div>
+                    <div class="mt-3 text-xs font-semibold p-2 rounded text-center bg-red-50 text-red-700 border border-red-200">${tr('mobility_map.assignment_declined')}</div>
                 `)
             : window.MobilityMapState.campaignOpen === false ? `
                 <div class="mt-2 inline-flex items-center gap-1.5 rounded bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 cursor-not-allowed">
-                    <span>⏳</span> Disponible après le lancement de la campagne
+                    <span>⏳</span> ${tr('mobility_map.available_after_the_campaign_launch')}
                 </div>
             ` : `
                 <button
@@ -79,7 +79,7 @@ export function popupText(university) {
                     ${alreadyInWishes || wishedUniversities.size >= 5 || isSubmitted ? 'disabled' : ''}
                     class="mt-2 inline-flex items-center rounded bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    ${alreadyInWishes ? 'Déjà dans les voeux' : isSubmitted ? 'Voeux déjà soumis' : wishedUniversities.size < 5 ? 'Ajouter aux voeux' : 'Maximum de voeux atteint'}
+                    ${alreadyInWishes ? tr('mobility_map.already_in_your_wishes') : isSubmitted ? tr('mobility_map.wishes_already_submitted') : wishedUniversities.size < 5 ? tr('mobility_map.add_to_wishes') : tr('mobility_map.maximum_number_of_wishes_reached')}
                 </button>
             `
         }
