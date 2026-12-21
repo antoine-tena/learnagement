@@ -97,6 +97,9 @@ if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) {
     }
 }
 
+// Session relâchée : un appel lent (l'agenda chez ADE) bloquerait les autres pages de la personne.
+session_write_close();
+
 // --- 6. Appel backend ---
 try {
     $result = forwardToBackend($path, $method, $body, 'application/json', $authHeaders, $query);
