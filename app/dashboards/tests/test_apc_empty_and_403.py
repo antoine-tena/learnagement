@@ -40,7 +40,7 @@ def _empty_df(*_args: object, **_kwargs: object) -> pd.DataFrame:
 
 
 def test_competence_ac_filtered_empty_and_missing_cols(monkeypatch: pytest.MonkeyPatch) -> None:
-    from apc_dash.apc20_competence_ac import queries as ac_queries
+    from apc_dash.competence_ac import queries as ac_queries
 
     bad_df = pd.DataFrame(
         [{"code_competence": "   ", "libelle_competence": "X", "id": None, "lbl": "Y"}]
@@ -57,17 +57,17 @@ def test_competence_ac_filtered_empty_and_missing_cols(monkeypatch: pytest.Monke
 
 
 def test_poids_modules_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from apc_dash import apc20_poids_modules
+    from apc_dash import poids_modules
 
-    cbs = _collect(apc20_poids_modules.register_poids_modules_callbacks)
+    cbs = _collect(poids_modules.register_poids_modules_callbacks)
 
-    monkeypatch.setattr(apc20_poids_modules, "get_endpoint", _empty_df)
+    monkeypatch.setattr(poids_modules, "get_endpoint", _empty_df)
     assert (
         "Aucune donnée"
         in cbs["update_graph"]("/enseignant/apc20_hub/poids", "tok").layout.title.text
     )
 
-    monkeypatch.setattr(apc20_poids_modules, "get_endpoint", _forbidden_403)
+    monkeypatch.setattr(poids_modules, "get_endpoint", _forbidden_403)
     assert (
         "Accès refusé"
         in cbs["update_graph"]("/enseignant/apc20_hub/poids", "tok").layout.title.text
@@ -75,13 +75,13 @@ def test_poids_modules_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_ens_loader_and_subpages_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from apc_dash import apc20_ens_couverture, apc20_ens_data_loader
-    from apc_dash.apc20_ens_contribution import callbacks as contrib_cb
-    from apc_dash.apc20_ens_fiche_module import callbacks as fiche_cb
-    from apc_dash.apc20_ens_reseau_gaps import queries as reseau_q, queries_gaps
+    from apc_dash import ens_couverture, ens_data_loader
+    from apc_dash.ens_contribution import callbacks as contrib_cb
+    from apc_dash.ens_fiche_module import callbacks as fiche_cb
+    from apc_dash.ens_reseau_gaps import queries as reseau_q, queries_gaps
 
-    loader_cbs = _collect(apc20_ens_data_loader.register_ens_data_loader)
-    couv_cbs = _collect(apc20_ens_couverture.register_callbacks)
+    loader_cbs = _collect(ens_data_loader.register_ens_data_loader)
+    couv_cbs = _collect(ens_couverture.register_callbacks)
     fiche_cbs = _collect(fiche_cb.register_callbacks)
     contrib_cbs = _collect(contrib_cb.register_callbacks)
 
@@ -93,10 +93,10 @@ def test_ens_loader_and_subpages_empty_and_403(monkeypatch: pytest.MonkeyPatch) 
         "get_apc_modules",
         "get_apc_composantes",
     ):
-        monkeypatch.setattr(apc20_ens_data_loader, fn_name, _empty_df)
+        monkeypatch.setattr(ens_data_loader, fn_name, _empty_df)
     assert loader_cbs["load_ens_data"]("tok") is None
 
-    monkeypatch.setattr(apc20_ens_data_loader, "get_apc_competences", _forbidden_403)
+    monkeypatch.setattr(ens_data_loader, "get_apc_competences", _forbidden_403)
     error_store = loader_cbs["load_ens_data"]("tok")
     assert isinstance(error_store, dict) and "Accès refusé" in error_store["error"]
 
