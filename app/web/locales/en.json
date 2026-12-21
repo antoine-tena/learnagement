@@ -36,7 +36,6 @@
   },
   "auth": {
     "login_title": "Sign in — Learnagement",
-    "init_password_title": "Password — Learnagement",
     "login_usmb": "USMB Login",
     "login_sso": "Sign in with CAS - USMB",
     "or_local": "or with a local account",

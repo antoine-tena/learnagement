@@ -112,7 +112,7 @@ jobs:
         format:check
 
   # Le PHP de app/web/ : PHP-CS-Fixer et PHPStan au niveau qui passe aujourd'hui (dette dans
-  # app/web/.php-cs-fixer.dist.php et app/web/phpstan-baseline.neon).
+  # app/web/.php-cs-fixer.dist.php et app/web/phpstan.neon.dist).
   web-php:
     runs-on: ubuntu-latest
     container: docker.io/library/composer:2
