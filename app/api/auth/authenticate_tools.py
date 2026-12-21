@@ -46,7 +46,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
 def _decode_raw_token(token: str) -> dict:
     """Décode et vérifie la signature/expiration d'un JWT (HS256 local ou RS256 OIDC)."""
     header = jwt.get_unverified_header(token)
-    if header.get("alg") != ALGORITHM and is_oidc_enabled():
+    if header.get("alg") == "RS256" and is_oidc_enabled():
         audience = os.getenv("OIDC_CLIENT_ID") or None
         return decode_oidc_token(token, audience=audience)
     return jwt.decode(token, JWT_SIGNING_KEY, algorithms=[ALGORITHM])
