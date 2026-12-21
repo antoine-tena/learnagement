@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
@@ -22,6 +23,7 @@ from learnagement_scraping.ical_parser import (
 LOGGER = logging.getLogger("learnagement.ical_sync")
 _URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
 _SECRET_PARAM_RE = re.compile(r"(token|password|passwd|secret|key|auth)=([^&\s]+)", re.IGNORECASE)
+_SECRET_PARAM_NAME_RE = re.compile(r"(token|password|passwd|secret|key|auth)", re.IGNORECASE)
 
 
 class IcalSyncError(Exception):
@@ -55,11 +57,15 @@ def redact_secrets(text: str, secrets: Iterable[str] = ()) -> str:
     """Masque toute URL ou jeton secret dans un message avant journalisation ou alerte."""
     masked = text
     for secret in secrets:
-        if secret:
-            masked = masked.replace(secret, "[REDACTED]")
-            parsed = urllib.parse.urlsplit(secret)
-            if parsed.query:
-                masked = masked.replace(parsed.query, "[REDACTED]")
+        if not secret:
+            continue
+        masked = masked.replace(secret, "[REDACTED]")
+        parsed = urllib.parse.urlsplit(secret)
+        if parsed.query:
+            masked = masked.replace(parsed.query, "[REDACTED]")
+            for key, value in urllib.parse.parse_qsl(parsed.query):
+                if _SECRET_PARAM_NAME_RE.search(key) and len(value) >= 4:
+                    masked = masked.replace(value, "[REDACTED]")
     masked = _URL_RE.sub("[REDACTED]", masked)
     return _SECRET_PARAM_RE.sub(r"\1=[REDACTED]", masked)
 
@@ -67,9 +73,17 @@ def redact_secrets(text: str, secrets: Iterable[str] = ()) -> str:
 def load_links_file(path: Path) -> dict[str, str]:
     """Lit le fichier JSON hors-dépôt associant chaque filière à son URL iCal secrète."""
     try:
+        if not path.exists():
+            raise IcalSyncError(f"Fichier des liens iCal absent ({path.name}).")
+        if path.is_dir():
+            raise IcalSyncError(f"Chemin des liens iCal invalide ({path.name} est un dossier).")
         raw_text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise IcalSyncError(f"Encodage UTF-8 invalide dans {path.name}.") from exc
     except OSError as exc:
         raise IcalSyncError(f"Fichier des liens iCal illisible ({path.name}) : {exc}") from exc
+    if not raw_text.strip():
+        raise IcalSyncError(f"Fichier des liens iCal vide ({path.name}).")
     try:
         loaded = json.loads(raw_text)
     except ValueError as exc:
@@ -99,7 +113,7 @@ def fetch_ics(url: str, *, timeout: int = 30) -> bytes:
     except urllib.error.URLError as exc:
         reason = redact_secrets(str(exc.reason), [url])
         raise IcalSyncError(f"URL inaccessible : {reason}") from exc
-    except (OSError, ValueError) as exc:
+    except (http.client.HTTPException, OSError, ValueError) as exc:
         detail = redact_secrets(str(exc), [url])
         raise IcalSyncError(f"Erreur réseau : {detail}") from exc
 
@@ -211,7 +225,8 @@ def send_alert(
     target = alert_url.strip()
     if not target:
         return False
-    safe_message = redact_secrets(message, [*secrets, target])
+    all_secrets = [*secrets, target]
+    safe_message = redact_secrets(message, all_secrets)
     body = urllib.parse.urlencode({"message": f"Learnagement : {safe_message}"}).encode("utf-8")
     req = urllib.request.Request(
         target,
@@ -222,8 +237,8 @@ def send_alert(
     try:
         with urllib.request.urlopen(req, timeout=timeout):
             return True
-    except (urllib.error.URLError, OSError, ValueError) as exc:
-        LOGGER.warning("Alerte non envoyée (%s)", redact_secrets(str(exc), [target]))
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as exc:
+        LOGGER.warning("Alerte non envoyée (%s)", redact_secrets(str(exc), all_secrets))
         return False
 
 

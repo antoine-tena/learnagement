@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     cmd = mode[0] if mode else "once"
 
     links_file = Path(
-        os.environ.get("ADE_ICAL_LINKS_FILE", "/etc/learnagement/ade_ical_links.json")
+        os.environ.get("ADE_ICAL_LINKS_FILE") or "/etc/learnagement/ade_ical_links.json"
     )
     snapshots_dir = Path(os.environ.get("ADE_ICAL_SNAPSHOTS_DIR", "snapshots"))
     state_dir = Path(os.environ.get("ADE_ICAL_STATE_DIR", "/state"))
