@@ -8,19 +8,18 @@
 - **Touches**: `app/web/views/` ; migration non ; contrat d'API non
 - **Origin**: relecture du code, 2026-12-21
 
-La page des dépendances de modules exécute `var_dump($options_modules)` à chaque affichage, et
-l'ajout d'un agenda affiche l'exception entière quand il échoue.
+La page des dépendances de modules exécute `var_dump($options_modules)` à chaque affichage. L'ajout
+d'un agenda, qui affichait l'exception entière, est corrigé avec learnagement#T-99.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Retirer les trois `var_dump`, écrire l'erreur dans le journal
+- [ ] Retirer le `var_dump` qui reste
 - [ ] Une règle qui refuse `var_dump`, `print_r`, `dd` et `console.log` à l'avenir (PHPStan, ESLint
       `no-console`)
 
 ## Files
 
 - `app/web/views/dashboard/curriculum/module_dependencies/view.php` — edit
-- `app/web/views/dashboard/home/actions.php` — edit
 
 ## Done when
 
