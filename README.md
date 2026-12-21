@@ -167,7 +167,7 @@ Actuellement 4 instances en parallèle sont possibles.
 ## Changements d'interface
 
 - **2026-12-22** : absent ou dispensé n'est plus un zéro (`learnagement#T-207`), et les moyennes
-  prennent des coefficients (`learnagement#T-124`), migration `V0.5.6`.
+  prennent des coefficients (`learnagement#T-124`), migration `V0.5.7`.
   - `ETU_classical_evaluation` gagne `assessment_status` (`graded`, `excused_absence`,
     `unexcused_absence`, `exempted`) ; `evaluation` peut être nul. La base exige une note si et
     seulement si l'état est `graded`. Les notes existantes sont toutes `graded`, inchangées. Une
