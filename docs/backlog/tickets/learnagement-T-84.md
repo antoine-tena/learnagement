@@ -1,7 +1,7 @@
 # learnagement#T-84 · Les droits décrits à un seul endroit, testés et extractibles
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: parqué — branche `feat/t84-centralized-access-control` (11ffc7ce, un commit wip de agy, 244 commits derrière develop, conflits sur `test_access_control_matrix.py` et `test_openapi_access_declarations.py`, `access_control/rules.py` à 1 453 lignes contre 300 permises). À refaire depuis develop avec `rules.py` en paquet ; en attente aussi du format attendu par Flavien pour son lignage
+- **Status**: en attente de Flavien — socle vérifié sur `develop` (`b9bd83fa`) : `app/api/access_control/` découpé (10 modules, max 218 lignes ≤ 300), 145/145 routes d'`openapi.json` déclarées et couvertes (725 cas matrice), export JSON et `openapi.json --check` verts, `ruff`/`mypy`/`lint-imports` verts, `pytest` complet 1 229/1 229 (85,28 %). Ancienne branche `feat/t84-centralized-access-control` obsolète (à ne pas reprendre). Reste à figer le format d'export attendu par Flavien pour son lignage
 - **Opened**: 2026-12-10
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `app/api/access_control/`, `app/api/domains/`, `app/api/system/access_auth/`, `app/api/tests/` ; migration non ; contrat d'API non
