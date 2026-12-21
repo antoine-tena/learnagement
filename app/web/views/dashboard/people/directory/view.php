@@ -2,13 +2,13 @@
 
 <?php $t->startSlot('title'); ?><?= $t->e(t('directory.staff_list_learnagement')) ?><?php $t->endSlot(); ?>
 
-<?= $t->startSlot('stylesheet') ?>
+<?php $t->startSlot('stylesheet'); ?>
     <style>
         <?= $t->stylesheet("dashboard/people/directory/style") ?>
     </style>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.bottom') ?>
+<?php $t->startSlot('script.bottom'); ?>
     <script>
         <?= $t->script("liste_personnel") ?>
     </script>

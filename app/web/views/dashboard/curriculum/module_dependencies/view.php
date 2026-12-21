@@ -43,7 +43,7 @@
 
 <?php $t->startSlot('title'); ?><?= $t->e(t('dependencies.module_dependencies')) ?><?php $t->endSlot(); ?>
 
-<?= $t->startSlot('stylesheet') ?>
+<?php $t->startSlot('stylesheet'); ?>
     <link href="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.css" rel="stylesheet">
     <style>
       <?= $t->stylesheet("dashboard/curriculum/module_dependencies/filters") ?>
@@ -52,14 +52,14 @@
     </style>
 <?php $t->endSlot(); ?>
 
-<?= $t->startSlot('script.top') ?>
+<?php $t->startSlot('script.top'); ?>
   <script src="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.js"></script>
   <script src="https://cdn.dhtmlx.com/gantt/edge/ext/dhtmlxgantt_grouping.js"></script>
 
   <script>
-      const userId = <?= json_encode($user_id) ?>;
-      const userType = <?= json_encode($user_type) ?>;
-      const dataGantt = <?php echo json_encode($dataGantt); ?>;
+      const userId = <?= $t->js($user_id) ?>;
+      const userType = <?= $t->js($user_type) ?>;
+      const dataGantt = <?= $t->js($dataGantt) ?>;
   </script>
 
   <script>

@@ -35,7 +35,7 @@
                     <input
                         type='checkbox'
                         name='checkbox[]'
-                        value='<?= $rendu['id'] ?>'
+                        value='<?= $t->e($rendu['id']) ?>'
                         class='mt-1 h-5 w-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500'
                     >
                     <div>
