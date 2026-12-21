@@ -158,7 +158,7 @@ python Learnagement.py lab run php/vanilla/projects/mes-absences
 
 ## Du lab à la production (T-65)
 
-À construire. Un projet est branché dès son premier jour comme en production : le faire passer dans
+Un projet est branché dès son premier jour comme en production : le faire passer dans
 `app/` déplace son dossier, sans réécrire son code.
 
 Chaque projet est un dossier avec son code, ses tests, son `Containerfile` et sa fiche,
@@ -192,8 +192,10 @@ laissez-passer à usage unique ; à chaque requête, Traefik demande à l'API si
 droit, puis transmet au projet un jeton court.
 
 **Les limites, tenues par la machine.** Le jeton n'ouvre que les routes de la fiche, avec les droits
-de l'utilisateur. Le conteneur ne joint que l'API : ni la base, ni un autre projet, ni Internet.
-Chaque projet a son adresse, donc sa page ne lit pas celles du reste du site.
+de l'utilisateur, et seulement depuis le conteneur du projet : l'API compare l'adresse de l'appelant
+à la sienne. Le cookie de session du projet est retiré avant d'atteindre son conteneur. Le réseau
+du conteneur est interne : il n'y trouve que l'API et Traefik, ni la base, ni un autre projet, ni
+Internet. Chaque projet a son adresse, donc sa page ne lit pas celles du reste du site.
 
 **Ce qui reste humain.** La relecture, et une personne qui suit le projet. Une nouvelle route ou une
 nouvelle table passe avant, par une PR à part sur `app/api/` et `database/`. Retirer un projet :

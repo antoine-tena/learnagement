@@ -94,6 +94,14 @@ uv run python Learnagement.py lab promote <nom>
 Les modèles disponibles sont `php/vanilla` et `python/dash` ([détails](lab/README.md)).
 La fiche `learnagement.toml` déclare `name`, `title`, `roles`, `api`, `port`, `test` et `owner`.
 
+`lab run` affiche l'adresse du web : on s'y connecte avec un compte du jeu fictif, puis on ouvre le
+projet depuis le menu, sur `https://<nom>.localhost`. Le temps de l'essai, Traefik passe en mode
+`local` avec `DOMAIN=localhost`, sur les ports 18080 et 18443 quand podman sans root ne peut pas
+ouvrir 80 et 443 ; le `.env` retrouve ensuite ses valeurs. Il refuse une instance de production ou
+déjà lancée. Le navigateur signale le certificat local : c'est attendu.
+
+En production, un projet de `app/projects/` demande le mode Traefik `domain` et une entrée DNS `*`.
+
 ### Production Mode
 
 Generate self certificate:
