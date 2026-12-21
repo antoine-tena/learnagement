@@ -5,7 +5,7 @@ from pathlib import Path
 import dash
 import pytest
 
-from apc_dash import apc20_chatbot_backend, apc_hub
+from apc_dash import apc_hub, chatbot_backend
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -50,9 +50,9 @@ def test_chatbot_backend_makes_no_http_request_when_disabled(
     def fail_post(*args: object, **kwargs: object) -> object:
         raise AssertionError("Aucune requête HTTP ne doit partir quand l'assistant est coupé.")
 
-    monkeypatch.setattr(apc20_chatbot_backend.http, "post", fail_post)
+    monkeypatch.setattr(chatbot_backend.http, "post", fail_post)
 
-    reply = apc20_chatbot_backend.process_message("Bonjour ?", [], "jeton")
+    reply = chatbot_backend.process_message("Bonjour ?", [], "jeton")
     assert "indisponible" in reply.lower()
 
 

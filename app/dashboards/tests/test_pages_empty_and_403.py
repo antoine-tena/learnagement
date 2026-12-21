@@ -44,8 +44,8 @@ def collect(register_fn: Callable[[CallbackCollector], None]) -> dict[str, Calla
     return collector.by_name
 
 
-def test_app2_competences_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import competences, competences_tools
+def test_competencies_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.competencies import data as competences_tools, student as competences
 
     cbs = collect(competences.register_callbacks)
 
@@ -65,8 +65,8 @@ def test_app2_competences_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None
     assert "Accès refusé" in fig_click_403.layout.title.text
 
 
-def test_app4_etudiant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import notes_etudiant, notes_tools
+def test_grades_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.grades import data as notes_tools, student as notes_etudiant
 
     cbs = collect(notes_etudiant.register_callbacks)
 
@@ -86,8 +86,8 @@ def test_app4_etudiant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> N
     assert "Accès refusé" in msg_403
 
 
-def test_app4_enseignant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import notes_enseignant, notes_tools
+def test_grades_teacher_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.grades import data as notes_tools, teacher as notes_enseignant
 
     cbs = collect(notes_enseignant.register_callbacks)
 
@@ -105,8 +105,13 @@ def test_app4_enseignant_notes_empty_and_403(monkeypatch: pytest.MonkeyPatch) ->
     assert "Accès refusé" in msg_403
 
 
-def test_app11_and_app11_new_dependances_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import dependances, dependances_new, dependances_tools, modules_tools
+def test_curriculum_dependencies_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages import dependances_new
+    from pages.curriculum import (
+        dependencies as dependances,
+        dependencies_data as dependances_tools,
+        modules_data as modules_tools,
+    )
 
     cbs11 = collect(dependances.register_callbacks)
     cbs11_new = collect(dependances_new.register_callbacks)
@@ -143,8 +148,11 @@ def test_app11_and_app11_new_dependances_empty_and_403(monkeypatch: pytest.Monke
     assert "Accès refusé" in msg
 
 
-def test_app5_modules_enseignant_view_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import modules_enseignant_view, modules_tools
+def test_curriculum_modules_teacher_view_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.curriculum import (
+        modules_data as modules_tools,
+        modules_teacher_view as modules_enseignant_view,
+    )
 
     cbs = collect(modules_enseignant_view.register_callbacks_view)
 
@@ -162,8 +170,8 @@ def test_app5_modules_enseignant_view_empty_and_403(monkeypatch: pytest.MonkeyPa
     assert "Accès refusé" in str(cbs["update_table_interventions"](1, "all", "tok"))
 
 
-def test_app3_absences_administratif_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import absences_administratif, absences_tools
+def test_attendance_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.attendance import data as absences_tools, staff as absences_administratif
 
     cbs = collect(absences_administratif.register_callbacks)
 
@@ -174,9 +182,9 @@ def test_app3_absences_administratif_empty_and_403(monkeypatch: pytest.MonkeyPat
     assert "Accès refusé" in str(cbs["update_table_abs"](1, "tok"))
 
 
-def test_app10_stages_administratif_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pages import stages_tools
-    from pages.stages_administratif import callbacks, queries
+def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pages.internships import data as stages_tools
+    from pages.internships.staff import callbacks, queries
 
     cbs = collect(callbacks.register_callbacks)
 
@@ -204,16 +212,16 @@ def test_app10_stages_administratif_empty_and_403(monkeypatch: pytest.MonkeyPatc
     assert "Accès refusé" in str(queries.update_pie_chart("tok"))
 
 
-def test_apc20_hub_kpi_and_competence_ac_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
-    from apc_dash import apc20_KPI
-    from apc_dash.apc20_competence_ac import queries as ac_queries
+def test_apc_hub_kpi_and_competence_ac_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+    from apc_dash import kpi
+    from apc_dash.competence_ac import queries as ac_queries
 
-    cbs_kpi = collect(apc20_KPI.register_callbacks)
+    cbs_kpi = collect(kpi.register_callbacks)
 
-    monkeypatch.setattr(apc20_KPI, "get_endpoint", lambda *_a, **_kw: {})
+    monkeypatch.setattr(kpi, "get_endpoint", lambda *_a, **_kw: {})
     assert cbs_kpi["update_cards"](1, "tok") == ("Aucune donnée", 0, 0, 0)
 
-    monkeypatch.setattr(apc20_KPI, "get_endpoint", forbidden_error)
+    monkeypatch.setattr(kpi, "get_endpoint", forbidden_error)
     cards_403 = cbs_kpi["update_cards"](1, "tok")
     assert "Accès refusé" in str(cards_403[0])
 

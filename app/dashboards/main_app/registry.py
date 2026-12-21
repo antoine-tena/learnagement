@@ -21,114 +21,120 @@ icon_map = {
 def import_apps():
     """Importe les layouts et callbacks de toutes les applications Dash."""
     from apc_dash.apc_hub import apc_hub_layout, register_apc_hub_callbacks
-    from pages.competences import (
-        app2_layout,
-        register_callbacks as register_callbacks_app2,
+    from pages.competencies.student import (
+        student_layout as competencies_student_layout,
+        register_callbacks as register_competencies_student,
     )
-    from pages.absences_administratif import (
-        app3_administratif_layout,
-        register_callbacks as register_callbacks_app3_administratif,
+    from pages.attendance.staff import (
+        staff_layout as attendance_staff_layout,
+        register_callbacks as register_attendance_staff,
     )
-    from pages.absences_enseignant import (
-        app3_enseignant_layout,
-        register_callbacks as register_callbacks_app3_enseignant,
+    from pages.attendance.teacher import (
+        teacher_layout as attendance_teacher_layout,
+        register_callbacks as register_attendance_teacher,
     )
-    from pages.absences_etudiant import (
-        app3_etudiant_layout,
-        register_callbacks as register_callbacks_app3_etudiant,
+    from pages.attendance.student import (
+        student_layout as attendance_student_layout,
+        register_callbacks as register_attendance_student,
     )
-    from pages.notes_etudiant import (
-        app4_etudiant_layout,
-        register_callbacks as register_callbacks_app4_etudiant,
+    from pages.grades.student import (
+        student_layout as grades_student_layout,
+        register_callbacks as register_grades_student,
     )
-    from pages.notes_enseignant import (
-        app4_enseignant_layout,
-        register_callbacks as register_callbacks_app4_enseignant,
+    from pages.grades.teacher import (
+        teacher_layout as grades_teacher_layout,
+        register_callbacks as register_grades_teacher,
     )
-    from pages.modules_enseignant_edit import (
-        app5_enseignant_edit_layout,
-        register_callbacks_edit as register_callbacks_app5_enseignant_edit,
+    from pages.curriculum.modules_teacher_edit import (
+        teacher_edit_layout as modules_teacher_edit_layout,
+        register_callbacks_edit as register_modules_teacher_edit,
     )
-    from pages.modules_enseignant_view import (
-        app5_enseignant_view_layout,
-        register_callbacks_view as register_callbacks_app5_enseignant_view,
+    from pages.curriculum.modules_teacher_view import (
+        teacher_view_layout as modules_teacher_view_layout,
+        register_callbacks_view as register_modules_teacher_view,
     )
-    from pages.charge_administratif import (
-        app7_administratif_layout,
-        register_callbacks as register_callbacks_app7_administratif,
+    from pages.teaching_load.staff import (
+        staff_layout as teaching_load_staff_layout,
+        register_callbacks as register_teaching_load_staff,
     )
-    from pages.charge_enseignant import (
-        app7_enseignant_layout,
-        register_callbacks as register_callbacks_app7_enseignant,
+    from pages.teaching_load.teacher import (
+        teacher_layout as teaching_load_teacher_layout,
+        register_callbacks as register_teaching_load_teacher,
     )
-    from pages.charge_etudiant import (
-        app7_etudiant_layout,
-        register_callbacks as register_callbacks_app7_etudiant,
+    from pages.teaching_load.student import (
+        student_layout as teaching_load_student_layout,
+        register_callbacks as register_teaching_load_student,
     )
-    from pages.rendus_etudiant import app9_layout, register_callbacks as register_callbacks_app9
-    from pages.stages_administratif import (
-        app10_administratif_layout,
-        register_callbacks as register_callbacks_app10_administratif,
+    from pages.deliverables.student import (
+        student_layout as deliverables_student_layout,
+        register_callbacks as register_deliverables_student,
     )
-    from pages.stages_enseignant import (
-        app10_enseignant_layout,
-        register_callbacks as register_callbacks_app10_enseignant,
+    from pages.internships.staff import (
+        staff_layout as internships_staff_layout,
+        register_callbacks as register_internships_staff,
     )
-    from pages.stages_etudiant import (
-        app10_etudiant_layout,
-        register_callbacks as register_callbacks_app10_etudiant,
+    from pages.internships.teacher import (
+        teacher_layout as internships_teacher_layout,
+        register_callbacks as register_internships_teacher,
     )
-    from pages.dependances import app11_layout, register_callbacks as register_callbacks_app11
+    from pages.internships.student import (
+        student_layout as internships_student_layout,
+        register_callbacks as register_internships_student,
+    )
+    from pages.curriculum.dependencies import (
+        dependencies_layout,
+        register_callbacks as register_dependencies,
+    )
     from pages.dependances_new import (
         app11_new_layout,
         register_callbacks as register_callbacks_app11_new,
     )
-    from pages.mccc_administratif import (
-        app13_administratif_layout,
-        register_callbacks as register_callbacks_app13_administratif,
+    from pages.curriculum.assessment_rules import (
+        assessment_rules_layout,
+        register_callbacks as register_assessment_rules,
     )
     from pages.checks_administratif import (
         app14_administratif_layout,
         register_callbacks as register_callbacks_app14_administratif,
     )
 
-    from pages.etudiants_administratif import (
-        app15_administratif_layout,
-        register_callbacks as register_callbacks_app15_administratif,
+    from pages.people.staff import (
+        staff_layout as people_staff_layout,
+        register_callbacks as register_people_staff,
     )
-    from pages.maquette_administratif import (
-        app16_administratif_layout,
-        register_callbacks as register_callbacks_app16_administratif,
+    from pages.curriculum.staff import (
+        staff_layout as curriculum_staff_layout,
+        register_callbacks as register_curriculum_staff,
     )
 
     return {
-        "app2": (app2_layout, register_callbacks_app2),
-        "app3_administratif": (app3_administratif_layout, register_callbacks_app3_administratif),
-        "app3_enseignant": (app3_enseignant_layout, register_callbacks_app3_enseignant),
-        "app3_etudiant": (app3_etudiant_layout, register_callbacks_app3_etudiant),
-        "app4_enseignant": (app4_enseignant_layout, register_callbacks_app4_enseignant),
-        "app4_etudiant": (app4_etudiant_layout, register_callbacks_app4_etudiant),
+        "app2": (competencies_student_layout, register_competencies_student),
+        "app3_administratif": (attendance_staff_layout, register_attendance_staff),
+        "app3_enseignant": (attendance_teacher_layout, register_attendance_teacher),
+        "app3_etudiant": (attendance_student_layout, register_attendance_student),
+        "app4_enseignant": (grades_teacher_layout, register_grades_teacher),
+        "app4_etudiant": (grades_student_layout, register_grades_student),
         "app5_enseignant_view": (
-            app5_enseignant_view_layout,
-            register_callbacks_app5_enseignant_view,
+            modules_teacher_view_layout,
+            register_modules_teacher_view,
         ),
         "app5_enseignant_edit": (
-            app5_enseignant_edit_layout,
-            register_callbacks_app5_enseignant_edit,
+            modules_teacher_edit_layout,
+            register_modules_teacher_edit,
         ),
-        "app7_administratif": (app7_administratif_layout, register_callbacks_app7_administratif),
-        "app7_enseignant": (app7_enseignant_layout, register_callbacks_app7_enseignant),
-        "app7_etudiant": (app7_etudiant_layout, register_callbacks_app7_etudiant),
-        "app9": (app9_layout, register_callbacks_app9),
-        "app10_administratif": (app10_administratif_layout, register_callbacks_app10_administratif),
-        "app10_enseignant": (app10_enseignant_layout, register_callbacks_app10_enseignant),
-        "app10_etudiant": (app10_etudiant_layout, register_callbacks_app10_etudiant),
-        "app11": (app11_layout, register_callbacks_app11),
+        "app7_administratif": (teaching_load_staff_layout, register_teaching_load_staff),
+        "app7_enseignant": (teaching_load_teacher_layout, register_teaching_load_teacher),
+        "app7_etudiant": (teaching_load_student_layout, register_teaching_load_student),
+        "app9": (deliverables_student_layout, register_deliverables_student),
+        "app10_administratif": (internships_staff_layout, register_internships_staff),
+        "app10_enseignant": (internships_teacher_layout, register_internships_teacher),
+        "app10_etudiant": (internships_student_layout, register_internships_student),
+        "app11": (dependencies_layout, register_dependencies),
         "app11_new": (app11_new_layout, register_callbacks_app11_new),
-        "app13_administratif": (app13_administratif_layout, register_callbacks_app13_administratif),
+        "app13_administratif": (assessment_rules_layout, register_assessment_rules),
         "app14_administratif": (app14_administratif_layout, register_callbacks_app14_administratif),
-        "app15_administratif": (app15_administratif_layout, register_callbacks_app15_administratif),
-        "app16_administratif": (app16_administratif_layout, register_callbacks_app16_administratif),
+        "app15_administratif": (people_staff_layout, register_people_staff),
+        "app16_administratif": (curriculum_staff_layout, register_curriculum_staff),
         "apc20_hub": (apc_hub_layout, register_apc_hub_callbacks),
     }
 

@@ -62,10 +62,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   (pages, dont `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
   `pnpm --dir app/web test`) ; `tools/run.sh` (PHP, ou podman sans PHP) et la
   configuration de PHP-CS-Fixer, PHPStan, deptrac, ESLint, Prettier (`package.json`).
-- `app/dashboards/` : les tableaux de bord Dash (`main.py`, `clock.py` (date du jour à Paris), `core/logging.py` (journal), `main_app/`, `pages/` : une page par vue (dont les paquets
-  `modules_enseignant_edit/`, `stages_administratif/`, `checks_administratif/`,
-  `etudiants_administratif/`, `maquette_administratif/`, `maquette_tools/`) et son `_tools.py`), `apc_dash/` (approche par compétences, dont
-  `apc20_chatbot_tools/`, `apc20_competence_ac/`, `apc20_heatmap_apc/`, `apc20_ens_contribution/`, `apc20_ens_fiche_module/`, `apc20_ens_reseau_gaps/`, `apc20_metier_orientation/`, `app_reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
+- `app/dashboards/` : les tableaux de bord Dash (`main.py`, `clock.py` (date du jour à Paris), `core/logging.py` (journal), `main_app/`, `pages/` : un paquet par domaine (`attendance/`, `competencies/`, `curriculum/`, `deliverables/`, `grades/`, `internships/`, `people/`, `teaching_load/`), plus `checks_administratif/`, `checks_tools.py` et `dependances_new.py` en attente de T-49), `apc_dash/` (approche par compétences, sans préfixes `apc20_`/`app_` : `chatbot_tools/`, `competence_ac/`, `heatmap_apc/`, `ens_contribution/`, `ens_fiche_module/`, `ens_reseau_gaps/`, `metier_orientation/`, `reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
 - `app/assistant/` : le paquet `learnagement_assistant`, la recherche vectorielle de l'assistant APC
   (RAG : PDF → morceaux → vecteurs → index FAISS ; commandes `learnagement-assistant-chunks` et
   `-index`), hors de l'image Dash ; pas encore en production. `app/assistant/service/` : API IA

@@ -4,7 +4,7 @@ from types import ModuleType
 
 import pytest
 
-from pages import charge_administratif, charge_enseignant
+from pages.teaching_load import staff as charge_administratif, teacher as charge_enseignant
 
 PAGES = (charge_administratif, charge_enseignant)
 

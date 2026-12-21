@@ -3,7 +3,7 @@ Hub APC : regroupe toutes les sous-pages APC sous un seul item de menu.
 
 Architecture :
 - Une navbar interne avec un onglet par sous-page
-- Une zone de KPI affichée en haut (sera enrichie quand on intégrera apc20_KPI)
+- Une zone de KPI affichée en haut (sera enrichie quand on intégrera kpi)
 - Une zone de contenu qui affiche la sous-page sélectionnée
 - Routing par URL : /<role>/apc_hub/<subpage_key>
 """
@@ -19,37 +19,37 @@ from apc_dash.polytech_rag.app.ui.layout import create_layout as create_rag_layo
 from apc_dash.polytech_rag.app.ui.callbacks import register_callbacks as reg_rag_orientation
 
 # ── Imports des sous-pages APC ────────────────────────────────────────────────
-from apc_dash.apc20_heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
-from apc_dash.apc20_KPI import apc_layout as kpi_layout, register_callbacks as reg_kpi
-from apc_dash.apc20_competence_ac import (
-    apc20_competence_ac_layout,
+from apc_dash.heatmap_apc import heatmap_apc_layout, register_callbacks as reg_heatmap
+from apc_dash.kpi import apc_layout as kpi_layout, register_callbacks as reg_kpi
+from apc_dash.competence_ac import (
+    competence_ac_layout,
     register_callbacks as reg_competence,
 )
-from apc_dash.app_reseaupolytech_etudiant import (
+from apc_dash.reseaupolytech_etudiant import (
     polytech_analysis_layout,
     register_reseau_polytech_callbacks,
 )
-from apc_dash.apc20_trajectoire import trajectoire_layout, register_trajectoire_callbacks
-from apc_dash.apc20_poids_modules import (
+from apc_dash.trajectoire import trajectoire_layout, register_trajectoire_callbacks
+from apc_dash.poids_modules import (
     audit_poids_modules_layout,
     register_poids_modules_callbacks,
 )
-from apc_dash.apc20_metier_orientation import (
-    apc20_metier_orientation_layout,
+from apc_dash.metier_orientation import (
+    metier_orientation_layout,
     register_callbacks as reg_orientation,
 )
 
-from apc_dash.apc20_ens_fiche_module import fiche_module_content, register_callbacks as reg_fiche
-from apc_dash.apc20_ens_couverture import couverture_content, register_callbacks as reg_couverture
-from apc_dash.apc20_ens_reseau_gaps import (
+from apc_dash.ens_fiche_module import fiche_module_content, register_callbacks as reg_fiche
+from apc_dash.ens_couverture import couverture_content, register_callbacks as reg_couverture
+from apc_dash.ens_reseau_gaps import (
     reseau_gaps_content,
     register_callbacks as reg_reseau_gaps,
 )
-from apc_dash.apc20_ens_contribution import (
+from apc_dash.ens_contribution import (
     contribution_content,
     register_callbacks as reg_contribution,
 )
-from apc_dash.apc20_ens_data_loader import register_ens_data_loader
+from apc_dash.ens_data_loader import register_ens_data_loader
 
 
 # ── Définition des sous-pages ─────────────────────────────────────────────────
@@ -83,7 +83,7 @@ SUBPAGES = {
                         "boxShadow": "0 1px 4px rgba(0,0,0,0.08)",
                     },
                 ),
-                html.Div(apc20_competence_ac_layout),
+                html.Div(competence_ac_layout),
             ]
         ),
         "register": reg_competence,
@@ -97,7 +97,7 @@ SUBPAGES = {
     "orientation": {
         "label": "Orientation par métier",
         "icon": "fa-solid fa-briefcase",
-        "layout": apc20_metier_orientation_layout,
+        "layout": metier_orientation_layout,
         "register": reg_orientation,
     },
     "poids": {

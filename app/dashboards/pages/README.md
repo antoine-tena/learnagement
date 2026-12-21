@@ -6,33 +6,33 @@ fonction `register_callbacks`, que `main_app/registry.py` importe et range dans 
 
 ## Les vues
 
-| Sujet | Pages | Clé du registre | Outils partagés |
+| Sujet | Domaine / fichiers | Clé du registre | Données partagées |
 | --- | --- | --- | --- |
-| Absences | `absences_administratif`, `absences_enseignant`, `absences_etudiant` | `app3_*` | `absences_tools.py` |
-| Notes | `notes_enseignant`, `notes_etudiant` | `app4_*` | `notes_tools.py` |
-| Modules | `modules_enseignant_view`, `modules_enseignant_edit/` | `app5_*` | `modules_tools.py` |
-| Charge de travail | `charge_administratif`, `charge_enseignant`, `charge_etudiant` | `app7_*` | `charge_tools.py` |
-| Rendus | `rendus_etudiant` | `app9` | `rendus_tools.py` |
-| Stages | `stages_administratif/`, `stages_enseignant`, `stages_etudiant` | `app10_*` | `stages_tools.py` |
-| Dépendances entre séances | `dependances` (à mettre à jour), `dependances_new` | `app11`, `app11_new` | `dependances_tools.py` |
-| MCCC | `mccc_administratif` | `app13_administratif` | `mccc_tools.py` |
-| Contrôles de cohérence | `checks_administratif/` | `app14_administratif` | `checks_tools.py` |
-| Compétences | `competences` | `app2` | `competences_tools.py` |
-| Ajout d'étudiants (unitaire ou fichier JSON) | `etudiants_administratif/` | `app15_administratif` | `etudiants_tools.py` |
-| Maquette : fichier JSON contre la base | `maquette_administratif/` | `app16_administratif` (aussi au menu enseignant : le backend ne répond qu'aux responsables de filière) | `maquette_tools/` |
+| Absences | `attendance/` (`staff`, `teacher`, `student`) | `app3_*` | `attendance/data.py` |
+| Notes | `grades/` (`teacher`, `student`) | `app4_*` | `grades/data.py` |
+| Modules | `curriculum/` (`modules_teacher_view`, `modules_teacher_edit/`) | `app5_*` | `curriculum/modules_data.py` |
+| Charge de travail | `teaching_load/` (`staff`, `teacher`, `student`) | `app7_*` | `teaching_load/data.py` |
+| Rendus | `deliverables/` (`student`) | `app9` | `deliverables/data.py` |
+| Stages | `internships/` (`staff/`, `teacher`, `student`) | `app10_*` | `internships/data.py` |
+| Dépendances entre séances | `curriculum/dependencies.py`, `dependances_new.py` (en attente de suppression, T-49) | `app11`, `app11_new` | `curriculum/dependencies_data.py` |
+| MCCC | `curriculum/assessment_rules.py` | `app13_administratif` | `curriculum/assessment_rules_data.py` |
+| Contrôles de cohérence | `checks_administratif/` (non renommé) | `app14_administratif` | `checks_tools.py` |
+| Compétences | `competencies/` (`student`) | `app2` | `competencies/data.py` |
+| Ajout d'étudiants (unitaire ou fichier JSON) | `people/staff/` | `app15_administratif` | `people/data.py` |
+| Maquette : fichier JSON contre la base | `curriculum/staff/` | `app16_administratif` (aussi au menu enseignant : le backend ne répond qu'aux responsables de filière) | `curriculum/curriculum_data/` |
 
 L'approche par compétences a son propre hub, dans [`../apc_dash/`](../apc_dash/README.md).
 
 ## La forme d'une page
 
-- Une page simple : un fichier `<sujet>_<rôle>.py` (layout + callbacks), ses appels à l'API et ses
-  calculs dans `<sujet>_tools.py`.
-- Une page qui dépasse 300 lignes devient un paquet : `layout.py`, `callbacks.py`, `queries.py`
-  (les appels à l'API), et `__init__.py` qui réexporte le layout et `register_callbacks`.
+- Un domaine regroupe `data.py` (appels à l'API et calculs) et un module par rôle (`staff.py`,
+  `teacher.py`, `student.py`, ou un sous-paquet si le module dépasse 300 lignes).
+- Un sous-paquet de page expose son layout et `register_callbacks` depuis `__init__.py`
+  (`layout.py`, `callbacks.py`, `queries.py`).
 
 ## Ajouter une page
 
-1. Écrire la page et son `_tools.py`, en prenant les mots du [glossaire](../../../docs/glossary.md).
+1. Placer la page et ses helpers dans le dossier du domaine ([glossaire](../../../docs/glossary.md)).
 2. L'importer dans `import_apps()` de `main_app/registry.py`, sous une nouvelle clé.
 3. L'ajouter au menu du rôle dans `build_menu_items()` (une icône dans `icon_map` si besoin).
 4. Écrire ses tests dans `../tests/`.

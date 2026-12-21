@@ -13,8 +13,8 @@ from requests import Response
 from requests.exceptions import HTTPError
 
 import app_tools
-from pages import etudiants_tools
-from pages.etudiants_administratif import callbacks, handlers
+from pages.people import data as etudiants_tools
+from pages.people.staff import callbacks, handlers
 
 
 class _Collector:

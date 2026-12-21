@@ -138,12 +138,12 @@ def test_backend_cas_contract_uses_x_cas_token_and_http_errors():
 
 def test_groq_contract_is_direct_dash_integration_not_autonomous_service():
     chat = (
-        REPOSITORY_ROOT / "app" / "dashboards" / "apc_dash" / "apc20_chatbot_backend.py"
+        REPOSITORY_ROOT / "app" / "dashboards" / "apc_dash" / "chatbot_backend.py"
     ).read_text(encoding="utf-8")
     tools = "\n".join(
         source.read_text(encoding="utf-8")
         for source in sorted(
-            (REPOSITORY_ROOT / "app" / "dashboards" / "apc_dash" / "apc20_chatbot_tools").glob(
+            (REPOSITORY_ROOT / "app" / "dashboards" / "apc_dash" / "chatbot_tools").glob(
                 "*.py"
             )
         )
