@@ -166,6 +166,14 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
+  - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
+    `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route
+    enseignant rendait un entier.
+  - Une seule note par étudiant, module, type et date : en ajouter une seconde est refusé, une
+    correction met la ligne à jour (`INSERT … ON DUPLICATE KEY UPDATE`).
+  - Avant de mettre à jour une instance qui a des notes : [docs/prod.md](docs/prod.md),
+    « Notes décimales ».
 - **2026-12-21** : l'année scolaire des quotas de mobilité n'est plus supposée
   (`learnagement#T-200`).
   - `POST /university/admin/assignment/run` exige `annee_scolaire` (avant : `2025-2026` par

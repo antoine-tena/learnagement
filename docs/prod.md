@@ -300,3 +300,31 @@ erreurs, les temps de réponse, la disponibilité des services et le heartbeat d
 - **File de tâches en arrière-plan** : une file de tâches persistée (exports Excel, imports,
   assistant) n'est pas critique en production (Flavien, 2026-12-09) : aucun import direct en
   base n'y est fait et les opérations courantes restent de l'ordre de la seconde.
+
+## Notes décimales (`V0.5.5`)
+
+La migration `V0.5.5` passe les notes en `DECIMAL(4,2)`, de 0 à 20, et n'en garde qu'une par
+étudiant, module, type et date. Elle n'efface ni ne modifie aucune note : s'il y en a hors de 0 à
+20 ou en double, elle s'arrête avant tout changement et donne leur nombre.
+
+**Avant la mise à jour**, les repérer (lecture seule, aucune ligne : rien à faire) :
+
+```sql
+SELECT id_etudiant, id_module, id_evaluation_type, date,
+       GROUP_CONCAT(id_classical_evaluation) AS lignes, GROUP_CONCAT(evaluation) AS notes
+FROM ETU_classical_evaluation
+GROUP BY id_etudiant, id_module, id_evaluation_type, date
+HAVING COUNT(*) > 1;
+
+SELECT id_classical_evaluation, id_etudiant, id_module, evaluation
+FROM ETU_classical_evaluation
+WHERE evaluation < 0 OR evaluation > 20;
+```
+
+La note à garder se décide avec le responsable du module, jamais par un script. **Si la migration
+s'est arrêtée** : corriger les notes, effacer l'échec de l'historique de Flyway, puis relancer
+l'instance.
+
+```bash
+podman compose -f deploy/compose.yaml run --rm --no-deps flyway_<instance> repair
+```
