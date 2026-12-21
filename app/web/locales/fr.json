@@ -43,7 +43,7 @@
     "invalid_link": "Lien d'activation invalide ou expiré : demandez-en un nouveau.",
     "success": "Compte activé : vous pouvez vous connecter.",
     "password_mismatch": "Les deux mots de passe diffèrent.",
-    "password_too_long": "Le mot de passe doit contenir au plus {max} caractères.",
+    "password_too_long": "Mot de passe trop long : {max} octets au plus. Une lettre sans accent en compte 1, une lettre accentuée 2.",
     "too_many_attempts": "Trop d'essais : réessayez dans une minute.",
     "back_to_login": "Retour à la connexion"
   },

@@ -50,6 +50,7 @@ function passwordRuleMessage(?string $body): ?string
         return match ($error['type'] ?? '') {
             'string_too_short' => t('errors.password_min_length', ['min' => $error['ctx']['min_length']]),
             'string_too_long' => t('activate.password_too_long', ['max' => $error['ctx']['max_length']]),
+            'password_too_many_bytes' => t('activate.password_too_long', ['max' => $error['ctx']['max_bytes']]),
             default => null,
         };
     }
