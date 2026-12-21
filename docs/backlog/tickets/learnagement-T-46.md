@@ -18,7 +18,8 @@ les phases suivantes se relisent vite. Rien n'est déplacé ici.
 - [x] `openapi.json` exporté et versionné, vérifié en CI (le workflow `api-contract.yml`
   d'ion-repo, avec une commande d'export FastAPI) ; les routes cassées détectées (oasdiff), à
   proposer à ion-repo s'il ne le fait pas ([REPORT-TO-ION-REPO]) : oasdiff tourne ici (job
-  `api-breaking`, rapport de PR), la proposition à ion-repo reste à faire
+  `api-breaking`, rapport de PR) ; déjà intégré dans `ion-repo` (`.github/workflows/api-contract.yml`,
+  job `breaking`, commits `7d29d3c` et `59a7d86`)
 - [x] Les hooks de pré-commit installés par `bootstrap.py`
 - [x] `no-commit-to-branch` protège `main`, `develop`, `dev` et `prerelease` via `ion repo set protected_branches=develop,dev,prerelease` (fait dans learnagement#T-94)
 - [x] La CI poste un commentaire par PR : règles, tests, routes cassées ou non, migrations,
