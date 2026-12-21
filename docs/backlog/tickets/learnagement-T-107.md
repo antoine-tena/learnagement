@@ -1,7 +1,7 @@
 # learnagement#T-107 · Les bibliothèques du web sont servies par Learnagement
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t107-vendored-web-libraries, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
