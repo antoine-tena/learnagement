@@ -186,6 +186,7 @@ def test_local_times_and_dates_are_rejected(start_line: str) -> None:
         ("+20261110T100000Z", INVALID),
         ("-", TOO_SHORT),
         ("+99999999999999999999", OUT_OF_RANGE),
+        ("+02611106100000Z", OUT_OF_RANGE),
     ],
 )
 def test_invalid_value_message(value: str, reason: str) -> None:
@@ -203,3 +204,16 @@ def test_end_before_start_is_rejected() -> None:
     assert _problems("DTSTART:20261110T100000Z", "DTEND:20261110T100000Z") == [
         "événement #0 (u) : fin <= début"
     ]
+
+
+def test_leap_second_is_written_as_59() -> None:
+    assert _dates("20161231T235900Z", "20161231T235960Z")[3] == "2016-12-31T23:59:59+00:00"
+
+
+def test_summer_time_still_applies_after_2100() -> None:
+    assert _dates("21010701T120000Z", "21010701T130000Z")[0] == "2101-07-01T14:00:00+02:00"
+
+
+@pytest.mark.parametrize("value", ["99991231T100000Z", "+10000 0101T100000Z", "-1 0101T100000Z"])
+def test_year_out_of_range_is_rejected(value: str) -> None:
+    assert _problems(f"DTSTART:{value}") == [f"événement #0 (u) : date invalide ({OUT_OF_RANGE})"]
