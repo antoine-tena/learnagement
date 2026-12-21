@@ -83,6 +83,7 @@ CREATE TABLE LNM_stage (
     entreprise TEXT, intitule TEXT, description TEXT, ville TEXT,
     date_debut TEXT, date_fin TEXT, nature TEXT, pays TEXT
 );
+CREATE TABLE LNM_city (name TEXT, country TEXT, latitude REAL, longitude REAL);
 CREATE TABLE LNM_calendar (
     id_calendar INTEGER PRIMARY KEY, url_name TEXT, url TEXT,
     id_etudiant INTEGER, id_enseignant INTEGER, id_administratif INTEGER

@@ -66,6 +66,10 @@ ROUTE_RULES_CORE: dict[tuple[str, str], AccessRule] = {
         "any": [{"type_objet": "stage", "filiere": "any", "annee": "any"}],
     },
     ("GET", "/etudiants/stages"): ["responsable_etudes", "responsable_stages", "enseignant"],
+    ("GET", "/etudiants/stages/locations"): {
+        "roles": ["responsable_etudes", "responsable_stages"],
+        "any": [{"type_objet": "stage", "filiere": "any", "annee": "any"}],
+    },
     ("GET", "/etudiants/without_stage"): ["responsable_etudes", "responsable_stages"],
     ("GET", "/etudiants/{id_etudiant}"): {
         "roles": ["responsable_etudes"],
