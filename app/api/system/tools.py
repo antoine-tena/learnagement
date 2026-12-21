@@ -21,7 +21,7 @@ def get_all_requests(package_name: str) -> dict:
 
 
 def get_all_local_requests() -> dict:
-    # Récupère le package parent (le dossier contenant access_auth.py)
+    # Récupère le package parent (le dossier contenant access_auth/)
     package_name = __name__.rsplit(".", 1)[0]
     package = sys.modules[package_name]
 
