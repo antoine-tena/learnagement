@@ -62,6 +62,18 @@ CREATE TABLE `EXT_seance_planned_as_enseignant` (
         REFERENCES `LNM_enseignant` (`id_enseignant`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Effacement demandé par un enseignant : la séance ne lui est plus reliée. Des identifiants
+-- seulement, le nom reste sur sa fiche.
+CREATE TABLE `EXT_seance_planned_erased_enseignant` (
+    `id_seance_planned` INT NOT NULL,
+    `id_enseignant` INT NOT NULL,
+    PRIMARY KEY (`id_seance_planned`, `id_enseignant`),
+    CONSTRAINT `FK_planned_erased_as_session` FOREIGN KEY (`id_seance_planned`)
+        REFERENCES `EXT_seance_planned` (`id_seance_planned`) ON DELETE CASCADE,
+    CONSTRAINT `FK_planned_erased_as_enseignant` FOREIGN KEY (`id_enseignant`)
+        REFERENCES `LNM_enseignant` (`id_enseignant`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 -- Les anciens horaires d'une séance déplacée.
 CREATE TABLE `EXT_seance_planned_move` (
     `id_seance_planned_move` INT NOT NULL AUTO_INCREMENT,
@@ -74,7 +86,7 @@ CREATE TABLE `EXT_seance_planned_move` (
         REFERENCES `EXT_seance_planned` (`id_seance_planned`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Ce qui n'a pas été reconnu : le texte d'origine et la raison.
+-- Ce qui n'a pas été reconnu : le texte d'origine (vidé 30 jours après la séance) et la raison.
 CREATE TABLE `EXT_seance_planned_unrecognized` (
     `id_seance_planned` INT NOT NULL,
     `line_number` SMALLINT NOT NULL,
