@@ -47,11 +47,20 @@ TEACHER_USER = User(
 SCHEMA = """
 CREATE TABLE MAQUETTE_discipline (id_discipline INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT UNIQUE);
 CREATE TABLE LNM_semestre (id_semestre INTEGER PRIMARY KEY, semestre TEXT);
+CREATE TABLE LNM_etudiant (id_etudiant INTEGER PRIMARY KEY);
+CREATE TABLE LNM_administratif (id_administratif INTEGER PRIMARY KEY);
 CREATE TABLE LNM_enseignant (
-    id_enseignant INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_enseignant INTEGER PRIMARY KEY,
     prenom TEXT, nom TEXT, mail TEXT UNIQUE,
     `service statutaire` INTEGER NOT NULL, decharge INTEGER NOT NULL
 );
+CREATE VIEW account_id AS
+    SELECT id_etudiant AS id, 'LNM_etudiant' AS source_table FROM LNM_etudiant
+    UNION ALL
+    SELECT id_enseignant AS id, 'LNM_enseignant' AS source_table FROM LNM_enseignant
+    UNION ALL
+    SELECT id_administratif AS id, 'LNM_administratif' AS source_table FROM LNM_administratif;
+INSERT INTO LNM_etudiant (id_etudiant) VALUES (10);
 CREATE TABLE MAQUETTE_module (
     id_module INTEGER PRIMARY KEY AUTOINCREMENT,
     code_module TEXT UNIQUE, hCM REAL DEFAULT 0, hTD REAL DEFAULT 0, hTP REAL DEFAULT 0
@@ -184,10 +193,13 @@ def test_import_teachers_nominal(sqlite_engine: Engine) -> None:
     with sqlite_engine.connect() as conn:
         rows = list(
             conn.execute(
-                text("SELECT prenom, nom, mail, `service statutaire`, decharge FROM LNM_enseignant")
+                text(
+                    "SELECT id_enseignant, prenom, nom, mail, `service statutaire`, decharge "
+                    "FROM LNM_enseignant"
+                )
             )
         )
-    assert rows == [("Alice", "DUPONT", "alice@example.org", 0, 0)]
+    assert rows == [(11, "Alice", "DUPONT", "alice@example.org", 0, 0)]
 
 
 def test_import_module_hours_nominal(sqlite_engine: Engine) -> None:
