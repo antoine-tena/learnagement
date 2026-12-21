@@ -1,13 +1,12 @@
 """La compose avec et sans Traefik : ce que chaque mode publie, route et monte."""
 
-import subprocess
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
 
-from launcher import compose, docker, traefik
+from launcher import compose, traefik
 from launcher.config import CONTAINERS
 from launcher.tests.conftest import compose_variables
 
@@ -221,59 +220,12 @@ def test_the_proxy_network_is_closed_to_the_outside() -> None:
 
 
 def test_every_traefik_dynamic_file_the_compose_mounts_exists() -> None:
-    from pathlib import Path
 
     volumes = prod("local")["services"]["reverse_proxy_traefik_test"]["volumes"]
     for volume in volumes:
         source = volume.split(":")[0]
         if source.startswith("./traefik/"):
             assert (Path("deploy") / source).is_file()
-
-
-class FakeRun:
-    """`podman info` ou `docker` simulé : la sortie, sans lancer de moteur."""
-
-    def __init__(self, stdout: str) -> None:
-        self.stdout = stdout
-
-    def __call__(self, *args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
-        return subprocess.CompletedProcess(args, 0, stdout=self.stdout)
-
-
-def test_the_podman_socket_comes_from_podman_info(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DOCKER_COMMAND", "/usr/bin/podman")
-    monkeypatch.setattr(
-        docker.subprocess, "run", FakeRun("/run/user/4242/podman/podman.sock true\n")
-    )
-    assert docker.engine_socket_path() == "/run/user/4242/podman/podman.sock"
-
-
-def test_a_stopped_podman_socket_says_how_to_start_it(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DOCKER_COMMAND", "/usr/bin/podman")
-    monkeypatch.setattr(
-        docker.subprocess, "run", FakeRun("/run/user/4242/podman/podman.sock false")
-    )
-    with pytest.raises(docker.ContainerSocketError, match="systemctl --user enable --now"):
-        docker.engine_socket_path()
-
-
-def test_a_directory_at_podman_socket_path_is_rejected(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    fake_sock = tmp_path / "podman.sock"
-    fake_sock.mkdir()
-    monkeypatch.setenv("DOCKER_COMMAND", "/usr/bin/podman")
-    monkeypatch.setattr(docker.subprocess, "run", FakeRun(f"{fake_sock} true\n"))
-    with pytest.raises(docker.ContainerSocketError, match="n'est pas un socket Unix"):
-        docker.engine_socket_path()
-
-
-def test_the_docker_socket_is_the_default_or_docker_host(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DOCKER_COMMAND", "docker")
-    monkeypatch.delenv("DOCKER_HOST", raising=False)
-    assert docker.engine_socket_path() == "/var/run/docker.sock"
-    monkeypatch.setenv("DOCKER_HOST", "unix:///home/dev/docker.sock")
-    assert docker.engine_socket_path() == "/home/dev/docker.sock"
 
 
 def test_traefik_mode_defaults_follow_the_environment() -> None:

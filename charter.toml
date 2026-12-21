@@ -62,7 +62,7 @@ budget = 0
 id = "VIEW-15"
 decorator = '\s*@\w*(app|router)\.(get|post|put|patch|delete)'
 files = ["app/api/**/*.py"]
-budget = 2
+budget = 1
 
 # A real clock in a test: it passes today and breaks at midnight or on a Sunday.
 [ratchets.clock-in-tests]
