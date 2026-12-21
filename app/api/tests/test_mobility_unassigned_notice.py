@@ -46,7 +46,8 @@ def _is_told_unassigned(monkeypatch: pytest.MonkeyPatch, id_etudiant: int) -> bo
     client = client_as(monkeypatch, student_user(id_etudiant))
     status = client.get(f"/university/etudiant/{id_etudiant}/campaign-status")
     assert status.status_code == 200
-    return status.json()["is_unassigned"]
+    is_unassigned: bool = status.json()["is_unassigned"]
+    return is_unassigned
 
 
 @pytest.mark.usefixtures("engine")

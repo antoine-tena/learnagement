@@ -21,6 +21,9 @@ Z_SCORES = (-1.0, -0.25, 0.0, 0.0, 0.5, 1.5)
 SUBMISSION_DATES = ("2026-11-01", "2026-11-02", "2026-11-03")
 
 
+Assignments = list[dict[str, Any]]
+
+
 @dataclass
 class Campaign:
     """Ce que l'affectation lit : la forme des requêtes de `queries.py`."""

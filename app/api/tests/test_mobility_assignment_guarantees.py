@@ -10,7 +10,7 @@ import pytest
 
 from domains.lnm_mobility_assignment.queries import sort_students_by_z_score
 from domains.lnm_mobility_assignment.schemas import MobilityQuota
-from tests.mobility_campaigns import Campaign, assign, draw_campaign
+from tests.mobility_campaigns import Assignments, Campaign, assign, draw_campaign
 from tests.mobility_guarantees import Guarantee, broken_guarantees
 
 CAMPAIGN_COUNT = 1000
@@ -76,21 +76,21 @@ def _shifted_quotas(campaign: Campaign, shift: int) -> Campaign:
     return faulty
 
 
-def _without_specialty_limit(campaign: Campaign) -> list[dict]:
+def _without_specialty_limit(campaign: Campaign) -> Assignments:
     faulty = copy.deepcopy(campaign)
     for university in faulty.places["global_places"]:
         faulty.places["specialty_places"][university] = {
             f"{program}_{year}": 99 for program in (1, 2, 3) for year in (4, 5)
         }
-    return assign(faulty)["assignments"]
+    return list(assign(faulty)["assignments"])
 
 
-def _serving_twice(campaign: Campaign) -> list[dict]:
-    assignments = assign(campaign)["assignments"]
+def _serving_twice(campaign: Campaign) -> Assignments:
+    assignments = list(assign(campaign)["assignments"])
     return assignments + assignments[:1]
 
 
-INJECTED_FAULTS: dict[str, tuple[Callable[[Campaign], list[dict]], Guarantee]] = {
+INJECTED_FAULTS: dict[str, tuple[Callable[[Campaign], Assignments], Guarantee]] = {
     "un-quota-de-trop": (
         lambda c: assign(_shifted_quotas(c, 1))["assignments"],
         Guarantee.CAPACITY,

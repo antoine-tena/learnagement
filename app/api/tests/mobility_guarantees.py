@@ -2,8 +2,9 @@
 
 from collections import Counter
 from enum import StrEnum
+from typing import Any
 
-from tests.mobility_campaigns import SEMESTER_STUDY_YEARS, Campaign
+from tests.mobility_campaigns import SEMESTER_STUDY_YEARS, Assignments, Campaign
 
 # Un stock : sa nature puis ses clés.
 Stock = tuple[str, ...]
@@ -41,7 +42,7 @@ def _capacities(campaign: Campaign) -> dict[Stock, int]:
     return capacities
 
 
-def _used_stocks(campaign: Campaign, assignments: list[dict]) -> Counter[Stock]:
+def _used_stocks(campaign: Campaign, assignments: Assignments) -> Counter[Stock]:
     programs = {student["id_etudiant"]: student["id_filiere"] for student in campaign.students}
     used: Counter[Stock] = Counter()
     for assignment in assignments:
@@ -52,7 +53,7 @@ def _used_stocks(campaign: Campaign, assignments: list[dict]) -> Counter[Stock]:
     return used
 
 
-def _wish_keys(rows: list[dict], id_student: int) -> list[tuple[int, int]]:
+def _wish_keys(rows: list[dict[str, Any]], id_student: int) -> list[tuple[int, int]]:
     return [
         (row["id_partner_university"], row["id_semestre"])
         for row in rows
@@ -60,7 +61,7 @@ def _wish_keys(rows: list[dict], id_student: int) -> list[tuple[int, int]]:
     ]
 
 
-def _holds_one_wish_at_most(campaign: Campaign, assignments: list[dict]) -> bool:
+def _holds_one_wish_at_most(campaign: Campaign, assignments: Assignments) -> bool:
     holders = Counter(assignment["id_etudiant"] for assignment in assignments)
     return all(
         count == 1
@@ -69,7 +70,7 @@ def _holds_one_wish_at_most(campaign: Campaign, assignments: list[dict]) -> bool
     )
 
 
-def _is_free_wish_refused(campaign: Campaign, assignments: list[dict]) -> bool:
+def _is_free_wish_refused(campaign: Campaign, assignments: Assignments) -> bool:
     """Regarde, pour chaque étudiant, les vœux qu'il préférait à celui obtenu (tous sans lui)."""
     capacities, used = _capacities(campaign), _used_stocks(campaign, assignments)
     for student in campaign.students:
@@ -84,7 +85,7 @@ def _is_free_wish_refused(campaign: Campaign, assignments: list[dict]) -> bool:
     return False
 
 
-def broken_guarantees(campaign: Campaign, assignments: list[dict]) -> set[Guarantee]:
+def broken_guarantees(campaign: Campaign, assignments: Assignments) -> set[Guarantee]:
     capacities = _capacities(campaign)
     broken: set[Guarantee] = set()
     used = _used_stocks(campaign, assignments)
