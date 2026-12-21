@@ -8,12 +8,12 @@ import time
 import jwt
 import pytest
 
-SIGNING_KEY = "k" * 40
-os.environ["JWT_SIGNING_KEY"] = SIGNING_KEY
+os.environ.setdefault("ENV", "dev")
 os.environ.setdefault("SESSION_TIMEOUT", "3600")
-os.environ["INSTANCE_URL"] = "http://learn.test"
+os.environ.setdefault("INSTANCE_URL", "http://learn.test")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import main  # noqa: E402
+import main
+from auth import SECRET_KEY as SIGNING_KEY
 
 COOKIE = "lnm_token"
 URL_TOKEN = "abc-url-token"

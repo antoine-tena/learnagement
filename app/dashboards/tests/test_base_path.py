@@ -34,12 +34,19 @@ def test_web_url_is_used_as_it_is(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_callbacks_stay_closed_under_a_path(monkeypatch: pytest.MonkeyPatch) -> None:
-    app = FlaskAuth(__name__, url_base_pathname="/dash/")
-    app.server.secret_key = SIGNING_KEY
-    app.layout = html.Div()
+    import dash
 
-    response = app.server.test_client().post(
-        "/dash/_dash-update-component", json={"output": "answer.children"}
-    )
+    paths_globals = dash.get_relative_path.__globals__
+    previous_config = paths_globals["CONFIG"]
+    try:
+        app = FlaskAuth(__name__, url_base_pathname="/dash/")
+        app.server.secret_key = SIGNING_KEY
+        app.layout = html.Div()
 
-    assert response.status_code == HTTPStatus.NO_CONTENT
+        response = app.server.test_client().post(
+            "/dash/_dash-update-component", json={"output": "answer.children"}
+        )
+
+        assert response.status_code == HTTPStatus.NO_CONTENT
+    finally:
+        paths_globals["CONFIG"] = previous_config
