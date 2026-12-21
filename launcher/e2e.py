@@ -31,6 +31,7 @@ E2E_OVERRIDES = {
     "FRONT_DASH_PORT": "18050",
     "INSTANCE_PORT": "18443",
     "PHPMYADMIN_PORT": "18880",
+    "ADE_ICAL_LINKS_FILE": "/dev/null",
 }
 DEFAULT_ANSWERS = {
     "ANSWER_MYSQL_ROOT_PASSWORD": "e2e-mysql-root-password",
