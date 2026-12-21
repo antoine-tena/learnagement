@@ -12,12 +12,12 @@ $opacityStyle = (!empty($disabled) && $disabled === true) ? ' style="opacity:.45
 
 <label class="toggle-wrap">
     <div class="toggle">
-        <input type="checkbox"<?= $nameAttr ?><?= $valueAttr ?><?= $checkedAttr ?><?= $disabledAttr ?><?= $onchangeAttr ?>>
-        <div class="toggle-track"<?= $opacityStyle ?>></div>
-        <div class="toggle-thumb"<?= $opacityStyle ?>></div>
+        <input type="checkbox"<?= raw_html($nameAttr) ?><?= raw_html($valueAttr) ?><?= raw_html($checkedAttr) ?><?= raw_html($disabledAttr) ?><?= raw_html($onchangeAttr) ?>>
+        <div class="toggle-track"<?= raw_html($opacityStyle) ?>></div>
+        <div class="toggle-thumb"<?= raw_html($opacityStyle) ?>></div>
     </div>
     <?php if (!empty($label)): ?>
-        <span class="toggle-label"<?= $opacityStyle ?>><?= htmlspecialchars($label) ?></span>
+        <span class="toggle-label"<?= raw_html($opacityStyle) ?>><?= htmlspecialchars($label) ?></span>
     <?php endif; ?>
 </label>
 <script>

@@ -5,11 +5,11 @@ $styleAttr = !empty($style) ? ' style="' . htmlspecialchars($style) . '"' : "";
 $onclickAttr = !empty($onclick) ? ' onclick="' . htmlspecialchars($onclick) . '"' : "";
 ?>
 
-<div class="card<?= $interactiveClass ?>"<?= $styleAttr ?><?= $onclickAttr ?>>
+<div class="card<?= raw_html($interactiveClass) ?>"<?= raw_html($styleAttr) ?><?= raw_html($onclickAttr) ?>>
 
     <?php if (!empty($header)): ?>
         <div class="card-header">
-            <?= $header ?>
+            <?= raw_html($header) ?>
         </div>
     <?php elseif (!empty($title)): ?>
         <div class="card-header">
@@ -19,13 +19,13 @@ $onclickAttr = !empty($onclick) ? ' onclick="' . htmlspecialchars($onclick) . '"
 
     <?php if (!empty($body)): ?>
         <div class="card-body">
-            <?= $body ?>
+            <?= raw_html($body) ?>
         </div>
     <?php endif; ?>
 
     <?php if (!empty($footer)): ?>
         <div class="card-footer">
-            <?= $footer ?>
+            <?= raw_html($footer) ?>
         </div>
     <?php endif; ?>
 
