@@ -11,7 +11,7 @@ from typing import Any
 import click
 import dotenv
 
-from launcher import backup_restore, compose, db, docker, lab, personal_data, traefik
+from launcher import backup_restore, compose, db, docker, doctor, lab, personal_data, traefik
 from launcher.env import load_env
 from launcher.fake_data import DEFAULT_SEED, FakeDataSize
 from launcher.fake_data.install import write_fake_data
@@ -35,12 +35,21 @@ def _register_restore_command(cli_group: click.Group) -> None:
         click.echo(f"Instantané '{snapshot}' restauré{suffix}.")
 
 
+def _register_doctor_command(cli_group: click.Group) -> None:
+    """Pour l'aide : `Learnagement.py` lance `doctor` avant d'arriver ici."""
+
+    @cli_group.command(name="doctor", help="Dit pourquoi Learnagement ne démarre pas (lecture)")
+    def doctor_cmd() -> None:
+        sys.exit(doctor.main())
+
+
 def register_extra_commands(
     cli_group: click.Group,
     run_instance: Callable[[list[str]], Coroutine[Any, Any, None]],
 ) -> None:
-    """Enregistre les commandes `lab`, RGPD et restauration sur le groupe CLI principal."""
+    """Enregistre les commandes `lab`, RGPD, restauration et diagnostic sur le groupe CLI."""
     _register_restore_command(cli_group)
+    _register_doctor_command(cli_group)
 
     @cli_group.command(
         name="purge-personal-data",
