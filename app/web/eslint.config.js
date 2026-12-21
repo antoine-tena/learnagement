@@ -9,6 +9,7 @@ const PAGE_LIBRARIES = {
     ChartDataLabels: 'readonly',
     gantt: 'readonly',
     google: 'readonly',
+    tui: 'readonly',
     // Définie par scripts/i18n.js, chargé dans l'en-tête de chaque page.
     tr: 'readonly',
 };
