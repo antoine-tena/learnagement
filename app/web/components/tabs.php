@@ -7,16 +7,16 @@ $styleAttr = !empty($style) ? ' style="' . htmlspecialchars($style) . '"' : '';
 $groupId = $groupId ?? 'tab-group-' . uniqid();
 ?>
 
-<div class="tabs<?= $typeClass ?>" role="tablist"<?= $styleAttr ?>>
+<div class="tabs<?= raw_html($typeClass) ?>" role="tablist"<?= raw_html($styleAttr) ?>>
     <?php foreach ($tabs as $tab): ?>
         <?php
         $isActive = (!empty($tab['active']) && $tab['active'] === true) ? ' active' : '';
         // Allow custom onclick, otherwise default to the setTab function from your JS
-        $onclick = !empty($tab['onclick']) ? $tab['onclick'] : "setTab(this, '" . htmlspecialchars($groupId) . "')";
-        $label = htmlspecialchars($tab['label'] ?? '');
+        $onclick = !empty($tab['onclick']) ? $tab['onclick'] : 'setTab(this, ' . $t->js($groupId) . ')';
+        $label = $tab['label'] ?? '';
         ?>
-        <button class="tab<?= $isActive ?>" onclick="<?= $onclick ?>">
-            <?= $label ?>
+        <button class="tab<?= raw_html($isActive) ?>" onclick="<?= raw_html($t->e($onclick)) ?>">
+            <?= $t->e($label) ?>
         </button>
     <?php endforeach; ?>
 

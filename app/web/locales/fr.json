@@ -34,9 +34,21 @@
     "switch_to_fr": "Passer en français",
     "switch_to_en": "Passer en anglais"
   },
+  "activate": {
+    "title": "Activer mon compte",
+    "password_label": "Mot de passe",
+    "confirmation_label": "Confirmation",
+    "submit": "Activer mon compte",
+    "missing_token": "Ouvrez le lien d'activation reçu de l'administration.",
+    "invalid_link": "Lien d'activation invalide ou expiré : demandez-en un nouveau.",
+    "success": "Compte activé : vous pouvez vous connecter.",
+    "password_mismatch": "Les deux mots de passe diffèrent.",
+    "password_too_long": "Mot de passe trop long : {max} octets au plus. Une lettre sans accent en compte 1, une lettre accentuée 2.",
+    "too_many_attempts": "Trop d'essais : réessayez dans une minute.",
+    "back_to_login": "Retour à la connexion"
+  },
   "auth": {
     "login_title": "Connexion — Learnagement",
-    "init_password_title": "Mot de passe — Learnagement",
     "login_usmb": "Login USMB",
     "login_sso": "Se connecter / avec CAS - USMB",
     "or_local": "ou en local",
@@ -121,6 +133,8 @@
     "invalid_email": "Adresse e-mail invalide.",
     "password_min_length": "Le mot de passe doit contenir au moins {min} caractères.",
     "unexpected": "Une erreur inattendue est survenue.",
+    "unexpected_detail": "Elle a été enregistrée. Réessayez dans un instant.",
+    "back_home": "Retour à l'accueil",
     "project_forbidden": "Accès refusé à ce projet.",
     "project_pass_failed": "Erreur lors de la création du laissez-passer."
   },
@@ -144,6 +158,7 @@
   },
   "flash": {
     "an_error_occurred_while_adding": "Une erreur est survenue lors de l'ajout de l'agenda.",
+    "calendar_link_refused": "Ce lien n'est pas un lien d'agenda ADE. Copiez-le depuis l'export iCal d'ADE.",
     "the_calendar_was_created_successfully": "L'agenda a été créé avec succès.",
     "the_url_is_required": "L'url est requise.",
     "an_error_occurred_while_updating": "Une erreur est survenue lors de la mise à jour du stage.",
@@ -377,6 +392,9 @@
       "pending": "En attente",
       "declined_plural": "Refusés",
       "algorithm_error": "Erreur dans l'algorithme : {detail}",
+      "assignment_already_running": "Une affectation est déjà en cours.",
+      "assignment_error_internal": "l'affectation a échoué, aucune affectation n'a été modifiée. Le détail est dans le journal de l'API.",
+      "assignment_error_interrupted": "le calcul a été interrompu, aucune affectation n'a été modifiée. Relancez-le.",
       "error_detail": "Erreur: {detail}",
       "confirm_accept": "Êtes-vous sûr de vouloir accepter cette affectation ?",
       "confirm_decline": "Êtes-vous sûr de vouloir refuser cette affectation ?",
@@ -466,6 +484,9 @@
       "min_score_line": "Note min : {score}"
     },
     "mobility_map": {
+      "wishes_entry_closed": "Saisie des vœux close",
+      "wishes_can_no_longer_change": "Vos vœux ne peuvent plus être ajoutés, modifiés ni soumis.",
+      "wishes_closed_while_you_were_editing": "La saisie des vœux est close : votre modification n'a pas été enregistrée.",
       "available_after_the_campaign_launch": "Disponible après le lancement de la campagne",
       "loading_street_view": "Chargement du Street View...",
       "assignment_accepted": "Affectation acceptée",
@@ -525,6 +546,8 @@
       "days_only": "Durée : {days}"
     },
     "calendar": {
+      "link_refused": "Le lien enregistré n'est pas un lien d'agenda ADE. Collez celui de l'export iCal d'ADE pour voir vos cours.",
+      "unavailable": "L'agenda ne répond pas pour le moment. Réessayez dans quelques minutes.",
       "sun": "Dim",
       "mon": "Lun",
       "tue": "Mar",

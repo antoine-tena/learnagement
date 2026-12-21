@@ -7,4 +7,4 @@ $typeClass = " skeleton-" . htmlspecialchars($type);
 $styleAttr = !empty($style) ? ' style="' . htmlspecialchars($style) . '"' : '';
 ?>
 
-<div class="skeleton<?= $typeClass ?>"<?= $styleAttr ?>></div>
+<div class="skeleton<?= raw_html($typeClass) ?>"<?= raw_html($styleAttr) ?>></div>

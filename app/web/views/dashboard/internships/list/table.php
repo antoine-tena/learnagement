@@ -38,7 +38,7 @@
                                 default       => '',
                             };
                             $mots = explode(' ', $e['student_fullname']);
-                            $initiales = implode('', array_map(fn($w) => strtoupper($w[0]), $mots));
+                            $initiales = implode('', array_map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)), $mots));
                         ?>
                         <tr class="hover:bg-gray-100 transition">
 
@@ -57,7 +57,7 @@
                             <td class="px-6 py-4 whitespace-nowrap text-gray-600"><?= $t->e($e['filiere']) ?></td>
 
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold <?= $badgeClass ?>">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold <?= $t->e($badgeClass) ?>">
                                     <?= $t->e($badgeLabel) ?>
                                 </span>
                             </td>
@@ -108,15 +108,15 @@
                                     <?php if ($user['type'] === 'administratif'): ?>
                                         <?php if ($e['entreprise']): ?>
                                             <button
-                                                data-modal-target="modal-<?= $e['id_etudiant'] ?>"
-                                                data-modal-toggle="modal-<?= $e['id_etudiant'] ?>"
+                                                data-modal-target="modal-<?= $t->e($e['id_etudiant']) ?>"
+                                                data-modal-toggle="modal-<?= $t->e($e['id_etudiant']) ?>"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition"
                                             >
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 <?= $t->e(t('internships.edit')) ?>
                                             </button>
                                         <?php else: ?>
-                                            <a href="<?= $t->router->href('dashboard-create-stage', query: ['id_etudiant' => $e['id_etudiant']]) ?>"
+                                            <a href="<?= $t->e($t->router->href('dashboard-create-stage', query: ['id_etudiant' => $e['id_etudiant']])) ?>"
                                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100 transition">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                                                 <?= $t->e(t('internships.add_internship')) ?>
@@ -124,7 +124,7 @@
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <?php if ($e['entreprise']): ?>
-                                            <form action="<?= $t->router->href("dashboard-stage-post") ?>" method="POST">
+                                            <form action="<?= $t->e($t->router->href("dashboard-stage-post")) ?>" method="POST">
                                                 <input type="hidden" name="id_stage" value="<?= $t->e($e['id_stage'] ?? '') ?>">
                                                 <input type="hidden" name="entreprise" value="<?= $t->e($e['entreprise'] ?? '') ?>">
                                                 <input type="hidden" name="intitule" value="<?= $t->e($e['intitule'] ?? '') ?>">
@@ -148,8 +148,8 @@
                                             </form>
                                         <?php endif; ?>
                                         <button
-                                            data-modal-target="modal-<?= $e['id_etudiant'] ?>"
-                                            data-modal-toggle="modal-<?= $e['id_etudiant'] ?>"
+                                            data-modal-target="modal-<?= $t->e($e['id_etudiant']) ?>"
+                                            data-modal-toggle="modal-<?= $t->e($e['id_etudiant']) ?>"
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">

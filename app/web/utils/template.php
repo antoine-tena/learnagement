@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/output.php';
+
 class Template
 {
     private string $viewsPath;
@@ -138,6 +140,22 @@ class Template
     public function e(mixed $value): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    /** Une valeur écrite dans du JavaScript ; dans un attribut, passer le résultat par e(). */
+    public function js(mixed $value): string
+    {
+        return json_encode(
+            $value,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        );
+    }
+
+    /** Le `href` d'un lien mailto:, échappé : l'adresse ne peut pas y ajouter d'en-tête. */
+    public function mailto(string $mail): string
+    {
+        return $this->e('mailto:' . str_replace('%40', '@', rawurlencode($mail)));
     }
 
     // -------------------------------------------------------------------------

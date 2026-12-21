@@ -37,7 +37,7 @@
 <!-- En-tête profil -->
 <div class="flex items-center gap-4 mb-8">
     <div class="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white text-xl font-medium shrink-0">
-        <?= strtoupper(mb_substr($student['prenom'], 0, 1) . mb_substr($student['nom'], 0, 1)) ?>
+        <?= $t->e(mb_strtoupper(mb_substr($student['prenom'], 0, 1) . mb_substr($student['nom'], 0, 1))) ?>
     </div>
     <div>
         <h1 class="text-2xl font-medium text-[#0f2744]">
@@ -94,7 +94,7 @@
                             <td class="px-4 py-3 text-center">
                                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium
                                     <?= $point['nb_point'] > 0 ? 'bg-blue-50 text-blue-800' : 'bg-red-50 text-red-800' ?>">
-                                    <?= $point['nb_point'] > 0 ? '+' : '' ?><?= $point['nb_point'] ?>
+                                    <?= $point['nb_point'] > 0 ? '+' : '' ?><?= $t->e($point['nb_point']) ?>
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-slate-500"><?= htmlspecialchars($point['annee_universitaire']) ?></td>

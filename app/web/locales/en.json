@@ -34,9 +34,21 @@
     "switch_to_fr": "Switch to French",
     "switch_to_en": "Switch to English"
   },
+  "activate": {
+    "title": "Activate my account",
+    "password_label": "Password",
+    "confirmation_label": "Confirmation",
+    "submit": "Activate my account",
+    "missing_token": "Open the activation link received from the administration.",
+    "invalid_link": "Invalid or expired activation link: please request a new one.",
+    "success": "Account activated: you can now sign in.",
+    "password_mismatch": "The two passwords do not match.",
+    "password_too_long": "Password too long: {max} bytes at most. A plain letter counts as 1, an accented letter as 2.",
+    "too_many_attempts": "Too many attempts: please try again in one minute.",
+    "back_to_login": "Back to sign in"
+  },
   "auth": {
     "login_title": "Sign in — Learnagement",
-    "init_password_title": "Password — Learnagement",
     "login_usmb": "USMB Login",
     "login_sso": "Sign in with CAS - USMB",
     "or_local": "or with a local account",
@@ -121,6 +133,8 @@
     "invalid_email": "Invalid email address.",
     "password_min_length": "Password must contain at least {min} characters.",
     "unexpected": "An unexpected error occurred.",
+    "unexpected_detail": "It has been recorded. Please try again in a moment.",
+    "back_home": "Back to the home page",
     "project_forbidden": "Access to this project is denied.",
     "project_pass_failed": "Error while creating the project pass."
   },
@@ -144,6 +158,7 @@
   },
   "flash": {
     "an_error_occurred_while_adding": "An error occurred while adding the calendar.",
+    "calendar_link_refused": "This is not an ADE calendar link. Copy it from ADE's iCal export.",
     "the_calendar_was_created_successfully": "The calendar was created successfully.",
     "the_url_is_required": "The URL is required.",
     "an_error_occurred_while_updating": "An error occurred while updating the internship.",
@@ -377,6 +392,9 @@
       "pending": "Pending",
       "declined_plural": "Declined",
       "algorithm_error": "Algorithm error: {detail}",
+      "assignment_already_running": "An assignment is already running.",
+      "assignment_error_internal": "the assignment failed, no assignment was changed. See the API log for details.",
+      "assignment_error_interrupted": "the computation was interrupted, no assignment was changed. Run it again.",
       "error_detail": "Error: {detail}",
       "confirm_accept": "Are you sure you want to accept this assignment?",
       "confirm_decline": "Are you sure you want to decline this assignment?",
@@ -466,6 +484,9 @@
       "min_score_line": "Min. score: {score}"
     },
     "mobility_map": {
+      "wishes_entry_closed": "Wish entry is closed",
+      "wishes_can_no_longer_change": "Your wishes can no longer be added, changed or submitted.",
+      "wishes_closed_while_you_were_editing": "Wish entry is closed: your change was not saved.",
       "available_after_the_campaign_launch": "Available after the campaign launch",
       "loading_street_view": "Loading Street View...",
       "assignment_accepted": "Assignment accepted",
@@ -525,6 +546,8 @@
       "days_only": "Duration: {days}"
     },
     "calendar": {
+      "link_refused": "The saved link is not an ADE calendar link. Paste the one from ADE's iCal export to see your classes.",
+      "unavailable": "The calendar is not responding right now. Try again in a few minutes.",
       "sun": "Sun",
       "mon": "Mon",
       "tue": "Tue",

@@ -1,5 +1,6 @@
 import { escapeHtml, getLanguageFlags } from './api.js';
 import { wishedUniversities } from './wishes.js';
+import { safeWebUrl } from '../safe_url.js';
 
 export const map = L.map('map').setView([48.85, 2.35], 4);
 
@@ -16,7 +17,7 @@ export const markers = L.markerClusterGroup();
 export function popupText(university) {
     const idSemestre = university.annee === 4 ? 8 : 9;
     const alreadyInWishes = wishedUniversities.has(`${university.id_partner_university}-${idSemestre}`);
-    const uid = String(university.id_partner_university);
+    const uid = String(Number(university.id_partner_university));
     const isSubmitted = Array.from(wishedUniversities.values()).some((w) => Boolean(w.submission_date) && w.submission_date !== 'null' && w.submission_date !== 'None');
     const assignment = window.MobilityMapState.assignment;
 
@@ -54,8 +55,8 @@ export function popupText(university) {
         ${getLanguageFlags(university.languages)}<br/>
         S${university.annee == 4 ? '8' : '9'} :
         ${tr(university.number_of_places > 1 ? 'mobility_map.places_count' : 'mobility_map.place_count', { count: escapeHtml(university.number_of_places) })}<br/>
-        ${university.note_min !== null ? `${tr('mobility_map.min_score_line', { score: university.note_min })}<br/>` : ''}
-        <a href="${escapeHtml(university.website)}" target="_blank">${escapeHtml(university.website)}</a><br/>
+        ${university.note_min !== null ? `${tr('mobility_map.min_score_line', { score: escapeHtml(university.note_min) })}<br/>` : ''}
+        <a href="${escapeHtml(safeWebUrl(university.website))}" target="_blank">${escapeHtml(university.website)}</a><br/>
         ${
             (assignment && String(assignment.id_partner_university) === uid) ?
                 (assignment.status === 'pending' ? `
@@ -71,6 +72,10 @@ export function popupText(university) {
             : window.MobilityMapState.campaignOpen === false ? `
                 <div class="mt-2 inline-flex items-center gap-1.5 rounded bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 cursor-not-allowed">
                     <span>⏳</span> ${tr('mobility_map.available_after_the_campaign_launch')}
+                </div>
+            ` : window.MobilityMapState.wishesClosed ? `
+                <div class="mt-2 inline-flex items-center gap-1.5 rounded bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 cursor-not-allowed">
+                    <span>🔒</span> ${tr('mobility_map.wishes_entry_closed')}
                 </div>
             ` : `
                 <button

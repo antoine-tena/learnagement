@@ -1,3 +1,5 @@
+import { escapeHtml } from './state.js';
+
 // Année scolaire des quotas, codée en dur : l'API ne la fournit pas.
 const ACADEMIC_YEAR = '2025-2026';
 
@@ -105,12 +107,12 @@ export function renderMobilityQuotas() {
 
         html += `
             <tr class="hover:bg-gray-50 transition">
-                <td class="px-4 py-3 font-semibold text-gray-800">${nom}</td>
+                <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(nom)}</td>
                 <td class="px-4 py-3 text-center">
-                    <input type="number" min="0" class="quota-input-s8 w-20 text-center text-sm border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500" data-filiere="${f.id_filiere}" value="${placesS8}">
+                    <input type="number" min="0" class="quota-input-s8 w-20 text-center text-sm border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500" data-filiere="${escapeHtml(f.id_filiere)}" value="${escapeHtml(placesS8)}">
                 </td>
                 <td class="px-4 py-3 text-center">
-                    <input type="number" min="0" class="quota-input-s9 w-20 text-center text-sm border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500" data-filiere="${f.id_filiere}" value="${placesS9}">
+                    <input type="number" min="0" class="quota-input-s9 w-20 text-center text-sm border-gray-300 rounded focus:ring-indigo-500 focus:border-indigo-500" data-filiere="${escapeHtml(f.id_filiere)}" value="${escapeHtml(placesS9)}">
                 </td>
             </tr>
         `;

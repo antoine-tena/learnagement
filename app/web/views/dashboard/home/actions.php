@@ -27,10 +27,11 @@ try {
     }
     Alert::success(t('flash.the_calendar_was_created_successfully'));
 } catch (\Throwable $th) {
-    if (!isset($params['error']))
-        $params['error'] = t('flash.an_error_occurred_while_adding'); # TODO: Create system log
-    Alert::error($params['error']);
-    var_dump($th);
-    var_dump($url_name);
+    // Le message de l'exception, jamais sa trace : elle porte le lien de l'agenda.
+    getLogger()->error('Calendar not saved: ' . $th->getMessage());
+    if ($th->getCode() === 422) {
+        $params['error'] = t('flash.calendar_link_refused');
+    }
+    Alert::error($params['error'] ?? t('flash.an_error_occurred_while_adding'));
 }
 $t->router->redirect('dashboard');

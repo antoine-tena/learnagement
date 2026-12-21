@@ -1,6 +1,7 @@
 <?php
 $type = $type ?? 'text';
 $id = !empty($id) ? ' id="' . htmlspecialchars($id) . '"' : '';
+$textValue = (string) ($value ?? '');
 $value = isset($value) ? ' value="' . htmlspecialchars($value) . '"' : '';
 $placeholder = !empty($placeholder) ? ' placeholder="' . htmlspecialchars($placeholder) . '"' : '';
 $styleAttr = !empty($style) ? ' style="' . htmlspecialchars($style) . '"' : '';
@@ -14,9 +15,10 @@ $inputClass = "input{$sizeClass}{$errorClass}{$textareaClass}";
 // Build the input tag
 if ($type === 'textarea') {
     // Textarea ignores the value attribute and puts it inside the tags
-    $inputHtml = "<textarea class=\"{$inputClass}\"{$id}{$placeholder}{$styleAttr}>" . htmlspecialchars($value ?? '') . "</textarea>";
+    $inputHtml = "<textarea class=\"{$inputClass}\"{$id}{$placeholder}{$styleAttr}>" . htmlspecialchars($textValue) . "</textarea>";
 } else {
-    $inputHtml = "<input type=\"{$type}\" class=\"{$inputClass}\"{$id}{$value}{$placeholder}{$styleAttr}>";
+    $typeAttr = htmlspecialchars($type);
+    $inputHtml = "<input type=\"{$typeAttr}\" class=\"{$inputClass}\"{$id}{$value}{$placeholder}{$styleAttr}>";
 }
 
 // Wrap with icon if provided
@@ -34,7 +36,7 @@ if (!empty($icon)) {
         <label class="input-label"><?= htmlspecialchars($label) ?></label>
     <?php endif; ?>
 
-    <?= $inputHtml ?>
+    <?= raw_html($inputHtml) ?>
 
     <?php if (!empty($errorMsg)): ?>
         <span class="input-error-msg"><?= htmlspecialchars($errorMsg) ?></span>

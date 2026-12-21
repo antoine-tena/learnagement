@@ -25,19 +25,22 @@ function updateGanttChart(tasksData) {
         tree: true,
         template: function(task) {
             if (task.is_group) {
-                return `<strong style="color:#2c3e50; font-size:1.1em;">📁 ${task.text}</strong>`;
+                return `<strong style="color:#2c3e50; font-size:1.1em;">📁 ${escapeHtml(task.text)}</strong>`;
             }
             const code = task.code_module || "N/A";
             const duree = task.duree_h ? `${task.duree_h}h` : "";
-            const typeBadge = task.type ? `<span class="badge-type">${task.type}</span>` : "";
+            const typeBadge = task.type ? `<span class="badge-type">${escapeHtml(task.type)}</span>` : "";
             return `
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <strong>${code}</strong>
-                    <span style="color: gray; font-size: 0.85em;">${duree}</span>
+                    <strong>${escapeHtml(code)}</strong>
+                    <span style="color: gray; font-size: 0.85em;">${escapeHtml(duree)}</span>
                     ${typeBadge}
                 </div>`;
         }
     }];
+
+    // La frise et ses info-bulles affichent `text` en HTML : un nom de module y reste du texte.
+    gantt.templates.task_text = (start, end, task) => escapeHtml(task.text);
 
     // ── Init une seule fois ───────────────────────────────────────
     if (!ganttInitialized) {

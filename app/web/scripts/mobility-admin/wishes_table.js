@@ -95,10 +95,10 @@ function renderWishCard(wish, index) {
     return `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3">
             <div class="min-w-0">
-                <div class="text-sm font-semibold text-gray-900">#${index + 1} - ${semesterPrefix}${escapeHtml(wishName)}</div>
+                <div class="text-sm font-semibold text-gray-900">#${Number(index) + 1} - ${escapeHtml(semesterPrefix)}${escapeHtml(wishName)}</div>
                 <div class="text-xs text-gray-500">${escapeHtml(wishCountry)} - ${escapeHtml(wishCode || '')}</div>
             </div>
-            <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition shrink-0" onclick="window.scrollToUniversityOnMap('${escapeHtml(wishId)}')">${tr('mobility_admin.view_on_the_map')}</button>
+            <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition shrink-0" onclick="window.scrollToUniversityOnMap('${Number(wishId)}')">${tr('mobility_admin.view_on_the_map')}</button>
         </div>
     `;
 }
@@ -106,7 +106,7 @@ function renderWishCard(wish, index) {
 function renderAssignmentCell(row) {
     const assignBadge = assignmentBadge(row.assignmentStatus);
     const statusSelect = row.assignmentId
-        ? `<select class="text-xs border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 bg-gray-50 py-1" onchange="if(this.value) window.updateAssignmentStatusExec('${escapeHtml(row.assignmentId)}', this.value); this.value=''">
+        ? `<select class="text-xs border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 bg-gray-50 py-1" onchange="if(this.value) window.updateAssignmentStatusExec('${Number(row.assignmentId)}', this.value); this.value=''">
                 <option value="" disabled selected>${tr('mobility_admin.change')}</option>
                 <option value="accepted">${tr('mobility_admin.accept')}</option>
                 <option value="declined">${tr('mobility_admin.decline')}</option>
@@ -115,7 +115,7 @@ function renderAssignmentCell(row) {
         : '';
     return `
         <div class="flex items-center gap-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${assignBadge.className}">${assignBadge.label}</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${escapeHtml(assignBadge.className)}">${escapeHtml(assignBadge.label)}</span>
             ${statusSelect}
         </div>
     `;
@@ -137,7 +137,7 @@ function renderStudentTableRow(row) {
     const studentRowKey = String(row.studentId || '');
     const isExpanded = expandedStudentRows.has(studentRowKey);
     const cancelBtn = row.isSubmitted
-        ? `<button type="button" class="inline-flex items-center justify-center px-2 py-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 border border-red-200 rounded text-xs font-semibold transition shadow-sm" onclick="window.resetStudentWishes('${escapeHtml(row.studentId)}')" title="${tr('mobility_admin.cancel_the_submission')}">${tr('mobility_admin.cancel')}</button>`
+        ? `<button type="button" class="inline-flex items-center justify-center px-2 py-1 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 border border-red-200 rounded text-xs font-semibold transition shadow-sm" onclick="window.resetStudentWishes('${Number(row.studentId)}')" title="${tr('mobility_admin.cancel_the_submission')}">${tr('mobility_admin.cancel')}</button>`
         : '';
 
     return `
@@ -149,11 +149,11 @@ function renderStudentTableRow(row) {
             <td class="px-6 py-4 whitespace-nowrap text-gray-700">${escapeHtml(row.studentId || '-')}</td>
             <td class="px-6 py-4 whitespace-nowrap text-gray-700 font-medium">${escapeHtml(row.filiere || '-')}</td>
             <td class="px-6 py-4 whitespace-nowrap text-gray-600">${escapeHtml(row.submissionDateText)}</td>
-            <td class="px-6 py-4"><div class="flex items-center gap-2"><span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${badge.className}">${badge.label}</span>${cancelBtn}</div></td>
-            <td class="px-6 py-4 text-gray-900 font-semibold">${row.wishesCount}/${MAX_DISPLAYED_WISHES}</td>
+            <td class="px-6 py-4"><div class="flex items-center gap-2"><span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${escapeHtml(badge.className)}">${escapeHtml(badge.label)}</span>${cancelBtn}</div></td>
+            <td class="px-6 py-4 text-gray-900 font-semibold">${escapeHtml(row.wishesCount)}/${MAX_DISPLAYED_WISHES}</td>
             <td class="px-6 py-4">${renderAssignmentCell(row)}</td>
             <td class="px-6 py-4"><div class="flex items-center justify-end gap-2">
-                <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition" onclick="window.toggleWishDetails('${escapeHtml(studentRowKey)}')" aria-label="${tr('mobility_admin.show_the_wishes')}">
+                <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 transition" onclick="window.toggleWishDetails('${Number(studentRowKey)}')" aria-label="${tr('mobility_admin.show_the_wishes')}">
                     <svg class="w-4 h-4 transition ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
             </div></td>

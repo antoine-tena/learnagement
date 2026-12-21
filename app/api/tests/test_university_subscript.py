@@ -1,4 +1,6 @@
 # tests/test_university_subscript.py
+from contextlib import nullcontext
+
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -6,7 +8,7 @@ from fastapi.testclient import TestClient
 from access_control.rules import evaluate_rule
 from api.dependencies import Rows, get_current_active_user
 from domains import lnm_university
-from domains.lnm_university import StudentDecisionPayload
+from domains.lnm_university import StudentDecisionPayload, wishes
 from models.request import SQLRequest
 from models.user import User
 
@@ -37,6 +39,8 @@ def recorded(monkeypatch: pytest.MonkeyPatch) -> list[SQLRequest]:
     def fake_db_request(requester: User, request: SQLRequest) -> Rows:
         calls.append(request)
         sql = request.request
+        if "MOB_campaign" in sql:
+            return [{"wishes_closed_at": None}]
         if "mobility_z_score" in sql:
             return [{"mobility_z_score": 1.0}]
         if "wishes_count" in sql:
@@ -44,6 +48,8 @@ def recorded(monkeypatch: pytest.MonkeyPatch) -> list[SQLRequest]:
         return [{"id_assignment": 1, "status": "pending"}]
 
     monkeypatch.setattr(lnm_university, "db_request", fake_db_request)
+    # Aucune base : l'ajout d'un vœu ouvre sinon une transaction.
+    monkeypatch.setattr(wishes, "get_connection", nullcontext)
     return calls
 
 

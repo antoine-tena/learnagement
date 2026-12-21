@@ -115,7 +115,9 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | quota par filière | `program_quota` | `MOB_filiere_quota` |
 | vœu | `wish` | `MOB_wish` |
 | affectation | `assignment` | `MOB_assignment` |
-| campagne de vœux | `campaign` | |
+| campagne de vœux | `campaign` | `MOB_campaign` |
+| phase de saisie des vœux (ouverte, puis close) | `wish_phase` | colonne `wishes_closed_at` |
+| lancement de l'affectation | `assignment_run` | `MOB_assignment_run` |
 | note de mobilité | `mobility_score` | colonne `mobility_note` |
 | redoublant | `repeating_student` | |
 | relations internationales | `international_office` | |
@@ -138,6 +140,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | données fictives (personnes inventées, pour le dev, la recette, la CI) | `fake_data` | |
 | jeu public (maquettes publiques de Polytech Annecy-Chambéry) | `public_set` | |
 | compte de test (mot de passe connu, un par rôle) | `test_account` | |
+| activation d'un compte (lien à usage unique, mot de passe choisi) | `account_activation`, `activation` | `LNM_account_activation` |
 | cours magistral (CM) | `lecture` | `MAQUETTE_module_sequencage` |
 
 ## Confirmé par Flavien (2026-12-09)
