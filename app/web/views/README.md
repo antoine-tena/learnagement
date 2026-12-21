@@ -32,6 +32,10 @@ Les pages du web. Une route de `index.php` rend une vue par son chemin sans `.ph
 - **Feuilles de style** : `$t->stylesheet('dashboard/<domaine>/<page>/style')`.
 - **Composants** : `$t->component('select', props: [...])`, voir [`../components/`](../components/README.md).
 - **JavaScript** : dans [`../scripts/`](../scripts/README.md), jamais en long dans la vue.
+- **Affichage** : rien ne sort sans être échappé. `$t->e()` en HTML (texte, attribut, adresse),
+  `$t->js()` dans un `<script>`, `$t->e($t->js())` dans un attribut `on…`, `$t->mailto()` pour un
+  lien mail ; `raw_html()` pour du HTML construit par l'application. PHPStan refuse le reste
+  (`tools/phpstan/`), comme `var_dump`, `print_r`, `dd` et `console.log`.
 - **Données** : par l'API seulement (`utils/apiProxy.php`, avec le jeton de `$user`), jamais de SQL.
 
 ## Ajouter une page

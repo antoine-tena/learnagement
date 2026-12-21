@@ -30,6 +30,7 @@ dans `theme/theme/` (`buttons.css`, `forms.css`, `controls.css`, `surfaces.css`,
 ## Écrire un composant
 
 - Une propriété absente a toujours une valeur par défaut : `$size = $size ?? null;`.
-- Tout texte affiché passe par `htmlspecialchars` : une propriété peut venir de l'utilisateur.
+- Tout ce qui s'affiche est échappé, comme dans les vues (voir [`../views/README.md`](../views/README.md)) :
+  une propriété peut venir de l'utilisateur.
 - Pas d'appel à l'API ni de logique métier : un composant affiche ce qu'on lui donne.
 - Un morceau propre à une seule page reste avec elle, dans `views/dashboard/<page>/`.
