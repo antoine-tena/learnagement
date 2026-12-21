@@ -152,7 +152,6 @@ def delete_sequencage(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = {
-        # ToDo refactor next when SQLAlchemy Core is up
         "request": """
             DELETE FROM MAQUETTE_module_sequencage
             WHERE id_module_sequencage = %(id_sequencage)s  AND
@@ -184,7 +183,6 @@ def delete_dependencies(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = {
-        # ToDo refactor next when SQLAlchemy Core is up
         "request": """
             DELETE FROM MAQUETTE_dependance_sequence
             WHERE id_sequence_prev = %(id_sequence_prev)s
