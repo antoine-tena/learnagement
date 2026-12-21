@@ -93,7 +93,6 @@ def post_etudiant_stage(
     current_user: Annotated[User, Depends(get_current_active_user)],
     data: dict[str, Any],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     params = {
         "entreprise": data["entreprise"],
         "intitule": data["intitule"],
@@ -133,7 +132,6 @@ def patch_etudiant_stage(
     current_user: Annotated[User, Depends(get_current_active_user)],
     data: dict[str, Any],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = SQLRequest(
         request="""
             UPDATE LNM_stage
