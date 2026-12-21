@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Liste du Personnel — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('directory.staff_list_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?= $t->startSlot('stylesheet') ?>
     <style>
@@ -38,23 +38,23 @@
     <?php if (!empty($list)) : ?>
         <?php if ($list == 'prof') : ?>
             <form method='post' action='?list=prof'>
-                <input type='text' name='query' placeholder='Entrez une recherche'>*
-                <input class='bouton' type='submit' name='bouton_recherche' value='Rechercher'>
-                <a href='<?= $t->router->href('dashboard-annuaire') ?>' class='bouton'>Retour</a>
+                <input type='text' name='query' placeholder='<?= $t->e(t('directory.enter_a_search')) ?>'>*
+                <input class='bouton' type='submit' name='bouton_recherche' value='<?= $t->e(t('directory.search')) ?>'>
+                <a href='<?= $t->router->href('dashboard-annuaire') ?>' class='bouton'><?= $t->e(t('directory.back')) ?></a>
             </form>
         <?php elseif ($list == 'etu') : ?>
             <form method='post' action='?list=etu'>
-                <label id='formulaire'>Rechercher un étudiant :</label>
+                <label id='formulaire'><?= $t->e(t('directory.search_for_a_student')) ?></label>
                 <div id='conteneur_recherche'>
                     <div id='barre_recherche'>
-                        <input type='text' id='search_input' placeholder='ex : Dupont'>
-                        <button type='button' id='btn_recherche' class='bouton'>Rechercher</button>
-                        <a href='<?= $t->router->href('dashboard-annuaire') ?>' class='bouton'>Retour</a>
+                        <input type='text' id='search_input' placeholder='<?= $t->e(t('directory.e_g_dupont')) ?>'>
+                        <button type='button' id='btn_recherche' class='bouton'><?= $t->e(t('directory.search')) ?></button>
+                        <a href='<?= $t->router->href('dashboard-annuaire') ?>' class='bouton'><?= $t->e(t('directory.back')) ?></a>
                     </div>
                 </div>
             </form>
         <?php else : ?>
-            <p id='erreur_recherche'>Il n'y a pas de catégorie correspondant à la recherche.</p>
+            <p id='erreur_recherche'><?= $t->e(t('directory.no_category_matches_the_search')) ?></p>
         <?php endif; ?>
 
         <?php if (!empty($rows)) : ?>
@@ -87,24 +87,24 @@
                 </div>
             </div>
         <?php else : ?>
-            <p id='erreur_recherche'>Il n'y a pas de résultat correspondant à la recherche.</p>
+            <p id='erreur_recherche'><?= $t->e(t('directory.no_result_matches_the_search')) ?></p>
         <?php endif; ?>
 
         <div id='pagination'>
-            <button id='btn_prev' class='bouton'>Précédent</button>
+            <button id='btn_prev' class='bouton'><?= $t->e(t('directory.previous')) ?></button>
             <span id='page_info'></span>
-            <button id='btn_next' class='bouton'>Suivant</button>
+            <button id='btn_next' class='bouton'><?= $t->e(t('directory.next')) ?></button>
         </div>
 
     <?php else : ?>
         <div id='choix_liste'>
-            <label id='formulaire'>Sélectionnez la liste à afficher</label>
+            <label id='formulaire'><?= $t->e(t('directory.select_the_list_to_display')) ?></label>
             <div class='choice-container'>
                 <a href='?list=prof' class='choice-card'>
-                    <span>Enseignants</span>
+                    <span><?= $t->e(t('directory.teachers')) ?></span>
                 </a>
                 <a href='?list=etu' class='choice-card'>
-                    <span>Etudiants</span>
+                    <span><?= $t->e(t('directory.students')) ?></span>
                 </a>
             </div>
         </div>

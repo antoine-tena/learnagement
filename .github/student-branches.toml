@@ -1,0 +1,15 @@
+# Les branches d'upstream examinées (docs/git.md) : le commit vu et la décision prise. Une branche
+# n'est plus signalée tant qu'elle reste à ce commit. Ni nom de personne ni adresse mail ici.
+# Écrit par : python3 .github/scripts/student_branches.py --mark <branche> --decision "…"
+
+["feature/ai-chat"]
+sha = "5bc598af6da27fd3b429bb7a1ed8e924e84fd0c4"
+decision = "reprise : service IA repris dans app/assistant/service/ (learnagement#T-64)"
+
+["feature/ai-service"]
+sha = "51278a9b841a0eb1e9b5a68bc9fd12b6f09724cf"
+decision = "reprise : service IA repris dans app/assistant/service/ (learnagement#T-64)"
+
+["feature/matching_ical_maquette"]
+sha = "2806c8248ba054d35edb422411bb9501588e7eb9"
+decision = "reprise : scripts repris dans app/importers/scripts/matching_26_27/ (learnagement#T-62)"

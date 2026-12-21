@@ -3,7 +3,7 @@ $options = $options ?? [];
 $sizeClass = !empty($size) ? " select-" . htmlspecialchars($size) : "";
 $wrapStyle = !empty($minWidth) ? ' style="min-width:' . htmlspecialchars($minWidth) . 'px"' : '';
 $selectId = !empty($id) ? ' id="' . htmlspecialchars($id) . '"' : '';
-$defaultText = $defaultText ?? "Sélectionnez une ou plusieurs options";
+$defaultText = $defaultText ?? t('common.select_options');
 ?>
 
 <div class="input-wrap"<?= $wrapStyle ?>>

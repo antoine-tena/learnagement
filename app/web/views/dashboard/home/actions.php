@@ -5,8 +5,8 @@ try {
 
     $params = [];
     if (!isset($_POST['url']) || empty($_POST['url'])) {
-        $params['error'] = "L'url est requise.";
-        throw new Exception("L'url est requise.");
+        $params['error'] = t('flash.the_url_is_required');
+        throw new Exception(t('flash.the_url_is_required'));
     }
 
     $url_name = uniqid(parse_url($_POST['url'], PHP_URL_HOST) . '-');
@@ -25,12 +25,13 @@ try {
     } else {
         post_calendar($token, $id, $url_name, $url);
     }
-    Alert::success("L'agenda a été créé avec succès.");
+    Alert::success(t('flash.the_calendar_was_created_successfully'));
 } catch (\Throwable $th) {
-    if (!isset($params['error']))
-        $params['error'] = "Une erreur est survenue lors de l'ajout de l'agenda."; # TODO: Create system log
-    Alert::error($params['error']);
-    var_dump($th);
-    var_dump($url_name);
+    // Le message de l'exception, jamais sa trace : elle porte le lien de l'agenda.
+    getLogger()->error('Calendar not saved: ' . $th->getMessage());
+    if ($th->getCode() === 422) {
+        $params['error'] = t('flash.calendar_link_refused');
+    }
+    Alert::error($params['error'] ?? t('flash.an_error_occurred_while_adding'));
 }
 $t->router->redirect('dashboard');

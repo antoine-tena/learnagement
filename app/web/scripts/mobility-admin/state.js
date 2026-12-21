@@ -24,10 +24,10 @@ export const callbacks = {
 };
 
 export function formatDateFR(dateValue) {
-    if (!dateValue) return 'Non renseignee';
+    if (!dateValue) return tr('mobility_admin.not_provided');
     const parsed = new Date(dateValue);
-    if (Number.isNaN(parsed.getTime())) return 'Non renseignee';
-    return parsed.toLocaleString('fr-FR');
+    if (Number.isNaN(parsed.getTime())) return tr('mobility_admin.not_provided');
+    return parsed.toLocaleString(tr('mobility_admin.date_locale'));
 }
 
 export function escapeHtml(value) {
@@ -46,7 +46,7 @@ export function getSemesterLabel(annee) {
 export function buildFiliereOptionsHtml() {
     return Array.from(filieresById.values())
         .sort((a, b) => String(a.nom_filiere).localeCompare(String(b.nom_filiere)))
-        .map((filiere) => `<option value="${escapeHtml(String(filiere.id_filiere))}">${escapeHtml(filiere.nom_filiere || filiere.nom_long || 'Filiere')}</option>`)
+        .map((filiere) => `<option value="${escapeHtml(String(filiere.id_filiere))}">${escapeHtml(filiere.nom_filiere || filiere.nom_long || tr('mobility_admin.program'))}</option>`)
         .join('');
 }
 
@@ -63,9 +63,9 @@ export function buildSemestreOptionsHtml() {
 export async function parseApiError(response) {
     try {
         const data = await response.json();
-        return data?.detail || `Erreur ${response.status}`;
+        return data?.detail || tr('mobility_admin.error_status', { status: response.status });
     } catch {
-        return `Erreur ${response.status}`;
+        return tr('mobility_admin.error_status', { status: response.status });
     }
 }
 

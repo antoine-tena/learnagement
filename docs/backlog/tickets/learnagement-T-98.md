@@ -22,34 +22,71 @@ Court : Flavien prépare deux pré-productions de recette avant les vacances.
       généré par langage depuis `openapi.json`, pour les projets du lab
 - [ ] Point 2 du mail du 2026-12-08 resté sans réponse (le front : a, b ou c ; les outils web du
       lab) : rappeler la proposition a) en une ligne ; sans réponse, le fork suit a)
+- [ ] La fuite de l'agenda (learnagement#T-99), présente aussi sur son `dev` : en tête du mail
 
 ## Brouillon prêt à relire
 
-**Objet :** Re: [URGENT sécurité] Learnagement… — merci pour la PR #22, suite et précisions courtes
+**Objet :** Learnagement : le lien d'agenda ADE part chez un tiers (à corriger), et la suite
 **État au :** 2026-12-21
 
-Bonjour Flavien,
+Bonjour Monsieur Vernier,
 
-Merci pour la fusion de la PR #22 (retrait du jeton dans les URL, `67a5c03b`) le 14 décembre. Voici un point court pour la suite, à ton rythme :
+Merci pour la fusion de la PR 22 et pour votre validation de la partie 2. Un point à corriger
+d'abord, puis la suite, à votre rythme.
 
-1. **PR de déplacement (`app/` et `lab/`)** : elle est ouverte, https://github.com/FlavienVernier/learnagement/pull/23. Ce sont des déplacements et des chemins mis à jour, sans changement de comportement ; la notice pour le serveur est dans la PR. La suite (découpage des gros fichiers, puis renommages, puis corrections) partira en petites PR séparées, à ton rythme.
+**1. À corriger : l'agenda de la page d'accueil**
 
-2. **Trois sujets déjà prêts sur le fork à suivre en petites PR** (pour que tu ne les refasses pas de ton côté) :
-   - **Bibliothèque `.env` par conteneur (`packages/env_manifest/`)** : manifeste TOML déclaratif (`deploy/env.manifest.toml`), zéro dépendance hors bibliothèque standard Python, isolée du reste du projet.
-   - **Numéros de personnes uniques sur les 3 tables (ADR 0003)** : d'accord avec ta décision (plus d'`AUTO_INCREMENT`, vue `account_id`, attribution par l'API, pas de table mère ni de colonne `type`). Deux points d'attention couverts : `MAX + 1` dans une transaction verrouillée contre les ajouts simultanés, et contrôle bien visible dans le tableau de bord administrateur pour tout ajout hors API (SQL à la main / import).
-   - **Sauvegardes en sidecar** : conteneur incrémental (`restic`, chiffré, dédupliqué), destination configurable via `BACKUP_REPOSITORY` (répertoire local/monté, `sftp:`, `rclone:` ; FTP en clair écarté), instantanés étiquetés par version Flyway pour restaurer puis migrer sur un code plus récent.
+Sur `dev`, `front_PHP/views/dashboard/home.php` (ligne 202) lit l'agenda ADE de chacun en passant
+par `corsproxy.io`, un service extérieur. À chaque ouverture de l'accueil, ce service reçoit le lien
+ADE de la personne, et ce lien suffit pour lire son emploi du temps. La bibliothèque du calendrier
+prévient aussi Google Analytics ; l'option `usageStatistics: false` l'arrête.
 
-3. **Détail des alertes par mail (GlitchTip, promis le 9 déc.)** : auto-hébergé sur le serveur de l'instance (rien ne part chez un tiers), relié au SMTP de l'USMB (webhook optionnel).
-   - Déclencheurs : erreur HTTP 5xx, latence p95 > 2 s sur une route, sonde en échec 2 fois de suite (`/`, `/api/health`, Dash), heartbeat manqué de la sauvegarde.
-   - Confidentialité : `send_default_pii=False`, filtrage avant envoi des mails, logins, jetons, cookies et corps de requête ; seuls le gabarit de route et l'`user_id` sont conservés.
+C'est corrigé dans le fork : l'API lit l'agenda elle-même, et seulement chez ADE. J'ai déjà deux PR
+ouvertes chez vous (23 et 24) : voulez-vous que celle-ci passe devant ? En attendant, retirer
+l'appel `fetch` de cette page suffit à arrêter la fuite ; l'agenda reste alors vide.
 
-4. **Question c) reformulée (projets du lab)** : souhaites-tu qu'on génère un client API typé par langage depuis `openapi.json` (via OpenAPI Generator, non commité) pour que les projets du lab (Python, JS/TS, Java, PHP, etc.) appellent l'API sans réécrire les appels à la main ?
+Les liens déjà enregistrés sont passés par ce service. Savez-vous si ADE permet d'en générer un
+nouveau et d'annuler l'ancien ?
 
-5. **Point 2 du mail du 8 déc. (le front : a, b ou c ; outils web du lab)** : pour rappel, la proposition **a)** garde PHP et Dash en production derrière une porte d'entrée commune et place Next.js dans `lab/javascript/nextjs/` (ses pages pouvant monter en prod une à une ensuite). Sans retour contraire de ta part, le fork suit **a)** — tu pourras toujours arbitrer autrement plus tard.
+**2. Les deux PR ouvertes**
 
-Bonnes fêtes de fin d'année !
+- PR 23 : le rangement en `app/` et `lab/`. Seulement des déplacements et des chemins mis à jour ;
+  la notice pour le serveur est dans la PR.
+- PR 24 : le jeton de connexion n'est plus écrit dans les pages.
 
-Antoine
+**3. Déjà prêt dans le fork, pour que vous n'ayez pas à le refaire**
+
+- Le `.env` par conteneur : une bibliothèque indépendante de Learnagement, comme vous le
+  souhaitiez, et un fichier qui dit quel conteneur a besoin de quelle variable.
+- Les numéros de personnes : votre solution (plus d'`AUTO_INCREMENT`, vue `account_id`, numéro
+  donné par l'API). J'ai traité deux cas en plus : deux ajouts au même moment, et un ajout fait
+  hors de l'API, signalé à l'administrateur.
+- Les sauvegardes : un conteneur à part, incrémental et chiffré, avec une destination réglable
+  (dossier local ou monté, SFTP, ou un autre service). J'ai écarté le FTP simple, qui ne chiffre
+  rien.
+
+Je vous les proposerai une par une, après les PR 23 et 24.
+
+**4. Les alertes par mail, promises le 9 décembre**
+
+L'outil (GlitchTip) tourne sur votre serveur, rien ne part ailleurs. Il écrit quand une page plante,
+quand une route devient lente (plus de 2 secondes), quand un service ne répond plus deux fois de
+suite, ou quand une sauvegarde n'a pas eu lieu. Les noms, mails, mots de passe et jetons sont retirés
+avant l'envoi. Il me faut seulement l'adresse qui doit recevoir ces alertes.
+
+**5. Deux questions, sans urgence**
+
+- Le front (point 2 de mon mail du 8 décembre). Je proposais a) : passer le PHP en Next page par
+  page, chaque page n'étant remplacée que lorsque la nouvelle fait la même chose. Les autres choix
+  étaient b) garder PHP et Dash avec un menu, une apparence et une connexion communs, et c) ne pas
+  toucher au PHP. Lequel préférez-vous ?
+- Les projets des étudiants (le c) de la question annexe, qui n'était pas clair) : à partir de la
+  description de l'API, un outil peut écrire les fonctions d'appel en Python, JavaScript, Java ou
+  PHP. Les étudiants n'auraient plus à les écrire à la main. Est-ce utile pour vous, ou
+  préférez-vous qu'ils apprennent à le faire ?
+
+Bonnes fêtes de fin d'année,
+Antoine TENA
 
 ## Done when
 Le mail est envoyé par l'utilisateur ; ses réponses, s'il en vient, sont reportées dans les tickets

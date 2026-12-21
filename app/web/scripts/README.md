@@ -7,6 +7,7 @@ Le JavaScript des pages du web, un dossier par page qui en a beaucoup.
 | `mobility-admin/` | `dashboard/mobility-admin` | La gestion de la mobilité : campagne, universités, vœux, quotas, affectation, exports, diagnostics, carte. Point d'entrée `main.js`. |
 | `mobility-map/` | `dashboard/mobility-map`, `mobility-map_open` | La carte de mobilité côté étudiant : universités, vœux, résultat d'affectation. Point d'entrée `main.js`. |
 | `dependance_module/` | `dashboard/dependance_module` | Le Gantt des dépendances entre modules (DHTMLX) : données, filtres, fenêtre d'édition. |
+| `home/` | `dashboard` (accueil) | L'agenda personnel : ses séances viennent de l'API, le lien ne quitte pas le serveur. Point d'entrée `main.js`. |
 | `liste_personnel.js` | `dashboard/liste_personnel` (annuaire) | La pagination de l'annuaire. |
 
 La documentation de la mobilité : [docs/mobility/](../../../docs/mobility/technical.md).

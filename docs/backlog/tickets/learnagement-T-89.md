@@ -14,7 +14,8 @@ mais relit peu avant les vacances.
 
 Chaque PR tient un sujet, avec ses tests et une notice courte (ce qui change, pourquoi, comment
 vérifier). Les corrections d'abord. Sa réponse fixe les priorités, les limites et le rythme ;
-rien ne s'ouvre sans l'accord de l'utilisateur.
+rien ne s'ouvre sans l'accord de l'utilisateur. Deux PR ouvertes au plus à la fois
+(`docs/pull-request-flavien.md`).
 
 - [x] La liste des lots du fork à envoyer, corrections en tête, ce que `dev` a déjà écarté
 - [ ] Une première PR, relue par l'utilisateur, avant d'en préparer d'autres

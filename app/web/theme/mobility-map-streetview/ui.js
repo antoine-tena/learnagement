@@ -24,14 +24,14 @@ async function hydratePopupContent(university) {
         if (!photos.length) {
             const status = document.getElementById(`photo-status-${uid}`);
             if (status) {
-                status.innerText = `Aucune photo trouvee (status API: ${found.status || 'UNKNOWN'}).`;
+                status.innerText = tr('mobility_map.no_photo_status', { status: found.status || 'UNKNOWN' });
             }
         }
     } catch (error) {
         console.error('Erreur chargement photos:', error);
         const status = document.getElementById(`photo-status-${uid}`);
         if (status) {
-            status.innerText = 'Impossible de charger les photos';
+            status.innerText = tr('mobility_map.unable_to_load_the_photos');
         }
     }
 
@@ -41,8 +41,8 @@ async function hydratePopupContent(university) {
 
     if (streetStatus) {
         streetStatus.innerText = state.streetViewPosition
-            ? 'Street View pret. Ouvrez l onglet StreetView.'
-            : 'Street View indisponible a proximite';
+            ? tr('mobility_map.street_view_ready_open_the')
+            : tr('mobility_map.street_view_unavailable_nearby');
     }
     if (streetOpenBtn) {
         streetOpenBtn.disabled = !state.streetViewPosition;
@@ -75,7 +75,7 @@ function switchPopupTab(uid, tab) {
         }
 
         if (!state.streetViewPosition) {
-            streetStatus.innerText = 'Street View indisponible a proximite';
+            streetStatus.innerText = tr('mobility_map.street_view_unavailable_nearby');
             return;
         }
 

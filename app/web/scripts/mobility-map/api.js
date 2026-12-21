@@ -76,7 +76,7 @@ export const fetchStudentQuota = async () => {
                 if (container) container.classList.remove('hidden');
 
                 const filiereNameEl = document.getElementById('quotaFiliereName');
-                if (filiereNameEl) filiereNameEl.innerText = data.filiere || 'Filière';
+                if (filiereNameEl) filiereNameEl.innerText = data.filiere || tr('mobility_map.program');
 
                 const s8El = document.getElementById('quotaS8Count');
                 if (s8El) s8El.innerText = data.S8 ?? 0;

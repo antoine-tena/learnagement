@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Gestion des stages — Learnagement<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('profile.internship_management_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php
 
@@ -59,17 +59,17 @@
 <section class="mb-8">
 
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-base font-medium text-[#0f2744]">Polypoints</h2>
-        <span class="text-xs text-slate-400"><?= count($polypoints) ?> entrée<?= count($polypoints) > 1 ? 's' : '' ?></span>
+        <h2 class="text-base font-medium text-[#0f2744]"><?= $t->e(t('profile.polypoints')) ?></h2>
+        <span class="text-xs text-slate-400"><?= count($polypoints) ?> <?= $t->e(t(count($polypoints) > 1 ? 'profile.entries' : 'profile.entry')) ?></span>
     </div>
 
     <!-- Résumé par année -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
         <?php foreach (groupBy($polypoints, 'annee_universitaire') as $annee => $points): ?>
             <div class="bg-white border border-black/8 rounded-xl p-4">
-                <p class="text-xs text-slate-500 mb-1">Année <?= htmlspecialchars($annee) ?></p>
+                <p class="text-xs text-slate-500 mb-1"><?= $t->e(t('profile.year_label', ['year' => $annee])) ?></p>
                 <p class="text-2xl font-medium text-[#0f2744]"><?= array_sum(array_column($points, 'nb_point')) ?></p>
-                <p class="text-xs text-slate-400 mt-0.5">polypoints enregistrés</p>
+                <p class="text-xs text-slate-400 mt-0.5"><?= $t->e(t('profile.polypoints_recorded')) ?></p>
             </div>
         <?php endforeach; ?>
     </div>
@@ -80,10 +80,10 @@
             <table class="w-full text-sm border-collapse">
                 <thead>
                     <tr class="border-b border-black/8 bg-slate-50">
-                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Action</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Détail</th>
-                        <th class="px-4 py-3 text-center text-xs font-medium text-slate-500">Points</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Année</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.action')) ?></th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.detail')) ?></th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-slate-500"><?= $t->e(t('profile.points')) ?></th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.year')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -102,7 +102,7 @@
                     <?php endforeach; ?>
                     <?php if (empty($polypoints)): ?>
                         <tr>
-                            <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">Aucun polypoint enregistré</td>
+                            <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400"><?= $t->e(t('profile.no_polypoint_recorded')) ?></td>
                         </tr>
                     <?php endif; ?>
                 </tbody>
@@ -116,13 +116,13 @@
 <section>
 
     <div class="flex items-center justify-between mb-4">
-        <h2 class="text-base font-medium text-[#0f2744]">Stages</h2>
-        <span class="text-xs text-slate-400"><?= count($stages) ?> stage<?= count($stages) > 1 ? 's' : '' ?></span>
+        <h2 class="text-base font-medium text-[#0f2744]"><?= $t->e(t('profile.internships')) ?></h2>
+        <span class="text-xs text-slate-400"><?= count($stages) ?> <?= $t->e(t(count($stages) > 1 ? 'profile.internships_word' : 'profile.internship_word')) ?></span>
     </div>
 
     <?php if (empty($stages)): ?>
         <div class="bg-white border border-black/8 rounded-xl px-4 py-8 text-center text-sm text-slate-400">
-            Aucun stage enregistré
+            <?= $t->e(t('profile.no_internship_recorded')) ?>
         </div>
     <?php else: ?>
 
@@ -141,7 +141,7 @@
                             <p class="text-xs text-slate-500 mt-0.5"><?= htmlspecialchars($stage['nature']) ?></p>
                         </div>
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-800 shrink-0 whitespace-nowrap">
-                            <?= $duree ?> jours
+                            <?= $t->e(t('profile.days', ['count' => $duree])) ?>
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5 text-xs text-slate-400">
@@ -158,11 +158,11 @@
                 <table class="w-full text-sm border-collapse">
                     <thead>
                         <tr class="border-b border-black/8 bg-slate-50">
-                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Entreprise</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Nature</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Début</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500">Fin</th>
-                            <th class="px-4 py-3 text-center text-xs font-medium text-slate-500">Durée</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.company')) ?></th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.type')) ?></th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.start')) ?></th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500"><?= $t->e(t('profile.end')) ?></th>
+                            <th class="px-4 py-3 text-center text-xs font-medium text-slate-500"><?= $t->e(t('profile.duration')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -178,7 +178,7 @@
                                 <td class="px-4 py-3 text-slate-500"><?= $fin->format('d/m/Y') ?></td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-800">
-                                        <?= $duree ?> j
+                                        <?= $t->e(t('profile.days_short', ['count' => $duree])) ?>
                                     </span>
                                 </td>
                             </tr>

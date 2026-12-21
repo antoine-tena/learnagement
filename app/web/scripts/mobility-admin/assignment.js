@@ -23,13 +23,13 @@ function startAssignmentPolling() {
 
                 if (status.error) {
                     clearInterval(assignmentPollInterval);
-                    alert("Erreur dans l'algorithme : " + status.error);
+                    alert(tr('mobility_admin.algorithm_error', { detail: status.error }));
                     resetAssignmentUI();
                 } else if (status.progress >= 100 || !status.is_running) {
                     clearInterval(assignmentPollInterval);
                     setTimeout(() => {
                         document.getElementById('procedureModal').classList.add('hidden');
-                        alert('Algorithme terminé ! (Affectations enregistrées)');
+                        alert(tr('mobility_admin.algorithm_finished_assignments_saved'));
                         resetAssignmentUI();
                         if (callbacks.refreshAllData) callbacks.refreshAllData();
                     }, 500);
@@ -46,7 +46,7 @@ function resetAssignmentUI() {
     document.getElementById('assignmentProgressContainer').classList.add('hidden');
     document.getElementById('assignmentProgressBar').style.width = '0%';
     document.getElementById('assignmentProgressPercent').innerText = '0%';
-    document.getElementById('assignmentProgressText').innerText = 'Démarrage...';
+    document.getElementById('assignmentProgressText').innerText = tr('mobility_admin.starting');
 }
 
 export async function runAssignmentExec() {
@@ -69,13 +69,13 @@ export async function runAssignmentExec() {
 
         startAssignmentPolling();
     } catch (error) {
-        alert('Erreur de connexion.');
+        alert(tr('mobility_admin.connection_error'));
     }
 }
 
 export function runAssignmentUI() {
     window.requireConfirmation(
-        "Vous êtes sur le point de lancer l'algorithme d'affectation automatique. Ceci écrase les affectations précédentes non validées.",
+        tr('mobility_admin.you_are_about_to_run'),
         runAssignmentExec
     );
 }
@@ -100,8 +100,8 @@ export async function fetchAssignedStudents() {
 }
 
 export async function updateAssignmentStatusExec(idAssignment, newStatus) {
-    const actionStr = newStatus === 'accepted' ? 'accepter' : (newStatus === 'declined' ? 'refuser' : 'mettre en attente');
-    if (!confirm(`Êtes-vous sûr de vouloir ${actionStr} cette affectation ?`)) {
+    const confirmationKey = newStatus === 'accepted' ? 'accept' : (newStatus === 'declined' ? 'decline' : 'hold');
+    if (!confirm(tr(`mobility_admin.confirm_${confirmationKey}`))) {
         return;
     }
 
@@ -125,10 +125,10 @@ export async function updateAssignmentStatusExec(idAssignment, newStatus) {
                 callbacks.refreshAllData(); // Met à jour la liste des étudiants
             }
         } else {
-            alert('Erreur lors de la mise à jour.');
+            alert(tr('mobility_admin.error_while_updating'));
         }
     } catch (error) {
-        alert('Erreur de connexion.');
+        alert(tr('mobility_admin.connection_error'));
     }
 }
 
@@ -152,7 +152,7 @@ export function renderEtape3Chart() {
     window.chartEtape3 = new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: ['Acceptés', 'En attente', 'Refusés'],
+            labels: [tr('mobility_admin.accepted_plural'), tr('mobility_admin.pending'), tr('mobility_admin.declined_plural')],
             datasets: [{
                 data: [countAcc, countPend, countDec],
                 backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'],
@@ -195,7 +195,7 @@ export function renderEtape3Chart() {
 
 export function closeAssignmentPhase() {
     window.requireConfirmation(
-        "Cette action va clôturer la phase d'acceptation. TOUTES les affectations actuellement 'en attente' seront définitivement passées à 'refusé'.",
+        tr('mobility_admin.this_action_will_close_the'),
         async function () {
             try {
                 const response = await fetch('/api.php?path=/university/admin/mobility/assignment/close', {
@@ -205,14 +205,14 @@ export function closeAssignmentPhase() {
                     throw new Error(`Response status: ${response.status}`);
                 }
 
-                alert('Opération terminée avec succès. Toutes les affectations en attente ont été refusées.');
+                alert(tr('mobility_admin.operation_completed_all_pending_assignme'));
 
                 if (callbacks.refreshAllData) {
                     callbacks.refreshAllData();
                 }
             } catch (error) {
                 console.error(error);
-                alert('Erreur: ' + error.message);
+                alert(tr('mobility_admin.error_detail', { detail: error.message }));
             }
         }
     );

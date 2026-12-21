@@ -9,6 +9,9 @@ const PAGE_LIBRARIES = {
     ChartDataLabels: 'readonly',
     gantt: 'readonly',
     google: 'readonly',
+    tui: 'readonly',
+    // Définie par scripts/i18n.js, chargé dans l'en-tête de chaque page.
+    tr: 'readonly',
 };
 
 // dependance_module/ : scripts classiques qui partagent leurs variables de haut niveau, et les
@@ -43,7 +46,7 @@ export default [
     {
         // Scripts classiques : leurs déclarations de haut niveau servent aux autres scripts et aux
         // attributs onclick de la page.
-        files: ['scripts/liste_personnel.js', 'scripts/dependance_module/**/*.js', 'theme/**/*.js'],
+        files: ['scripts/i18n.js', 'scripts/liste_personnel.js', 'scripts/dependance_module/**/*.js', 'theme/**/*.js'],
         languageOptions: { sourceType: 'script' },
         rules: {
             'no-unused-vars': ['error', { vars: 'local', caughtErrors: 'none' }],

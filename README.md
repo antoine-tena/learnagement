@@ -174,6 +174,12 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-21** : l'agenda personnel de l'accueil est lu par l'API (`learnagement#T-99`). Le
+  navigateur envoyait le lien iCal de chacun à un relais tiers, `corsproxy.io`.
+  - Nouvelle route `GET /user/{id}/calendars/events` : les séances, en heures UTC.
+  - Nouvelle variable `CALENDAR_ALLOWED_HOSTS` (`ade-usmb-ro.grenet.fr` par défaut) : les hôtes,
+    séparés par des virgules, d'où l'API accepte un agenda. `POST` et `PATCH` sur
+    `/user/{id}/calendars` refusent les autres liens avec un `422`.
 - **2026-12-11** : préparation de la migration PostgreSQL 17 à l'identique (`learnagement#T-39`).
   - Nouvelle variable optionnelle `DB_ENGINE` (`mysql` par défaut ; `postgres` pour basculer sur
     `deploy/compose/data_postgres.yml`, image `postgres:17-alpine` épinglée par digest).
