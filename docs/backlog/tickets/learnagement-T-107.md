@@ -1,7 +1,7 @@
 # learnagement#T-107 · Les bibliothèques du web sont servies par Learnagement
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: in progress — branch feat/t107-vendored-web-libraries, since 2026-12-21
+- **Status**: blocked — waiting for la décision sur Google Maps (voir « Reste »)
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
@@ -14,9 +14,17 @@ commit de notre part, et chaque visite leur donne l'adresse IP de l'utilisateur.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Versions figées par pnpm et copiées dans l'image, avec empreinte
-- [ ] La licence de DHTMLX Gantt permet-elle notre usage ? Sinon, quel remplaçant ?
-- [ ] Les tuiles d'OpenStreetMap : direct, relais, ou fond de carte de l'IGN ?
+- [x] Versions figées par pnpm et copiées dans l'image, avec empreinte : `app/web/package.json`,
+      `container/web-libraries.json`, servies sous `/lib/` avec un cache d'un an
+- [x] La licence de DHTMLX Gantt permet-elle notre usage ? Oui : l'édition servie (10.1.2) est la
+      MIT, compatible avec la GPL du dépôt
+- [x] Les tuiles d'OpenStreetMap : en direct, avec leur attribution
+
+## Reste
+
+- [ ] Google Maps (photos et Street View des deux cartes de mobilité) reste chargé depuis Google
+      quand `GOOGLE_MAPS_API_KEY` est renseignée : il ne peut pas être copié. Le garder comme
+      seconde adresse extérieure permise, ou le retirer ?
 
 ## Files
 
