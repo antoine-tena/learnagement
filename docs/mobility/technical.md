@@ -127,7 +127,7 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 |---|---|---|---|
 | **GET** | `/university/` | `connected_user` | Récupère le catalogue public des universités |
 | **GET** | `/university/etudiant/{id}` | `etudiant` | Récupère les infos générales de l'étudiant |
-| **GET** | `/university/etudiant/{id}/campaign-status` | `etudiant` | Campagne ouverte (`is_open`), saisie close (`is_closed`) |
+| **GET** | `/university/etudiant/{id}/campaign-status` | `etudiant` | Campagne ouverte (`is_open`), saisie close (`is_closed`), aucune place après l'affectation (`is_unassigned`) |
 | **GET** | `/university/etudiant/{id}/wishes` | `etudiant` | Liste le panier actuel de l'étudiant |
 | **POST** | `/university/etudiant/{id}/wish/{id_univ}` | `etudiant` | Ajoute une université au panier |
 | **DELETE** | `/university/etudiant/{id}/wish/{id_univ}/semestre/{id_sem}`| `etudiant` | Retire un vœu du panier |

@@ -166,6 +166,11 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : un étudiant sans place en mobilité le lit sur la carte (`learnagement#T-138`).
+  `GET /university/etudiant/{id}/campaign-status` rend aussi `is_unassigned` : vrai quand la
+  saisie est close, qu'une affectation lancée depuis a réussi et que l'étudiant, qui a soumis des
+  vœux, n'en a reçu aucune place. Lancer l'affectation sans avoir clôturé l'étape 1 ne le dit à
+  personne.
 - **2026-12-22** : le quota de mobilité d'un étudiant n'est plus lisible par tous
   (`learnagement#T-206`). `GET /university/etudiant/{id}/quota` est réservé à l'étudiant lui-même
   et aux relations internationales : tout autre compte connecté reçoit `403`.

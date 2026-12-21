@@ -1,7 +1,7 @@
 # learnagement#T-138 · Dire clairement à un étudiant qu'il n'a pas de place en mobilité
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: in progress — branch fix/mobility-quota-grades-rank, since 2026-12-22
+- **Status**: to verify — texte à relire avec les relations internationales (`mobility_map.unassigned_*` dans `app/web/locales/`)
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
@@ -12,8 +12,9 @@ Un étudiant sans affectation voit la page de réponse sans bouton ni explicatio
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Un message humain : ce qui s'est passé, qui contacter, ce qui reste possible
-- [ ] Montrer les places encore libres ?
+- [x] Un message humain : ce qui s'est passé, qui contacter, ce qui reste possible
+- [x] Montrer les places encore libres ? Non : le message ne les montre pas, et les quotas de la
+      filière sont masqués à cet étudiant
 - [ ] Le texte est à relire avec les relations internationales
 
 ## Files
