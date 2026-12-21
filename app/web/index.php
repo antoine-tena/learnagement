@@ -11,13 +11,13 @@
     require_once __DIR__ . "/utils/oidc.php";
     require_once __DIR__ . "/utils/projects.php";
     require_once __DIR__ . "/utils/i18n.php";
+    require_once __DIR__ . "/utils/errorPage.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
     use Firebase\JWT\Key;
 
     loadEnv(".");
-    monitoring_init();
 
     create_session();
     $r = new Router('');
@@ -29,6 +29,8 @@
         assetsPath: __DIR__ . '/assets',
         baseUrl: ''
     );
+    registerErrorPage($t);
+    monitoring_init();
     $user = getCurrentUser();
 
     // Global variables for templates

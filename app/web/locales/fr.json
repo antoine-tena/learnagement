@@ -120,6 +120,8 @@
     "invalid_email": "Adresse e-mail invalide.",
     "password_min_length": "Le mot de passe doit contenir au moins {min} caractères.",
     "unexpected": "Une erreur inattendue est survenue.",
+    "unexpected_detail": "Elle a été enregistrée. Réessayez dans un instant.",
+    "back_home": "Retour à l'accueil",
     "project_forbidden": "Accès refusé à ce projet.",
     "project_pass_failed": "Erreur lors de la création du laissez-passer."
   },

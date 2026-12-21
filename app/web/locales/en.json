@@ -120,6 +120,8 @@
     "invalid_email": "Invalid email address.",
     "password_min_length": "Password must contain at least {min} characters.",
     "unexpected": "An unexpected error occurred.",
+    "unexpected_detail": "It has been recorded. Please try again in a moment.",
+    "back_home": "Back to the home page",
     "project_forbidden": "Access to this project is denied.",
     "project_pass_failed": "Error while creating the project pass."
   },
