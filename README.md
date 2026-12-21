@@ -166,6 +166,24 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : absent ou dispensé n'est plus un zéro (`learnagement#T-207`), et les moyennes
+  prennent des coefficients (`learnagement#T-124`), migration `V0.5.6`.
+  - `ETU_classical_evaluation` gagne `assessment_status` (`graded`, `excused_absence`,
+    `unexcused_absence`, `exempted`) ; `evaluation` peut être nul. La base exige une note si et
+    seulement si l'état est `graded`. Les notes existantes sont toutes `graded`, inchangées. Une
+    insertion SQL doit nommer ses colonnes.
+  - `GET /evaluations/classical/etudiants/{id}` et `…/enseignants/{id}` rendent
+    `assessment_status`, avec `evaluation` à `null` hors `graded`. `…/modules/{id}` ne rend que les
+    évaluations notées.
+  - `…/modules/{id}/average` ne compte que les évaluations notées (un étudiant sans note n'y est
+    plus) et rend `is_weighted` : pondérée si chaque évaluation notée du module a son coefficient,
+    simple sinon.
+  - Nouvelles routes : `…/etudiants/{id}/averages` (par module et par UE),
+    `…/enseignants/{id}/averages`, `…/enseignants/{id}/assessments`,
+    `PATCH /modules/{id}/assessments/coefficient` (responsable du module ou des études),
+    `GET /learning-units/module-coefficients` et
+    `PATCH /modules/{id}/learning-units/{id_learning_unit}/coefficient` (administratif ou
+    responsable des études). Un coefficient est strictement positif ; `null` le retire.
 - **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
   - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
     `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route
