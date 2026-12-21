@@ -82,6 +82,15 @@ def test_postgres_triggers_backfill_every_missing_row_as_mysql_does() -> None:
     assert triggers.count("WHERE NOT EXISTS (") == 2
 
 
+@pytest.mark.parametrize("table", ["lnm_administratif", "lnm_enseignant", "lnm_etudiant"])
+def test_postgres_refuses_two_accounts_differing_only_by_case(table: str) -> None:
+    schema = (PG_MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(encoding="utf-8")
+
+    for column in ("login", "mail"):
+        index = f"CREATE UNIQUE INDEX idx_{table}_lower_{column} ON {table} (LOWER({column}));"
+        assert index.lower() in schema.lower()
+
+
 def test_pgloader_config_has_safe_options_and_no_secrets() -> None:
     content = PGLOADER_CONFIG.read_text(encoding="utf-8")
     assert "${MYSQL_MIGRATION_URL}" in content
