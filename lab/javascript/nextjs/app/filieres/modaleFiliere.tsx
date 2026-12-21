@@ -18,6 +18,7 @@ import ComposantesEssentielles from "@/app/filieres/composantesEssentielles"
 import ListApprentissagesCritiques from "@/app/filieres/apprentissagesCritiques/listApprentissagesCritiques"
 
 import cross from "@/public/white-cross.png"
+import { useI18n } from "@/lib/I18nProvider";
 
 /**
  * Composant de la modale des filières
@@ -28,6 +29,7 @@ import cross from "@/public/white-cross.png"
  * @returns {JSX.Element} Composant React
  */
 export default function ModaleFiliere({nomFiliere, setNomFiliere}: { nomFiliere: string[], setNomFiliere: (nomFiliere: string[]) => void }) {
+    const { t } = useI18n();
     const [infosCompetences, setInfosCompetences] = useState<infosCompetence[]>([])
     const [idCompetenceClicked, setIdCompetenceClicked] = useState<number>(-1)
     const [composantesEssentielles, setComposantesEssentielles] = useState<composanteEssentielle[]>([])
@@ -82,7 +84,7 @@ export default function ModaleFiliere({nomFiliere, setNomFiliere}: { nomFiliere:
                 e.stopPropagation()
             }}>
                 <div className={"relative"}>
-                    <span onClick={closeModale} className={"absolute top-0 right-0 p-3 rounded-full bg-usmb-red hover:bg-red-600 cursor-pointer"}><Image src={cross} alt={'white cross'} width={24} height={24} /></span>
+                    <span onClick={closeModale} className={"absolute top-0 right-0 p-3 rounded-full bg-usmb-red hover:bg-red-600 cursor-pointer"}><Image src={cross} alt={t("actions.close")} width={24} height={24} /></span>
                     <h1 className={"mt-0 mb-8"}>{nomFiliere[1] != null ? <>{nomFiliere[0]} - {nomFiliere[1]}</>  : nomFiliere[0]}</h1>
                     <ListCompetences infosCompetences={infosCompetences} setIdCompetenceClicked={setIdCompetenceClicked} />
                     <div className={"w-full flex flex-row justify-between"}>

@@ -9,6 +9,7 @@
 import {useEffect, useState} from "react";
 
 import ModaleFiliere from "@/app/filieres/modaleFiliere";
+import { useI18n } from "@/lib/I18nProvider";
 
 
 /**
@@ -18,6 +19,7 @@ import ModaleFiliere from "@/app/filieres/modaleFiliere";
  * @returns {JSX.Element} Composant React
  */
 export default function ListFilieres({filieres} : {filieres: Filiere[]}){
+    const { t } = useI18n();
     const [nomFiliereClicked, setNomFiliereClicked] = useState<string[]>([])
     const [imageExistsMap, setImageExistsMap] = useState<{ [key: string]: boolean }>({});
     const [imageExtensions, setImageExtensions] = useState<{ [key: string]: string }>({});
@@ -79,7 +81,7 @@ export default function ListFilieres({filieres} : {filieres: Filiere[]}){
                             }}
                         >
                             <img src={"/logos/" + filiere.nom_filiere.toLowerCase() + "." + extension}
-                                 alt="Logo Polytech" width={24}
+                                 alt={t("programs.logo_alt")} width={24}
 
                                  onLoad={() => handleImage(filiere.nom_filiere, "load")}
                                  onError={() => handleImage(filiere.nom_filiere, "error")}

@@ -21,16 +21,54 @@
     "invalid_email": "Adresse e-mail invalide",
     "password_min_length": "Le mot de passe doit contenir au moins {min} caractères"
   },
+  "activate": {
+    "password_mismatch": "Les deux mots de passe diffèrent.",
+    "invalid_link": "Lien d'activation invalide ou expiré : demandez-en un nouveau.",
+    "missing_token": "Ouvrez le lien d'activation reçu de l'administration.",
+    "success": "Compte activé : vous pouvez vous connecter.",
+    "password_label": "Mot de passe",
+    "confirmation_label": "Confirmation"
+  },
   "home": {
     "search_program": "Rechercher une filière"
+  },
+  "homepage": {
+    "greeting": "Bonjour, {name} ! 👋",
+    "teaching_load": "Ma charge de cours",
+    "skills_by_program": "Compétences par filières",
+    "programs_load_error": "Impossible de charger les filières ({error})."
+  },
+  "programs": {
+    "logo_alt": "Logo Polytech",
+    "skills_title": "Compétences de la filière",
+    "no_skills": "Pas d’informations sur les compétences pour cette filière",
+    "essential_components_title": "Composantes essentielles",
+    "no_essential_components": "Pas d’informations disponibles sur les composantes essentielles",
+    "level": "niveau {level}",
+    "expand_modules": "Afficher les modules",
+    "collapse_modules": "Masquer les modules"
+  },
+  "modules": {
+    "hours_cm": "Heures CM : {hours}",
+    "hours_td": "Heures TD : {hours}",
+    "hours_tp": "Heures TP : {hours}",
+    "load_error": "Il semblerait qu'il y ait une erreur !",
+    "with_apc": "Modules (avec APC)",
+    "without_apc": "Modules (sans APC)",
+    "none_with_apc": "Aucun module avec APC",
+    "none_without_apc": "Aucun module sans APC",
+    "no_curriculum": "Pas de maquette à afficher"
   },
   "actions": {
     "save": "Enregistrer",
     "cancel": "Annuler",
     "close": "Fermer",
+    "back": "Retour",
     "confirm": "Confirmer"
   },
   "errors": {
-    "unexpected": "Une erreur inattendue est survenue."
+    "unexpected": "Une erreur inattendue est survenue.",
+    "http_status": "Erreur {status}",
+    "network": "Erreur réseau"
   }
 }

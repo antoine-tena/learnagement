@@ -15,6 +15,7 @@ import {useSearchParams} from "next/navigation";
 
 import Link from "next/link";
 import axios from "axios";
+import { useI18n } from "@/lib/I18nProvider";
 
 /**
  * Composant de la liste des modules
@@ -23,6 +24,7 @@ import axios from "axios";
  * @returns {JSX.Element} Composant React
  */
 export default function ListModule(){
+    const { t } = useI18n()
     const {listModules} = useListModulesStore()
     const [idModulesHasApc, setIdModulesHasApc] = useState<string[]>([])
 
@@ -64,26 +66,26 @@ export default function ListModule(){
         <div className={"h-3/4 flex flex-col overflow-y-auto"}>
             {modulesAvecAPC.length > 0 && modulesSansAPC.length > 0 ? (
                 <>
-                    <h4>Modules (avec APC)</h4>
+                    <h4>{t("modules.with_apc")}</h4>
                     {modulesAvecAPC.map((module: ModuleInfos) => renderModule(module, true))}
                     <div className={"border-t border-gray-400 my-4"} />
-                    <h4>Modules (sans APC)</h4>
+                    <h4>{t("modules.without_apc")}</h4>
                     {modulesSansAPC.map((module: ModuleInfos) => renderModule(module, false))}
                 </>
 
             ) : modulesSansAPC.length > 0 && modulesAvecAPC.length == 0 ? (
                 <>
-                    <p>Aucun modules avec APC</p>
+                    <p>{t("modules.none_with_apc")}</p>
                     <div className={"border-t border-gray-400 my-4"} />
-                    <h4 className={'text-lg'}>Modules (sans APC)</h4>
+                    <h4 className={'text-lg'}>{t("modules.without_apc")}</h4>
                     {modulesSansAPC.map((module: ModuleInfos) => renderModule(module, false))}
                 </>
             ):(
                 <>
-                    <h4 className={'text-lg'}>Modules (avec APC)</h4>
+                    <h4 className={'text-lg'}>{t("modules.with_apc")}</h4>
                     {modulesAvecAPC.map((module: ModuleInfos) => renderModule(module, true))}
                     <div className={"border-t border-gray-400 my-4"} />
-                    <p>Aucun modules sans APC</p>
+                    <p>{t("modules.none_without_apc")}</p>
                 </>
             )}
 

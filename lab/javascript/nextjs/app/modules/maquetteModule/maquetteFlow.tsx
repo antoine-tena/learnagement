@@ -20,8 +20,10 @@ import CustomNode from "@/app/modules/maquetteModule/customNode";
 import floatingConnectionLine from "@/app/modules/maquetteModule/floatingConnectionLine";
 import CourseCard from "@/app/modules/maquetteSequence/courseCard";
 import type { CourseData, ModuleSequenceNode } from "@/app/modules/maquetteModule/types";
+import { useI18n } from "@/lib/I18nProvider";
 
 export default function MaquetteFlow({initialNodes, initialEdges, setWidth}:{ initialNodes: ModuleSequenceNode[], initialEdges: Edge[], setWidth: (width: number) => void}) {
+  const { t } = useI18n();
   const componentRef = useRef<HTMLDivElement>(null);
   const { fitView } = useReactFlow();
   const [majWidth, setMajWidth] = useState(0);
@@ -111,7 +113,7 @@ export default function MaquetteFlow({initialNodes, initialEdges, setWidth}:{ in
       {nodes.length === 0 && edges.length === 0 ? (
         <div className={"h-full w-full flex items-center justify-center"}>
           <p className={"font-bold text-2xl text-usmb-red"}>
-            Pas de maquette à afficher
+            {t("modules.no_curriculum")}
           </p>
         </div>
       ) : (

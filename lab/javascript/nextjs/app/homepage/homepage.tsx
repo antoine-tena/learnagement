@@ -14,6 +14,7 @@ import {useRouter} from "next/navigation";
 import ListCardsCharge from "@/app/homepage/charge/listCardsCharge";
 import ListFilieres from "@/app/filieres/listFilieres"
 import Loader from "@/app/indicators/loading";
+import { useI18n } from "@/lib/I18nProvider";
 
 /**
  * Composant de la homepage
@@ -22,6 +23,7 @@ import Loader from "@/app/indicators/loading";
  * @returns {JSX.Element} Composant React
  */
 export default function Homepage(){
+    const { t } = useI18n()
     const {data: session, status} = useSession()
     const router = useRouter()
 
@@ -42,25 +44,25 @@ export default function Homepage(){
             .then(response => setNomFilieres(response.data))
             .catch(err => {
                 console.error('Erreur chargement filières :', err)
-                setError(err.response?.status ? `Erreur ${err.response.status}` : 'Erreur réseau')
+                setError(err.response?.status ? t("errors.http_status", { status: err.response.status }) : t("errors.network"))
             })
             .finally(() => setIsLoading(false))
-    }, [status, session?.user?.id])
+    }, [status, session?.user?.id, t])
 
     return(
         <>
-            {session && <h1>Bonjour, {session.user.firstname} ! 👋</h1>}
+            {session && <h1>{t("homepage.greeting", { name: session.user.firstname ?? "" })}</h1>}
             <div className={"h-screen flex flex-col items-center justify-around"}>
                 <div className={"w-full self-start"}>
-                    <h3>Ma charge de cours</h3>
+                    <h3>{t("homepage.teaching_load")}</h3>
                     <ListCardsCharge />
                 </div>
                 <div className={"w-full self-start"}>
-                    <h3>Compétences par filières</h3>
+                    <h3>{t("homepage.skills_by_program")}</h3>
                     {isLoading ? (
                         <Loader />
                     ) : error ? (
-                        <p role="alert">Impossible de charger les filières ({error}).</p>
+                        <p role="alert">{t("homepage.programs_load_error", { error })}</p>
                     ) : (
                         <ListFilieres filieres={filieres} />
                     )}

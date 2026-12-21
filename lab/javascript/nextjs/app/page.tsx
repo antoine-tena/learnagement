@@ -16,6 +16,7 @@ import Loader from "@/app/indicators/loading";
 
 import ProfilIcon from "@/public/profile.svg"
 import Link from "next/link";
+import { useI18n } from "@/lib/I18nProvider";
 
 /**
  * Composant principal de l'application
@@ -24,6 +25,7 @@ import Link from "next/link";
  * @returns {JSX.Element} Composant React
  */
 export default function Home() {
+  const { t } = useI18n();
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [filieres, setFilieres] = useState<Filiere[]>([]);
@@ -59,7 +61,7 @@ export default function Home() {
           <input
             type='text'
             id='research'
-            placeholder='Rechercher une filière'
+            placeholder={t("home.search_program")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className='w-full rounded-full h-1/2 shadow-inner px-4'
