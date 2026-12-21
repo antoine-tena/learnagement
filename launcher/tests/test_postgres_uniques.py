@@ -4,19 +4,26 @@ import re
 from pathlib import Path
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "database" / "migrations-postgres"
-# Noms donnés après coup par V0.5.0.
-RENAMED = {"MOB_filiere_quotas": "MOB_filiere_quota", '"intitulé"': "intitule"}
+
+
+def _renames_after_schema() -> dict[str, str]:
+    """Les noms de tables et de colonnes que V0.5.0 change après la création du schéma."""
+    sql = (MIGRATIONS_DIR / "V0.5.0__migration_step_2_postgre.sql").read_text(encoding="utf-8")
+    renames = re.findall(r"ALTER TABLE (\w+) RENAME TO (\w+);", sql)
+    renames += re.findall(r"RENAME COLUMN (\"?[\wé]+\"?) TO (\w+);", sql)
+    return dict(renames)
 
 
 def _text_unique_keys() -> list[tuple[str, str]]:
     """Les (table, colonne de texte) d'une contrainte d'unicité du schéma."""
     schema = (MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(encoding="utf-8")
+    renames = _renames_after_schema()
     keys: list[tuple[str, str]] = []
     for table, body in re.findall(r"CREATE TABLE (\w+) \((.*?)\n\);", schema, re.DOTALL):
         texts = set(re.findall(r"^\s+(\"?[\wé]+\"?)\s+(?:VARCHAR|TEXT|CHAR)", body, re.MULTILINE))
         for columns in re.findall(r"UNIQUE\s*\(([^)]*)\)", body):
             keys += [
-                (RENAMED.get(table, table), RENAMED.get(column.strip(), column.strip()))
+                (renames.get(table, table), renames.get(column.strip(), column.strip()))
                 for column in columns.split(",")
                 if column.strip() in texts
             ]
