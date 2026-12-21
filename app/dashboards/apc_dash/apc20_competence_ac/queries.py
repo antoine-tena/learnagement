@@ -47,7 +47,7 @@ def load_competence_graph_data(
     df = df[df["code_competence"] != ""]
 
     if df.empty:
-        return [], {}, [], None
+        return [], {"layout": {"title": "Aucune donnée"}}, [], None
 
     comp_df = (
         df[["code_competence", "libelle_competence"]]
@@ -117,7 +117,7 @@ def build_detail_list(
         return "Aucune donnée disponible"
 
     df = pd.DataFrame(stored_data)
-    if df.empty:
+    if df.empty or not {"code_competence", id_col, label_col}.issubset(df.columns):
         return "Aucune donnée disponible"
 
     df_filtre = df[df["code_competence"] == selected_competence].copy()

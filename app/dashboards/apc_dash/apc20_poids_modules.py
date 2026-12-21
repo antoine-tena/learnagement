@@ -2,7 +2,8 @@ import dash_bootstrap_components as dbc
 from dash import html, dcc, Input, Output, State
 import pandas as pd
 import plotly.express as px
-from app_tools import get_endpoint, get_python_backend_url
+from requests import RequestException
+from app_tools import api_error_message, get_endpoint, get_python_backend_url
 
 # ==========================================
 # 1. LE LAYOUT (L'interface visuelle)
@@ -49,21 +50,34 @@ def register_poids_modules_callbacks(app):
     )
     def update_graph(pathname, token):
         # A. Récupération des données via tes APIs existantes
-        df_comp = pd.DataFrame(
-            get_endpoint(get_python_backend_url("/apc/competences/"), token=token)
-        )
-        df_niv = pd.DataFrame(get_endpoint(get_python_backend_url("/apc/niveaux/"), token=token))
-        df_ac = pd.DataFrame(
-            get_endpoint(get_python_backend_url("/apc/apprentissages/"), token=token)
-        )
-        df_ac_mod = pd.DataFrame(
-            get_endpoint(get_python_backend_url("/apc/ac_modules/"), token=token)
-        )
-        df_mod = pd.DataFrame(get_endpoint(get_python_backend_url("/apc/modules/"), token=token))
+        try:
+            df_comp = pd.DataFrame(
+                get_endpoint(get_python_backend_url("/apc/competences/"), token=token)
+            )
+            df_niv = pd.DataFrame(
+                get_endpoint(get_python_backend_url("/apc/niveaux/"), token=token)
+            )
+            df_ac = pd.DataFrame(
+                get_endpoint(get_python_backend_url("/apc/apprentissages/"), token=token)
+            )
+            df_ac_mod = pd.DataFrame(
+                get_endpoint(get_python_backend_url("/apc/ac_modules/"), token=token)
+            )
+            df_mod = pd.DataFrame(
+                get_endpoint(get_python_backend_url("/apc/modules/"), token=token)
+            )
+        except RequestException as exc:
+            return px.pie(title=api_error_message(exc))
 
-        # Sécurité : Si la base est vide
-        if df_comp.empty or df_mod.empty or df_ac_mod.empty:
-            return px.pie(title="Données insuffisantes en base de données")
+        required = [
+            (df_comp, {"id_competence", "libelle_competence"}),
+            (df_niv, {"id_niveau", "id_competence"}),
+            (df_ac, {"id_apprentissage_critique", "id_niveau"}),
+            (df_ac_mod, {"id_apprentissage_critique", "id_module"}),
+            (df_mod, {"id_module", "hCM", "hTD", "hTP", "hPersonnelle"}),
+        ]
+        if any(df.empty or not cols.issubset(df.columns) for df, cols in required):
+            return px.pie(title="Aucune donnée")
 
         # B. La Grande Jointure (Chemin : Compétence -> Niveau -> AC -> AC_Module -> Module)
         df = pd.merge(
@@ -79,6 +93,7 @@ def register_poids_modules_callbacks(app):
         )
 
         # Nettoyage des heures (on s'assure que ce sont des nombres, on remplace le vide par 0)
+        df_mod = df_mod.copy()
         df_mod["hCM"] = pd.to_numeric(df_mod["hCM"], errors="coerce").fillna(0)
         df_mod["hTD"] = pd.to_numeric(df_mod["hTD"], errors="coerce").fillna(0)
         df_mod["hTP"] = pd.to_numeric(df_mod["hTP"], errors="coerce").fillna(0)
@@ -99,6 +114,8 @@ def register_poids_modules_callbacks(app):
 
         # E. Regroupement (On additionne toutes les heures par Compétence)
         df_final = df_unique.groupby("libelle_competence")["Total_Heures"].sum().reset_index()
+        if df_final.empty or df_final["Total_Heures"].sum() == 0:
+            return px.pie(title="Aucune donnée")
 
         # F. Création du Graphique Donut avec Plotly (Version Design Amélioré)
         fig = px.pie(

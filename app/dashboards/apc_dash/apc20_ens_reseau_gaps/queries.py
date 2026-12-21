@@ -8,8 +8,10 @@ from ..apc20_layout import COLORS, empty_fig, get_competence_color
 
 
 def build_reseau_figure(competences, raw_data, clicked_mod):
-    if not competences or raw_data is None:
-        return empty_fig("Données non disponibles")
+    if isinstance(raw_data, dict) and raw_data.get("error"):
+        return empty_fig(raw_data["error"])
+    if not competences or not raw_data or "df_main" not in raw_data:
+        return empty_fig("Aucune donnée")
 
     df_main = pd.read_json(StringIO(raw_data["df_main"]), orient="split")
     module_names = raw_data.get("module_names", {})

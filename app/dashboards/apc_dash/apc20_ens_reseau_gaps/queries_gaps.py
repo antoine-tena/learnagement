@@ -7,8 +7,11 @@ from ..apc20_layout import get_competence_color
 
 
 def build_gaps_panels(raw_data):
-    _na = html.P("Données non disponibles", style={"color": "#6B7280"})
-    if raw_data is None:
+    if isinstance(raw_data, dict) and raw_data.get("error"):
+        err = html.Div(raw_data["error"], className="alert alert-danger")
+        return err, err
+    _na = html.P("Aucune donnée", style={"color": "#6B7280"})
+    if not raw_data or "df_main" not in raw_data:
         return _na, _na
 
     df_main = pd.read_json(StringIO(raw_data["df_main"]), orient="split")

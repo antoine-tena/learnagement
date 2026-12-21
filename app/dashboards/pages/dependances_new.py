@@ -28,6 +28,10 @@ app11_new_layout = html.Div(
 )
 
 
+def _has_columns(df, cols: set[str]) -> bool:
+    return isinstance(df, pd.DataFrame) and not df.empty and cols.issubset(df.columns)
+
+
 def register_callbacks(app):
     @app.callback(
         Output("app11_new_filtre_module", "options"),
@@ -77,7 +81,8 @@ def register_callbacks(app):
                 df = dependances_tools.get_list_sequence_dependance_by_idModule(token, id_module)
             except RequestException as exc:
                 return [], [], [], app_tools.api_error_message(exc)
-            if not df.empty:
+            seq_cols = {"id_module_sequence", "code_module", "type", "numero_ordre"}
+            if _has_columns(df, seq_cols):
                 labels = {
                     str(
                         row["id_module_sequence"]
@@ -85,7 +90,7 @@ def register_callbacks(app):
                     for _, row in df.iterrows()
                 }
             else:
-                message = "Aucune sequence, faite votre séquençage avant"
+                message = "Aucune donnée"
             nodes = []
             edges = []
             G = nx.DiGraph()
@@ -93,7 +98,7 @@ def register_callbacks(app):
                 df = dependances_tools.get_list_dependance_by_idModule(token, id_module)
             except RequestException as exc:
                 return [], [], [], app_tools.api_error_message(exc)
-            if not df.empty:
+            if _has_columns(df, {"id_sequence_prev", "id_sequence_next"}):
                 edges = [
                     (str(row["id_sequence_prev"]), str(row["id_sequence_next"]))
                     for _, row in df.iterrows()

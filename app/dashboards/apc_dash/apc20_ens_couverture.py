@@ -99,8 +99,10 @@ def register_callbacks(app):
         prevent_initial_call=False,
     )
     def update_couverture(competence, raw_data):
-        if not competence or raw_data is None:
-            return empty_fig("Données non disponibles")
+        if isinstance(raw_data, dict) and raw_data.get("error"):
+            return empty_fig(raw_data["error"])
+        if not competence or not raw_data or "df_main" not in raw_data:
+            return empty_fig("Aucune donnée")
 
         df_main = pd.read_json(StringIO(raw_data["df_main"]), orient="split")
 
