@@ -7,7 +7,8 @@ import re
 import sys
 from decimal import Decimal
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 import yaml
@@ -70,7 +71,15 @@ def test_postgres_migrations_are_valid_and_mysql_free() -> None:
 
     assert trigger_sql.count("DROP TRIGGER IF EXISTS ") == 4
     assert trigger_sql.count("CREATE TRIGGER ") == 4
-    assert "generate_series(1, NEW.nombre)" in trigger_sql
+
+
+def test_postgres_triggers_backfill_every_missing_row_as_mysql_does() -> None:
+    triggers = (PG_MIGRATIONS_DIR / "R__trigger_init.sql").read_text(encoding="utf-8")
+
+    # MySQL complète toutes les séquences (39 au plus) et toutes les séances manquantes.
+    assert "generate_series(1, LEAST(s.nombre, 39))" in triggers
+    assert "WHERE ms.id_module_sequence = NEW.id_module_sequence" not in triggers
+    assert triggers.count("WHERE NOT EXISTS (") == 2
 
 
 def test_pgloader_config_has_safe_options_and_no_secrets() -> None:
@@ -123,6 +132,30 @@ def test_verify_pg_migration_reports_a_column_missing_or_renamed() -> None:
     ]
 
 
+def test_pgloader_config_resets_the_identity_sequences_after_the_load() -> None:
+    after_load = PGLOADER_CONFIG.read_text(encoding="utf-8").split("AFTER LOAD DO")[1]
+
+    assert after_load.rstrip().endswith("$$ SELECT reset_identity_sequences() $$;")
+    functions = (PG_MIGRATIONS_DIR / "R__identity_sequences.sql").read_text(encoding="utf-8")
+    assert "CREATE OR REPLACE FUNCTION reset_identity_sequences()" in functions
+
+
+def test_verify_pg_migration_reports_a_sequence_behind_its_column(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # SQLAlchemy n'est pas installé avec le lanceur.
+    monkeypatch.setitem(sys.modules, "sqlalchemy", SimpleNamespace(text=str))
+    mod = _load_verify_module()
+    engine = MagicMock()
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.execute.return_value = [("lnm_stage", "id_stage")]
+
+    diffs = mod.fetch_lagging_sequences(engine)
+
+    assert [(d.table, d.kind) for d in diffs] == [("lnm_stage", "sequence")]
+    assert "next_id <= max_id" in str(connection.execute.call_args.args[0])
+
+
 def test_verify_pg_migration_detects_match_and_diffs() -> None:
     mod = _load_verify_module()
     mysql_tables = {"lnm_etudiant": ["id_etudiant", "mobility_note"], "lnm_promo": ["id_promo"]}
@@ -172,6 +205,7 @@ def test_compose_renders_postgres_17_stack_when_db_engine_postgres() -> None:
     assert pg["image"].startswith("docker.io/library/postgres:17-alpine@sha256:")
     assert pg["user"] == "70:70"
     assert "pg_isready" in pg["healthcheck"]["test"][1]
+    assert "POSTGRES_INITDB_ARGS=--locale-provider=icu --icu-locale=und" in pg["environment"]
 
     fw = services["flyway_test"]
     assert fw["depends_on"]["data_postgres_test"]["condition"] == "service_healthy"
