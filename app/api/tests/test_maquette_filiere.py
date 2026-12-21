@@ -66,7 +66,7 @@ def call_as(monkeypatch):
         sql = re.sub(r"%\((\w+)\)s", r":\1", request.request)
         return [dict(r) for r in conn.execute(sql, request.params or {}).fetchall()]
 
-    monkeypatch.setattr(MAQUETTE_module, "db_request", fake_db_request)
+    monkeypatch.setattr(MAQUETTE_module.program_curriculum, "db_request", fake_db_request)
     app = FastAPI()
     app.include_router(MAQUETTE_module.router)
     client = TestClient(app, raise_server_exceptions=False)

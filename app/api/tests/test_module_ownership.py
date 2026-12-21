@@ -65,7 +65,16 @@ def db(monkeypatch):
         conn.commit()
         return rows
 
-    monkeypatch.setattr(MAQUETTE_module, "db_request", fake_db_request)
+    for module in (
+        MAQUETTE_module.dependencies_gantt,
+        MAQUETTE_module.intervenants,
+        MAQUETTE_module.mutations,
+        MAQUETTE_module.overview,
+        MAQUETTE_module.program_curriculum,
+        MAQUETTE_module.sequencing_read,
+        MAQUETTE_module.updates,
+    ):
+        monkeypatch.setattr(module, "db_request", fake_db_request)
     monkeypatch.setattr("api.dependencies.db_request", fake_db_request)  # pour les prédicats
     yield conn
     conn.close()
