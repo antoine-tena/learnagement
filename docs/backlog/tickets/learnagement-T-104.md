@@ -1,7 +1,7 @@
 # learnagement#T-104 · Le lien d'activation d'un compte ouvre une page en production
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch fix/t100-t104-t105-php-pages, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high

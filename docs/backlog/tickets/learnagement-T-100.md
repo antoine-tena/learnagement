@@ -1,7 +1,7 @@
 # learnagement#T-100 · Plus aucun affichage de débogage dans les pages PHP
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch fix/t100-t104-t105-php-pages, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: XS · **Owner**: — · **Due**: —
 - **Session**: claude sonnet low

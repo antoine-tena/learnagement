@@ -1,7 +1,7 @@
 # learnagement#T-105 · Tout ce qui vient de la base est échappé dans le PHP
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch fix/t100-t104-t105-php-pages, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
