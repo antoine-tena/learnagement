@@ -13,25 +13,6 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_SECONDS = int(os.getenv("SESSION_TIMEOUT"))
 
 
-# def authenticate_user(user_login: str, password: str, method: str = "byMail"):
-#     if method == "LNM":
-#         user = get_user(user_login, method=method)
-#         if not user:
-#             logger.info(f"User {user_login} does not exist")
-#             return False
-#
-#         if not verify_password(password, user.password):
-#             logger.info(f"User {user_login} password does not match")
-#             return False
-#     elif method == "LDAP":
-#         is_ldap_user = validate_ldap(user_login, password)
-#         if not is_ldap_user:
-#             logger.info(f"Incorect LDAP user or password")
-#             return False
-#         user = get_user_from_ldap(user_login)
-#     return user
-
-
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
     if not expires_delta:
