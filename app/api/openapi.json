@@ -6066,7 +6066,7 @@
     },
     "/university/admin/wishes/force-submit": {
       "post": {
-        "description": "Force the submission of all existing student wishes that have not been submitted yet.",
+        "description": "Close the wishes phase for every student, then force the submission of all existing wishes that have not been submitted yet.",
         "operationId": "force_submit_wishes_university_admin_wishes_force_submit_post",
         "responses": {
           "200": {
