@@ -81,3 +81,11 @@ def test_e2e_domain_mode_uses_high_ports_and_cleans_up(
     expected = "pw:domain:https://www.e2e.example.org:18443:https://www.e2e.example.org:18443/dash"
     assert expected in events
     assert events[-1] == "cleanup"
+
+
+def test_e2e_and_skeleton_mount_dev_null_for_disabled_ade_ical() -> None:
+    """[REGRESSION-TEST] T-86/T-92 : montage /dev/null quand ADE_ICAL_SYNC est inactif."""
+    skeleton = env.load_env_file(Path("deploy/env.skeleton"))
+    assert skeleton["ADE_ICAL_SYNC"] == "false"
+    assert skeleton["ADE_ICAL_LINKS_FILE"] == "/dev/null"
+    assert e2e.E2E_OVERRIDES["ADE_ICAL_LINKS_FILE"] == "/dev/null"
