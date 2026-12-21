@@ -59,38 +59,42 @@ alert() {
     fi
 }
 
+report_repo_error() {
+    local mode="$1" message="$2"
+    if [[ "$mode" == "readonly" ]]; then log "$message" >&2; else alert "$message"; fi
+}
+
 validate_repository() {
-    local repo_lower="${RESTIC_REPOSITORY,,}"
-    case "$repo_lower" in
+    local mode="${1:-alert}" msg=""
+    case "${RESTIC_REPOSITORY,,}" in
         ftp:* | rclone::ftp* | rclone:ftp:*)
-            alert "protocole FTP en clair interdit pour BACKUP_REPOSITORY (utilisez sftp: ou un montage sécurisé)"
-            return 1 ;;
+            msg="protocole FTP en clair interdit pour BACKUP_REPOSITORY (utilisez sftp: ou un montage sécurisé)" ;;
         scp:*)
-            alert "protocole scp non géré directement par restic : utilisez sftp: (même canal SSH)"
-            return 1 ;;
+            msg="protocole scp non géré directement par restic : utilisez sftp: (même canal SSH)" ;;
         rclone:*)
-            command -v rclone >/dev/null 2>&1 || {
-                alert "backend rclone demandé pour BACKUP_REPOSITORY mais rclone est absent"
-                return 1
-            } ;;
+            command -v rclone >/dev/null 2>&1 || \
+                msg="backend rclone demandé pour BACKUP_REPOSITORY mais rclone est absent" ;;
     esac
+    [[ -z "$msg" ]] && return 0
+    report_repo_error "$mode" "$msg"
+    return 1
 }
 
 ensure_repository() {
-    validate_repository || return 1
-    [[ -n "$RESTIC_PASSWORD" ]] || { alert "BACKUP_PASSWORD manquant"; return 1; }
-    local rc=0
+    local mode="${1:-init}" rc=0
+    local err_mode="alert"
+    [[ "$mode" == "readonly" ]] && err_mode="readonly"
+    validate_repository "$err_mode" || return 1
+    [[ -n "$RESTIC_PASSWORD" ]] || { report_repo_error "$err_mode" "BACKUP_PASSWORD manquant"; return 1; }
     timeout "${BACKUP_CONNECT_TIMEOUT:-30}" restic cat config >/dev/null 2>&1 || rc=$?
-    if ((rc == 0)); then
-        return 0
-    elif ((rc == 10)); then
+    ((rc == 0)) && return 0
+    if [[ "$mode" == "init" ]] && ((rc == 10)); then
         log "initialisation du dépôt restic"
         restic init >/dev/null 2>&1 || { alert "initialisation du dépôt restic impossible"; return 1; }
         return 0
-    else
-        alert "dépôt restic inaccessible ou mot de passe incorrect"
-        return 1
     fi
+    report_repo_error "$err_mode" "dépôt restic inaccessible ou mot de passe incorrect"
+    return 1
 }
 
 current_schema_version() {
@@ -122,22 +126,26 @@ dump_and_backup() {
 
 snapshot_schema_version() {
     local snapshot="${1:-latest}" raw tag
-    ensure_repository || return 1
+    ensure_repository readonly || return 1
     raw="$(restic snapshots "$snapshot" --json 2>/dev/null)" || return 1
+    if ! printf '%s' "$raw" | grep -q '"id"'; then
+        log "snapshot restic introuvable : '$snapshot'" >&2
+        return 1
+    fi
     tag="$(printf '%s\n' "$raw" | grep -oE "\"${SCHEMA_TAG_PREFIX}[^\"]+\"" | tail -n 1 | tr -d '"' || true)"
     [[ -n "$tag" ]] && echo "${tag#"$SCHEMA_TAG_PREFIX"}" || echo "$UNKNOWN_SCHEMA_VERSION"
 }
 
 dump_snapshot() {
     local snapshot="${1:-latest}"
-    ensure_repository || return 1
+    ensure_repository readonly || return 1
     restic dump "$snapshot" "/learnagement.sql" 2>/dev/null
 }
 
 restore_backup() {
     local snapshot="${1:-latest}" version
-    ensure_repository || return 1
-    version="$(snapshot_schema_version "$snapshot")"
+    ensure_repository readonly || return 1
+    version="$(snapshot_schema_version "$snapshot")" || return 1
     log "restauration du snapshot restic '$snapshot' (schéma : $version)"
     restic dump "$snapshot" "/learnagement.sql" 2>/dev/null | MYSQL_PWD="$MYSQL_USER_PASSWORD" mysql \
         -h "$MYSQL_SERVER" -u "$MYSQL_USER_LOGIN" "$MYSQL_DB"
