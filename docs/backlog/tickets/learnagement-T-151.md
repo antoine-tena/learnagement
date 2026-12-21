@@ -15,7 +15,7 @@ sans toucher au vrai résultat.
 
 - [ ] Simuler, comparer deux réglages, puis publier celui qu'on garde
 - [ ] Garder les années passées pour comparer
-- [ ] Après learnagement#T-102, qui garde chaque lancement
+- [ ] Partir de `MOB_assignment_run`, qui garde chaque lancement (learnagement#T-102, faite)
 
 ## Files
 
