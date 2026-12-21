@@ -8,7 +8,8 @@ requête). Une dimension absente de la responsabilité est un joker.
 from enum import Enum
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 
 from access_control.predicates import (
     internship_responsibility_covers,
@@ -27,18 +28,36 @@ INTERNSHIP_TAGS: list[str | Enum] = ["administratif", "student", "internship"]
 ANY_INTERNSHIP_RESPONSIBILITY = {"type_objet": "stage", "filiere": "any", "annee": "any"}
 
 INSERT_INTERNSHIP = """
-    INSERT INTO LNM_stage (entreprise, intitule, description, ville,
-        date_debut, date_fin, nature, id_etudiant)
-    VALUES (:entreprise, :intitule, :description, :ville,
-        :date_debut, :date_fin, :nature, :id_etudiant)
-"""
-
-INSERT_INTERNSHIP_WITH_TEACHER = """
-    INSERT INTO LNM_stage (entreprise, intitule, description, ville,
+    INSERT INTO LNM_stage (entreprise, intitule, description, ville, pays,
         date_debut, date_fin, nature, id_etudiant, id_enseignant)
-    VALUES (:entreprise, :intitule, :description, :ville,
+    VALUES (:entreprise, :intitule, :description, :ville, :pays,
         :date_debut, :date_fin, :nature, :id_etudiant, :id_enseignant)
 """
+
+INTERNSHIP_AT_START_DATE = """
+    SELECT 1 FROM LNM_stage
+    WHERE id_etudiant = :id_etudiant AND date_debut = :date_debut
+"""
+
+START_DATE_TAKEN_MESSAGE = "Cet étudiant a déjà un stage qui commence à cette date."
+
+
+def _internship_params(id_etudiant: int, data: dict[str, Any]) -> dict[str, Any]:
+    fields = ("entreprise", "intitule", "description", "ville", "date_debut", "date_fin", "nature")
+    return {name: data[name] for name in fields} | {
+        "pays": str(data.get("pays") or "").strip() or None,
+        "id_etudiant": id_etudiant,
+        "id_enseignant": data.get("id_enseignant") or None,
+    }
+
+
+def _has_internship_at_start_date(current_user: User, params: dict[str, Any]) -> bool:
+    lookup = SQLRequest(
+        request=INTERNSHIP_AT_START_DATE,
+        params={"id_etudiant": params["id_etudiant"], "date_debut": params["date_debut"]},
+        allowedRolesRequester="connected_user",  # l'écriture refusée a déjà vérifié le droit
+    )
+    return bool(db_request(current_user, lookup))
 
 
 @router.get(
@@ -93,31 +112,22 @@ def post_etudiant_stage(
     current_user: Annotated[User, Depends(get_current_active_user)],
     data: dict[str, Any],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
-    params = {
-        "entreprise": data["entreprise"],
-        "intitule": data["intitule"],
-        "description": data["description"],
-        "ville": data["ville"],
-        "date_debut": data["date_debut"],
-        "date_fin": data["date_fin"],
-        "nature": data["nature"],
-        "id_etudiant": id_etudiant,
-    }
-    if data.get("id_enseignant"):
-        params["id_enseignant"] = data["id_enseignant"]
-        sql = INSERT_INTERNSHIP_WITH_TEACHER
-    else:
-        sql = INSERT_INTERNSHIP
+    params = _internship_params(id_etudiant, data)
     request = SQLRequest(
-        request=sql,
+        request=INSERT_INTERNSHIP,
         params=params,
         allowedRolesRequester={
             "roles": [STUDY_MANAGER_ROLE],
             "predicate": is_current_user_internship_responsible_for_student,
         },
     )
-    return db_request(current_user, request)
+    try:
+        return db_request(current_user, request)
+    except HTTPException as error:
+        is_refused = isinstance(error.__cause__, IntegrityError)
+        if is_refused and _has_internship_at_start_date(current_user, params):
+            raise HTTPException(status_code=409, detail=START_DATE_TAKEN_MESSAGE) from error
+        raise
 
 
 @router.patch(

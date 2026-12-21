@@ -81,7 +81,7 @@ CREATE TABLE LNM_administratif (id_administratif INTEGER PRIMARY KEY,
 CREATE TABLE LNM_stage (
     id_stage INTEGER PRIMARY KEY, id_etudiant INTEGER, id_enseignant INTEGER,
     entreprise TEXT, intitule TEXT, description TEXT, ville TEXT,
-    date_debut TEXT, date_fin TEXT, nature TEXT
+    date_debut TEXT, date_fin TEXT, nature TEXT, pays TEXT
 );
 CREATE TABLE LNM_calendar (
     id_calendar INTEGER PRIMARY KEY, url_name TEXT, url TEXT,
@@ -175,7 +175,7 @@ INSERT INTO ExplicitSecondaryKs_LNM_enseignant VALUES (201, 'Bob Enseignant');
 INSERT INTO ExplicitSecondaryKs_LNM_enseignant VALUES (202, 'Claire Responsable');
 INSERT INTO LNM_administratif VALUES (301, 'Admin', 'David', 'david@univ.fr');
 INSERT INTO LNM_stage VALUES
-    (1, 101, 202, 'Acme', 'Dev', 'Stage', 'Annecy', '2026-06-01', '2026-08-31', 'stage');
+    (1, 101, 202, 'Acme', 'Dev', 'Stage', 'Annecy', '2026-06-01', '2026-08-31', 'stage', NULL);
 INSERT INTO LNM_calendar VALUES (1, 'EDT', 'https://example.com/1.ics', 101, NULL, NULL);
 INSERT INTO LNM_groupe_type VALUES (1, 'Promo');
 INSERT INTO LNM_seance_type VALUES (1, 'CM');
