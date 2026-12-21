@@ -1,0 +1,28 @@
+# learnagement#T-100 · Plus aucun affichage de débogage dans les pages PHP
+- **Type**: bug
+- **Priority**: 🟠 important
+- **Status**: todo
+- **Opened**: 2026-12-21
+- **Effort**: XS · **Owner**: — · **Due**: —
+- **Session**: claude sonnet low
+- **Touches**: `app/web/views/` ; migration non ; contrat d'API non
+- **Origin**: relecture du code, 2026-12-21
+
+La page des dépendances de modules exécute `var_dump($options_modules)` à chaque affichage, et
+l'ajout d'un agenda affiche l'exception entière quand il échoue.
+
+## Pistes, à choisir ou à remplacer
+
+- [ ] Retirer les trois `var_dump`, écrire l'erreur dans le journal
+- [ ] Une règle qui refuse `var_dump`, `print_r`, `dd` et `console.log` à l'avenir (PHPStan, ESLint
+      `no-console`)
+
+## Files
+
+- `app/web/views/dashboard/curriculum/module_dependencies/view.php` — edit
+- `app/web/views/dashboard/home/actions.php` — edit
+
+## Done when
+
+`git grep -nE 'var_dump|print_r' -- app/web` ne rend rien hors `vendor/`, et la CI échoue si l'un
+d'eux revient.
