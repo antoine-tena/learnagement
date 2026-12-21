@@ -32,10 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     unset($password);
 }
 
-function e(string $s): string
-{
-    return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -67,13 +63,13 @@ function e(string $s): string
 </form>
 
 <?php if ($error !== null): ?>
-    <p class="error"><?= e($error) ?></p>
+    <p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>
 
 <?php if ($hash !== null): ?>
     <div class="result">
         <label>Hash</label>
-        <code id="hash"><?= e($hash) ?></code>
+        <code id="hash"><?= htmlspecialchars($hash, ENT_QUOTES, 'UTF-8') ?></code>
         <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('hash').textContent)">Copier</button>
     </div>
 <?php endif; ?>
