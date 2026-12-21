@@ -110,7 +110,10 @@ def touch_run(current_user: User, run_id: int) -> None:
 
 
 def hold_run(current_user: User, run_id: int, conn: Connection) -> None:
-    """Retient le lancement jusqu'à la fin de la transaction : nul ne peut plus l'abandonner."""
+    """Retient le lancement jusqu'à la fin de la transaction ; RunAbandonedError s'il est abandonné.
+
+    Une fois retenu, nul ne peut plus l'abandonner avant la validation.
+    """
     if not _query(current_user, _HOLD_QUERY + row_lock_clause(conn), {"run_id": run_id}, conn):
         raise RunAbandonedError
 

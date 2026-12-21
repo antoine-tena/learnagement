@@ -61,8 +61,10 @@ def _compute_and_save(run_id: int, payload: AssignmentRunPayload, current_user: 
     record_step(90, "Étape 5 : Sauvegarde des affectations...")
     # Une seule transaction : les affectations et le succès du lancement, ou rien.
     with get_connection() as conn:
-        run_store.hold_run(current_user, run_id, conn)
         save_assignments(outcome["assignments"], outcome["final_places"], current_user, conn)
+        # Retenu au dernier moment, le battement continue pendant la sauvegarde ; un lancement
+        # abandonné entre-temps annule la transaction entière.
+        run_store.hold_run(current_user, run_id, conn)
         counts = (len(students), len(outcome["assignments"]))
         run_store.mark_succeeded(current_user, run_id, counts, conn)
 
