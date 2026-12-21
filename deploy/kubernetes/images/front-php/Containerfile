@@ -26,14 +26,24 @@ RUN composer install \
     --no-plugins \
     --classmap-authoritative
 
+FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS libraries
+WORKDIR /build
+RUN npm install -g pnpm@12.8.1
+COPY app/web/package.json app/web/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+COPY app/web/container/web-libraries.mjs app/web/container/web-libraries.json ./
+RUN node web-libraries.mjs /build /build/lib
+
 FROM php-base
 
-RUN a2enmod rewrite \
+RUN a2enmod rewrite headers \
     && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && mkdir -p /var/run/apache2 /var/lock/apache2 \
     && chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 /var/log/apache2
 
 COPY deploy/kubernetes/images/front-php/apache.conf /etc/apache2/sites-available/000-default.conf
+COPY app/web/container/web-libraries.conf /etc/apache2/conf-enabled/web-libraries.conf
+COPY --from=libraries /build/lib /var/www/lib
 COPY --chown=www-data:www-data app/web/ /var/www/html/
 COPY --from=dependencies --chown=www-data:www-data /build/vendor/ /var/www/html/vendor/
 

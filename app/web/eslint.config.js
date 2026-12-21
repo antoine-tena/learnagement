@@ -76,7 +76,7 @@ export default [
         rules: { 'no-console': 'off', 'learnagement/escaped-html': 'off' },
     },
     {
-        files: ['eslint.config.js', 'tools/**/*.js', 'tests/**/*.mjs'],
+        files: ['eslint.config.js', 'container/**/*.mjs', 'tools/**/*.js', 'tests/**/*.mjs'],
         languageOptions: { globals: globals.node },
     },
 ];

@@ -1,7 +1,7 @@
 {
   "name": "learnagement-web",
   "private": true,
-  "description": "Outils de vérification du JavaScript de web/ (rien n'est empaqueté : Apache sert les fichiers tels quels).",
+  "description": "Les bibliothèques des pages, à version exacte (container/web-libraries.mjs les copie dans l'image), et les outils de vérification du JavaScript.",
   "type": "module",
   "engines": {
     "node": ">=26"
@@ -17,5 +17,16 @@
     "eslint": "9.39.5",
     "globals": "^17.14.0",
     "prettier": "^3.10.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@tailwindcss/browser": "4.3.5",
+    "@toast-ui/calendar": "2.1.3",
+    "chart.js": "4.6.3",
+    "chartjs-plugin-datalabels": "2.2.0",
+    "dhtmlx-gantt": "10.1.2",
+    "flowbite": "4.0.1",
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "1.5.3"
   }
 }

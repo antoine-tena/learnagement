@@ -50,7 +50,7 @@ Chaque instance est déployée avec `docker compose` et utilise **deux réseaux 
 ```mermaid
 flowchart LR
     U(["Navigateur<br/>étudiant / RI"])
-    EXT["Google Maps, unpkg<br/>(carte de mobilité)"]
+    EXT["Google Maps (avec une clé), tuiles<br/>OpenStreetMap (cartes de mobilité)"]
     CAS["CAS de<br/>l'établissement"]
 
     subgraph FRONT["Réseau learnagement_front"]
@@ -94,7 +94,7 @@ Trait plein : chiffrement en production assuré par le dépôt. Trait pointillé
 | L5b | Backend (uvicorn) | HTTPS avec le certificat « interne » | HTTP | ✅ activé par `ENV=prod`. Le healthcheck utilise `curl -k` (sans conséquence, c'est un test local). |
 | L6 | Backend → MySQL | Pilote `mysql-connector`, aucun paramètre TLS dans la configuration | Idem | ❌ Chiffrement ni imposé ni vérifié (voir ci-dessous). |
 | L7 | phpMyAdmin → MySQL | Aucun paramètre TLS | Idem | ❌ |
-| L8 | Navigateur → Google Maps / unpkg | HTTPS, directement depuis le navigateur | Idem | ✅ côté transport, mais **des tiers reçoivent l'adresse IP de l'utilisateur** (voir les mentions légales). |
+| L8 | Navigateur → Google Maps (avec une clé), tuiles OpenStreetMap | HTTPS, directement depuis le navigateur | Idem | ✅ côté transport, mais **des tiers reçoivent l'adresse IP de l'utilisateur** (voir les mentions légales). |
 | L9 | Navigateur → CAS | Redirection vers le CAS | Idem | ⚠️ dépend de l'URL du CAS. |
 | L10 | Front PHP → CAS (validation du ticket) | `CAS_HOST/serviceValidate` | Idem ou mode mock | ⚠️ HTTPS seulement si `CAS_HOST` commence par `https://`. |
 
@@ -138,7 +138,7 @@ Le certificat interne doit inclure, dans ses noms alternatifs (SAN), le nom du c
 - [x] **Mode mock CAS** : `CAS_MOCK_ENABLED` reste à `false` en production. `validateCasTicket()` (`app/web/utils/cas.php`) refuse le mode mock quand `ENV=prod`, et le lanceur (`launcher/env.py`) refuse de générer un `.env` de production avec `CAS_MOCK_ENABLED=true`.
 - [x] **Proxy CAS** : l'application est autorisée sur le CAS de l'université ; le proxy qui passait par le site de l'université n'existe plus dans le code (retiré du backend, encore lisible dans l'historique au commit `3ace3935`). `CAS_PROXY_HOST` et `CAS_PROXY_LOOK4` ne sont lus par rien ; un test du backend vérifie qu'aucun module ne les lit. Outil de développement seulement : à ne jamais remettre en production.
 - [ ] **En-têtes HTTP** : `Strict-Transport-Security` (HTTPS seulement), `X-Content-Type-Options: nosniff`, `Referrer-Policy` et `Content-Security-Policy-Report-Only` sont configurés dans Apache (`app/web/container/`) ; restent la redirection HTTP→HTTPS et le passage de la CSP en mode bloquant après observation des rapports.
-- [ ] **Scripts tiers** : les extensions de cartographie (`leaflet.markercluster`) sont chargées depuis `unpkg.com` sans empreinte d'intégrité ; la clé Google Maps est visible dans la page et doit être restreinte par référent dans la console Google.
+- [ ] **Scripts tiers** : les bibliothèques des pages sont servies par Learnagement (`/lib/`, versions de `app/web/pnpm-lock.yaml`) ; reste le script de Google Maps, demandé seulement avec `GOOGLE_MAPS_API_KEY`. Le calendrier (TOAST UI 2.1.3, sans version depuis 2022) embarque DOMPurify 2.3.8, qui a des failles publiées. La clé Google Maps est visible dans la page et doit être restreinte par référent dans la console Google.
 - [ ] **Journalisation** : le backend écrit chaque requête SQL **avec ses paramètres** dans la sortie standard (niveau INFO). Ces journaux contiennent donc des données personnelles ; la durée de conservation des journaux Docker n'est pas bornée (aucune option de rotation dans le compose).
 - [x] **Anti brute-force** : `app/api/auth/login_throttle.py` et `slowapi` (`app/api/core/rate_limit.py`) limitent les tentatives de connexion sur `/token` et `/token-cas` (HTTP 429).
 - [ ] **Concurrence** : les contrôles « moins de 5 vœux » et le déplacement de vœux ne verrouillent pas les lignes ; deux requêtes simultanées d'un même étudiant peuvent produire un état incohérent.
