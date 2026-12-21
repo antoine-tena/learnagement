@@ -102,6 +102,12 @@ def _extract_pass_token(uri: str) -> str | None:
     return None
 
 
+def _without_project_session(cookie_header: str) -> str:
+    pairs = (pair.strip() for pair in cookie_header.split(";"))
+    kept = (pair for pair in pairs if pair.partition("=")[0] != PROJECT_SESSION_COOKIE)
+    return "; ".join(pair for pair in kept if pair)
+
+
 def _require_project_role(login: str, allowed_roles: list[str]) -> User:
     user = get_user(login)
     if user is None:
@@ -117,6 +123,7 @@ def authorize_forward_request(
     forwarded_uri: str,
     forwarded_proto: str,
     session_cookie: str | None,
+    cookie_header: str,
     now: datetime,
 ) -> Response:
     """Échange un laissez-passer contre un cookie ou délivre un jeton court `X-Project-Token`."""
@@ -165,4 +172,9 @@ def authorize_forward_request(
     project_token = create_project_request_token(
         user.ExplicitSecondaryK, user.id, project_name, user.roles
     )
-    return Response(status_code=status.HTTP_200_OK, headers={"X-Project-Token": project_token})
+    headers = {"X-Project-Token": project_token}
+    # Traefik remplace l'en-tête Cookie de la requête par celui-ci, ou le retire s'il manque :
+    # le projet ne reçoit jamais sa session
+    if other_cookies := _without_project_session(cookie_header):
+        headers["Cookie"] = other_cookies
+    return Response(status_code=status.HTTP_200_OK, headers=headers)

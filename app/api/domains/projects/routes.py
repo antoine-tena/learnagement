@@ -48,5 +48,6 @@ def forward_auth(request: Request) -> Response:
             forwarded_uri=_forwarded_uri(request),
             forwarded_proto=request.headers.get("X-Forwarded-Proto", ""),
             session_cookie=request.cookies.get(PROJECT_SESSION_COOKIE),
+            cookie_header=request.headers.get("Cookie", ""),
             now=datetime.now(UTC),
         )
