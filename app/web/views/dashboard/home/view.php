@@ -3,7 +3,7 @@
 <?php $t->startSlot('title'); ?><?= $t->e(t('home_dashboard.dashboard_learnagement')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('stylesheet'); ?>
-    <link rel="stylesheet" href="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.css" />
+    <link rel="stylesheet" href="/lib/@toast-ui/calendar@2.1.3/dist/toastui-calendar.min.css" />
 <?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
@@ -145,7 +145,7 @@
 <?php $t->endSlot(); ?>
 
 <?php $t->startSlot('script.top'); ?>
-    <script src="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.js"></script>
+    <script src="/lib/@toast-ui/calendar@2.1.3/dist/toastui-calendar.min.js"></script>
 <?php $t->endSlot(); ?>
 
 <?php $t->startSlot('script.bottom'); ?>

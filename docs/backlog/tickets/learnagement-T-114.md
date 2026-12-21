@@ -18,6 +18,7 @@ learnagement#T-89 proposerait à Flavien une version dépassée.
       learnagement#T-66), écarté
 - [ ] Redis ou Valkey : un seul choix, avec learnagement#T-101
 - [ ] Ses scripts sont en PowerShell : les garder, les doubler, ou les réécrire en Python ?
+- [ ] L'image Kubernetes du web ne se construit pas (PHP 8.5, extension `dom`, vu le 2026-12-21)
 - [ ] Lui en parler avant, et garder son nom dans les commits
 
 ## Files

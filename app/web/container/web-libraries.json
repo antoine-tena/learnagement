@@ -1,0 +1,20 @@
+{
+    "@fontsource-variable/inter": [
+        "files/inter-latin-wght-normal.woff2",
+        "files/inter-latin-ext-wght-normal.woff2",
+        "LICENSE"
+    ],
+    "@tailwindcss/browser": ["dist/index.global.js", "LICENSE"],
+    "@toast-ui/calendar": ["dist/toastui-calendar.min.js", "dist/toastui-calendar.min.css"],
+    "chart.js": ["dist/chart.umd.min.js", "LICENSE.md"],
+    "chartjs-plugin-datalabels": ["dist/chartjs-plugin-datalabels.min.js", "LICENSE.md"],
+    "dhtmlx-gantt": ["codebase/dhtmlxgantt.js", "codebase/dhtmlxgantt.css", "LICENSE.md"],
+    "flowbite": ["dist/flowbite.min.js", "dist/flowbite.min.css", "LICENSE.md"],
+    "leaflet": ["dist/leaflet.js", "dist/leaflet.css", "dist/images", "LICENSE"],
+    "leaflet.markercluster": [
+        "dist/leaflet.markercluster.js",
+        "dist/MarkerCluster.css",
+        "dist/MarkerCluster.Default.css",
+        "MIT-LICENCE.txt"
+    ]
+}
