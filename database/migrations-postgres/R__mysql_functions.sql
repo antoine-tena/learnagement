@@ -21,3 +21,12 @@ VOLATILE
 AS $$
     SELECT lastval();
 $$;
+
+-- ROUND(x, n) sur un réel : PostgreSQL n'arrondit à n décimales que les nombres exacts.
+CREATE OR REPLACE FUNCTION round(value DOUBLE PRECISION, decimals INTEGER)
+RETURNS DOUBLE PRECISION
+LANGUAGE sql
+IMMUTABLE
+AS $$
+    SELECT round(value::NUMERIC, decimals)::DOUBLE PRECISION;
+$$;

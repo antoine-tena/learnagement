@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from access_control.rules import get_route_rule
 from api.dependencies import Rows, db_request, get_current_active_user
+from db.dialect import upsert_clause
 from models.request import SQLRequest
 from models.user import User
 
@@ -35,17 +36,14 @@ _INSERT_CALENDAR_BY_ROLE: dict[str, str] = {
     "etudiant": """
         INSERT INTO LNM_calendar (url_name, id_etudiant, url)
         VALUES (:url_name, :user_id, :url)
-        ON DUPLICATE KEY UPDATE url = :url, url_name = :url_name;
     """,
     "enseignant": """
         INSERT INTO LNM_calendar (url_name, id_enseignant, url)
         VALUES (:url_name, :user_id, :url)
-        ON DUPLICATE KEY UPDATE url = :url, url_name = :url_name;
     """,
     "administratif": """
         INSERT INTO LNM_calendar (url_name, id_administratif, url)
         VALUES (:url_name, :user_id, :url)
-        ON DUPLICATE KEY UPDATE url = :url, url_name = :url_name;
     """,
 }
 
@@ -77,6 +75,12 @@ _UPDATE_CALENDAR_BY_ROLE: dict[str, str] = {
 class CalendarUpdate(BaseModel):
     url: str
     url_name: str = "Planning des cours"
+
+
+def _upsert_calendar_query(main_role: str | None) -> str:
+    """L'ajout d'un calendrier, qui remplace celui du même utilisateur."""
+    insert = _calendar_query_for_role(_INSERT_CALENDAR_BY_ROLE, main_role)
+    return insert + upsert_clause(f"id_{main_role}", ("url", "url_name"))
 
 
 def _calendar_query_for_role(queries: dict[str, str], main_role: str | None) -> str:
@@ -118,7 +122,7 @@ def add_user_calendar_url(
     data: CalendarUpdate,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    sql = _calendar_query_for_role(_INSERT_CALENDAR_BY_ROLE, current_user.main_role)
+    sql = _upsert_calendar_query(current_user.main_role)
     request = SQLRequest(
         request=sql,
         params={

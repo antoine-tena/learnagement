@@ -53,7 +53,7 @@ _WISHES_EXPORT_QUERY = """
         e.mail AS "Email",
         f.nom_filiere AS "Filiere",
         s.nom_statut AS "Statut",
-        COALESCE(e.mobility_note, 'N/A') AS "Note",
+        COALESCE(NULLIF(CONCAT(e.mobility_note, ''), ''), 'N/A') AS "Note",
         w.priority AS "Priorite",
         u.name AS "Universite_Partenaire",
         u.country AS "Pays",
@@ -78,8 +78,8 @@ _ASSIGNMENTS_EXPORT_QUERY = """
         e.mail AS "Email",
         f.nom_filiere AS "Filiere",
         s.nom_statut AS "Statut",
-        COALESCE(e.mobility_note, 'N/A') AS "Note",
-        COALESCE(e.mobility_z_score, 'N/A') AS "Moyenne_Centree_Reduite",
+        COALESCE(NULLIF(CONCAT(e.mobility_note, ''), ''), 'N/A') AS "Note",
+        COALESCE(NULLIF(CONCAT(e.mobility_z_score, ''), ''), 'N/A') AS "Moyenne_Centree_Reduite",
         CASE
             WHEN u.name IS NOT NULL THEN u.name
             WHEN (SELECT COUNT(*) FROM MOB_wish w

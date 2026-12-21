@@ -1,5 +1,6 @@
 """Requêtes SQL et préparation des données pour l'affectation de mobilité."""
 
+from db.dialect import upsert_clause
 from models.request import SQLRequest
 from models.user import User
 
@@ -127,10 +128,10 @@ def get_available_places(current_user: User) -> dict:
 
     # 2. Capacités globales de référence par semestre (S8 / S9)
     query_global = """
-        SELECT id_partner_university, S8_total_places, S9_total_places
+        SELECT id_partner_university, "S8_total_places", "S9_total_places"
         FROM MOB_partner_university
         WHERE type != 'stage'
-          AND (S8_total_places IS NOT NULL OR S9_total_places IS NOT NULL)
+          AND ("S8_total_places" IS NOT NULL OR "S9_total_places" IS NOT NULL)
     """
     sql_global = SQLRequest(
         request=query_global, params={}, allowedRolesRequester=["relations_internationales"]
@@ -197,11 +198,7 @@ def save_assignments(assignments: list[dict], final_places: dict, current_user: 
         insert_query = """
             INSERT INTO MOB_assignment (id_etudiant, id_partner_university, id_semestre, status)
             VALUES (:id_etudiant, :id_partner_university, :id_semestre, :status)
-            ON DUPLICATE KEY UPDATE
-                id_partner_university = VALUES(id_partner_university),
-                id_semestre           = VALUES(id_semestre),
-                status                = VALUES(status)
-        """
+        """ + upsert_clause("id_etudiant", ("id_partner_university", "id_semestre", "status"))
         for assign in assignments:
             sql_request = SQLRequest(
                 request=insert_query,
