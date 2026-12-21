@@ -92,7 +92,7 @@ def create_university_ri(
         "request": """
                         INSERT INTO MOB_partner_university (
                             name, code, country, address, latitude, longitude, website,
-                            languages, note_min, type, S8_total_places, S9_total_places
+                            languages, note_min, type, "S8_total_places", "S9_total_places"
                         ) VALUES (
                             %(name)s, %(code)s, %(country)s, %(address)s, %(latitude)s,
                             %(longitude)s, %(website)s, %(languages)s, %(note_min)s, %(type)s,
@@ -193,8 +193,8 @@ def update_university_ri(
                             languages = %(languages)s,
                             note_min = %(note_min)s,
                             type = %(type)s,
-                            S8_total_places = %(S8_total_places)s,
-                            S9_total_places = %(S9_total_places)s
+                            "S8_total_places" = %(S8_total_places)s,
+                            "S9_total_places" = %(S9_total_places)s
                         WHERE id_partner_university = %(id_partner_university)s
                     """,
         "params": {
