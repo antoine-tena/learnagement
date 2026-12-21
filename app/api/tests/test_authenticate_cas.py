@@ -111,7 +111,7 @@ def patch_get_connection(scalar_value):
     cm = MagicMock()
     cm.__enter__.return_value = conn
     cm.__exit__.return_value = False  # important : ne pas avaler les exceptions
-    return patch("auth.authenticate_cas.get_connection", return_value=cm)
+    return patch("auth.authenticate_cas.provisioning.get_connection", return_value=cm)
 
 class TestDeterminePromo:
 
@@ -158,7 +158,7 @@ class TestDeterminePromo:
 
     def test_erreur_bd_retourne_none(self):
         members = ["cn=idu4-fise,ou=polytech,dc=usmb,dc=fr"]
-        with patch("auth.authenticate_cas.get_connection", side_effect=RuntimeError("boom")):
+        with patch("auth.authenticate_cas.provisioning.get_connection", side_effect=RuntimeError("boom")):
             assert _determine_promo_from_cas_groups(members) is None
 
     def test_env_mal_forme(self, monkeypatch):
@@ -193,7 +193,7 @@ class TestAuthenticateCas:
         # mock_user.id = 1
         mock_user = make_mock_user(data)
 
-        with patch("auth.authenticate_cas.get_user", return_value=mock_user):
+        with patch("auth.authenticate_cas.service.get_user", return_value=mock_user):
             token = await authenticate_cas(data)
             assert token.token_type == "bearer"
             assert token.access_token != ""
@@ -208,8 +208,8 @@ class TestAuthenticateCas:
         # mock_user.id = 1
         mock_user = make_mock_user(data)
 
-        with patch("auth.authenticate_cas.get_user", side_effect=[None, mock_user]), \
-             patch("auth.authenticate_cas._create_cas_user", return_value=mock_user):
+        with patch("auth.authenticate_cas.service.get_user", side_effect=[None, mock_user]), \
+             patch("auth.authenticate_cas.service._create_cas_user", return_value=mock_user):
             token = await authenticate_cas(data)
             assert token.token_type == "bearer"
 
@@ -218,7 +218,7 @@ class TestAuthenticateCas:
         """Groupe CAS non reconnu → 403."""
         data = make_cas_data(role="inconnu")
 
-        with patch("auth.authenticate_cas.get_user", return_value=None):
+        with patch("auth.authenticate_cas.service.get_user", return_value=None):
             with pytest.raises(HTTPException) as exc:
                 await authenticate_cas(data)
             assert exc.value.status_code == 403
@@ -228,8 +228,8 @@ class TestAuthenticateCas:
         """Provisionnement échoue (DB KO) → 500."""
         data = make_cas_data(role="enseignant")
 
-        with patch("auth.authenticate_cas.get_user", return_value=None), \
-             patch("auth.authenticate_cas._create_cas_user", return_value=None):
+        with patch("auth.authenticate_cas.service.get_user", return_value=None), \
+             patch("auth.authenticate_cas.service._create_cas_user", return_value=None):
             with pytest.raises(HTTPException) as exc:
                 await authenticate_cas(data)
             assert exc.value.status_code == 500
