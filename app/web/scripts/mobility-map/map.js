@@ -72,6 +72,10 @@ export function popupText(university) {
                 <div class="mt-2 inline-flex items-center gap-1.5 rounded bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 cursor-not-allowed">
                     <span>⏳</span> ${tr('mobility_map.available_after_the_campaign_launch')}
                 </div>
+            ` : window.MobilityMapState.wishesClosed ? `
+                <div class="mt-2 inline-flex items-center gap-1.5 rounded bg-gray-100 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-500 cursor-not-allowed">
+                    <span>🔒</span> ${tr('mobility_map.wishes_entry_closed')}
+                </div>
             ` : `
                 <button
                     type="button"

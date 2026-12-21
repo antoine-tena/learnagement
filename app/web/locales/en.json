@@ -469,6 +469,9 @@
       "min_score_line": "Min. score: {score}"
     },
     "mobility_map": {
+      "wishes_entry_closed": "Wish entry is closed",
+      "wishes_can_no_longer_change": "Your wishes can no longer be added, changed or submitted.",
+      "wishes_closed_while_you_were_editing": "Wish entry is closed: your change was not saved.",
       "available_after_the_campaign_launch": "Available after the campaign launch",
       "loading_street_view": "Loading Street View...",
       "assignment_accepted": "Assignment accepted",

@@ -22,13 +22,16 @@ window.MobilityMapState = {
     wishedUniversities,
 };
 
-const campaignOpen = await fetchCampaignStatus();
+const { isOpen, isClosed } = await fetchCampaignStatus();
+// Une campagne close a été lancée : les voeux restent lisibles.
+const campaignOpen = isOpen || isClosed;
 window.MobilityMapState.campaignOpen = campaignOpen;
+window.MobilityMapState.wishesClosed = isClosed;
 
-if (campaignOpen) {
+if (isOpen) {
     const badge = document.getElementById('campaignOpenBadge');
     if (badge) badge.classList.remove('hidden');
-} else {
+} else if (!isClosed) {
     const banner = document.getElementById('campaignClosedBanner');
     const notice = document.getElementById('campaignClosedNotice');
     const wishesEmpty = document.getElementById('wishesEmpty');

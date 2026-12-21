@@ -36,12 +36,12 @@ export const fetchCampaignStatus = async () => {
         const statusRes = await fetch('/api.php?path=/university/etudiant/' + window.ENV.USER_ID + '/campaign-status');
         if (statusRes.ok) {
             const statusData = await statusRes.json();
-            return statusData.is_open === true;
+            return { isOpen: statusData.is_open === true, isClosed: statusData.is_closed === true };
         }
     } catch (e) {
         console.error('Impossible de récupérer le statut de la campagne', e);
     }
-    return false;
+    return { isOpen: false, isClosed: false };
 };
 
 export const fetchAssignment = async () => {
