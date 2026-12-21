@@ -49,7 +49,7 @@ $googleMapsApiKey = getenv('GOOGLE_MAPS_API_KEY') ?: ($_ENV['GOOGLE_MAPS_API_KEY
 
 <script>
     window.ENV = {
-        USER_ID: "<?= $_SESSION["id"] ?>"
+        USER_ID: <?= $t->js((string) $_SESSION['id']) ?>
     };
     console.log("Environnement chargé :", window.ENV);
 </script>

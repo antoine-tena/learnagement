@@ -31,7 +31,6 @@ try {
 
     if (!$response_json || !array_key_exists("access_token", $response_json)) {
         $message = loginFailureMessage($result['status']);
-        echo "<script type='text/javascript'>window.alert(" . json_encode($message) . ");</script>" . PHP_EOL;
         Alert::error($message);
         getLogger()->warning("Connexion refusée, statut " . $result['status']);
         $t->router->redirect('login');
