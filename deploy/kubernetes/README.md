@@ -198,7 +198,9 @@ données reste à décider avant d'activer le parcours correspondant.
   TCP/UDP 53. PHP, Next.js et Dash gardent l'egress ouverte. CAS externe côté
   PHP, AI_SERVICE/LLM côté Dash, et dépendances RAG doivent être confirmés
   avant d'ajouter des restrictions. Le CNI et le résolveur DNS cible restent
-  à valider.
+  à valider. L'API lit aussi l'agenda de chacun chez ADE
+  (`CALENDAR_ALLOWED_HOSTS`, HTTPS/443) : à ouvrir avant de déployer, sinon
+  l'accueil affiche « L'agenda ne répond pas ».
 - Aucun cluster, conteneur/volume DEV, image existante, MySQL ou builder n'a
   été manipulé; aucun `kubectl apply` n'a été lancé.
 

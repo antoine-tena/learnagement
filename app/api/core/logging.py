@@ -56,6 +56,8 @@ def uvicorn_log_config() -> dict[str, Any]:
     log_config = copy.deepcopy(LOGGING_CONFIG)
     log_config.setdefault("filters", {})["skip_health"] = {"()": HealthFilter}
     log_config["handlers"]["access"]["filters"] = ["skip_health"]
+    # httpx écrit chaque adresse appelée en INFO : le lien d'un agenda porte un jeton.
+    log_config["loggers"]["httpx"] = {"level": "WARNING"}
     return log_config
 
 
