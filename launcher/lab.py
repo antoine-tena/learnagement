@@ -100,7 +100,7 @@ def _check_container(
             "--name",
             container_name,
             "-p",
-            f"127.0.0.1:0:{port}",
+            f"127.0.0.1::{port}",
             image_tag,
         ],
         project_dir,
