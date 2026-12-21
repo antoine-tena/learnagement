@@ -1,7 +1,7 @@
 # learnagement#T-110 · L'emploi du temps d'ADE arrive dans la base
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t110-t198-ade-import, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: L · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high

@@ -1,7 +1,7 @@
 # learnagement#T-198 · La comparaison des maquettes ne dépend plus d'une année
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch feat/t110-t198-ade-import, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
