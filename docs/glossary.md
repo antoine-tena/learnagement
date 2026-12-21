@@ -121,6 +121,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | note de mobilité | `mobility_score` | colonne `mobility_note` |
 | redoublant | `repeating_student` | |
 | relations internationales | `international_office` | |
+| année scolaire (« 2026-2027 », du 1er septembre) | `school_year` | champ `annee_scolaire` |
 | fiche d'université et avis des étudiants | `university` | `LNM_universite` |
 
 ### Système (`system`)
