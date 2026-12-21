@@ -1,5 +1,9 @@
 # PHPStan sur le PHP de web/ : web/tools/run.sh vendor/bin/phpstan analyse
 # Niveau 0, celui qui passe aujourd'hui. Le relever : niveau + 1.
+# Les règles de l'application (affichage échappé, pas de débogage) sont dans tools/phpstan/.
+includes:
+    - tools/phpstan/rules.php
+
 parameters:
     level: 0
     paths:

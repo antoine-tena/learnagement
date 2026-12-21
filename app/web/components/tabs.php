@@ -15,7 +15,7 @@ $groupId = $groupId ?? 'tab-group-' . uniqid();
         $onclick = !empty($tab['onclick']) ? $tab['onclick'] : 'setTab(this, ' . $t->js($groupId) . ')';
         $label = $tab['label'] ?? '';
         ?>
-        <button class="tab<?= raw_html($isActive) ?>" onclick="<?= $t->e($onclick) ?>">
+        <button class="tab<?= raw_html($isActive) ?>" onclick="<?= raw_html($t->e($onclick)) ?>">
             <?= $t->e($label) ?>
         </button>
     <?php endforeach; ?>
