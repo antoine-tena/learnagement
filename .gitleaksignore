@@ -1,0 +1,12 @@
+# Clé d'exemple du README public de firebase/php-jwt, copiée avec la bibliothèque.
+58969cc71675d001668891a6dc73616a67447808:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+485a6f12d19f63852f2246171c1f53d8bab5fa03:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+7423b3e949ba2411802c9b44226aeec05b28ea8d:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+a8a53c63ca35c50308b7dc9ad774873aa2bcdac6:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+ad6b24b6ecb77e2c9f97b4627a70526cdfccf4f4:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+8d247e81569125cbb637516a79c685f0660c5e22:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+15ba747d9f816a533da0640c5bc5ad72a6fdfb75:webApp/vendor/firebase/php-jwt/README.md:private-key:113
+# Mot de passe de test, sur une base SQLite en mémoire.
+3bfddc06d146f5fd99fc02d6c7acb11b1416e6b4:app/api/tests/test_postgres_compat.py:generic-api-key:170
+# Clé factice de l'environnement des tests, aucun service réel.
+67ef647db1b694eba044889f91c09d3e2e51b6f8:backend/tests/conftest.py:generic-api-key:12
