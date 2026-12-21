@@ -32,7 +32,7 @@ Bonjour Flavien,
 
 Merci pour la fusion de la PR #22 (retrait du jeton dans les URL, `67a5c03b`) le 14 décembre. Voici un point court pour la suite, à ton rythme :
 
-1. **PR de déplacement (`app/` et `lab/`)** : je la finalise depuis `upstream/dev` à jour (`fb314913`), en renommages purs sans changement de code ni de comportement. Je te l'ouvrirai dès qu'elle est prête, et les évolutions suivantes partiront ensuite en petites PR séparées.
+1. **PR de déplacement (`app/` et `lab/`)** : elle est ouverte, https://github.com/FlavienVernier/learnagement/pull/23. Ce sont des déplacements et des chemins mis à jour, sans changement de comportement ; la notice pour le serveur est dans la PR. La suite (découpage des gros fichiers, puis renommages, puis corrections) partira en petites PR séparées, à ton rythme.
 
 2. **Trois sujets déjà prêts sur le fork à suivre en petites PR** (pour que tu ne les refasses pas de ton côté) :
    - **Bibliothèque `.env` par conteneur (`packages/env_manifest/`)** : manifeste TOML déclaratif (`deploy/env.manifest.toml`), zéro dépendance hors bibliothèque standard Python, isolée du reste du projet.

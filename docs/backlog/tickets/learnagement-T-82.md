@@ -1,22 +1,10 @@
 # learnagement#T-82 · Chez Flavien : une PR qui ne fait que déplacer les fichiers
 
-> ⚠ **Pas sûr qu'il faille le faire.** Reprise d'une session en pause (`837dde04-4844-48cc-82ca-ecf6fadce001`),
-> retirée le 2026-12-13 ; à confirmer avec l'utilisateur avant de commencer.
->
-> Étape suivante notée alors, sur `refactor/t82-move-structure-pr` :
-> - vérifier que l'instance de test (projet `learnagement_dev`) répond sur la branche, avec 143 lignes dans
->   `MAQUETTE_module` et 589 dans `CLASS_session`, puis la nettoyer (arrêt, volumes `learnagement_dev_*`) ;
-> - compléter la notice (`deploy/`, `launcher/`, `docs/`, `Containerfile`, `mv` côté serveur) ;
-> - pousser la branche sur `origin` (fait le 2026-12-13).
->
-> Constaté le 2026-12-13 : branche poussée sur `origin` (dernier `21cf6ed8`), aucune PR ouverte ; la notice
-> `/tmp/claude-1000/t82-pr-notice.md` et le dossier `/tmp/claude-1000/inst` n'existent plus.
-
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: todo — Flavien a validé la structure le 2026-12-11 ; la PR ne s'ouvre qu'avec l'accord de l'utilisateur
+- **Status**: review — PR 1 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/23), PR 2 prête, à ouvrir après la fusion de la première
 - **Opened**: 2026-12-10
-- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low, refactor/t82-move-structure-pr
+- **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low, refactor/move-structure-pr puis refactor/split-api-pr
 - **Touches**: dépôt de Flavien, `dev` (tous les chemins) ; migration non ; contrat d'API non
 - **Origin**: mail à Flavien du 2026-12-11, validé par lui le même jour (« j'aime bien l'approche […] je valide ») ; remplace « tout en une fois » (2026-12-09)
 
@@ -25,13 +13,20 @@ Première étape pour que la structure du fork remplace celle de `dev`, validée
 pré-productions de recette avant les vacances. Sans cela, ses fichiers et les nôtres
 divergent : un essai de fusion du 2026-12-10 donnait 135 conflits.
 
-- [ ] Après learnagement#T-93 (la structure cible inclut ses commits) : branche depuis
-      `upstream/dev` à jour (`upstream` = Flavien, `origin` = le fork), suffixe `-pr`, seulement
-      les commits de déplacement ; poussée sur `origin`, jamais sur `upstream`
-- [ ] Les déplacements de `docs/moved.md`, par `git mv` ; seuls les chemins changent dans le
-      contenu ; pas de découpage de fichiers
-- [ ] Notice : anciens et nouveaux chemins, ce qui change sur le serveur, retour arrière
-- [ ] Texte de la PR soumis à l'utilisateur avant ouverture
+Une suite de PR simples, une par sujet, chacune sur la précédente. Une PR s'ouvre quand la
+précédente est fusionnée (sinon son diff affiche aussi l'autre), et après lecture du texte par
+l'utilisateur.
+
+- [x] PR 1, déplacer : `refactor/move-structure-pr` (`3772f9bf`), PR 23 chez Flavien
+- [x] PR 2, découper `LNM_university`, `MAQUETTE_module`, `LNM_mobility_assignment` et
+      `LNM_etudiant` : `refactor/split-api-pr` (`f499ea04`), poussée sur `origin`, pas ouverte
+- [ ] Ouvrir la PR 2 une fois la PR 23 fusionnée
+- [ ] Découper le reste, une PR par application : API (`dependencies`, `access_auth`,
+      `authenticate_cas`), web, Dash, importeurs, lanceur
+- [ ] Renommer (`user/` en `domains/`, mots de `docs/glossary.md`)
+- [ ] Corriger, un sujet par PR
+
+Un découpage recopie chaque fonction au caractère près, sous les noms de modules du fork.
 
 ## Tests attendus
 | Cas | Attendu |
