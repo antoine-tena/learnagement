@@ -57,6 +57,15 @@ $t->extend('layouts/dashboard');
             </div>
         </div>
 
+        <?php if (!$isPublic): ?>
+        <div id="unassignedNotice" role="status" class="hidden w-[22rem] max-w-[calc(100vw-7rem)] rounded-lg border border-amber-300 bg-white p-4 shadow-lg">
+            <p class="text-sm font-bold text-gray-800"><?= $t->e(t('mobility_map.unassigned_title')) ?></p>
+            <p class="mt-1 text-xs text-gray-700"><?= $t->e(t('mobility_map.unassigned_what_happened')) ?></p>
+            <p class="mt-2 text-xs font-semibold text-gray-800"><?= $t->e(t('mobility_map.unassigned_who_to_contact')) ?></p>
+            <p class="mt-1 text-xs text-gray-700"><?= $t->e(t('mobility_map.unassigned_what_remains')) ?></p>
+        </div>
+        <?php endif; ?>
+
         <form id="filterForm" onsubmit="return false;" class="hidden bg-white p-4 rounded-lg shadow-lg border border-gray-200">
             <div class="flex flex-wrap justify-center items-center gap-4">
                 <div class="flex flex-col">

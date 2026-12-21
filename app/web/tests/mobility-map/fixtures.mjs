@@ -35,3 +35,20 @@ export const API_RESPONSES = {
     'university/etudiant/ID/campaign-status': { is_open: true },
     'university/etudiant/ID/quota': { S8: 2, S9: 1, filiere: 'IDU' },
 };
+
+// Après l'affectation : ce que l'API répond à la place des réponses ci-dessus.
+const AFTER_ASSIGNMENT = { is_open: false, is_closed: true, is_unassigned: false };
+
+export const SCENARIO_RESPONSES = {
+    'sans-place': {
+        'university/etudiant/ID/campaign-status': { ...AFTER_ASSIGNMENT, is_unassigned: true },
+    },
+    affecte: {
+        'university/etudiant/ID/campaign-status': AFTER_ASSIGNMENT,
+        'university/etudiant/ID/assignment': { id_partner_university: 2, status: 'pending' },
+    },
+    'sans-voeu': {
+        'university/etudiant/ID/campaign-status': AFTER_ASSIGNMENT,
+        'university/etudiant/ID/wishes': [],
+    },
+};
