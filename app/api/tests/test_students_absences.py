@@ -33,7 +33,7 @@ def sent(monkeypatch: pytest.MonkeyPatch) -> list[SQLRequest]:
         allowed_requests.append(request)
         return []
 
-    monkeypatch.setattr(LNM_etudiant, "db_request", check_then_record)
+    monkeypatch.setattr(LNM_etudiant.students_list, "db_request", check_then_record)
     return allowed_requests
 
 

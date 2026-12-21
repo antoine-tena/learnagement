@@ -1,0 +1,73 @@
+from fastapi import APIRouter, Depends
+from typing import Annotated
+
+from api.dependencies import db_request, get_current_active_user
+from models.request import SQLRequest
+from models.user import User
+
+router = APIRouter()
+
+
+@router.get("/etudiants/without_stage",
+            tags=["administratif", "student", "internship"],
+            summary="Students",
+            description="Return the list of students")
+def get_etudiants_stages(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+):
+    request = {
+        "request" : """
+            SELECT LNM_etudiant.id_etudiant, 
+                   LNM_etudiant.nom,
+                   LNM_etudiant.prenom,
+                   ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
+            FROM LNM_etudiant 
+                     JOIN ExplicitSecondaryKs_LNM_promo ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_etudiant.id_promo
+            WHERE LNM_etudiant.id_etudiant 
+                      NOT IN ( SELECT LNM_stage.id_etudiant FROM LNM_stage WHERE 1=1)
+                    """,
+        "allowedRolesRequester": ["responsable_etudes", "responsable_stages"],
+    }
+    return db_request(current_user, SQLRequest(**request))
+
+
+@router.get("/etudiants/{id_etudiant:int}/stages",
+            tags=["administratif", "student",  "internship",],
+            summary="Students",
+            description="Return the list of students")
+def get_etudiants_stages(
+        id_etudiant: int,
+        current_user: Annotated[User, Depends(get_current_active_user)],
+):
+    request = {
+        "request" : """
+            SELECT LNM_stage.id_stage, 
+                   ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "étudiant", 
+                   ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo", 
+                   LNM_stage.entreprise, 
+                   LNM_stage.intitule, 
+                   LNM_stage.description, 
+                   LNM_stage.ville, 
+                   DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut", 
+                   DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin", 
+                   LNM_stage.nature, 
+                   ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "enseignant"
+            FROM LNM_stage 
+                     JOIN LNM_etudiant ON LNM_etudiant.id_etudiant = LNM_stage.id_etudiant
+                     LEFT JOIN LNM_enseignant ON LNM_enseignant.id_enseignant = LNM_stage.id_enseignant
+                     JOIN ExplicitSecondaryKs_LNM_promo ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_etudiant.id_promo
+                     JOIN ExplicitSecondaryKs_LNM_etudiant ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant = LNM_etudiant.id_etudiant
+                     LEFT JOIN ExplicitSecondaryKs_LNM_enseignant ON ExplicitSecondaryKs_LNM_enseignant.id_enseignant = LNM_enseignant.id_enseignant
+            WHERE LNM_stage.id_etudiant = %(id_etudiant)s;
+                    """,
+        "params": {
+            "id_etudiant": id_etudiant,
+        },
+        "allowedRolesRequester": {
+            "roles": ["responsable_etudes", "responsable_stages"],
+            "owner": {"role": "etudiant", "id": "id_etudiant"},
+        },
+    }
+    #if(current_user.id == id_etudiant):
+    #    request["allowedRolesRequester"] += [current_user.ExplicitSecondaryK]
+    return db_request(current_user, SQLRequest(**request))

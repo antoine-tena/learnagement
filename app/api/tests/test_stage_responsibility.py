@@ -150,7 +150,7 @@ def db(monkeypatch):
         conn.commit()
         return rows
 
-    monkeypatch.setattr(LNM_etudiant, "db_request", fake_db_request)
+    monkeypatch.setattr(LNM_etudiant.student_internships, "db_request", fake_db_request)
     monkeypatch.setattr(LNM_internship, "db_request", fake_db_request)
     monkeypatch.setattr("api.dependencies.db_request", fake_db_request)  # pour les prédicats
     yield conn
