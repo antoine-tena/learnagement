@@ -1,22 +1,14 @@
 # Signaler une faille de sécurité
 
-> [!IMPORTANT]
-> **Proposition, à valider par Flavien Vernier** (learnagement#T-183). Le canal, les règles et la
-> suite donnée ne l'engagent pas encore. Aucun délai de réponse n'est promis pour l'instant.
-
 N'ouvrez pas d'issue, de pull request ni de discussion publique qui décrive une faille : elle
 serait visible de tous avant d'être corrigée.
 
 ## Comment signaler
 
-Par le signalement privé de GitHub, sur le dépôt de référence :
-[signaler une faille](https://github.com/FlavienVernier/learnagement/security/advisories/new)
+Par le signalement privé de GitHub :
+[signaler une faille](https://github.com/antoine-tena/learnagement/security/advisories/new)
 (onglet « Security », bouton « Report a vulnerability »). Seuls les responsables du dépôt le
-lisent.
-
-Ce canal doit encore être activé sur le dépôt. S'il n'apparaît pas, ouvrez une
-[issue](https://github.com/FlavienVernier/learnagement/issues) qui demande seulement un contact
-privé, sans aucun détail sur la faille.
+lisent. La réponse vient dès que possible, sans délai garanti.
 
 ## Ce qu'il faut dire
 

@@ -82,8 +82,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   pour la production, `lab/` pour apprendre, et ses étapes), `glossary.md` (le nom de chaque mot
   du métier dans le code), `docs/mobility/` pour le module de mobilité, `kubernetes/` pour le socle Kubernetes, `adr/` (une décision
   d'architecture par fichier). `CONTRIBUTING.md`, à la
-  racine : comment contribuer aujourd'hui ; `SECURITY.md` : comment signaler une faille
-  (proposition).
+  racine : comment contribuer aujourd'hui ; `SECURITY.md` : comment signaler une faille.
 - `docs/backlog/` : le travail à faire ; `charter.toml` : les règles vérifiées ;
   `.claude/rules/ion-repo/` : les règles d'ion-repo pour Claude.
 - `tests/integration/` : les contrats entre services, sans base ni conteneur.

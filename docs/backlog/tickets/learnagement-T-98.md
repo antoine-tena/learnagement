@@ -23,6 +23,8 @@ Court : Flavien prépare deux pré-productions de recette avant les vacances.
 - [ ] Point 2 du mail du 2026-12-08 resté sans réponse (le front : a, b ou c ; les outils web du
       lab) : rappeler la proposition a) en une ligne ; sans réponse, le fork suit a)
 - [ ] La fuite de l'agenda (learnagement#T-99), présente aussi sur son `dev` : en tête du mail
+- [ ] Signalement des failles : lui proposer `SECURITY.md` pour son dépôt, avec le signalement privé
+      de GitHub à y activer (celui du fork vient de learnagement#T-183)
 
 ## Brouillon prêt à relire
 
