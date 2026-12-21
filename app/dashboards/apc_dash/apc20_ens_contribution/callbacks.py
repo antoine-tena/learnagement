@@ -40,13 +40,16 @@ def register_callbacks(app):
         prevent_initial_call=False,
     )
     def update_contribution(selected_strs, raw_data):
+        if isinstance(raw_data, dict) and raw_data.get("error"):
+            msg = raw_data["error"]
+            return [], empty_fig(msg), empty_fig(msg), html.Div(msg, className="alert alert-danger")
         _empty = empty_fig("Sélectionnez vos modules")
         _hint = html.P(
             "Sélectionnez vos modules pour voir votre contribution.", style={"color": "#6B7280"}
         )
 
-        if not selected_strs or raw_data is None:
-            return [], _empty, _empty, _hint
+        if not selected_strs or not raw_data or "df_main" not in raw_data:
+            return [], empty_fig("Aucune donnée"), _empty, html.P("Aucune donnée")
 
         df_main = pd.read_json(StringIO(raw_data["df_main"]), orient="split")
 
