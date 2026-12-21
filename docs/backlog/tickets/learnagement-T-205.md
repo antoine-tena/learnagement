@@ -1,7 +1,7 @@
 # learnagement#T-205 · Le rang et l'histogramme des notes sont justes
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch fix/mobility-quota-grades-rank, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium

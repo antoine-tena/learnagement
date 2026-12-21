@@ -1,7 +1,7 @@
 # learnagement#T-138 · Dire clairement à un étudiant qu'il n'a pas de place en mobilité
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch fix/mobility-quota-grades-rank, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium

@@ -1,7 +1,7 @@
 # learnagement#T-175 · Prouver que l'affectation de mobilité est juste
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch fix/mobility-quota-grades-rank, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high

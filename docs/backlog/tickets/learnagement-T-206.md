@@ -1,7 +1,7 @@
 # learnagement#T-206 · Le quota de mobilité ne révèle plus la filière d'un autre
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch fix/mobility-quota-grades-rank, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: XS · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
