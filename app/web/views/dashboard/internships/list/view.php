@@ -1,6 +1,6 @@
 <?php $t->extend('layouts/dashboard'); ?>
 
-<?php $t->startSlot('title'); ?>Gestion des stages<?php $t->endSlot(); ?>
+<?php $t->startSlot('title'); ?><?= $t->e(t('internships.internship_management')) ?><?php $t->endSlot(); ?>
 
 <?php $t->startSlot('content'); ?>
 

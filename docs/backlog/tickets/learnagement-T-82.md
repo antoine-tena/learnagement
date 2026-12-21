@@ -2,7 +2,7 @@
 
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: review — PR 1 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/23), PR 2 et 3 prêtes, chacune à ouvrir après la fusion de la précédente
+- **Status**: review — PR 1 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/23), PR 2 et 3 prêtes, chacune à ouvrir après la fusion de la précédente ; PR web, Dash et lanceur prêtes, à ouvrir après la 3
 - **Opened**: 2026-12-10
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low, refactor/move-structure-pr, refactor/split-api-pr puis refactor/split-api-auth-pr
 - **Touches**: dépôt de Flavien, `dev` (tous les chemins) ; migration non ; contrat d'API non
@@ -25,9 +25,20 @@ l'utilisateur.
       `refactor/split-api-auth-pr` (`b90674d5`), poussée sur `origin`, pas ouverte ; texte à relire
       dans `.pr/split-api-auth.md` de son worktree (ignoré par git)
 - [ ] Ouvrir la PR 3 une fois la PR 2 fusionnée
-- [ ] Découper le reste, une PR par application : web, Dash, importeurs, lanceur
+- [x] Découper le web (`refactor/split-web-pr`, `cc1dc0fa`), Dash (`refactor/split-dashboards-pr`,
+      `5d9dfd44`) et le lanceur (`refactor/split-launcher-pr`, `ee1d6582`) : poussées sur `origin`,
+      pas ouvertes ; indépendantes entre elles, chacune part de la PR 3
+- [ ] Ouvrir ces trois PR une fois la PR 3 fusionnée ; textes dans le `.pr/` de chaque worktree
+      (`.claude/worktrees/split-*-pr`, ignoré par git)
+- [ ] Découper les importeurs (`ical2json.py`, `scrape_maquette.py`)
+- [x] PR 24 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/24,
+      `bugfix/token-mobility-admin-pr`) : jeton écrit dans le HTML de `mobility-admin.php` et
+      `dependance_module.php`
+- [ ] Une fois la PR 24 fusionnée, retirer aussi la ligne `USER_TOKEN` dans `refactor/split-web-pr` (conflit)
 - [ ] Renommer (`user/` en `domains/`, mots de `docs/glossary.md`)
-- [ ] Corriger, un sujet par PR
+- [ ] Corriger, un sujet par PR ; d'abord : `start` sur une instance déjà lancée l'arrête (le
+      `finally` de `start` appelle toujours `__stop__()`), à vérifier aussi dans `launcher/cli.py`
+      du fork
 
 Un découpage recopie chaque fonction au caractère près, sous les noms de modules du fork.
 

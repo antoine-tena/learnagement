@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 globalThis.window = globalThis;
+// La page donne au JavaScript la section `js` du dictionnaire, ici en français.
+globalThis.__LEARNAGEMENT_I18N__ = JSON.parse(readFileSync(new URL('../locales/fr.json', import.meta.url), 'utf8')).js;
+await import('../scripts/i18n.js');
 
 const { computeKpis, isRecentSubmission, refreshKpis } = await import('../scripts/mobility-admin/kpis.js');
 const { DEFAULT_FILTERS, filterDashboardRows, readDashboardFilters, resetDashboardFilters } = await import(

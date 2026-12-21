@@ -6,7 +6,7 @@ export function addNewUniversityPlaceRow(annee, containerId) {
         <div id="${rowId}" class="grid grid-cols-[2fr_1fr_auto] gap-2 items-center" data-annee="${annee}">
             <select class="new-uni-place-filiere border rounded px-2 py-1 text-xs">${buildFiliereOptionsHtml()}</select>
             <input type="number" min="0" value="1" class="new-uni-place-count border rounded px-2 py-1 text-xs" />
-            <button type="button" class="text-xs px-2 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100" onclick="document.getElementById('${rowId}').remove()">Supprimer</button>
+            <button type="button" class="text-xs px-2 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100" onclick="document.getElementById('${rowId}').remove()">${tr('mobility_admin.delete')}</button>
         </div>
     `;
     document.getElementById(containerId).insertAdjacentHTML('beforeend', rowHtml);
@@ -63,7 +63,7 @@ export async function saveNewUniversity() {
     };
 
     if (!payload.name || !payload.country) {
-        window.alert('Nom et pays sont obligatoires.');
+        window.alert(tr('mobility_admin.name_and_country_are_required'));
         return;
     }
 
@@ -71,7 +71,7 @@ export async function saveNewUniversity() {
     for (const p of payload.places) {
         const key = `${p.id_filiere}-${p.annee}`;
         if (seen.has(key)) {
-            window.alert(`Erreur : Une filière a été ajoutée plusieurs fois pour le semestre S${p.annee === 4 ? '8' : '9'}. Veuillez retirer les doublons.`);
+            window.alert(tr('mobility_admin.program_duplicated', { semester: p.annee === 4 ? '8' : '9' }));
             return;
         }
         seen.add(key);
@@ -87,6 +87,6 @@ export async function saveNewUniversity() {
 
     document.getElementById('addUniversityPanel').classList.add('hidden');
     if (callbacks.refreshAllData) await callbacks.refreshAllData();
-    window.alert('Université créée avec succès !');
+    window.alert(tr('mobility_admin.university_created_successfully'));
     resetAddUniversityForm();
 }

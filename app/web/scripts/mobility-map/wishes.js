@@ -50,7 +50,7 @@ export function renderWishesList() {
             <div class="flex items-center gap-4 mb-1">
                 <span class="font-semibold text-lg text-gray-800">${index + 1}</span>
                 <div class="flex items-center justify-between gap-2 w-full">
-                    <div class="cursor-pointer flex-1 hover:text-primary transition-colors" onclick="window.flyToUniversity('${wish.id_partner_university}')" title="Voir sur la carte">
+                    <div class="cursor-pointer flex-1 hover:text-primary transition-colors" onclick="window.flyToUniversity('${wish.id_partner_university}')" title="${tr('mobility_map.view_on_the_map')}">
                         <p class="text-sm text-gray-800"><strong class="font-semibold">[S${escapeHtml(wish.id_semestre)}] ${escapeHtml(wish.name)}</strong> (${escapeHtml(wish.code)})</p>
                         <p class="text-xs text-gray-600">${escapeHtml(wish.country)}</p>
                     </div>
@@ -60,7 +60,7 @@ export function renderWishesList() {
                             onclick="window.moveWish(${wish.id_partner_university}, ${wish.id_semestre}, 'up')"
                             ${(index === 0) ? 'disabled' : ''}
                             class="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent transition"
-                            title="Monter le voeu"
+                            title="${tr('mobility_map.move_the_wish_up')}"
                         >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
                         </button>
@@ -69,7 +69,7 @@ export function renderWishesList() {
                             onclick="window.moveWish(${wish.id_partner_university}, ${wish.id_semestre}, 'down')"
                             ${(index === wishes.length - 1) ? 'disabled' : ''}
                             class="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-700 disabled:opacity-30 disabled:hover:bg-transparent transition"
-                            title="Descendre le voeu"
+                            title="${tr('mobility_map.move_the_wish_down')}"
                         >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
                         </button>
@@ -77,7 +77,7 @@ export function renderWishesList() {
                             type="button"
                             onclick="window.deleteWish(${wish.id_partner_university}, ${wish.id_semestre})"
                             class="p-1 rounded hover:bg-red-50 text-gray-400 hover:text-red-500 transition ml-1"
-                            title="Supprimer le voeu"
+                            title="${tr('mobility_map.delete_the_wish')}"
                         >
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
@@ -95,7 +95,7 @@ export function renderWishesList() {
             class="mt-3 w-full rounded bg-primary px-3 py-2 text-sm font-semibold text-white cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-400"
             ${wishes.length < 1 || isSubmitted ? 'disabled' : ''}
         >
-            ${isSubmitted ? 'Voeux soumis' : 'Soumettre mes voeux'}
+            ${isSubmitted ? tr('mobility_map.wishes_submitted') : tr('mobility_map.submit_my_wishes')}
         </button>
     `;
 }
@@ -185,7 +185,7 @@ export async function moveWish(idPartnerUniversity, idSemestre, direction) {
 }
 
 export async function submitWishes() {
-    if (!confirm('Êtes-vous sûr de vouloir soumettre vos voeux ? Cette action est définitive et vous ne pourrez plus les modifier par la suite.')) {
+    if (!confirm(tr('mobility_map.are_you_sure_you_want'))) {
         return;
     }
 
@@ -203,18 +203,18 @@ export async function submitWishes() {
             throw new Error(`Response status: ${response.status}`);
         }
 
-        alert('Voeux soumis avec succès !');
+        alert(tr('mobility_map.wishes_submitted_successfully'));
         await refreshWishesFromServer();
         renderWishesList();
         window.updateMap();
     } catch (error) {
         console.error('Impossible de soumettre les voeux :', error.message);
-        alert('Erreur lors de la soumission des voeux.');
+        alert(tr('mobility_map.error_while_submitting_your_wishes'));
     }
 }
 
 export async function submitDecision(decision) {
-    if (!confirm(`Êtes-vous sûr de vouloir ${decision === 'accepted' ? 'accepter' : 'refuser'} cette affectation ? Cette décision est définitive.`)) {
+    if (!confirm(tr(decision === 'accepted' ? 'mobility_map.confirm_accept' : 'mobility_map.confirm_decline'))) {
         return;
     }
 
@@ -231,7 +231,7 @@ export async function submitDecision(decision) {
 
         if (!response.ok) {
             const data = await response.json();
-            throw new Error(data.detail || 'Erreur inconnue');
+            throw new Error(data.detail || tr('mobility_map.unknown_error'));
         }
 
         window.MobilityMapState.assignment.status = decision;
@@ -242,6 +242,6 @@ export async function submitDecision(decision) {
         }, 100);
     } catch (error) {
         console.error('Erreur lors de la décision :', error.message);
-        alert('Une erreur est survenue : ' + error.message);
+        alert(tr('mobility_map.error_detail', { detail: error.message }));
     }
 }
