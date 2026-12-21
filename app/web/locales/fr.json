@@ -559,6 +559,10 @@
     }
   },
   "mobility_map": {
+    "unassigned_title": "Aucune place en mobilité ne vous a été attribuée",
+    "unassigned_what_happened": "L'affectation a été faite et aucun de vos vœux n'a pu vous être accordé.",
+    "unassigned_who_to_contact": "Contactez le service des relations internationales pour chercher une solution avec lui.",
+    "unassigned_what_remains": "Vos vœux et la carte des universités partenaires restent consultables.",
     "the_campaign_has_not_started": "La campagne n'est pas encore lancée. Revenez après l'annonce officielle pour soumettre vos vœux.",
     "you_can_browse_the_universities": "Vous pouvez explorer les universités. L'inscription aux vœux sera disponible après le lancement officiel de la campagne.",
     "mobility_map_learnagement": "Carte de Mobilité — Learnagement",

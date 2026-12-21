@@ -179,6 +179,14 @@ Actuellement 4 instances en parallèle sont possibles.
     nouvelle table `LNM_city` (coordonnées du centre des villes), vide hors du jeu fictif.
   - Avant de mettre à jour une instance qui a des stages : [docs/prod.md](docs/prod.md),
     « Stages et carte ».
+- **2026-12-22** : un étudiant sans place en mobilité le lit sur la carte (`learnagement#T-138`).
+  `GET /university/etudiant/{id}/campaign-status` rend aussi `is_unassigned` : vrai quand la
+  saisie est close, qu'une affectation lancée depuis a réussi et que l'étudiant, qui a soumis des
+  vœux, n'en a reçu aucune place. Lancer l'affectation sans avoir clôturé l'étape 1 ne le dit à
+  personne.
+- **2026-12-22** : le quota de mobilité d'un étudiant n'est plus lisible par tous
+  (`learnagement#T-206`). `GET /university/etudiant/{id}/quota` est réservé à l'étudiant lui-même
+  et aux relations internationales : tout autre compte connecté reçoit `403`.
 - **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
   - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
     `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route

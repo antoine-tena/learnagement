@@ -118,6 +118,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | quota par filière | `program_quota` | `MOB_filiere_quota` |
 | vœu | `wish` | `MOB_wish` |
 | affectation | `assignment` | `MOB_assignment` |
+| étudiant sans place, une fois l'affectation faite | `unassigned_student` | |
 | campagne de vœux | `campaign` | `MOB_campaign` |
 | phase de saisie des vœux (ouverte, puis close) | `wish_phase` | colonne `wishes_closed_at` |
 | lancement de l'affectation | `assignment_run` | `MOB_assignment_run` |

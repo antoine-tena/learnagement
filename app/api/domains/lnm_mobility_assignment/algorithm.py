@@ -1,4 +1,7 @@
-"""Algorithme Round-Robin d'affectation pour la mobilité internationale."""
+"""Affectation de mobilité internationale : les étudiants sont servis un par un, par rang.
+
+Ce n'est pas un tour de rôle (« round-robin »), malgré le nom de la fonction : chacun reçoit en
+une fois son meilleur vœu encore possible."""
 
 from typing import Any
 
@@ -16,9 +19,9 @@ def run_round_robin_assignment(
     mobility_quotas: list[MobilityQuota] | None = None,
 ) -> dict[str, Any]:
     """
-    Étape 5: Logique d'affectation Round-Robin.
+    Étape 5: Affectation par rang.
 
-    Parcourt la liste des étudiants triés par Z-score décroissant.
+    Parcourt la liste des étudiants triés par Z-score décroissant, puis date d'envoi des vœux.
     Pour chaque étudiant, examine ses vœux par ordre de priorité (1 à 5) :
       - Condition 1 : places globales S8 ou S9 restantes > 0 (toujours vrai si stage)
       - Condition 2 : places spécialité restantes > 0 (toujours vrai si stage)

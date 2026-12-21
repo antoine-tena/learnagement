@@ -559,6 +559,10 @@
     }
   },
   "mobility_map": {
+    "unassigned_title": "You have not been given a mobility place",
+    "unassigned_what_happened": "Places have been assigned and none of your wishes could be granted.",
+    "unassigned_who_to_contact": "Contact the international relations office to look for a solution with them.",
+    "unassigned_what_remains": "You can still view your wishes and the map of partner universities.",
     "the_campaign_has_not_started": "The campaign has not started yet. Come back after the official announcement to submit your wishes.",
     "you_can_browse_the_universities": "You can browse the universities. Wish registration will open after the official launch of the campaign.",
     "mobility_map_learnagement": "Mobility map — Learnagement",
