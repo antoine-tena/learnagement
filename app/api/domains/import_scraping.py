@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from access_control.checker import check_route_access
 from access_control.rules import get_route_rule
 from api.dependencies import db_request, get_connection, get_current_active_user
+from db.person_id import allocate_person_id, person_id_transaction
 from models.request import SQLRequest
 from models.user import User
 
@@ -33,8 +34,8 @@ INSERT_SEMESTER = (
 )
 INSERT_TEACHER = (
     "INSERT INTO LNM_enseignant "
-    "(prenom, nom, mail, `service statutaire`, decharge) "
-    "VALUES (:prenom, :nom, :mail, 0, 0)"
+    "(id_enseignant, prenom, nom, mail, `service statutaire`, decharge) "
+    "VALUES (:id_enseignant, :prenom, :nom, :mail, 0, 0)"
 )
 UPDATE_MODULE_HCM = "UPDATE MAQUETTE_module SET hCM = :hours WHERE code_module = :code_module"
 UPDATE_MODULE_HTD = "UPDATE MAQUETTE_module SET hTD = :hours WHERE code_module = :code_module"
@@ -195,11 +196,25 @@ def import_teachers(
     payload: TeachersImportPayload,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> ImportResult:
-    statements = [
-        (INSERT_TEACHER, {"prenom": item.prenom, "nom": item.nom, "mail": item.mail})
-        for item in payload.enseignants
-    ]
-    return _execute_batch(current_user, ROUTE_TEACHERS, statements)
+    check_route_access("POST", ROUTE_TEACHERS, current_user)
+    with person_id_transaction(get_connection) as conn:
+        for item in payload.enseignants:
+            request = SQLRequest(
+                request=INSERT_TEACHER,
+                params={
+                    "id_enseignant": allocate_person_id(conn),
+                    "prenom": item.prenom,
+                    "nom": item.nom,
+                    "mail": item.mail,
+                },
+                allowedRolesRequester=IMPORT_ROLES,
+            )
+            db_request(current_user, request, conn=conn)
+    count = len(payload.enseignants)
+    logger.info(
+        "import_scraping.completed", route=ROUTE_TEACHERS, user_id=current_user.id, count=count
+    )
+    return ImportResult(imported=count)
 
 
 @router.post("/modules/heures", summary="Met à jour les volumes horaires de modules scrapés")
