@@ -15,7 +15,7 @@ finally:
     sys.path.remove(str(REPOSITORY_ROOT))
 
 INSTANCE = "ci-order"
-SQL_STAGING_MOUNT = "../database/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d"
+MIGRATIONS_MOUNT = "../database/migrations:/flyway/sql:ro"
 PHPMYADMIN_CONFIG = "deploy/phpmyadmin/config.user.inc.php"
 
 
@@ -35,14 +35,16 @@ def test_assembled_compose_waits_for_mysql_and_backend_health() -> None:
     document = render(CONTAINERS["dev"])
     services = document["services"]
     mysql = f"data_mysql_{INSTANCE}"
+    flyway = f"flyway_{INSTANCE}"
     backend = f"backend_python_{INSTANCE}"
 
     assert services[mysql]["container_name"] == f"learnagement_data_mysql_{INSTANCE}"
-    assert services[mysql]["volumes"][0] == f"{SQL_STAGING_MOUNT}:ro"
     assert "ports" not in services[mysql]
     assert f"learnagement_back_{INSTANCE}" in services[mysql]["networks"]
     assert f"learnagement_persistent_db_{INSTANCE}" in document["volumes"]
+    assert services[flyway]["depends_on"][mysql]["condition"] == "service_healthy"
     assert services[backend]["depends_on"][mysql]["condition"] == "service_healthy"
+    assert services[backend]["depends_on"][flyway]["condition"] == "service_completed_successfully"
     assert (REPOSITORY_ROOT / PHPMYADMIN_CONFIG).is_file()
     phpmyadmin_volumes = services[f"phpmyadmin_{INSTANCE}"]["volumes"]
     assert phpmyadmin_volumes == [
@@ -54,10 +56,11 @@ def test_assembled_compose_waits_for_mysql_and_backend_health() -> None:
         assert services[frontend]["depends_on"][backend]["condition"] == "service_healthy"
 
 
-def test_sql_staging_mount_is_read_only() -> None:
-    mysql_volumes = render(CONTAINERS["dev"])["services"][f"data_mysql_{INSTANCE}"]["volumes"]
+def test_only_flyway_mounts_the_migrations_read_only() -> None:
+    services = render(CONTAINERS["dev"])["services"]
 
-    assert mysql_volumes[0] == f"{SQL_STAGING_MOUNT}:ro"
+    assert services[f"flyway_{INSTANCE}"]["volumes"] == [MIGRATIONS_MOUNT]
+    assert not [v for v in services[f"data_mysql_{INSTANCE}"]["volumes"] if "database/" in v]
 
 
 def test_a_partial_selection_renders_only_its_services() -> None:
