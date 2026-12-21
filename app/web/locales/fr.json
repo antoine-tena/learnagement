@@ -165,6 +165,7 @@
     "the_start_date_is_after": "La date de debut est après la date de fin",
     "internship_updated_successfully": "Stage mis à jour avec succès.",
     "an_error_occurred_while_creating": "Une erreur est survenue lors de la création du stage.",
+    "internship_start_date_taken": "Cet étudiant a déjà un stage qui commence à cette date.",
     "internship_created_successfully": "Stage créé avec succès."
   },
   "system": {
