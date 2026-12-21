@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import subprocess
 import sys
 from collections.abc import Callable, Coroutine
 from pathlib import Path
@@ -17,6 +18,7 @@ from launcher.fake_data import DEFAULT_SEED, FakeDataSize
 from launcher.fake_data.install import write_fake_data
 from launcher.local_cert import generate_traefik_local_cert
 from launcher.projects import find_project
+from launcher.rotation import run_rotation
 
 
 def _register_restore_command(cli_group: click.Group) -> None:
@@ -43,13 +45,24 @@ def _register_doctor_command(cli_group: click.Group) -> None:
         sys.exit(doctor.main())
 
 
+def _register_rotation_command(cli_group: click.Group) -> None:
+    @cli_group.command(name="rotate-secrets", help="Change tous les secrets de l'instance arrêtée")
+    def rotate_secrets_cmd() -> None:
+        dotenv.load_dotenv()
+        try:
+            run_rotation()
+        except (ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+            raise click.ClickException(str(error)) from error
+
+
 def register_extra_commands(
     cli_group: click.Group,
     run_instance: Callable[[list[str]], Coroutine[Any, Any, None]],
 ) -> None:
-    """Enregistre les commandes `lab`, RGPD, restauration et diagnostic sur le groupe CLI."""
+    """Enregistre `lab`, RGPD, restauration, diagnostic et secrets sur le groupe CLI."""
     _register_restore_command(cli_group)
     _register_doctor_command(cli_group)
+    _register_rotation_command(cli_group)
 
     @cli_group.command(
         name="purge-personal-data",
