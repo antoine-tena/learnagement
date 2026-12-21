@@ -37,4 +37,39 @@ EXCLUDING TABLE NAMES MATCHING
     ~/^ExplicitSecondaryKs_/
 
 -- pgloader range la base MySQL dans un schéma du même nom ; Flyway a créé les tables dans `public`.
-ALTER SCHEMA 'learnagement' RENAME TO 'public';
+ALTER SCHEMA 'learnagement' RENAME TO 'public'
+
+-- pgloader met les noms en minuscules : les colonnes à casse mixte le sont le temps du chargement.
+BEFORE LOAD DO
+    $$ ALTER TABLE LNM_statut RENAME COLUMN "Description" TO description $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN "ECTS" TO ects $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN "hCM" TO hcm $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN "hPersonnelle" TO hpersonnelle $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN "hPROJ" TO hproj $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN "hTD" TO htd $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN "hTP" TO htp $$,
+    $$ ALTER TABLE LNM_enseignant RENAME COLUMN "HCAutorisees" TO hcautorisees $$,
+    $$ ALTER TABLE LNM_promo RENAME COLUMN "nbGroupeCM" TO nbgroupecm $$,
+    $$ ALTER TABLE LNM_promo RENAME COLUMN "nbGroupeTD" TO nbgroupetd $$,
+    $$ ALTER TABLE LNM_promo RENAME COLUMN "nbGroupeTP" TO nbgroupetp $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN "S8_remaining_places" TO s8_remaining_places $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN "S8_total_places" TO s8_total_places $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN "S9_remaining_places" TO s9_remaining_places $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN "S9_total_places" TO s9_total_places $$
+
+AFTER LOAD DO
+    $$ ALTER TABLE LNM_statut RENAME COLUMN description TO "Description" $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN ects TO "ECTS" $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN hcm TO "hCM" $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN hpersonnelle TO "hPersonnelle" $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN hproj TO "hPROJ" $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN htd TO "hTD" $$,
+    $$ ALTER TABLE MAQUETTE_module RENAME COLUMN htp TO "hTP" $$,
+    $$ ALTER TABLE LNM_enseignant RENAME COLUMN hcautorisees TO "HCAutorisees" $$,
+    $$ ALTER TABLE LNM_promo RENAME COLUMN nbgroupecm TO "nbGroupeCM" $$,
+    $$ ALTER TABLE LNM_promo RENAME COLUMN nbgroupetd TO "nbGroupeTD" $$,
+    $$ ALTER TABLE LNM_promo RENAME COLUMN nbgroupetp TO "nbGroupeTP" $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN s8_remaining_places TO "S8_remaining_places" $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN s8_total_places TO "S8_total_places" $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN s9_remaining_places TO "S9_remaining_places" $$,
+    $$ ALTER TABLE MOB_partner_university RENAME COLUMN s9_total_places TO "S9_total_places" $$;

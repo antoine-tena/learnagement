@@ -97,6 +97,32 @@ def test_pgloader_config_is_readable_by_pgloader() -> None:
     assert "ALTER SCHEMA 'learnagement' RENAME TO 'public'" in commands
 
 
+def test_pgloader_config_renames_every_mixed_case_column_around_the_load() -> None:
+    """pgloader met les noms en minuscules : sans ce renommage, le chargement échoue."""
+    schema = (PG_MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(encoding="utf-8")
+    mixed_case = set(re.findall(r'^\s+"(\w*[A-Z]\w*)" ', schema, re.MULTILINE))
+    content = PGLOADER_CONFIG.read_text(encoding="utf-8")
+    before, after = content.split("BEFORE LOAD DO")[1].split("AFTER LOAD DO")
+
+    assert set(re.findall(r'RENAME COLUMN "(\w+)" TO', before)) == mixed_case
+    assert set(re.findall(r'TO "(\w+)"', after)) == mixed_case
+
+
+def test_verify_pg_migration_reports_a_column_missing_or_renamed() -> None:
+    mod = _load_verify_module()
+
+    diffs = mod.compare_column_names(
+        {"lnm_statut": ["Description", "id_statut"], "lnm_promo": ["annee", "id_promo"]},
+        {"lnm_statut": ["description", "id_statut"], "lnm_promo": ["id_promo"]},
+    )
+
+    assert [(d.table, d.kind, d.detail) for d in diffs] == [
+        ("lnm_promo", "column_name", "annee : seulement dans MySQL"),
+        ("lnm_statut", "column_name", "Description : seulement dans MySQL"),
+        ("lnm_statut", "column_name", "description : seulement dans PostgreSQL"),
+    ]
+
+
 def test_verify_pg_migration_detects_match_and_diffs() -> None:
     mod = _load_verify_module()
     mysql_tables = {"lnm_etudiant": ["id_etudiant", "mobility_note"], "lnm_promo": ["id_promo"]}

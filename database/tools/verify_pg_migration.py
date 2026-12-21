@@ -2,6 +2,7 @@
 
 Compare sur les deux bases :
 - la liste des tables applicatives (hors `flyway_schema_history` et vues `ExplicitSecondaryKs_*`) ;
+- le nom exact de chaque colonne (casse comprise : c'est la clé des réponses de l'API) ;
 - le nombre de lignes par table (`COUNT(*)`) ;
 - la somme de chaque colonne numérique (`SUM(...)`).
 """
@@ -62,28 +63,59 @@ def _quote_ident(name: str, dialect: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
-def fetch_table_numeric_columns(engine: Engine) -> TableColumns:
-    """Retourne {table_lower: [colonnes numériques triées]} pour le schéma courant."""
+def _column_rows(engine: Engine) -> list[tuple[str, str, str]]:
+    """Les (table en minuscules, colonne, type) des tables contrôlées du schéma courant."""
     from sqlalchemy import text
 
-    dialect = engine.dialect.name
-    schema_expr = "DATABASE()" if dialect == "mysql" else "current_schema()"
+    schema_expr = "DATABASE()" if engine.dialect.name == "mysql" else "current_schema()"
     query = text(
         "SELECT table_name, column_name, data_type "
         "FROM information_schema.columns "
         f"WHERE table_schema = {schema_expr} "
         "ORDER BY table_name, column_name"
     )
-    tables: TableColumns = {}
     with engine.connect() as conn:
-        for table_name, column_name, data_type in conn.execute(query):
-            if not _is_checked_table(str(table_name)):
-                continue
-            key = str(table_name).lower()
-            cols = tables.setdefault(key, [])
-            if str(data_type).lower() in NUMERIC_DATA_TYPES:
-                cols.append(str(column_name))
+        return [
+            (str(table).lower(), str(column), str(data_type).lower())
+            for table, column, data_type in conn.execute(query)
+            if _is_checked_table(str(table))
+        ]
+
+
+def fetch_table_columns(engine: Engine) -> TableColumns:
+    """Retourne {table_lower: [colonnes]} avec leur casse."""
+    tables: TableColumns = {}
+    for table, column, _data_type in _column_rows(engine):
+        tables.setdefault(table, []).append(column)
     return tables
+
+
+def fetch_table_numeric_columns(engine: Engine) -> TableColumns:
+    """Retourne {table_lower: [colonnes numériques triées]} pour le schéma courant."""
+    tables: TableColumns = {}
+    for table, column, data_type in _column_rows(engine):
+        columns = tables.setdefault(table, [])
+        if data_type in NUMERIC_DATA_TYPES:
+            columns.append(column)
+    return tables
+
+
+def compare_column_names(
+    mysql_columns: TableColumns, postgres_columns: TableColumns
+) -> list[TableDiff]:
+    """Les colonnes d'un seul côté, dans les tables présentes des deux côtés."""
+    diffs: list[TableDiff] = []
+    for table in sorted(set(mysql_columns) & set(postgres_columns)):
+        source, target = set(mysql_columns[table]), set(postgres_columns[table])
+        diffs += [
+            TableDiff(table, "column_name", f"{column} : seulement dans MySQL")
+            for column in sorted(source - target)
+        ]
+        diffs += [
+            TableDiff(table, "column_name", f"{column} : seulement dans PostgreSQL")
+            for column in sorted(target - source)
+        ]
+    return diffs
 
 
 def _make_count_fetcher(engine: Engine, raw_names: dict[str, str]) -> RowCountFetcher:
@@ -201,7 +233,9 @@ def verify_urls(mysql_url: str, postgres_url: str) -> list[TableDiff]:
     try:
         mysql_raw = _raw_table_names(mysql_engine)
         postgres_raw = _raw_table_names(postgres_engine)
-        return compare_databases(
+        return compare_column_names(
+            fetch_table_columns(mysql_engine), fetch_table_columns(postgres_engine)
+        ) + compare_databases(
             fetch_table_numeric_columns(mysql_engine),
             fetch_table_numeric_columns(postgres_engine),
             _make_count_fetcher(mysql_engine, mysql_raw),
@@ -224,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     diffs = verify_urls(args.mysql_url, args.postgres_url)
     if not diffs:
-        print("OK : tables, effectifs et sommes numériques identiques.")
+        print("OK : tables, colonnes, effectifs et sommes numériques identiques.")
         return 0
     for diff in diffs:
         print(f"ÉCART [{diff.kind}] {diff.table} : {diff.detail}")
