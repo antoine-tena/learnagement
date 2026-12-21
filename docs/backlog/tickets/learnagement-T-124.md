@@ -1,7 +1,7 @@
 # learnagement#T-124 · Des coefficients pour les évaluations et les modules
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch feat/t124-t207-grade-weights, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
