@@ -1,6 +1,6 @@
     ollama_init_${INSTANCE_NAME}:
         container_name: learnagement_ollama_init_${INSTANCE_NAME}
-        image: ollama/ollama:latest
+        image: docker.io/ollama/ollama:latest
         restart: "no"
         networks:
             - learnagement_back_${INSTANCE_NAME}
