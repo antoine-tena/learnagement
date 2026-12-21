@@ -24,7 +24,7 @@ Faisable sur MySQL comme sur PostgreSQL : ne dépend pas de learnagement#T-39.
 - [x] Contrôle du tableau de bord administrateur (`checks_administratif`) : avertissement très
       visible si un numéro est dans deux tables
 - [x] Mot ajouté à `docs/glossary.md` ; PR proposée à Flavien par learnagement#T-89
-- [ ] Essai sur une base jetable avec le jeu fictif ; jamais sur la base de prod (à valider sur la pile Podman compose dédiée)
+- [x] Essai sur une base jetable avec le jeu fictif ; jamais sur la base de prod (validé sur MySQL 8.4 jetable Podman `t71_check_mysql` + Flyway 11)
 
 ## Tests attendus
 | Cas | Attendu |
