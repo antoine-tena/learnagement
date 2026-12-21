@@ -57,10 +57,10 @@ export async function saveMobilityQuotas() {
         }
 
         if (response.ok) {
-            alert('Quotas sauvegardés avec succès !');
+            alert(tr('mobility_admin.quotas_saved_successfully'));
             document.getElementById('quotasModal').classList.add('hidden');
         } else {
-            alert('Erreur lors de la sauvegarde des quotas.');
+            alert(tr('mobility_admin.error_while_saving_the_quotas'));
         }
     } catch (e) {
         console.error('Erreur sauvegarde quotas', e);
@@ -87,7 +87,7 @@ export function renderMobilityQuotas() {
     if (!tbody || !window.globalFilieres) return;
 
     if (window.globalFilieres.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="px-4 py-8 text-center text-gray-400 italic">Aucune filière trouvée.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-gray-400 italic">${tr('mobility_admin.no_program_found')}</td></tr>`;
         return;
     }
 
@@ -95,7 +95,7 @@ export function renderMobilityQuotas() {
 
     let html = '';
     sortedFilieres.forEach((f) => {
-        const nom = f.nom_filiere || f.nom_long || `Filière ${f.id_filiere}`;
+        const nom = f.nom_filiere || f.nom_long || tr('mobility_admin.program_number', { id: f.id_filiere });
 
         const qS8 = window.mobilityQuotas.find((q) => q.id_filiere === f.id_filiere && q.id_semestre === 8);
         const qS9 = window.mobilityQuotas.find((q) => q.id_filiere === f.id_filiere && q.id_semestre === 9);
