@@ -28,6 +28,8 @@ MYSQL_ONLY_PATTERNS = (
     r"COALESCE\(\w+\.mobility_\w+, 'N/A'\)",
     r"(?i)\bsum\([\w.]+\)\s+FROM\b",
     r"(?<!\()\bLNM_\w+\.\w+ LIKE\b",
+    r"LIMIT 1\s+\), 'N/A'\)",
+    r"/ MAQUETTE_module\.|/ \(COALESCE",
 )
 
 

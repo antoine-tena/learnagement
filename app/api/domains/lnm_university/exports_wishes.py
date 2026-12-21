@@ -86,13 +86,13 @@ _ASSIGNMENTS_EXPORT_QUERY = """
                 WHERE w.id_etudiant = e.id_etudiant) = 0 THEN 'Aucun vœu'
             ELSE 'Non affecté'
         END AS "Universite_Affectee",
-        COALESCE((
+        COALESCE(NULLIF(CONCAT((
             SELECT mw.priority
             FROM MOB_wish mw
             WHERE mw.id_etudiant = e.id_etudiant
               AND mw.id_partner_university = a.id_partner_university
             LIMIT 1
-        ), 'N/A') AS "Ordre_Voeu",
+        ), ''), ''), 'N/A') AS "Ordre_Voeu",
         COALESCE(u.country, 'N/A') AS "Pays",
         COALESCE(sem.semestre, 'N/A') AS "Semestre_Affecte",
         CASE

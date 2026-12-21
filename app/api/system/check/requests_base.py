@@ -36,10 +36,11 @@ BASE_REQUESTS = {
                 MAQUETTE_module."hPROJ" AS "hPROJ",
                 MAQUETTE_module."hPersonnelle" AS "hPersonnelle",
                 ROUND((COALESCE(MAQUETTE_module."hCM", 0) + COALESCE(MAQUETTE_module."hTD",
-                    0) + COALESCE(MAQUETTE_module."hTP", 0)) / MAQUETTE_module."ECTS",
+                    0) + COALESCE(MAQUETTE_module."hTP", 0)) / NULLIF(MAQUETTE_module."ECTS", 0),
                     2) AS "h/ECTS",
-                ROUND(MAQUETTE_module."ECTS" / (COALESCE(MAQUETTE_module."hCM",
-                    0) + COALESCE(MAQUETTE_module."hTD", 0) + COALESCE(MAQUETTE_module."hTP", 0)),
+                ROUND(MAQUETTE_module."ECTS" / NULLIF(COALESCE(MAQUETTE_module."hCM",
+                    0) + COALESCE(MAQUETTE_module."hTD", 0)
+                    + COALESCE(MAQUETTE_module."hTP", 0), 0),
                     3) AS "ECTS/h"
                 FROM MAQUETTE_module
                 GROUP BY MAQUETTE_module.id_module
