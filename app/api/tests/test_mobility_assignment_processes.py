@@ -53,7 +53,7 @@ def test_other_process_sees_the_run_until_its_owner_is_killed(
 
     time.sleep(BEYOND_STALE_SECONDS)  # le battement tient le lancement en vie
     assert _status(client) == ("running", 30, step, None)
-    assert client.post(RUN_URL, json={}).status_code == 409
+    assert client.post(RUN_URL, json={"annee_scolaire": "2026-2027"}).status_code == 409
 
     holder.kill()  # SIGKILL : rien n'est rendu ni nettoyé
     holder.wait()

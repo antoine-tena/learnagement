@@ -284,6 +284,7 @@ ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
     ("PATCH", "/modules/{id_module}/sequences/{id_sequence}"): {"id_intervenant_principal": 202},
     ("PATCH", "/modules/{id_module}/sessions/{id_session}"): {"id_enseignant": 202},
     ("POST", "/university/admin"): {"name": "EPFL", "country": "Suisse"},
+    ("POST", "/university/admin/assignment/run"): {"annee_scolaire": "2026-2027"},
     ("POST", "/university/admin/mobility-quotas"): {
         "annee_scolaire": "2026-2027",
         "quotas": [{"id_filiere": 1, "id_semestre": 1, "places": 5}],

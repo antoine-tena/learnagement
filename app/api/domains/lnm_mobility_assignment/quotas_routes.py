@@ -4,14 +4,30 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from access_control.checker import check_route_access
 from api.dependencies import Rows, get_current_active_user
+from core import clock
 from models.request import SQLRequest
 from models.user import User
 
 from ._db import db_request, get_connection
-from .schemas import MobilityQuotasUpdatePayload
+from .schemas import CurrentSchoolYear, MobilityQuotasUpdatePayload, SchoolYear
 
 router = APIRouter()
+
+
+@router.get(
+    "/university/school-year",
+    tags=["mobility"],
+    summary="Get current school year",
+    description="L'année scolaire en cours à Paris, celle des quotas que les pages lisent",
+    response_model=CurrentSchoolYear,
+)
+def get_school_year(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> CurrentSchoolYear:
+    check_route_access("GET", "/university/school-year", current_user)
+    return CurrentSchoolYear(annee_scolaire=clock.current_school_year())
 
 
 @router.get(
@@ -22,7 +38,7 @@ router = APIRouter()
     response_model=None,
 )
 def get_mobility_quotas(
-    annee_scolaire: str,
+    annee_scolaire: SchoolYear,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     query = """
@@ -92,7 +108,7 @@ def save_mobility_quotas(
 )
 def get_student_quota(
     id_etudiant: int,
-    annee_scolaire: str,
+    annee_scolaire: SchoolYear,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> object:
     # Récupérer la filière de l'étudiant

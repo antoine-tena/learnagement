@@ -24,3 +24,7 @@ def test_generated_sql_inserts_api_roles_and_evaluations() -> None:
     assert "UPDATE `MAQUETTE_module` SET `id_responsable`" in sql
     assert "INSERT IGNORE INTO `ETU_classical_evaluation`" in sql
     assert "INSERT IGNORE INTO `ETU_competence_evaluation`" in sql
+
+
+def test_fake_grades_have_half_points() -> None:
+    assert "+ MOD(e.`id_etudiant` + m.`id_module`, 2) * 0.5," in generate(FakeDataSize.SMALL)

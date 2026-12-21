@@ -57,6 +57,7 @@ function resetAssignmentUI() {
 export async function runAssignmentExec() {
     const payload = {
         annee_eligible: 4, // Procédure exclusive aux 4ème année
+        annee_scolaire: window.schoolYear,
         mobility_quotas: window.mobilityQuotas,
     };
 

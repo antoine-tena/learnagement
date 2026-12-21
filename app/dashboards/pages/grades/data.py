@@ -6,6 +6,10 @@ import app_tools
 
 load_dotenv()
 
+# Deux notes plus proches qu'un demi-centième sont les mêmes : une moyenne recalculée ici peut
+# différer de celle de l'API au-delà.
+GRADE_TIE_TOLERANCE = 0.005
+
 
 def calcul_informations(notes_promo: pd.Series, note_eleve=None):
     # calcul des informations
@@ -16,9 +20,8 @@ def calcul_informations(notes_promo: pd.Series, note_eleve=None):
     if note_eleve == None:
         note_eleve = notes_promo.iloc[0]
 
-    # ordre_notes = [round(val, 2) for val in sorted(notes_promo, reverse=True)]
-    ordre_notes = notes_promo.sort_values().round().reset_index(drop=True)
-    classement = ordre_notes[ordre_notes == round(note_eleve)].index[0]
+    # Le rang compte les notes strictement plus basses.
+    classement = int((notes_promo < note_eleve - GRADE_TIE_TOLERANCE).sum())
 
     # moyenne = statistics.mean(notes_promo)
     moyenne = notes_promo.mean()

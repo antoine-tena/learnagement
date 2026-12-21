@@ -23,7 +23,6 @@ def get_etudiant_load(
     id_etudiant: int,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = {
         "request": """
                 SELECT
@@ -66,7 +65,6 @@ def get_etudiant_edt(
     id_etudiant: int,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = {
         "request": """
                     SELECT
@@ -113,7 +111,6 @@ def get_etudiant_pastedt(
     id_etudiant: int,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = {
         "request": """
                     SELECT etu.nom,
@@ -158,7 +155,6 @@ def get_etudiant_polypoints(
     id_etudiant: int,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = {
         "request": """
             SELECT * FROM ETU_polypoint
@@ -189,7 +185,6 @@ def get_etudiant_rendus(
     id_etudiant: int,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = {
         "request": """
             SELECT rm.description,

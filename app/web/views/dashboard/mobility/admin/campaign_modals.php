@@ -3,6 +3,7 @@
             <div class="flex justify-between items-start mb-6">
                 <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
                     <?= $t->e(t('mobility_admin.mobility_quota_management')) ?>
+                    <span id="quotasSchoolYear" class="text-sm font-semibold text-gray-500"></span>
                 </h3>
                 <button onclick="document.getElementById('quotasModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>

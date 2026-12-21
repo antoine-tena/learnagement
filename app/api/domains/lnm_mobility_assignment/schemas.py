@@ -1,10 +1,27 @@
 """Schémas Pydantic pour l'affectation de mobilité internationale."""
 
+import re
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any, Self
+from typing import Annotated, Any, Self
 
-from pydantic import BaseModel, field_validator
+from pydantic import AfterValidator, BaseModel, field_validator
+
+SCHOOL_YEAR_PATTERN = re.compile(r"([0-9]{4})-([0-9]{4})")
+
+
+def _check_school_year(school_year: str) -> str:
+    years = SCHOOL_YEAR_PATTERN.fullmatch(school_year)
+    if not years or int(years[2]) != int(years[1]) + 1:
+        raise ValueError("année scolaire attendue comme 2026-2027")
+    return school_year
+
+
+SchoolYear = Annotated[str, AfterValidator(_check_school_year)]
+
+
+class CurrentSchoolYear(BaseModel):
+    annee_scolaire: SchoolYear
 
 
 class MobilityQuota(BaseModel):
@@ -15,12 +32,12 @@ class MobilityQuota(BaseModel):
 
 class AssignmentRunPayload(BaseModel):
     annee_eligible: int = 4
-    annee_scolaire: str = "2025-2026"
+    annee_scolaire: SchoolYear
     mobility_quotas: list[MobilityQuota] = []
 
 
 class MobilityQuotasUpdatePayload(BaseModel):
-    annee_scolaire: str
+    annee_scolaire: SchoolYear
     quotas: list[MobilityQuota]
 
 
