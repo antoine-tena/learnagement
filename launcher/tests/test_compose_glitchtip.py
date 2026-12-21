@@ -51,3 +51,43 @@ def test_glitchtip_closes_registration_under_the_name_version_7_reads() -> None:
 def test_glitchtip_postgres_has_the_locks_its_partitions_need() -> None:
     command = _services("prod")["glitchtip_postgres_test"]["command"]
     assert command == ["postgres", "-c", "max_locks_per_transaction=512"]
+
+
+def test_glitchtip_is_reachable_by_a_host_name_django_accepts() -> None:
+    """Django refuse les soulignés d'un nom d'hôte : le battement de la sauvegarde passe par là."""
+    networks = _services("prod")["glitchtip_test"]["networks"]
+    assert networks["learnagement_back_test"] == {"aliases": ["glitchtip"]}
+    assert "learnagement_front_test" in networks
+
+
+def test_glitchtip_may_probe_an_instance_whose_name_resolves_privately() -> None:
+    environment = _glitchtip_environment("prod")
+    assert environment["GLITCHTIP_UPTIME_ALLOW_PRIVATE_IPS"] == "true"
+    assert "GLITCHTIP_ALLOW_PRIVATE_IPS" not in environment
+
+
+def _production_in_mode(mode: str, **variables: str) -> dict:
+    rendered = compose.render_compose(
+        CONTAINERS["prod"],
+        compose_variables(ENV="prod", INSTANCE_PROTOCOL="https", TRAEFIK_MODE=mode, **variables),
+    )
+    return yaml.safe_load(rendered)["services"]["glitchtip_test"]
+
+
+def test_domain_mode_serves_glitchtip_under_its_path() -> None:
+    glitchtip = _production_in_mode("domain", DOMAIN="example.org", ACME_EMAIL="a@example.org")
+    assert "BASE_PATH=/suivi" in glitchtip["environment"]
+    assert any(label.endswith("certresolver=myresolver") for label in glitchtip["labels"])
+
+
+def test_domain_mode_with_local_certificates_asks_no_acme_resolver() -> None:
+    glitchtip = _production_in_mode(
+        "domain", DOMAIN="example.org", ACME_EMAIL="a@example.org", TRAEFIK_LOCAL_TLS="true"
+    )
+    assert not any("certresolver" in label for label in glitchtip["labels"])
+
+
+def test_local_mode_serves_glitchtip_at_the_root_of_its_port() -> None:
+    glitchtip = _production_in_mode("local")
+    assert not any(entry.startswith("BASE_PATH") for entry in glitchtip["environment"])
+    assert "labels" not in glitchtip

@@ -5,9 +5,13 @@
         image: docker.io/glitchtip/glitchtip:7.0.1@sha256:21e73ff06844268d9410c5bf3585fe125452608d1ff88f98d9a0405b9d9d2876
         restart: unless-stopped
         command: ["./bin/start.sh"]
+        # Les autres conteneurs le joignent par http://glitchtip:8000 : Django refuse un nom d'hôte à
+        # soulignés, comme le sont ceux des conteneurs
         networks:
-            - learnagement_back_${INSTANCE_NAME}
-            - learnagement_front_${INSTANCE_NAME}
+            learnagement_back_${INSTANCE_NAME}:
+                aliases:
+                    - glitchtip
+            learnagement_front_${INSTANCE_NAME}: {}
         ports:
             - 127.0.0.1:${GLITCHTIP_PORT}:8000
         environment:
@@ -19,6 +23,11 @@
             - EMAIL_URL=${GLITCHTIP_EMAIL_URL:-consolemail://}
             - DEFAULT_FROM_EMAIL=${GLITCHTIP_DEFAULT_FROM_EMAIL:-learnagement-monitoring@localhost}
             - ENABLE_USER_REGISTRATION=${GLITCHTIP_ENABLE_OPEN_USER_REGISTRATION:-false}
+            # Les sondes peuvent viser une adresse privée (instance d'un réseau universitaire) ;
+            # les webhooks, non
+            - GLITCHTIP_UPTIME_ALLOW_PRIVATE_IPS=true
+            # Derrière Traefik sous /suivi, qui retire le préfixe
+            - BASE_PATH=/suivi # si: domain
         depends_on:
             glitchtip_postgres_${INSTANCE_NAME}:
                 condition: service_healthy
@@ -29,7 +38,7 @@
             - traefik.http.routers.glitchtip_${INSTANCE_NAME}.rule=(Host(`${FRONT_PHP_SUBDOMAIN}.${DOMAIN}`) || Host(`${FRONT_PHP_SUBDOMAIN}.${INSTANCE_HOST}`)) && PathPrefix(`/suivi`)
             - traefik.http.routers.glitchtip_${INSTANCE_NAME}.entrypoints=websecure
             - traefik.http.routers.glitchtip_${INSTANCE_NAME}.tls=true
-            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.tls.certresolver=myresolver
+            - traefik.http.routers.glitchtip_${INSTANCE_NAME}.tls.certresolver=myresolver # si: acme
             - traefik.http.middlewares.glitchtip_strip_${INSTANCE_NAME}.stripprefix.prefixes=/suivi
             - traefik.http.routers.glitchtip_${INSTANCE_NAME}.middlewares=glitchtip_strip_${INSTANCE_NAME}
             - traefik.http.services.glitchtip_${INSTANCE_NAME}.loadbalancer.server.port=8000
@@ -38,7 +47,8 @@
             start_period: 30s
             interval: 10s
             timeout: 5s
-            retries: 15
+            # Le premier démarrage migre toute la base avec un demi-processeur
+            retries: 27
         deploy:
             resources:
                 limits:
