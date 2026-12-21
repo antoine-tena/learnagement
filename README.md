@@ -167,7 +167,7 @@ Actuellement 4 instances en parallèle sont possibles.
 ## Changements d'interface
 
 - **2026-12-22** : deux étudiants peuvent faire le même stage, et une carte les montre
-  (`learnagement#T-111`, `learnagement#T-115`, migration `V0.5.7`).
+  (`learnagement#T-111`, `learnagement#T-115`, migration `V0.5.8`).
   - `LNM_stage` est unique sur (`id_etudiant`, `date_debut`), plus sur (`entreprise`,
     `intitule`) ; `intitule` va jusqu'à 255 caractères. `POST /etudiants/{id}/stage` rend `409`
     si l'étudiant a déjà un stage qui commence ce jour-là (avant : `500` sur le même intitulé), et

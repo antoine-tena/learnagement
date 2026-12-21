@@ -329,9 +329,9 @@ l'instance.
 podman compose -f deploy/compose.yaml run --rm --no-deps flyway_<instance> repair
 ```
 
-## Stages et carte (`V0.5.7`)
+## Stages et carte (`V0.5.8`)
 
-La migration `V0.5.7` rend un stage unique par étudiant et date de début. Elle n'efface ni ne
+La migration `V0.5.8` rend un stage unique par étudiant et date de début. Elle n'efface ni ne
 modifie aucun stage : si un étudiant en a deux qui commencent le même jour, elle s'arrête avant
 tout changement et donne le nombre de couples en cause.
 
