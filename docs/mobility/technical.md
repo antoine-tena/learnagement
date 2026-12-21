@@ -134,7 +134,7 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 | **POST** | `/university/etudiant/{id}/wishes/submit` | `etudiant` | Verrouille et soumet le panier |
 | **GET** | `/university/etudiant/{id}/assignment` | `etudiant` | Affiche l'affectation finale (Phase 3) |
 | **POST** | `/university/etudiant/{id}/assignment/decision` | `etudiant` | L'étudiant accepte ou refuse l'affectation |
-| **GET** | `/university/etudiant/{id}/quota` | `connected_user` | Consulte le nombre de vœux maximum |
+| **GET** | `/university/etudiant/{id}/quota` | `etudiant` (le sien) ou `relations_internationales` | Quotas de départ S8 et S9 de sa filière |
 
 ### Administration (Relations Internationales)
 *Toutes les routes ci-dessous exigent le rôle `relations_internationales`.*

@@ -166,6 +166,9 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : le quota de mobilité d'un étudiant n'est plus lisible par tous
+  (`learnagement#T-206`). `GET /university/etudiant/{id}/quota` est réservé à l'étudiant lui-même
+  et aux relations internationales : tout autre compte connecté reçoit `403`.
 - **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
   - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
     `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route
