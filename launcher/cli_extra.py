@@ -1,8 +1,6 @@
 """Sous-commandes `lab` et RGPD du lanceur."""
 
-import asyncio
 import json
-import os
 import sys
 from collections.abc import Callable, Coroutine
 from pathlib import Path
@@ -11,12 +9,7 @@ from typing import Any
 import click
 import dotenv
 
-from launcher import backup_restore, compose, db, docker, lab, personal_data, traefik
-from launcher.env import load_env
-from launcher.fake_data import DEFAULT_SEED, FakeDataSize
-from launcher.fake_data.install import write_fake_data
-from launcher.local_cert import generate_traefik_local_cert
-from launcher.projects import find_project
+from launcher import backup_restore, lab, lab_run, personal_data
 
 
 def _register_restore_command(cli_group: click.Group) -> None:
@@ -98,26 +91,7 @@ def register_extra_commands(
     @lab_group.command(name="run", help="Lance le projet avec l'API et les données fictives")
     @click.argument("name")
     def lab_run_cmd(name: str) -> None:
-        if find_project(name) is None:
-            raise click.ClickException(
-                f"Projet `{name}` introuvable dans `lab/` ou `app/projects/`."
-            )
-        dotenv.load_dotenv()
-        load_env("dev")
-        os.environ.setdefault("TRAEFIK_MODE", traefik.MODE_LOCAL)
-        if not any(db.DATA_DIR.glob("*.sql")):
-            write_fake_data(db.DATA_DIR, FakeDataSize.SMALL, DEFAULT_SEED)
-        db.prepare_init_files()
-        db.prepare_initial_data()
-        containers = ["socket_proxy", "traefik", "data_mysql", "flyway", "backend", "web"]
-        if traefik.resolve_mode(dict(os.environ), containers) == traefik.MODE_LOCAL:
-            generate_traefik_local_cert()
-        compose.write_compose_file(containers)
-        try:
-            asyncio.run(db.migrate_and_seed())
-            asyncio.run(run_instance([]))
-        finally:
-            docker.compose_down()
+        lab_run.run_lab_project(name, run_instance)
 
     @lab_group.command(name="check", help="Vérifie fiche, routes, secrets, image, tests et accueil")
     @click.argument("name")
