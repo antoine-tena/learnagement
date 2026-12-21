@@ -139,3 +139,71 @@ def test_oidc_rs256_token_refused_when_disabled(monkeypatch: pytest.MonkeyPatch)
         algorithm="RS256",
     )
     assert not auth.is_token_valid(token)
+
+
+def test_alg_none_token_is_refused_when_oidc_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OIDC_ENABLED", "true")
+    monkeypatch.setenv("OIDC_ISSUER", "https://learn.example.org/auth/realms/learnagement")
+    unsigned = jwt.encode(
+        {"sub": "user-uuid", "exp": datetime.now(UTC) + timedelta(minutes=5)},
+        key="",
+        algorithm="none",
+    )
+    assert not auth.is_token_valid(unsigned)
+
+
+def _make_dash_client() -> auth.FlaskAuth:
+    from dash import html
+
+    app = auth.FlaskAuth(__name__)
+    app.server.secret_key = SIGNING_KEY
+    app.layout = html.Div()
+    return app
+
+
+def test_dash_logout_redirects_to_php_logout_even_with_oidc(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FRONT_PHP_URL", "https://learn.example.org/")
+    monkeypatch.setenv("OIDC_ENABLED", "true")
+    monkeypatch.setenv("OIDC_ISSUER", "https://learn.example.org/auth/realms/learnagement")
+    client = _make_dash_client().server.test_client()
+    client.set_cookie(auth.TOKEN_COOKIE, "dummy-token")
+    with client.session_transaction() as sess:
+        sess["token"] = "dummy-token"
+
+    response = client.get("/logout")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "https://learn.example.org/logout"
+    set_cookie = response.headers.get("Set-Cookie", "")
+    assert "Max-Age=0" in set_cookie or "Expires=" in set_cookie
+    with client.session_transaction() as sess:
+        assert "token" not in sess
+
+
+def test_dash_logout_falls_back_to_oidc_without_front_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("FRONT_PHP_URL", raising=False)
+    monkeypatch.setenv("OIDC_ENABLED", "true")
+    monkeypatch.setenv("OIDC_ISSUER", "https://learn.example.org/auth/realms/learnagement/")
+    client = _make_dash_client().server.test_client()
+
+    response = client.get("/logout")
+    assert response.status_code == 302
+    assert (
+        response.headers["Location"]
+        == "https://learn.example.org/auth/realms/learnagement/protocol/openid-connect/logout"
+    )
+
+
+def test_dash_logout_falls_back_to_root_without_front_url_or_oidc(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("FRONT_PHP_URL", raising=False)
+    monkeypatch.setenv("OIDC_ENABLED", "false")
+    client = _make_dash_client().server.test_client()
+
+    response = client.get("/logout")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/"
