@@ -1,7 +1,7 @@
 # learnagement#T-109 · Une note peut être décimale
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t109-t200-grades-quotas, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high

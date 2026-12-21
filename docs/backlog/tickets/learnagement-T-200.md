@@ -1,7 +1,7 @@
 # learnagement#T-200 · L'affectation de mobilité prend les quotas de la bonne année
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t109-t200-grades-quotas, since 2026-12-21
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
