@@ -26,20 +26,21 @@ def get_stages_by_studentId(token, studentId):
 
 
 def get_stages_with_supervisorId(token):
-    df = app_tools.get_endpoint(
-        url=app_tools.get_python_backend_url("/etudiants/stages"), token=token
-    )
-    df = df.dropna()
-    # df = df[df.notnull().any(axis=1)]
-    return df
+    stages = _recorded_stages(token)
+    return stages if stages.empty else stages[stages["id_enseignant"].notna()]
 
 
 def get_stages_without_supervisorId(token):
-    df = app_tools.get_endpoint(
+    stages = _recorded_stages(token)
+    return stages if stages.empty else stages[stages["id_enseignant"].isna()]
+
+
+def _recorded_stages(token):
+    """Les lignes qui portent un stage : la route rend aussi les étudiants qui n'en ont pas."""
+    rows = app_tools.get_endpoint(
         url=app_tools.get_python_backend_url("/etudiants/stages"), token=token
     )
-    df = df[df.isnull().any(axis=1)]
-    return df
+    return rows if rows.empty else rows[rows["id_stage"].notna()]
 
 
 def get_students_without_stage(token):
