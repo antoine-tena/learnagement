@@ -22,8 +22,6 @@ node_modules
 vendor
 tests
 tools
-package.json
-pnpm-lock.yaml
 eslint.config.js
 deptrac.yaml
 phpstan.neon.dist

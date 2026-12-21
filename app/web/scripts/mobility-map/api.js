@@ -1,3 +1,5 @@
+import { fetchSchoolYear } from '../school-year.js';
+
 export const fetchUniversities = async () => {
     let universities = [];
     try {
@@ -55,17 +57,11 @@ export const fetchAssignment = async () => {
     return null;
 };
 
-export function getCurrentAcademicYear(date = new Date()) {
-    const year = date.getFullYear();
-    const startYear = date.getMonth() >= 8 ? year : year - 1;
-    return `${startYear}-${startYear + 1}`;
-}
-
 export const fetchStudentQuota = async () => {
     try {
         const params = new URLSearchParams({
             path: `/university/etudiant/${window.ENV.USER_ID}/quota`,
-            annee_scolaire: getCurrentAcademicYear(),
+            annee_scolaire: await fetchSchoolYear(),
         });
         const response = await fetch(`/api.php?${params}`);
         if (response.ok) {

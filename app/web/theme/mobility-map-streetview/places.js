@@ -1,4 +1,6 @@
 async function findPlaceByUniversity(university) {
+    // Sans clé ou hors ligne, Google Maps n'est pas chargé : la fiche le dit, sans erreur.
+    if (!window.google?.maps) return { photos: [], status: 'UNAVAILABLE' };
     const placesService = new google.maps.places.PlacesService(document.createElement('div'));
 
     const findPlace = (query) => new Promise((resolve) => {
@@ -122,6 +124,7 @@ async function findPlaceByUniversity(university) {
 }
 
 async function findStreetViewPosition(university) {
+    if (!window.google?.maps) return null;
     const streetViewService = new google.maps.StreetViewService();
     const geocoder = new google.maps.Geocoder();
 
