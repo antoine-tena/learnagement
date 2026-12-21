@@ -1,19 +1,19 @@
 <?php
 $id = $id ?? 'dropdown-' . uniqid();
 $alignRight = (!empty($alignRight) && $alignRight === true) ? ' align-right' : '';
-$label = $label ?? 'Menu ▾';
+$label = htmlspecialchars($label ?? 'Menu ▾');
 $items = $items ?? [];
 ?>
 
 <div class="dropdown" id="<?= htmlspecialchars($id) ?>">
     <button
         class="btn btn-secondary"
-        onclick="toggleDropdown(event, '<?= htmlspecialchars($id) ?>')"
+        onclick="toggleDropdown(event, <?= $t->e($t->js($id)) ?>)"
     >
-        <?= $label ?>
+        <?= raw_html($label) ?>
     </button>
 
-    <div class="dropdown-menu<?= $alignRight ?>" id="<?= htmlspecialchars($id) ?>-menu">
+    <div class="dropdown-menu<?= raw_html($alignRight) ?>" id="<?= htmlspecialchars($id) ?>-menu">
         <?php foreach ($items as $item): ?>
             <?php if (($item['type'] ?? '') === 'label'): ?>
                 <div class="dropdown-label"><?= htmlspecialchars($item['label']) ?></div>
@@ -23,9 +23,9 @@ $items = $items ?? [];
 
             <?php else: ?>
                 <?php $dangerClass = (!empty($item['danger']) && $item['danger'] === true) ? ' danger' : ''; ?>
-                <div class="dropdown-item<?= $dangerClass ?>">
+                <div class="dropdown-item<?= raw_html($dangerClass) ?>">
                     <?php if (!empty($item['icon'])): ?>
-                        <span class="item-icon"><?= $item['icon'] ?></span>
+                        <span class="item-icon"><?= raw_html($item['icon']) ?></span>
                     <?php endif; ?>
                     <?= htmlspecialchars($item['label'] ?? '') ?>
                 </div>

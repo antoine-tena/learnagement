@@ -18,7 +18,7 @@ $supportedLocales = defined('I18N_SUPPORTED_LOCALES') ? I18N_SUPPORTED_LOCALES :
             hreflang="<?= $t->e($localeCode) ?>"
             aria-label="<?= $t->e($ariaLabel) ?>"
             aria-current="<?= $isActive ? 'true' : 'false' ?>"
-            class="px-2 py-1 transition-colors <?= $activeClasses ?>"
-        ><?= strtoupper($localeCode) ?></a>
+            class="px-2 py-1 transition-colors <?= $t->e($activeClasses) ?>"
+        ><?= $t->e(strtoupper($localeCode)) ?></a>
     <?php endforeach; ?>
 </div>
