@@ -152,7 +152,6 @@ crossorigin=""/>
     window.ENV = {
         USER_ID: <?= $t->js((string) ($isPublic ? '0' : ($_SESSION['id'] ?? '0'))) ?>
     };
-    console.log("Environnement chargé :", window.ENV);
 </script>
 <?php $t->endSlot(); ?>
 
