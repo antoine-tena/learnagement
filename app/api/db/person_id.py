@@ -57,6 +57,12 @@ def allocate_person_id(conn: Connection) -> int:
     return int(next_id)
 
 
+def _end_autobegun_transaction(conn: Connection) -> None:
+    """Clôture la transaction ouverte automatiquement par SQLAlchemy 2.0 lors du verrou."""
+    if conn.in_transaction():
+        conn.rollback()
+
+
 @contextmanager
 def person_id_transaction(
     connection_factory: Callable[[], AbstractContextManager[Connection]] = get_connection,
@@ -69,11 +75,13 @@ def person_id_transaction(
     if connection_factory is get_connection:
         with get_engine().connect() as conn:
             _acquire_db_lock(conn)
+            _end_autobegun_transaction(conn)
             try:
                 with conn.begin():
                     yield conn
             finally:
                 _release_db_lock(conn)
+                _end_autobegun_transaction(conn)
         return
 
     with _sqlite_lock, connection_factory() as conn:
