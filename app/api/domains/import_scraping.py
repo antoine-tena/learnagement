@@ -34,12 +34,18 @@ INSERT_SEMESTER = (
 )
 INSERT_TEACHER = (
     "INSERT INTO LNM_enseignant "
-    "(id_enseignant, prenom, nom, mail, `service statutaire`, decharge) "
+    '(id_enseignant, prenom, nom, mail, "service statutaire", decharge) '
     "VALUES (:id_enseignant, :prenom, :nom, :mail, 0, 0)"
 )
-UPDATE_MODULE_HCM = "UPDATE MAQUETTE_module SET hCM = :hours WHERE code_module = :code_module"
-UPDATE_MODULE_HTD = "UPDATE MAQUETTE_module SET hTD = :hours WHERE code_module = :code_module"
-UPDATE_MODULE_HTP = "UPDATE MAQUETTE_module SET hTP = :hours WHERE code_module = :code_module"
+UPDATE_MODULE_HCM = (
+    'UPDATE MAQUETTE_module SET "hCM" = :hours WHERE LOWER(code_module) = LOWER(:code_module)'
+)
+UPDATE_MODULE_HTD = (
+    'UPDATE MAQUETTE_module SET "hTD" = :hours WHERE LOWER(code_module) = LOWER(:code_module)'
+)
+UPDATE_MODULE_HTP = (
+    'UPDATE MAQUETTE_module SET "hTP" = :hours WHERE LOWER(code_module) = LOWER(:code_module)'
+)
 
 ACCESS_QUERIES = {
     name: {"request": sql, "allowedRolesRequester": IMPORT_ROLES}

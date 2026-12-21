@@ -15,12 +15,13 @@ router = APIRouter()
 MODULE_CREATORS = get_route_rule("POST", "/modules")
 
 EXISTING_MODULE = """
-    SELECT id_module FROM MAQUETTE_module WHERE code_module = %(code_module)s
+    SELECT id_module FROM MAQUETTE_module
+    WHERE LOWER(code_module) = LOWER(%(code_module)s)
 """
 
 INSERT_MODULE = """
     INSERT INTO MAQUETTE_module (
-        code_module, nom, hCM, hTD, hTP, hPROJ, hPersonnelle, ECTS,
+        code_module, nom, "hCM", "hTD", "hTP", "hPROJ", "hPersonnelle", "ECTS",
         id_semestre, id_responsable, id_discipline
     ) VALUES (
         %(code_module)s, %(nom)s, %(hours_cm)s, %(hours_td)s, %(hours_tp)s, %(hours_project)s,
