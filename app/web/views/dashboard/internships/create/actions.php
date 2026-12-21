@@ -34,8 +34,10 @@
             $idEnseignant );
         Alert::success(t('flash.internship_created_successfully'));
     } catch (\Throwable $th) {
+        // Ni le message ni le formulaire : ils peuvent porter des données personnelles.
+        getLogger()->error('Internship not created: ' . errorLogLine($th));
         if (!isset($params['error']))
-            $params['error'] = t('flash.an_error_occurred_while_creating'); # TODO: Create system log
+            $params['error'] = t('flash.an_error_occurred_while_creating');
         Alert::error($params['error']);
     }
     $t->router->redirect('dashboard-create-stage', query: $_POST);
