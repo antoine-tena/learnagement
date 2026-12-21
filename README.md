@@ -172,7 +172,7 @@ Actuellement 4 instances en parallèle sont possibles.
     2026-2027 --module …` ([app/importers](app/importers/README.md)) : JSON ou CSV, et les
     graphiques en images avec `--images`.
 - **2026-12-22** : l'emploi du temps d'ADE arrive dans la base (`learnagement#T-110`, migration
-  `V0.5.8`).
+  `V0.5.6`).
   - Nouvelles routes, réservées aux administratifs : `POST /import/ade/sessions` (l'instantané
     d'un agenda) et `GET /import/ade/unrecognized` (ce qui n'a pas été reconnu).
   - Nouvelle commande `learnagement-scraping ade-import`

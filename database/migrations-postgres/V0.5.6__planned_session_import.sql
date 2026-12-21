@@ -1,4 +1,4 @@
--- Portage PostgreSQL 17 de V0.5.8__planned_session_import.sql (learnagement#T-110).
+-- Portage PostgreSQL 17 de V0.5.6__planned_session_import.sql (learnagement#T-110).
 -- Horodatages en UTC ; une ligne déjà présente arrête la migration avant tout changement.
 
 DO $$
