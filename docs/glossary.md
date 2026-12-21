@@ -145,6 +145,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | compte de test (mot de passe connu, un par rôle) | `test_account` | |
 | activation d'un compte (lien à usage unique, mot de passe choisi) | `account_activation`, `activation` | `LNM_account_activation` |
 | cours magistral (CM) | `lecture` | `MAQUETTE_module_sequencage` |
+| diagnostic d'une instance qui ne démarre pas | `doctor`, un résultat : `finding` | |
+| changement de tous les secrets | `secret_rotation` | |
 
 ## Confirmé par Flavien (2026-12-09)
 
