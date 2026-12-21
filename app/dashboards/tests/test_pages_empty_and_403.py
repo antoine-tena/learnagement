@@ -122,6 +122,17 @@ def test_app11_and_app11_new_dependances_empty_and_403(monkeypatch: pytest.Monke
     monkeypatch.setattr(dependances_tools, "get_list_dependance_by_idModule", empty_df)
     assert "Aucune donnée" in cbs11["update_graph"](1, "tok").layout.title.text
 
+    monkeypatch.setattr(
+        dependances_tools,
+        "get_list_dependance_by_idModule",
+        lambda *_a, **_kw: pd.DataFrame([{"id_sequence_prev": 1, "id_sequence_next": 2}]),
+    )
+    monkeypatch.setattr(dependances_tools, "get_list_sequence_dependance_by_idModule", empty_df)
+    assert "Aucune donnée" in cbs11["update_graph"](1, "tok").layout.title.text
+
+    monkeypatch.setattr(dependances_tools, "get_list_dependance_by_idModule", empty_df)
+    assert cbs11_new["update_graph"](1, "tok") == ([], [], [], "Aucune donnée")
+
     monkeypatch.setattr(dependances_tools, "get_list_dependance_by_idModule", forbidden_error)
     monkeypatch.setattr(
         dependances_tools, "get_list_sequence_dependance_by_idModule", forbidden_error
@@ -177,6 +188,14 @@ def test_app10_stages_administratif_empty_and_403(monkeypatch: pytest.MonkeyPatc
     assert cbs["update_options"](1, "tok") == ([], [], [], [])
     assert "Aucune donnée" in str(queries.update_table_stages_with_supervisor(None, "tok"))
     assert "Aucune donnée" in str(queries.update_table_students_without_internship(None, "tok"))
+    assert "Aucune donnée" in str(queries.update_pie_chart("tok"))
+
+    monkeypatch.setattr(stages_tools, "get_stages_with_supervisorId", lambda *_a, **_kw: None)
+    monkeypatch.setattr(stages_tools, "get_stages_without_supervisorId", lambda *_a, **_kw: None)
+    monkeypatch.setattr(stages_tools, "get_students_without_stage", lambda *_a, **_kw: None)
+    assert queries.get_entreprises("tok") == []
+    assert "Aucune donnée" in str(queries.update_table_stages_with_supervisor(None, "tok"))
+    assert "Aucune donnée" in str(queries.update_pie_chart("tok"))
 
     monkeypatch.setattr(stages_tools, "get_stages_with_supervisorId", forbidden_error)
     monkeypatch.setattr(stages_tools, "get_stages_without_supervisorId", forbidden_error)
