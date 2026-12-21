@@ -1,5 +1,6 @@
 """Tests du manifeste déclaratif par conteneur et scanner de couverture (learnagement#T-96)."""
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -37,11 +38,6 @@ PHP_SERVER_BUILTINS = frozenset(
         "SERVER_NAME",
     }
 )
-PYTHON_ENV_PATTERNS = (
-    re.compile(r"""os\.environ\[\s*["']([A-Z][A-Z0-9_]+)["']\s*\]"""),
-    re.compile(r"""os\.environ\.get\(\s*["']([A-Z][A-Z0-9_]+)["']"""),
-    re.compile(r"""os\.getenv\(\s*["']([A-Z][A-Z0-9_]+)["']"""),
-)
 PHP_ENV_PATTERNS = (
     re.compile(r"""getenv\(\s*["']([A-Z][A-Z0-9_]+)["']\s*\)"""),
     re.compile(r"""\$_ENV\[\s*["']([A-Z][A-Z0-9_]+)["']\s*\]"""),
@@ -51,14 +47,107 @@ JS_ENV_PATTERNS = (
     re.compile(r"""process\.env\[\s*["']([A-Z][A-Z0-9_]+)["']\s*\]"""),
 )
 SCAN_TARGETS: tuple[tuple[str, str, tuple[str, ...], tuple[re.Pattern[str], ...]], ...] = (
-    ("backend", "app/api", (".py",), PYTHON_ENV_PATTERNS),
-    ("dashboards", "app/dashboards", (".py",), PYTHON_ENV_PATTERNS),
+    ("backend", "app/api", (".py",), ()),
+    ("dashboards", "app/dashboards", (".py",), ()),
     ("web", "app/web", (".php",), PHP_ENV_PATTERNS),
-    ("importers", "app/importers", (".py",), PYTHON_ENV_PATTERNS),
-    ("assistant", "app/assistant", (".py",), PYTHON_ENV_PATTERNS),
-    ("ai_service", "app/assistant/service", (".py",), PYTHON_ENV_PATTERNS),
+    ("importers", "app/importers", (".py",), ()),
+    ("assistant", "app/assistant", (".py",), ()),
+    ("ai_service", "app/assistant/service", (".py",), ()),
     ("frontend", "lab/javascript/nextjs", (".ts", ".tsx", ".js", ".mjs"), JS_ENV_PATTERNS),
 )
+
+
+ENV_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]+$")
+
+
+def _is_env_target(node: ast.AST) -> ast.expr | None:
+    """Retourne la clé d'un `os.getenv(...)`, `os.environ.get(...)` ou `os.environ[...]`."""
+    if (
+        isinstance(node, ast.Subscript)
+        and isinstance(node.value, ast.Attribute)
+        and node.value.attr == "environ"
+        and isinstance(node.value.value, ast.Name)
+        and node.value.value.id == "os"
+    ):
+        return node.slice
+    if not isinstance(node, ast.Call) or not node.args or not isinstance(node.func, ast.Attribute):
+        return None
+    func = node.func
+    if func.attr == "getenv" and isinstance(func.value, ast.Name) and func.value.id == "os":
+        return node.args[0]
+    if (
+        func.attr == "get"
+        and isinstance(func.value, ast.Attribute)
+        and func.value.attr == "environ"
+        and isinstance(func.value.value, ast.Name)
+        and func.value.value.id == "os"
+    ):
+        return node.args[0]
+    return None
+
+
+def _resolve_env_name(arg: ast.expr, constants: dict[str, str]) -> str | None:
+    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+        return arg.value if ENV_NAME_RE.match(arg.value) else None
+    if isinstance(arg, ast.Name):
+        return constants.get(arg.id)
+    return None
+
+
+def _collect_string_constants(tree: ast.AST) -> dict[str, str]:
+    constants: dict[str, str] = {}
+    for node in ast.walk(tree):
+        target = (
+            node.targets[0]
+            if isinstance(node, ast.Assign) and len(node.targets) == 1
+            else node.target
+            if isinstance(node, ast.AnnAssign)
+            else None
+        )
+        if (
+            isinstance(target, ast.Name)
+            and isinstance(node, (ast.Assign, ast.AnnAssign))
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            and ENV_NAME_RE.match(node.value.value)
+        ):
+            constants[target.id] = node.value.value
+    return constants
+
+
+def _collect_env_helpers(tree: ast.AST) -> set[str]:
+    """Repère les fonctions `def f(key): ... os.getenv(key) ...` locales au module."""
+    helpers: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.FunctionDef) or len(node.args.args) != 1:
+            continue
+        param_name = node.args.args[0].arg
+        if any(
+            isinstance(arg := _is_env_target(child), ast.Name) and arg.id == param_name
+            for child in ast.walk(node)
+        ):
+            helpers.add(node.name)
+    return helpers
+
+
+def _scan_python_env_reads(raw_text: str) -> set[str]:
+    """Détecte les lectures directes, par constante et par helper local via l'AST Python."""
+    tree = ast.parse(raw_text)
+    constants = _collect_string_constants(tree)
+    helpers = _collect_env_helpers(tree)
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        arg = _is_env_target(node)
+        if arg is None and (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in helpers
+            and node.args
+        ):
+            arg = node.args[0]
+        if arg is not None and (name := _resolve_env_name(arg, constants)):
+            found.add(name)
+    return found
 
 
 def _strip_line_comments(text: str, suffix: str) -> str:
@@ -82,6 +171,9 @@ def _scan_container_reads(
         if container == "assistant" and "service" in path.relative_to(base).parts:
             continue
         raw_text = path.read_text(encoding="utf-8", errors="ignore")
+        if path.suffix == ".py":
+            found.update(_scan_python_env_reads(raw_text))
+            continue
         content = _strip_line_comments(raw_text, path.suffix)
         for pattern in patterns:
             for match in pattern.finditer(content):
@@ -106,6 +198,8 @@ def test_web_env_excludes_mysql_root_password_and_unrelated_secrets() -> None:
         "QDRANT_API_KEY": "super-secret-qdrant",
         "GROQ_API_KEY": "super-secret-groq",
         "NEXTAUTH_SECRET": "super-secret-nextauth",
+        "READONLY_SERVICE_TOKEN": "super-secret-readonly",
+        "LEARNAGEMENT_API_TOKEN": "super-secret-importer",
     }
 
     web_env = render_container_env(manifest, "web", source, profile="prod")
@@ -120,6 +214,8 @@ def test_web_env_excludes_mysql_root_password_and_unrelated_secrets() -> None:
         "QDRANT_API_KEY",
         "GROQ_API_KEY",
         "NEXTAUTH_SECRET",
+        "READONLY_SERVICE_TOKEN",
+        "LEARNAGEMENT_API_TOKEN",
     )
     for secret_name in forbidden:
         assert secret_name not in web_env
