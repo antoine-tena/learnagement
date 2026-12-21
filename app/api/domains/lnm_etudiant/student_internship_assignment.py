@@ -27,14 +27,14 @@ INTERNSHIP_TAGS: list[str | Enum] = ["administratif", "student", "internship"]
 # Au moins une responsabilité « stage », quel que soit son périmètre.
 ANY_INTERNSHIP_RESPONSIBILITY = {"type_objet": "stage", "filiere": "any", "annee": "any"}
 
-INSERT_INTERNSHIP = """
+INSERT_INTERNSHIP_SQL = """
     INSERT INTO LNM_stage (entreprise, intitule, description, ville, pays,
         date_debut, date_fin, nature, id_etudiant, id_enseignant)
     VALUES (:entreprise, :intitule, :description, :ville, :pays,
         :date_debut, :date_fin, :nature, :id_etudiant, :id_enseignant)
 """
 
-INTERNSHIP_AT_START_DATE = """
+INTERNSHIP_AT_START_DATE_SQL = """
     SELECT 1 FROM LNM_stage
     WHERE id_etudiant = :id_etudiant AND date_debut = :date_debut
 """
@@ -53,7 +53,7 @@ def _internship_params(id_etudiant: int, data: dict[str, Any]) -> dict[str, Any]
 
 def _has_internship_at_start_date(current_user: User, params: dict[str, Any]) -> bool:
     lookup = SQLRequest(
-        request=INTERNSHIP_AT_START_DATE,
+        request=INTERNSHIP_AT_START_DATE_SQL,
         params={"id_etudiant": params["id_etudiant"], "date_debut": params["date_debut"]},
         allowedRolesRequester="connected_user",  # l'écriture refusée a déjà vérifié le droit
     )
@@ -114,7 +114,7 @@ def post_etudiant_stage(
 ) -> Rows:
     params = _internship_params(id_etudiant, data)
     request = SQLRequest(
-        request=INSERT_INTERNSHIP,
+        request=INSERT_INTERNSHIP_SQL,
         params=params,
         allowedRolesRequester={
             "roles": [STUDY_MANAGER_ROLE],
@@ -143,7 +143,6 @@ def patch_etudiant_stage(
     current_user: Annotated[User, Depends(get_current_active_user)],
     data: dict[str, Any],
 ) -> Rows:
-    # ToDo convert parameters to be SQLAlchemy Core compatible when it will be up
     request = SQLRequest(
         request="""
             UPDATE LNM_stage

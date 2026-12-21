@@ -21,7 +21,7 @@ EVERY_PROGRAM_ROLES = ["responsable_etudes", "responsable_stages"]
 ANY_INTERNSHIP_RESPONSIBILITY = {"type_objet": "stage", "filiere": "any", "annee": "any"}
 
 # Le formulaire propose « France » : un pays laissé vide est celui-là.
-INTERNSHIP_LOCATIONS = """
+INTERNSHIP_LOCATIONS_SQL = """
     WITH located AS (
         SELECT TRIM(s.ville) AS city,
                COALESCE(NULLIF(TRIM(s.pays), ''), 'France') AS country,
@@ -68,7 +68,7 @@ def get_internship_locations(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Rows:
     request = SQLRequest(
-        request=INTERNSHIP_LOCATIONS,
+        request=INTERNSHIP_LOCATIONS_SQL,
         allowedRolesRequester={
             "roles": EVERY_PROGRAM_ROLES,
             "any": [ANY_INTERNSHIP_RESPONSIBILITY],

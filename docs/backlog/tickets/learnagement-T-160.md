@@ -1,7 +1,7 @@
 # learnagement#T-160 · Décider comment on écrit les requêtes de l'API
 - **Type**: task
 - **Priority**: ⚪ background
-- **Status**: todo
+- **Status**: blocked — waiting for learnagement#T-39
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude opus low
@@ -13,10 +13,13 @@ chaque étudiant copie le style voisin.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] SQL lisible avec paramètres liés, SQLAlchemy Core, ou les deux selon le cas ? Le SQL a une
-      valeur pour apprendre
-- [ ] Comparer sur une même route : lisibilité, typage, passage à Postgres
-- [ ] Une règle courte, puis les commentaires partent
+- [x] SQL lisible avec paramètres liés, SQLAlchemy Core, ou les deux selon le cas ? Le SQL a une
+      valeur pour apprendre. Tranché : SQL et paramètres liés
+      ([ADR 0022](../../adr/0022-requetes-en-sql-avec-parametres-lies.md))
+- [x] Comparer sur une même route : lisibilité, typage, passage à Postgres
+- [x] Une règle courte, puis les commentaires partent : 12 sur 15
+- [ ] Les trois derniers, dans des fichiers que learnagement#T-39 modifie en ce moment :
+      `lnm_enseignant.py`, `lnm_etudiant/students_list.py`, `maquette_module/overview.py`
 
 ## Files
 
