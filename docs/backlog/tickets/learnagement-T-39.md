@@ -1,7 +1,7 @@
 # learnagement#T-39 · La base passe de MySQL à Postgres, à l'identique
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: in_progress
+- **Status**: in progress — branch feat/t39-postgres-live-validation, since 2026-12-21
 - **Opened**: 2026-11-17
 - **Effort**: L · **Owner**: — · **Due**: —
 - **Origin**: réunion avec Flavien Vernier, 2026-11-17 ; sa réponse du 2026-12-10 (« migration à l'identique » d'abord)
