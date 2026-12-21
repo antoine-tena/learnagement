@@ -22,9 +22,9 @@ partir avant.
 
 - [x] `mobility-admin.php` (2 953 lignes) : le JS en modules (indicateurs, tableau, filtres, exports)
 - [x] `mobility-map.php` et `mobility-map_open.php` (31 lignes de différence) : une seule page
-- [ ] Les routes de plus de 100 lignes de la mobilité et des maquettes : route, service, requêtes
-- [ ] Le SQL assemblé à la main (9 endroits, dont `lnm_university.py`, `lnm_calendar.py`,
+- [x] Les routes de plus de 100 lignes de la mobilité et des maquettes : route, service, requêtes
+- [x] Le SQL assemblé à la main (9 endroits, dont `lnm_university.py`, `lnm_calendar.py`,
   `init.py`) : des paramètres liés ([ORM])
-- [ ] Le vieux code commenté (`api/dependencies.py`, `auth/authenticate_cas.py`…),
+- [x] Le vieux code commenté (`api/dependencies.py`, `auth/authenticate_cas.py`…),
   `views/dashboard/test.php` et `app11_dag_dependance_new.py` : supprimés
 - [x] Le scraping n'écrit plus en base : il passe par des routes d'import de l'API
