@@ -3,6 +3,7 @@ from dash.dependencies import Input, Output, State
 import dash_bootstrap_components as dbc
 import app_tools
 from . import assessment_rules_data as mccc_tools
+from identity import current_token
 
 
 def update_table_m2c3(token, id_filiere, id_statut):
@@ -78,9 +79,9 @@ def register_callbacks(app):
     @app.callback(
         Output(component_id="filiere_input", component_property="options"),
         Input(component_id="fake", component_property="value"),
-        State(component_id="token", component_property="data"),
     )
-    def update_filiere_input_options(value, token):
+    def update_filiere_input_options(value):
+        token = current_token()
         options = []
         df = app_tools.get_filieres(token)
         options = [
@@ -91,9 +92,9 @@ def register_callbacks(app):
     @app.callback(
         Output(component_id="statut_input", component_property="options"),
         Input(component_id="fake", component_property="value"),
-        State(component_id="token", component_property="data"),
     )
-    def update_statut_input_options(value, token):
+    def update_statut_input_options(value):
+        token = current_token()
         options = []
         df = app_tools.get_statuts(token)
         options = [
@@ -104,9 +105,9 @@ def register_callbacks(app):
     @app.callback(
         Output(component_id="table_responsabilites", component_property="children"),
         Input(component_id="fake", component_property="value"),
-        State(component_id="token", component_property="data"),
     )
-    def display_table_responsabilites(user_id_fake, token):
+    def display_table_responsabilites(user_id_fake):
+        token = current_token()
         df_stages = mccc_tools.get_list_enseignants_responsabilites(token)
         table_responsabilites = dbc.Table.from_dataframe(
             df_stages,
@@ -121,10 +122,10 @@ def register_callbacks(app):
         Output(component_id="div_table_m2c3", component_property="children"),
         Input(component_id="filiere_input", component_property="value"),
         Input(component_id="statut_input", component_property="value"),
-        State(component_id="token", component_property="data"),
         prevent_initial_call=True,
     )
-    def display_table_m2c3(id_filiere, id_statut, token):
+    def display_table_m2c3(id_filiere, id_statut):
+        token = current_token()
         if id_filiere and id_statut:
             table_m2c3 = update_table_m2c3(token, id_filiere, id_statut)
         else:
@@ -139,10 +140,10 @@ def register_callbacks(app):
         State("table_m2c3", "data"),
         State(component_id="filiere_input", component_property="value"),
         State(component_id="statut_input", component_property="value"),
-        State(component_id="token", component_property="data"),
         prevent_initial_call=True,
     )
-    def cb_change_intervenant_sequencage(previous, current, id_filiere, id_statut, token):
+    def cb_change_intervenant_sequencage(previous, current, id_filiere, id_statut):
+        token = current_token()
         if previous is not None:
             row_changed = [row for row in current if row not in previous]
             if len(row_changed) > 0:  # else callback invoked by data deleted

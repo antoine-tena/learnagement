@@ -3,6 +3,7 @@ from dash import Input, Output, State
 
 from .callbacks_sequencage import register_sequencage_callbacks
 from .queries import update_table_sequencage, update_table_sequence, update_table_session
+from identity import current_identity
 
 
 def register_callbacks_edit(app):
@@ -11,12 +12,11 @@ def register_callbacks_edit(app):
     # Mise à jour du filtre des types de cours en fonction du module selectionné
     @app.callback(
         Output("filtre_type", "options"),
-        State("user_id", "data"),
         Input("filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_filter_sequence_option(user_id, selected_module, token):
+    def update_filter_sequence_option(selected_module):
+        token, user_id, _ = current_identity()
         df = modules_tools.get_moduleSequenceByEnseignantId(token, user_id)
         options = []
         if not df.empty:
@@ -31,13 +31,12 @@ def register_callbacks_edit(app):
     # Mise à jour de la table des séances (séquences) selon le module sélectionné et le type de cours
     @app.callback(
         Output("sequence_div", "children", allow_duplicate=True),
-        State("user_id", "data"),
         Input("filtre_module", "value"),
         Input("filtre_type", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_update_table_sequence(user_id, selected_module, selected_type, token):
+    def cb_update_table_sequence(selected_module, selected_type):
+        token, user_id, _ = current_identity()
         return update_table_sequence(token, user_id, selected_module, selected_type)
 
     @app.callback(
@@ -45,16 +44,15 @@ def register_callbacks_edit(app):
         Output("session_div", "children"),
         Input("table_sequence", "data_previous"),
         State("table_sequence", "data"),
-        State("user_id", "data"),
         State("filtre_module", "value"),
         Input("filtre_type", "value"),
         Input("filtre_promo", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
     def cb_change_intervenant_sequence(
-        previous, current, user_id, selected_module, selected_type, selected_promo, token
+        previous, current, selected_module, selected_type, selected_promo
     ):
+        token, user_id, _ = current_identity()
         if previous is None:
             return (
                 update_table_sequence(token, user_id, selected_module, selected_type),
@@ -86,12 +84,11 @@ def register_callbacks_edit(app):
     # Mise à jour du filtre des promo en fonction du module selectionné
     @app.callback(
         Output("filtre_promo", "options"),
-        State("user_id", "data"),
         Input("filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_filter_session_option(user_id, selected_module, token):
+    def update_filter_session_option(selected_module):
+        token, user_id, _ = current_identity()
         df = modules_tools.get_moduleSessionByEnseignantId(token, user_id)
 
         options = []
@@ -107,14 +104,13 @@ def register_callbacks_edit(app):
     # Update session table
     @app.callback(
         Output("session_div", "children", allow_duplicate=True),
-        State("user_id", "data"),
         Input("filtre_module", "value"),
         Input("filtre_type", "value"),
         Input("filtre_promo", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_update_table_session(user_id, selected_module, selected_type, selected_promo, token):
+    def cb_update_table_session(selected_module, selected_type, selected_promo):
+        token, user_id, _ = current_identity()
         return update_table_session(token, user_id, selected_module, selected_type, selected_promo)
 
     # Update teacher session
@@ -122,16 +118,15 @@ def register_callbacks_edit(app):
         Output("session_div", "children", allow_duplicate=True),
         Input("table_session", "data_previous"),
         State("table_session", "data"),
-        State("user_id", "data"),
         State("filtre_module", "value"),
         Input("filtre_type", "value"),
         Input("filtre_promo", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
     def cb_change_intervenant_session(
-        previous, current, user_id, selected_module, selected_type, selected_promo, token
+        previous, current, selected_module, selected_type, selected_promo
     ):
+        token, user_id, _ = current_identity()
         if previous is None:
             return update_table_session(
                 token, user_id, selected_module, selected_type, selected_promo

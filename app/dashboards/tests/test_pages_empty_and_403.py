@@ -114,7 +114,10 @@ def test_grades_teacher_empty_and_403(
     assert "Accès refusé" in msg_403
 
 
-def test_curriculum_dependencies_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_curriculum_dependencies_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     from pages import dependances_new
     from pages.curriculum import (
         dependencies as dependances,
@@ -126,15 +129,15 @@ def test_curriculum_dependencies_empty_and_403(monkeypatch: pytest.MonkeyPatch) 
     cbs11_new = collect(dependances_new.register_callbacks)
 
     monkeypatch.setattr(modules_tools, "get_moduleByEnseignantId", empty_df)
-    assert cbs11["update_filter_sequencage_option"](1, "enseignant", "tok") == []
-    assert cbs11_new["update_app11_new_filtre_module_option"](1, "enseignant", "tok") == []
+    assert cbs11["update_filter_sequencage_option"](None) == []
+    assert cbs11_new["update_app11_new_filtre_module_option"](None) == []
 
     monkeypatch.setattr(modules_tools, "get_moduleByEnseignantId", forbidden_error)
-    assert cbs11["update_filter_sequencage_option"](1, "enseignant", "tok") == []
-    assert cbs11_new["update_app11_new_filtre_module_option"](1, "enseignant", "tok") == []
+    assert cbs11["update_filter_sequencage_option"](None) == []
+    assert cbs11_new["update_app11_new_filtre_module_option"](None) == []
 
     monkeypatch.setattr(dependances_tools, "get_list_dependance_by_idModule", empty_df)
-    assert "Aucune donnée" in cbs11["update_graph"](1, "tok").layout.title.text
+    assert "Aucune donnée" in cbs11["update_graph"](1).layout.title.text
 
     monkeypatch.setattr(
         dependances_tools,
@@ -142,22 +145,25 @@ def test_curriculum_dependencies_empty_and_403(monkeypatch: pytest.MonkeyPatch) 
         lambda *_a, **_kw: pd.DataFrame([{"id_sequence_prev": 1, "id_sequence_next": 2}]),
     )
     monkeypatch.setattr(dependances_tools, "get_list_sequence_dependance_by_idModule", empty_df)
-    assert "Aucune donnée" in cbs11["update_graph"](1, "tok").layout.title.text
+    assert "Aucune donnée" in cbs11["update_graph"](1).layout.title.text
 
     monkeypatch.setattr(dependances_tools, "get_list_dependance_by_idModule", empty_df)
-    assert cbs11_new["update_graph"](1, "tok") == ([], [], [], "Aucune donnée")
+    assert cbs11_new["update_graph"](1) == ([], [], [], "Aucune donnée")
 
     monkeypatch.setattr(dependances_tools, "get_list_dependance_by_idModule", forbidden_error)
     monkeypatch.setattr(
         dependances_tools, "get_list_sequence_dependance_by_idModule", forbidden_error
     )
-    assert "Accès refusé" in cbs11["update_graph"](1, "tok").layout.title.text
-    nodes, edges, prev, msg = cbs11_new["update_graph"](1, "tok")
+    assert "Accès refusé" in cbs11["update_graph"](1).layout.title.text
+    nodes, edges, prev, msg = cbs11_new["update_graph"](1)
     assert (nodes, edges, prev) == ([], [], [])
     assert "Accès refusé" in msg
 
 
-def test_curriculum_modules_teacher_view_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_curriculum_modules_teacher_view_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     from pages.curriculum import (
         modules_data as modules_tools,
         modules_teacher_view as modules_enseignant_view,
@@ -167,16 +173,16 @@ def test_curriculum_modules_teacher_view_empty_and_403(monkeypatch: pytest.Monke
 
     monkeypatch.setattr(modules_tools, "get_moduleByEnseignantId", empty_df)
     monkeypatch.setattr(modules_tools, "get_moduleByIntervenantId", empty_df)
-    assert cbs["update_options"](1, "tok") == [{"label": "Tous les semestres", "value": "all"}]
-    assert "Aucune donnée" in str(cbs["update_table_modules"](1, "all", "tok"))
-    assert "Aucune donnée" in str(cbs["update_table_intervenants"](1, "all", "tok"))
-    assert "Aucune donnée" in str(cbs["update_table_interventions_summary"](1, "all", "tok"))
-    assert "Aucune donnée" in str(cbs["update_table_interventions"](1, "all", "tok"))
+    assert cbs["update_options"](None) == [{"label": "Tous les semestres", "value": "all"}]
+    assert "Aucune donnée" in str(cbs["update_table_modules"]("all"))
+    assert "Aucune donnée" in str(cbs["update_table_intervenants"]("all"))
+    assert "Aucune donnée" in str(cbs["update_table_interventions_summary"]("all"))
+    assert "Aucune donnée" in str(cbs["update_table_interventions"]("all"))
 
     monkeypatch.setattr(modules_tools, "get_moduleByEnseignantId", forbidden_error)
     monkeypatch.setattr(modules_tools, "get_moduleByIntervenantId", forbidden_error)
-    assert "Accès refusé" in str(cbs["update_table_modules"](1, "all", "tok"))
-    assert "Accès refusé" in str(cbs["update_table_interventions"](1, "all", "tok"))
+    assert "Accès refusé" in str(cbs["update_table_modules"]("all"))
+    assert "Accès refusé" in str(cbs["update_table_interventions"]("all"))
 
 
 def test_attendance_staff_empty_and_403(
