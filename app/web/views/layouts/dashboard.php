@@ -71,6 +71,9 @@
     <?= $t->component("sidebar", props: ["urls" => $urls]) ?>
     <div class="p-4 sm:ml-64 flex flex-col grow">
         <?= $t->slot('content', '<p class="p-8 text-gray-500">' . $t->e(t('common.no_content')) . '</p>') ?>
+        <footer class="mt-6">
+            <?= $t->component('legal_links') ?>
+        </footer>
     </div>
 </main>
 <?= $t->slot('script.bottom') ?>

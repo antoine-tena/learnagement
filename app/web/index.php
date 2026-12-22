@@ -14,6 +14,7 @@
     require_once __DIR__ . "/utils/errorPage.php";
     require_once __DIR__ . "/utils/activationRoutes.php";
     require_once __DIR__ . "/utils/stageForm.php";
+    require_once __DIR__ . "/utils/legalPages.php";
     require_once __DIR__ . "/config.php";
 
     use Firebase\JWT\JWT;
@@ -158,6 +159,7 @@
     registerAuthRoutes($t, $user);
     registerI18nRoutes($t);
     registerActivationRoutes($t);
+    registerLegalRoutes($t);
 
     $t->router->get('/dashboard', 'dashboard', function () use ($t, $user) {
         requireAuth($user, $t->router);

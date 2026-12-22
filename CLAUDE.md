@@ -65,7 +65,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   SQLAlchemy), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
   (pytest) ; les couches import-linter sont dans `pyproject.toml`.
 - `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `hash_pwd.php` (hash bcrypt pour les bêta-testeurs), `views/`
-  (pages, dont `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `locales/` (dictionnaires FR/EN, lus par `utils/i18n.php` ; leur section `js` arrive au navigateur par `scripts/i18n.js`), `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité),
+  (pages, dont `views/legal/` (mentions, données, accessibilité), `views/dashboard/mobility-admin/`, `views/dashboard/stage/`), `components/`, `locales/` (dictionnaires FR/EN, lus par `utils/i18n.php` ; leur section `js` arrive au navigateur par `scripts/i18n.js`), `scripts/` (`dependance_module/`, `mobility-admin/`, `mobility-map/` : les deux cartes de mobilité),
   `container/web-libraries.json` (les bibliothèques des pages : versions dans `package.json`, servies par
   Apache sous `/lib/`, aucune d'un CDN), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
   `pnpm --dir app/web test`) ; `tools/run.sh` (PHP, ou podman sans PHP) et la
@@ -87,7 +87,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   (jeux de données libres), `fake-data/` (README du jeu fictif, généré par `launcher/fake_data/`),
   `tools/` ; `database/data/` et `database/backup/` sont privés et
   ignorés.
-- `docs/` : la documentation (`README.md` en est l'index) ; `architecture.md` (la cible : `app/`
+- `docs/` : la documentation (`README.md` en est l'index) ; `runbook.md` (le carnet d'exploitation : installer, mettre à jour, restaurer, pannes) ; `architecture.md` (la cible : `app/`
   pour la production, `lab/` pour apprendre, et ses étapes), `glossary.md` (le nom de chaque mot
   du métier dans le code), `docs/mobility/` pour le module de mobilité, `kubernetes/` pour le socle Kubernetes, `adr/` (une décision
   d'architecture par fichier). `CONTRIBUTING.md`, à la

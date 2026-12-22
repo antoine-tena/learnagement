@@ -1,4 +1,4 @@
-"""Chaque commande du lanceur citée par le README existe, avec ses options, et répond à --help."""
+"""Chaque commande du lanceur citée par ces pages existe, avec ses options, et répond à --help."""
 
 import re
 from pathlib import Path
@@ -9,7 +9,8 @@ from click.testing import CliRunner
 
 from launcher.cli import cli
 
-README = Path(__file__).resolve().parents[2] / "README.md"
+ROOT = Path(__file__).resolve().parents[2]
+PAGES = ("README.md", "docs/runbook.md", "docs/prod.md")
 FENCE_PATTERN = re.compile(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```", re.DOTALL | re.MULTILINE)
 # comme Markdown : une citation se ferme par autant d'accents graves qu'elle en a ouvert
 SPAN_PATTERN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
@@ -17,8 +18,8 @@ COMMAND_PATTERN = re.compile(r"(?:Learnagement|bootstrap)\.py([^\n#&|;]*)")
 
 
 def cited_commands() -> list[str]:
-    """Ce qui suit `Learnagement.py` ou `bootstrap.py` dans le code du README."""
-    text = README.read_text(encoding="utf-8")
+    """Ce qui suit `Learnagement.py` ou `bootstrap.py` dans le code des pages."""
+    text = "\n".join((ROOT / page).read_text(encoding="utf-8") for page in PAGES)
     spans = SPAN_PATTERN.findall(FENCE_PATTERN.sub("", text))
     # une citation en ligne peut passer à la ligne
     code = "\n".join(

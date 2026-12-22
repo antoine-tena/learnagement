@@ -1,7 +1,7 @@
 # learnagement#T-73 · Les données personnelles effacées après une durée paramétrable (1 an)
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: to verify — branch feat/t73-purge-personal-data, prêt pour validation DPO
+- **Status**: to verify — validation du DPO ; la purge automatique n'atteint personne avant learnagement#T-212
 - **Opened**: 2026-12-10
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `launcher/` (nouvelle commande), `deploy/env.*`, `deploy/backup/`, `database/migrations/`, `app/api/` (lecture seule), `docs/legal/` ; migration oui (date de fin de scolarité si absente) ; contrat d'API non
@@ -41,3 +41,10 @@ statistiques (stages par entreprise, mobilité par université) sans personne de
 
 Migration SQL numérotée (`docs/adr/0006-flyway-pour-le-schema.md`). N'attend plus la table mère
 (learnagement#T-71, après PostgreSQL), qui devra reprendre cette anonymisation.
+
+## Constat du 2026-12-22
+
+Aucun code n'écrit `date_fin_scolarite` : ni l'import des étudiants, ni le lien CAS, ni une migration.
+La purge quotidienne exige cette date, donc elle n'efface personne ; seul l'effacement à la demande
+(`--student-id`) marche. Les tests ci-dessus passaient parce qu'ils posent la date eux-mêmes. Suite :
+learnagement#T-212.

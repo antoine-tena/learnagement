@@ -14,6 +14,7 @@ from main_app import (
     build_menu_items,
     icon_map,
     import_apps,
+    render_legal_links,
     render_sidebar as _render_sidebar,
     run_server,
 )
@@ -56,6 +57,7 @@ app.layout = html.Div(
         dcc.Location(id="url-redirect", refresh=True),
         html.Div(id="sidebar"),
         html.Div(id="page-content", className="content"),
+        render_legal_links(),
     ]
 )
 

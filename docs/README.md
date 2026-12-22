@@ -23,6 +23,10 @@
 - Firefox RESTED extension
 - Chrome Client REST extension
 
+## [Données personnelles et pages légales](legal/README.md)
+
+## [Carnet d'exploitation](runbook.md) : installer, mettre à jour, restaurer, réagir
+
 ## [Dev/Prod environnement](prod.md)
 
 ## [DB](../database/README.md)
