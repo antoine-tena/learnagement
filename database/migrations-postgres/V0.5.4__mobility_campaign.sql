@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS MOB_campaign (
     id_campaign SMALLINT PRIMARY KEY,
-    wishes_closed_at TIMESTAMP DEFAULT NULL,
+    wishes_closed_at TIMESTAMP(0) DEFAULT NULL,
     wishes_closed_by INTEGER DEFAULT NULL
 );
 

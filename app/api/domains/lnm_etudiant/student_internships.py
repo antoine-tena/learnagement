@@ -34,11 +34,11 @@ def get_etudiants_stages(
                 DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut",
                 DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin",
                 LNM_stage.nature,
-                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "student_fullname",
+                ExplicitSecondaryKs_LNM_etudiant."ExplicitSecondaryK" AS "student_fullname",
                 LNM_etudiant.mail,
                 LNM_etudiant.id_etudiant,
-                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "filiere",
-                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "teacher_fullname",
+                ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "filiere",
+                ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK" AS "teacher_fullname",
                 LNM_enseignant.id_enseignant,
                 LNM_enseignant.mail AS "teacher_mail",
                 CASE
@@ -78,7 +78,7 @@ def get_etudiants_without_stage(
             SELECT LNM_etudiant.id_etudiant,
                    LNM_etudiant.nom,
                    LNM_etudiant.prenom,
-                   ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
+                   ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo"
             FROM LNM_etudiant
                      JOIN ExplicitSecondaryKs_LNM_promo
                          ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_etudiant.id_promo
@@ -108,8 +108,8 @@ def get_etudiant_stages(
     request = {
         "request": """
             SELECT LNM_stage.id_stage,
-                   ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "étudiant",
-                   ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
+                   ExplicitSecondaryKs_LNM_etudiant."ExplicitSecondaryK" AS "étudiant",
+                   ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo",
                    LNM_stage.entreprise,
                    LNM_stage.intitule,
                    LNM_stage.description,
@@ -117,7 +117,7 @@ def get_etudiant_stages(
                    DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut",
                    DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin",
                    LNM_stage.nature,
-                   ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "enseignant"
+                   ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK" AS "enseignant"
             FROM LNM_stage
                      JOIN LNM_etudiant ON LNM_etudiant.id_etudiant = LNM_stage.id_etudiant
                      LEFT JOIN LNM_enseignant

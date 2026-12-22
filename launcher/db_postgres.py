@@ -51,6 +51,11 @@ def ensure_postgres_api_user() -> None:
             f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {api_user};",
             f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {api_user};",
             f"GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO {api_user};",
+            # Les vues et les tables créées ensuite : au premier démarrage, ExplicitSecondaryKs_*.
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public "
+            f"GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {api_user};",
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public "
+            f"GRANT USAGE, SELECT ON SEQUENCES TO {api_user};",
         ]
     )
     run_postgres(sql, with_db=True)
@@ -58,13 +63,13 @@ def ensure_postgres_api_user() -> None:
 
 
 def create_postgres_administrator(hashed_password: str) -> None:
-    """Crée le compte administrateur dans PostgreSQL ; idempotent sur le mail."""
+    """Crée le compte administrateur ; un compte déjà présent n'est pas une erreur."""
     sql = (
         "INSERT INTO LNM_administratif "
-        "(nom, prenom, mail, login, password, password_updated) "
-        "VALUES ('Administrator', 'Administrator', 'administrator@lnm.fr', NULL, "
-        f"{_pg_quote(hashed_password)}, 0) "
-        "ON CONFLICT (mail) DO NOTHING;"
+        "(id_administratif, nom, prenom, mail, login, password, password_updated) "
+        "SELECT COALESCE(MAX(id), 0) + 1, 'Administrator', 'Administrator', "
+        f"'administrator@lnm.fr', NULL, {_pg_quote(hashed_password)}, 0 "
+        "FROM account_id WHERE TRUE ON CONFLICT DO NOTHING;"
     )
     run_postgres(sql, with_db=True)
     logger.info("%sAdministrator ready (PostgreSQL)%s", GREEN, NC)

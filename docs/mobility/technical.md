@@ -51,12 +51,13 @@ Le lancement de la campagne ouvre la saisie, « Clôturer l'étape 1 » la ferme
 ### Phase 3 : Diagnostic et Suivi (Administration)
 L'administration dispose d'un tableau de bord en temps réel pour suivre les soumissions et générer des exports. À la fin de cette phase, l'administration clique sur "Clôturer l'étape 1", ce qui force automatiquement la soumission des paniers des retardataires.
 
-### Phase 4 : Algorithme d'Affectation (Round-Robin)
+### Phase 4 : Algorithme d'affectation, par rang
 L'administration lance l'algorithme en tâche de fond (`POST /university/admin/assignment/run`).
-1.  Les étudiants sont triés par `mobility_z_score` décroissant.
+1.  Les étudiants sont triés par `mobility_z_score` décroissant ; à égalité, la première date d'envoi des vœux passe d'abord. Chacun reçoit en une fois son meilleur vœu encore possible : ce n'est pas un tour de rôle (« round-robin »), malgré le nom de la fonction.
 2.  Pour chaque étudiant, l'algorithme valide le vœu si et seulement si 3 conditions sont remplies : **Places globales > 0**, **Places filière > 0**, et **Quota de départ administration > 0**.
 3.  Le traitement est asynchrone (`BackgroundTasks`) et son avancement est en base (`MOB_assignment_run`) : tous les processus de l'API le lisent. Un second lancement reçoit `409`.
 4.  Le processus qui calcule bat toutes les 5 secondes (`run_heartbeat.py`). Sans battement depuis 60 secondes, le calcul est tenu pour mort : le lancement suivant l'abandonne. Les affectations et le succès du lancement sont enregistrés dans une seule transaction, annulée si le lancement a été abandonné entre-temps.
+5.  Sur mille campagnes tirées à graine fixe (`test_mobility_assignment_guarantees.py`) : jamais plus d'affectés que de places ni que de quotas, un vœu au plus par étudiant, aucun vœu refusé dont la place et le quota restent libres, même entrée même résultat. Deux cas restent faux, gardés dans `test_mobility_assignment_counterexamples.py` : à note et date d'envoi égales, l'ordre des lignes lues en base décide ; une relance ne compte pas les places déjà acceptées.
 
 ---
 
@@ -115,7 +116,7 @@ UPDATE LNM_etudiant SET id_promo = 30 WHERE id_promo = 29; -- MC3  -> MC4
 Si vous reprenez ce code, voici les points d'évolution potentiels :
 1.  **Dynamisation des Semestres :** L'abstraction du filtrage par semestre (`S8`, `S9`) devra être revue si de nouveaux semestres (ex: `S7`) sont ouverts à la mobilité.
 2.  **Nouvelles règles RBAC :** L'évolution de l'architecture core pourrait nécessiter de passer les `allowedRolesRequester` sous format dictionnaire (ex: `{"roles": ["relations_internationales"]}`).
-3.  **Moteur d'algorithme :** Le Round-Robin actuel favorise le classement absolu. Si une équité stricte inter-filières est requise, le tri dans `execute_assignment_task` devra être pondéré.
+3.  **Moteur d'algorithme :** L'affectation par rang favorise le classement absolu. Si une équité stricte inter-filières est requise, le tri dans `execute_assignment_task` devra être pondéré.
 
 ---
 
@@ -126,7 +127,7 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 |---|---|---|---|
 | **GET** | `/university/` | `connected_user` | Récupère le catalogue public des universités |
 | **GET** | `/university/etudiant/{id}` | `etudiant` | Récupère les infos générales de l'étudiant |
-| **GET** | `/university/etudiant/{id}/campaign-status` | `etudiant` | Campagne ouverte (`is_open`), saisie close (`is_closed`) |
+| **GET** | `/university/etudiant/{id}/campaign-status` | `etudiant` | Campagne ouverte (`is_open`), saisie close (`is_closed`), aucune place après l'affectation (`is_unassigned`) |
 | **GET** | `/university/etudiant/{id}/wishes` | `etudiant` | Liste le panier actuel de l'étudiant |
 | **POST** | `/university/etudiant/{id}/wish/{id_univ}` | `etudiant` | Ajoute une université au panier |
 | **DELETE** | `/university/etudiant/{id}/wish/{id_univ}/semestre/{id_sem}`| `etudiant` | Retire un vœu du panier |
@@ -134,7 +135,7 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 | **POST** | `/university/etudiant/{id}/wishes/submit` | `etudiant` | Verrouille et soumet le panier |
 | **GET** | `/university/etudiant/{id}/assignment` | `etudiant` | Affiche l'affectation finale (Phase 3) |
 | **POST** | `/university/etudiant/{id}/assignment/decision` | `etudiant` | L'étudiant accepte ou refuse l'affectation |
-| **GET** | `/university/etudiant/{id}/quota` | `connected_user` | Consulte le nombre de vœux maximum |
+| **GET** | `/university/etudiant/{id}/quota` | `etudiant` (le sien) ou `relations_internationales` | Quotas de départ S8 et S9 de sa filière |
 
 ### Administration (Relations Internationales)
 *Toutes les routes ci-dessous exigent le rôle `relations_internationales`.*

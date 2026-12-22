@@ -31,7 +31,8 @@ def get_sequencages_responsable(
                     MAQUETTE_module.code_module,
                     LNM_seance_type.type,
                     LNM_groupe_type.groupe_type,
-                    ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "intervenant_principal"
+                    ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK"
+                        AS "intervenant_principal"
             FROM MAQUETTE_module_sequencage
                 LEFT JOIN MAQUETTE_module
                     ON MAQUETTE_module.id_module = MAQUETTE_module_sequencage.id_module
@@ -78,7 +79,8 @@ def get_sequences_responsable(
                     MAQUETTE_module.code_module,
                     LNM_seance_type.type,
                     LNM_groupe_type.groupe_type,
-                    ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "intervenant_principal"
+                    ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK"
+                        AS "intervenant_principal"
             FROM MAQUETTE_module_sequence
                 LEFT JOIN MAQUETTE_module_sequencage
                  ON MAQUETTE_module_sequencage.id_module_sequencage
@@ -122,7 +124,7 @@ def get_sessions_responsable(
                 CLASS_session.id_groupe,
                 LNM_groupe.nom_groupe,
                 LNM_promo.id_promo,
-                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
+                ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo",
                 MAQUETTE_module_sequence.numero_ordre,
                 MAQUETTE_module_sequence.id_intervenant_principal,
                 MAQUETTE_module_sequence.commentaire,
@@ -131,7 +133,7 @@ def get_sessions_responsable(
                 CAST(MAQUETTE_module_sequencage.duree_h AS FLOAT) AS "duree_h",
                 MAQUETTE_module.code_module,
                 LNM_seance_type.type,
-                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "intervenant"
+                ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK" AS "intervenant"
                     FROM CLASS_session
                 LEFT JOIN LNM_groupe ON LNM_groupe.id_groupe = CLASS_session.id_groupe
                 LEFT JOIN LNM_promo ON LNM_promo.id_promo = LNM_groupe.id_promo

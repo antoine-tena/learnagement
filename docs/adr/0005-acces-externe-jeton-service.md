@@ -1,4 +1,4 @@
-# 0001 · Accès externe en lecture seule par jeton de service
+# 0005 · Accès externe en lecture seule par jeton de service
 
 - **Statut** : acceptée
 - **Date** : 2026-12-10

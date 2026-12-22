@@ -11,7 +11,7 @@ from models.user import User
 
 from .catalog import declared_queries
 from .sqlglot_lineage import build_lineage_tree
-from .tree import build_tree
+from .tree import build_tree, unquote_identifiers
 
 logger = structlog.get_logger(__name__)
 
@@ -35,7 +35,7 @@ def get_access_auth(
         for fichier, module_requests in all_requests.items():
             for endpoint_name, req in module_requests.items():
                 # Extraire les champs SELECT de la requête SQL
-                sql = req.get("request", "")
+                sql = unquote_identifiers(req.get("request", ""))
                 select_match = re.search(r"SELECT\s+(.*?)\s+FROM", sql, re.IGNORECASE | re.DOTALL)
                 if select_match:
                     fields = [

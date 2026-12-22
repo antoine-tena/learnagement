@@ -157,7 +157,7 @@ def get_data_gantt_endpoint(
                 nmmsg.duree_h AS "nxt_duree_h",
                 CONCAT(nlst.type, nmms.numero_ordre) AS "nxt_type"
             FROM MAQUETTE_dependance_sequence mds
-                # PREVIOUS
+                -- PREVIOUS
                 LEFT JOIN MAQUETTE_module_sequence pmms on pmms.id_module_sequence
                     = mds.id_sequence_prev
                 JOIN MAQUETTE_module_sequencage pmmsg on pmmsg.id_module_sequencage
@@ -166,7 +166,7 @@ def get_data_gantt_endpoint(
                 JOIN MAQUETTE_module pmm on pmm.id_module = pmmsg.id_module
                 JOIN MAQUETTE_discipline pmd on pmd.id_discipline = pmm.id_discipline
                 JOIN LNM_semestre pls on pls.id_semestre = pmm.id_semestre
-                # NEXT
+                -- NEXT
                 LEFT JOIN MAQUETTE_module_sequence nmms on nmms.id_module_sequence
                     = mds.id_sequence_next
                 JOIN MAQUETTE_module_sequencage nmmsg on nmmsg.id_module_sequencage
@@ -175,7 +175,7 @@ def get_data_gantt_endpoint(
                 JOIN MAQUETTE_module nmm on nmm.id_module = nmmsg.id_module
                 JOIN MAQUETTE_discipline nmd on nmd.id_discipline = nmm.id_discipline
                 JOIN LNM_semestre nls on nls.id_semestre = nmm.id_semestre
-                # FILTER BY RESPONSABLE
+                -- FILTER BY RESPONSABLE
             WHERE pmm.id_responsable = %(id_responsable_prv)s or nmm.id_responsable
                 = %(id_responsable_nxt)s;
         """,
@@ -203,7 +203,7 @@ def get_data_gantt_endpoint_etudiant(
 ) -> Rows:
     request = {
         "request": """
-            SELECT
+            SELECT DISTINCT
                 pmms.id_module_sequence AS "prv_id",
                 pmm.code_module        AS "prv_code_module",
                 pmm.nom                AS "prv_nom",
@@ -262,8 +262,7 @@ def get_data_gantt_endpoint_etudiant(
             LEFT JOIN LNM_semestre nls ON nls.id_semestre = nmm.id_semestre
 
         WHERE lnm_e.id_etudiant = %(id_etudiant)s AND (pmlu.id_promo = lnm_e.id_promo
-            OR nmlu.id_promo = lnm_e.id_promo)
-        GROUP BY pmms.id_module_sequence, nmms.id_module_sequence;
+            OR nmlu.id_promo = lnm_e.id_promo);
         """,
         "params": {
             "id_etudiant": id_etudiant,

@@ -34,7 +34,7 @@ test('la carte connectée montre les universités et les voeux de l’étudiant'
     assert.equal(page.quotaAnneeScolaire, '2026-2027');
     assert.deepEqual(page.quota, { filiere: 'IDU', s8: 2, s9: 1 });
     assert.deepEqual(page.hiddenElements, [
-        'campaignClosedBanner', 'campaignClosedNotice', 'filterForm',
+        'campaignClosedBanner', 'campaignClosedNotice', 'filterForm', 'unassignedNotice',
         'wishesEmpty', 'wishesPanel', 'wishesSubmittedBadge',
     ]);
 });
@@ -44,8 +44,9 @@ test('la carte connectée, sans session, montre les universités sans voeux', ()
 
     assert.deepEqual(page.markerPositions, BOTH_UNIVERSITIES);
     assert.deepEqual(page.hiddenElements, [
-        'campaignOpenBadge', 'filterForm', 'studentQuotaContainer', 'wishesBtn', 'wishesCount',
-        'wishesEmpty', 'wishesList', 'wishesPanel', 'wishesSubmittedBadge',
+        'campaignOpenBadge', 'filterForm', 'studentQuotaContainer', 'unassignedNotice',
+        'wishesBtn', 'wishesCount', 'wishesEmpty', 'wishesList', 'wishesPanel',
+        'wishesSubmittedBadge',
     ]);
 });
 
