@@ -322,9 +322,13 @@ Actuellement 4 instances en parallèle sont possibles.
     plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
   - La fiche complète (`GET /etudiants/{id_etudiant}`) est réservée à l'étudiant concerné, au
     responsable des études et à l'enseignant responsable sur son périmètre (`403` sinon).
+- **2026-12-21** : suivi de production (`learnagement#T-70`).
+  - Le conteneur `glitchtip_worker` disparaît (GlitchTip 7 n'a plus de processus dédié) : après la
+    mise à jour, `podman rm -f learnagement_glitchtip_worker_<instance>` s'il reste.
+  - Nouvelle variable `BACKUP_HEARTBEAT_URL` (battement d'une sauvegarde saine).
 - **2026-12-10** : suivi de production GlitchTip (`learnagement#T-70`).
   - Nouvel environnement `--env monitoring` (dev + GlitchTip) et ajout de GlitchTip (`glitchtip`,
-    `glitchtip_worker`, `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
+    `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
   - Nouvelles variables dans `deploy/env.skeleton` : `MONITORING_DSN` (vide = désactivé),
     `MONITORING_TRACES_RATE` (`0.1`), `MONITORING_SLOW_MS` (`2000`), `MONITORING_ALERT_EMAILS`,
     `MONITORING_WEBHOOK_URL`, `GLITCHTIP_PORT`, `GLITCHTIP_DOMAIN`, `GLITCHTIP_EMAIL_URL`,

@@ -138,7 +138,7 @@ Si vous reprenez ce code, voici les points d'évolution potentiels :
 | **GET** | `/university/etudiant/{id}/quota` | `etudiant` (le sien) ou `relations_internationales` | Quotas de départ S8 et S9 de sa filière |
 
 ### Administration (Relations Internationales)
-*Toutes les routes ci-dessous exigent le rôle `relations_internationales`.*
+*Toutes les routes ci-dessous exigent le rôle `relations_internationales`.* Côté web, le lien et la page `/dashboard/mobility-admin` ne sont montrés qu'aux comptes qui portent ce rôle.
 
 | Méthode | Route API | Description |
 |---|---|---|
