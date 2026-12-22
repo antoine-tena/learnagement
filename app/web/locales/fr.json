@@ -790,7 +790,7 @@
       "cookies_sso": "La page de connexion de l'université pose aussi ses propres cookies.",
       "third_parties_title": "Les services extérieurs",
       "third_parties_intro": "Certaines pages chargent des éléments depuis d'autres sites, qui reçoivent alors votre adresse IP :",
-      "third_osm": "les cartes de mobilité : les fonds de carte d'OpenStreetMap ;",
+      "third_osm": "les cartes de mobilité et des stages : les fonds de carte d'OpenStreetMap ;",
       "third_google": "les cartes de mobilité : les photos et vues de rue de Google Maps ;",
       "third_dash": "les tableaux de bord : des styles et des images de jsDelivr, Font Awesome et placehold.co.",
       "third_calendar": "Votre agenda est lu par le serveur de Learnagement, pas par votre navigateur.",

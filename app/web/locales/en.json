@@ -790,7 +790,7 @@
       "cookies_sso": "The university sign-in page also sets its own cookies.",
       "third_parties_title": "Outside services",
       "third_parties_intro": "Some pages load items from other sites, which then receive your IP address:",
-      "third_osm": "mobility maps: map backgrounds from OpenStreetMap;",
+      "third_osm": "mobility and internship maps: map backgrounds from OpenStreetMap;",
       "third_google": "mobility maps: photos and street views from Google Maps;",
       "third_dash": "dashboards: styles and images from jsDelivr, Font Awesome and placehold.co.",
       "third_calendar": "Your calendar is read by the Learnagement server, not by your browser.",
