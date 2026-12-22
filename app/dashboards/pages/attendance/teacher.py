@@ -23,9 +23,7 @@ def register_callbacks(app):
         Output("seance_enseignant", "children"),
         SESSION_READY_INPUT,
     )
-    def update_table_abs_seance(
-        _session_ready,
-    ):
+    def update_table_abs_seance(_session_ready):
         # df_abs = absences_tools.get_absenceByResponsableId(user_id)
         token, user_id, _ = current_identity()
         df_abs = absences_tools.get_absences(token, id_responsable=user_id)
@@ -42,9 +40,7 @@ def register_callbacks(app):
         Output("module_enseignant", "children"),
         SESSION_READY_INPUT,
     )
-    def update_table_abs_module(
-        _session_ready,
-    ):
+    def update_table_abs_module(_session_ready):
         # df_abs = absences_tools.get_absenceByEnseignantId(user_id)
         token, user_id, _ = current_identity()
         df_abs = absences_tools.get_absences(token, id_enseignant=user_id)

@@ -64,9 +64,7 @@ def register_callbacks(app):
         Output("choix_promo_prof", "options"),
         SESSION_READY_INPUT,
     )
-    def update_options_promo_prof(
-        _session_ready,
-    ):
+    def update_options_promo_prof(_session_ready):
         token, prof_id, _ = current_identity()
         if not prof_id or not token:
             return []
@@ -86,9 +84,7 @@ def register_callbacks(app):
         Input("choix_promo_prof", "value"),
         prevent_initial_call=True,
     )
-    def update_matiere(
-        promo_selectionnee,
-    ):
+    def update_matiere(promo_selectionnee):
         token, prof_id, _ = current_identity()
         if not promo_selectionnee or promo_selectionnee == "all":
             return None, []
@@ -117,10 +113,7 @@ def register_callbacks(app):
         Input("choix_promo_prof", "value"),
         prevent_initial_call=True,
     )
-    def update_controles(
-        matiere_selectionnee,
-        promo_selectionnee,
-    ):
+    def update_controles(matiere_selectionnee, promo_selectionnee):
         token, prof_id, _ = current_identity()
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
         if not matiere_selectionnee or not promo_selectionnee:
@@ -154,11 +147,7 @@ def register_callbacks(app):
         Input("choix_controle_prof", "value"),
         prevent_initial_call=True,
     )
-    def update_graphique(
-        promo_selectionnee,
-        matiere_selectionnee,
-        controle_selectionne,
-    ):
+    def update_graphique(promo_selectionnee, matiere_selectionnee, controle_selectionne):
         token, prof_id, _ = current_identity()
         if not promo_selectionnee or not matiere_selectionnee:
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"

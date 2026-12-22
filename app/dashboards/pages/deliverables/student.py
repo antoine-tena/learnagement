@@ -34,9 +34,7 @@ def register_callbacks(app):
         Output("dropdown_ue", "options"),
         SESSION_READY_INPUT,
     )
-    def update_ue_options(
-        _session_ready,
-    ):
+    def update_ue_options(_session_ready):
         token, user_id, _ = current_identity()
         options = []
         df = rendus_tools.get_renduByEtudianttId(token, user_id)
@@ -52,10 +50,7 @@ def register_callbacks(app):
         Input("dropdown_ue", "value"),
         SESSION_READY_INPUT,
     )
-    def update_module_options(
-        selected_ue,
-        _session_ready,
-    ):
+    def update_module_options(selected_ue, _session_ready):
         token, user_id, _ = current_identity()
         options = []
         df = rendus_tools.get_renduByEtudianttId(token, user_id)
@@ -78,10 +73,7 @@ def register_callbacks(app):
         Input("dropdown_module", "value"),
         Input("dropdown_ue", "value"),
     )
-    def update_bar_chart(
-        selected_module,
-        selected_ue,
-    ):
+    def update_bar_chart(selected_module, selected_ue):
         token, user_id, _ = current_identity()
         df = rendus_tools.get_renduByEtudianttId(token, user_id)
 

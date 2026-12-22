@@ -46,9 +46,7 @@ def register_callbacks(app):
         Output("spyder_competence_globale", "figure"),
         SESSION_READY_INPUT,
     )
-    def create_spyder(
-        _session_ready,
-    ):
+    def create_spyder(_session_ready):
         token, user_id, _ = current_identity()
         try:
             data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(
@@ -85,10 +83,7 @@ def register_callbacks(app):
         Input("spyder_competence_globale", "clickData"),
         SESSION_READY_INPUT,
     )
-    def update_chart(
-        click_data,
-        _session_ready,
-    ):
+    def update_chart(click_data, _session_ready):
         token, user_id, _ = current_identity()
         if click_data and "points" in click_data:
             try:

@@ -21,9 +21,7 @@ def register_callbacks(app):
         Output("absences", "children"),
         SESSION_READY_INPUT,
     )
-    def update_table_abs(
-        _session_ready,
-    ):
+    def update_table_abs(_session_ready):
         token = current_token()
         try:
             df_abs = absences_tools.get_absences(token)

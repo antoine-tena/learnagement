@@ -52,9 +52,7 @@ def register_callbacks(app):
         Output("choix_matiere_eleve", "options"),
         SESSION_READY_INPUT,
     )
-    def update_choix_matiere_eleve(
-        _session_ready,
-    ):
+    def update_choix_matiere_eleve(_session_ready):
         token, id_etudiant, _ = current_identity()
         if not id_etudiant or not token:
             return []
@@ -81,10 +79,7 @@ def register_callbacks(app):
         Input("choix_matiere_eleve", "value"),
         SESSION_READY_INPUT,
     )
-    def update_controles(
-        matiere_selectionnee,
-        _session_ready,
-    ):
+    def update_controles(matiere_selectionnee, _session_ready):
         token, user_id, _ = current_identity()
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
         if not matiere_selectionnee or not user_id or not token:
@@ -116,11 +111,7 @@ def register_callbacks(app):
         Input("choix_controle_eleve", "value"),
         SESSION_READY_INPUT,
     )
-    def update_graphique(
-        matiere_selectionnee,
-        controle_selectionne,
-        _session_ready,
-    ):
+    def update_graphique(matiere_selectionnee, controle_selectionne, _session_ready):
         token, user_id, _ = current_identity()
         if not matiere_selectionnee:
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
