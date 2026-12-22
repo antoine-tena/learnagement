@@ -38,7 +38,7 @@ def get_etudiants(
                             LNM_etudiant.nom,
                             LNM_etudiant.prenom,
                             LNM_filiere.nom_filiere AS "formation",
-                            ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
+                            ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo",
                             LNM_etudiant.mail
                         FROM LNM_etudiant
                         LEFT JOIN LNM_promo
@@ -66,8 +66,8 @@ def get_etudiants_absences(
     filters: Annotated[AbsencesFilters, Depends()],
 ) -> Rows:
     request = {
-        "request": """SELECT ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "etudiant",
-                              ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
+        "request": """SELECT ExplicitSecondaryKs_LNM_etudiant."ExplicitSecondaryK" AS "etudiant",
+                              ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo",
                               MAQUETTE_module.code_module,
                               DATE_FORMAT(CLASS_session.schedule, '%Y-%m-%dT%H:%i') AS "schedule"
                        FROM CLASS_absence
@@ -134,7 +134,7 @@ def get_etudiant(
                             LNM_etudiant.prenom,
                             LNM_etudiant.mail,
                             LNM_etudiant.password_updated,
-                            ExplicitSecondaryK,
+                            "ExplicitSecondaryK",
                             LNM_filiere.nom_filiere,
                             LNM_statut.nom_statut
                         FROM LNM_etudiant

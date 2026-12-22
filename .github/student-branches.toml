@@ -12,4 +12,4 @@ decision = "reprise : service IA repris dans app/assistant/service/ (learnagemen
 
 ["feature/matching_ical_maquette"]
 sha = "2806c8248ba054d35edb422411bb9501588e7eb9"
-decision = "reprise : scripts repris dans app/importers/scripts/matching_26_27/ (learnagement#T-62)"
+decision = "reprise : scripts repris (learnagement#T-62), devenus learnagement_scraping/matching/ (learnagement#T-198)"

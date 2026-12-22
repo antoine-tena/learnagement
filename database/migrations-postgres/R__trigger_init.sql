@@ -1,5 +1,7 @@
 -- Migration répétable Flyway : triggers de génération de séquences et séances (PostgreSQL 17).
--- Portage à l'identique de database/migrations/R__trigger_init.sql (learnagement#T-39).
+-- Portage à l'identique de database/migrations/R__trigger_init.sql (learnagement#T-39) : comme
+-- sous MySQL, une insertion complète toutes les séquences et séances qui manquent, pas seulement
+-- celles de la ligne insérée (un groupe ajouté après coup reçoit ainsi ses séances).
 
 CREATE OR REPLACE FUNCTION fn_generate_sequence_from_sequencage()
 RETURNS TRIGGER
@@ -13,11 +15,17 @@ BEGIN
         commentaire
     )
     SELECT
-        NEW.id_module_sequencage,
+        s.id_module_sequencage,
         orders,
-        NEW.id_intervenant_principal,
+        s.id_intervenant_principal,
         NULL
-    FROM generate_series(1, NEW.nombre) AS orders
+    FROM MAQUETTE_module_sequencage AS s
+    CROSS JOIN LATERAL generate_series(1, LEAST(s.nombre, 39)) AS orders
+    WHERE NOT EXISTS (
+        SELECT 1 FROM MAQUETTE_module_sequence AS existing
+        WHERE existing.id_module_sequencage = s.id_module_sequencage
+          AND existing.numero_ordre = orders
+    )
     ON CONFLICT (id_module_sequencage, numero_ordre) DO NOTHING;
     RETURN NEW;
 END;
@@ -69,7 +77,11 @@ BEGIN
     JOIN LNM_groupe AS g
         ON g.id_promo = p.id_promo
        AND g.id_groupe_type = seq.id_groupe_type
-    WHERE ms.id_module_sequence = NEW.id_module_sequence
+    WHERE NOT EXISTS (
+        SELECT 1 FROM CLASS_session AS existing
+        WHERE existing.id_module_sequence = ms.id_module_sequence
+          AND existing.id_groupe = g.id_groupe
+    )
     ON CONFLICT (id_module_sequence, id_groupe) DO NOTHING;
     RETURN NEW;
 END;

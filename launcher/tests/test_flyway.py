@@ -139,7 +139,7 @@ def test_restore_executes_sql_files_including_flyway_history(
     assert all(is_root for _sql, is_root in ran)
 
 
-@pytest.mark.parametrize("env_name", ["dev", "prod"])
+@pytest.mark.parametrize("env_name", sorted(CONTAINERS))
 def test_compose_places_flyway_with_digest_before_api(env_name: str) -> None:
     variables = compose_variables(ENV=env_name)
     services = yaml.safe_load(compose.render_compose(CONTAINERS[env_name], variables))["services"]

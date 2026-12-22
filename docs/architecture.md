@@ -2,7 +2,7 @@
 
 Où va le repo. L'état actuel est décrit par le [README](../README.md) et la carte du
 [CLAUDE.md](../CLAUDE.md) ; chaque étape ci-dessous a son ticket dans le
-[backlog](backlog/backlog.md). Ce qui existe déjà est signalé comme tel ; le reste est à faire.
+[backlog](backlog/README.md). Ce qui existe déjà est signalé comme tel ; le reste est à faire.
 
 ## Ce que le repo tient ensemble
 
@@ -281,7 +281,7 @@ entre dans `dev` par une PR de déplacement (learnagement#T-82), puis par petite
 Tranché le 2026-12-09 :
 
 - phpMyAdmin reste en production, sur la machine ou par un tunnel SSH seulement.
-- Schéma : Flyway, pas Alembic ([ADR 0001](adr/0001-flyway-pour-le-schema.md), 2026-12-10) ; puis Postgres
+- Schéma : Flyway, pas Alembic ([ADR 0006](adr/0006-flyway-pour-le-schema.md), 2026-12-10) ; puis Postgres
   à l'identique (T-39). Personnes : numéros uniques sur les trois tables, attribués par l'API
   ([ADR 0003](adr/0003-numeros-de-personnes-attribues-par-l-api.md), 2026-12-11, remplace l'ADR 0002).
 - Chaque conteneur ne reçoit que ses variables, par une bibliothèque indépendante (T-96, 2026-12-11).

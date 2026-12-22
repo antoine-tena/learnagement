@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from launcher.config import GREEN, NC
+from launcher.secrets_state import ROTATED_AT_KEY, now_stamp
 from launcher.tools import generate_secret
 
 logger = logging.getLogger(__name__)
@@ -81,4 +82,6 @@ def instance_secrets() -> dict[str, str]:
         "GLITCHTIP_DB_PASSWORD": generate_secret("GlitchTip Database Password").hex(),
         "OIDC_CLIENT_SECRET": generate_secret("OIDC Client Secret").hex(),
         "KEYCLOAK_ADMIN_PASSWORD": generate_secret("Keycloak Admin Password").hex(),
+        # L'âge des secrets, que `doctor` rappelle
+        ROTATED_AT_KEY: now_stamp(),
     }

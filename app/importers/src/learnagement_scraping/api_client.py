@@ -19,6 +19,9 @@ ROUTE_DISCIPLINES = "/import/scraping/disciplines"
 ROUTE_SEMESTERS = "/import/scraping/semestres"
 ROUTE_TEACHERS = "/import/scraping/enseignants"
 ROUTE_MODULE_HOURS = "/import/scraping/modules/heures"
+ROUTE_ADE_SESSIONS = "/import/ade/sessions"
+# Un agenda entier est appliqué en une transaction : plus long qu'un import ordinaire.
+ADE_TIMEOUT_SECONDS = 180.0
 
 HOURS_FIELDS: dict[str, str] = {
     "Nb heures Cours": "h_cm",
@@ -33,13 +36,24 @@ class ApiImportError(RuntimeError):
     """Erreur de configuration, réseau ou HTTP lors d'un import vers l'API."""
 
 
+def _describe_detail(detail: object) -> str:
+    """Une erreur de validation renvoie les valeurs reçues (noms, mails) : elles sont tues."""
+    if not isinstance(detail, list):
+        return str(detail)
+    return "; ".join(
+        f"{'.'.join(map(str, error.get('loc', [])))} : {error.get('msg', '')}"
+        for error in detail
+        if isinstance(error, dict)
+    )
+
+
 def _extract_error_detail(body: str) -> str:
     try:
         parsed = json.loads(body)
     except ValueError:
         return body.strip()[:200]
     if isinstance(parsed, dict) and "detail" in parsed:
-        return str(parsed["detail"])
+        return _describe_detail(parsed["detail"])
     return body.strip()[:200]
 
 
@@ -101,8 +115,16 @@ class ApiClient:
 
     def post_import(self, path: str, payload: dict[str, object]) -> int:
         """Envoie un lot JSON à l'API et renvoie le nombre d'éléments importés."""
+        return int(str(self._post(path, payload, self.timeout_seconds)["imported"]))
+
+    def save_planned_sessions(self, snapshot: dict[str, object]) -> dict[str, int]:
+        """Envoie l'instantané d'un agenda et renvoie le bilan de l'API."""
+        answer = self._post(ROUTE_ADE_SESSIONS, snapshot, ADE_TIMEOUT_SECONDS)
+        return {name: value for name, value in answer.items() if isinstance(value, int)}
+
+    def _post(self, path: str, payload: dict[str, object], timeout: float) -> dict[str, object]:
         url = f"{self.base_url.rstrip('/')}{path}"
-        status_code, body = self.transport(url, payload, self._headers(), self.timeout_seconds)
+        status_code, body = self.transport(url, payload, self._headers(), timeout)
         if not (HTTP_OK_MIN <= status_code <= HTTP_OK_MAX):
             detail = _extract_error_detail(body)
             raise ApiImportError(f"Échec de l'import ({status_code}) sur {path} : {detail}")
@@ -112,7 +134,7 @@ class ApiClient:
             raise ApiImportError(f"Réponse JSON invalide de l'API sur {path}") from exc
         if not isinstance(parsed, dict) or not isinstance(parsed.get("imported"), int):
             raise ApiImportError(f"Réponse inattendue de l'API sur {path}")
-        return int(parsed["imported"])
+        return parsed
 
     def save_disciplines(self, names: Iterable[str]) -> int:
         items = list(names)

@@ -92,3 +92,16 @@ def test_sync_secondary_key_views_continues_after_single_table_error(
     assert any(
         "init.secondary_key_view_failed: LNM_broken" in r.getMessage() for r in caplog.records
     )
+
+
+def test_postgres_view_keeps_the_case_of_the_names() -> None:
+    def query_rows(sql: str) -> list[list[str]]:
+        if "PRIMARY KEY" in sql:
+            return [["id_statut"]]
+        if "secondary_%" in sql:
+            return [["Description"]]
+        return []
+
+    sql = build_secondary_key_view_sql(query_rows, "learnagement", "lnm_statut", engine="postgres")
+
+    assert 'CONCAT_WS(\' \', lnm_statut."Description") AS "ExplicitSecondaryK"' in sql

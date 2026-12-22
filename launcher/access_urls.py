@@ -34,7 +34,7 @@ def http_get(url: str) -> tuple[int, str] | None:
     try:
         with urllib.request.urlopen(url, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             return response.status, response.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+    except urllib.error.URLError, TimeoutError, ConnectionError, OSError:
         return None
 
 

@@ -15,10 +15,15 @@ POOL_RECYCLE_SECONDS = 1800
 _engine: Engine | None = None
 
 
+def is_postgres() -> bool:
+    """Vrai quand `DB_ENGINE` choisit PostgreSQL (`mysql` par défaut)."""
+    engine_name = os.getenv("DB_ENGINE", DEFAULT_DB_ENGINE).strip().lower()
+    return engine_name == POSTGRES_DB_ENGINE
+
+
 def build_database_url() -> URL:
     """Construit l'URL SQLAlchemy selon `DB_ENGINE` (`mysql` par défaut, ou `postgres`)."""
-    engine_name = os.getenv("DB_ENGINE", DEFAULT_DB_ENGINE).strip().lower() or DEFAULT_DB_ENGINE
-    if engine_name == POSTGRES_DB_ENGINE:
+    if is_postgres():
         return URL.create(
             drivername=os.getenv("DB_DRIVER", DEFAULT_POSTGRES_DRIVER),
             username=os.getenv("POSTGRES_API_USER"),

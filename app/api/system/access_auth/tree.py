@@ -3,6 +3,13 @@
 import inspect
 import re
 
+_QUOTED_IDENTIFIER = re.compile(r'(?<!AS )"(\w+)"')
+
+
+def unquote_identifiers(sql: str) -> str:
+    """La requête telle que l'écran des droits la montre : colonnes sans guillemets."""
+    return _QUOTED_IDENTIFIER.sub(r"\1", sql)
+
 
 def parse_select_fields(sql: str) -> list[dict]:
     """Extrait les champs d'un SELECT sous forme {table, field}."""
@@ -41,7 +48,7 @@ def build_tree(config: dict) -> dict:
                 "children": [],
             }
 
-            sql = func_def.get("request", "")
+            sql = unquote_identifiers(func_def.get("request", ""))
             allowed_roles = func_def.get("allowedRolesRequester", [])
             fields = parse_select_fields(sql)
 

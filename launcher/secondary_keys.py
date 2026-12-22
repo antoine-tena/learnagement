@@ -161,10 +161,14 @@ def build_secondary_key_view_sql(
     select_fields = ", ".join(parts["select"])
     select_prim_fields = ", ".join(parts["select_prim"])
     from_clause = f"{table} {parts['from_clause']}"
+    label = "ExplicitSecondaryK"
+    if engine == "postgres":
+        label = f'"{label}"'  # sans guillemets, PostgreSQL met le nom en minuscules
+        select_fields = ", ".join(pg_queries.quote_column(field) for field in parts["select"])
     return (
         f"CREATE OR REPLACE VIEW ExplicitSecondaryKs_{table} AS "
         f"SELECT {table}.{primary_key_field} AS id, "
-        f"CONCAT_WS(' ', {select_fields}) AS ExplicitSecondaryK, "
+        f"CONCAT_WS(' ', {select_fields}) AS {label}, "
         f"{select_prim_fields} "
         f"FROM {from_clause}"
     )

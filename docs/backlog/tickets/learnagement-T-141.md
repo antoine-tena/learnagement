@@ -9,7 +9,7 @@
 - **Origin**: README (« la cohérence entre le MCCC, le prévisionnel et la planification réelle »)
 
 C'est la raison d'être de l'outil, et elle est éclatée : deux contrôles dans l'API, une page de
-vérification, et des scripts autonomes des étudiants (`matching_26_27/`).
+vérification, et la commande `learnagement-scraping matching` (scripts des étudiants).
 
 ## Pistes, à choisir ou à remplacer
 
@@ -21,7 +21,7 @@ vérification, et des scripts autonomes des étudiants (`matching_26_27/`).
 ## Files
 
 - `app/dashboards/pages/curriculum/curriculum_data/comparison.py` — edit
-- `app/importers/scripts/matching_26_27/` — source of truth du rapprochement
+- `app/importers/src/learnagement_scraping/matching/` — source of truth du rapprochement
 
 ## Done when
 

@@ -18,19 +18,23 @@ précédente est fusionnée (sinon son diff affiche aussi l'autre), et après le
 l'utilisateur. Deux PR ouvertes au plus chez lui (`docs/pull-request-flavien.md`) : au 2026-12-21,
 la 23 et la 24, donc aucune autre avant la fusion de l'une d'elles.
 
+Les textes de toutes ces PR sont dans l'arbre principal, `.claude/sessions/pr-texts/<branche>/`
+(ignoré par git). Les branches `*-pr` restent en local et sur `origin`, sans worktree : pour en
+reprendre une, `git worktree add .claude/worktrees/<nom> <branche>`.
+
 - [x] PR 1, déplacer : `refactor/move-structure-pr` (`3772f9bf`), PR 23 chez Flavien
 - [x] PR 2, découper `LNM_university`, `MAQUETTE_module`, `LNM_mobility_assignment` et
       `LNM_etudiant` : `refactor/split-api-pr` (`f499ea04`), poussée sur `origin`, pas ouverte
 - [ ] Ouvrir la PR 2 une fois la PR 23 fusionnée
 - [x] PR 3, découper `dependencies`, `access_auth` et `authenticate_cas` :
       `refactor/split-api-auth-pr` (`b90674d5`), poussée sur `origin`, pas ouverte ; texte à relire
-      dans `.pr/split-api-auth.md` de son worktree (ignoré par git)
+      dans `.claude/sessions/pr-texts/refactor/split-api-auth-pr/split-api-auth.md`
 - [ ] Ouvrir la PR 3 une fois la PR 2 fusionnée
 - [x] Découper le web (`refactor/split-web-pr`, `cc1dc0fa`), Dash (`refactor/split-dashboards-pr`,
       `5d9dfd44`) et le lanceur (`refactor/split-launcher-pr`, `ee1d6582`) : poussées sur `origin`,
       pas ouvertes ; indépendantes entre elles, chacune part de la PR 3
-- [ ] Ouvrir ces trois PR une fois la PR 3 fusionnée, deux à la fois au plus ; textes dans le `.pr/` de chaque worktree
-      (`.claude/worktrees/split-*-pr`, ignoré par git)
+- [ ] Ouvrir ces trois PR une fois la PR 3 fusionnée, deux à la fois au plus ; textes dans
+      `.claude/sessions/pr-texts/refactor/split-*-pr/`
 - [ ] Découper les importeurs (`ical2json.py`, `scrape_maquette.py`)
 - [x] PR 24 ouverte le 2026-12-21 (https://github.com/FlavienVernier/learnagement/pull/24,
       `bugfix/token-mobility-admin-pr`) : jeton écrit dans le HTML de `mobility-admin.php` et
