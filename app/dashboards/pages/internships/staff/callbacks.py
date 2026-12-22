@@ -16,6 +16,7 @@ from .queries import (
     update_table_stages_without_supervisor,
     update_table_students_without_internship,
 )
+from identity import SESSION_READY_INPUT, current_token
 
 
 def register_callbacks(app):
@@ -25,10 +26,10 @@ def register_callbacks(app):
         Output("etudiant_input", "options"),
         Output("entreprise_input", "options"),
         Output("tuteur_input", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_options(user_id, token):
+    def update_options(_session_ready):
+        token = current_token()
         try:
             df = app_tools.get_promos(token)
         except RequestException:
@@ -50,11 +51,11 @@ def register_callbacks(app):
         Output(component_id="div_stages_with_supervisor", component_property="children"),
         Output(component_id="div_stages_without_supervisor", component_property="children"),
         Output(component_id="div_students_without_stage", component_property="children"),
-        Input("user_id", "data"),
+        SESSION_READY_INPUT,
         Input("app10_filtre_promo", "value"),
-        State("token", "data"),
     )
-    def init_tables(user_id, nom_promo, token):
+    def init_tables(_session_ready, nom_promo):
+        token = current_token()
         return (
             update_table_stages_with_supervisor(nom_promo, token),
             update_table_stages_without_supervisor(nom_promo, token),
@@ -104,7 +105,6 @@ def register_callbacks(app):
         State("dates_input", "end_date"),
         State("etudiant_input", "value"),
         State("tuteur_input", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
         running=[(Output("submit-button", "disabled"), True, False)],
     )
@@ -120,8 +120,8 @@ def register_callbacks(app):
         end_date,
         id_etudiant,
         id_enseignant,
-        token,
     ):
+        token = current_token()
         if (
             id_etudiant
             and (entreprise or new_entreprise)
@@ -178,10 +178,10 @@ def register_callbacks(app):
         Input("table_stages_without_supervisor", "data_previous"),
         State("table_stages_without_supervisor", "data"),
         State("app10_filtre_promo", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_set_internship_supervisor(previous, current, nom_promo, token):
+    def cb_set_internship_supervisor(previous, current, nom_promo):
+        token = current_token()
         if previous is None or current is None:
             return (
                 [update_pie_chart(token, nom_promo)],
@@ -223,10 +223,10 @@ def register_callbacks(app):
         Input("table_stages_with_supervisor", "data_previous"),
         State("table_stages_with_supervisor", "data"),
         State("app10_filtre_promo", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_reset_internship_supervisor(previous, current, nom_promo, token):
+    def cb_reset_internship_supervisor(previous, current, nom_promo):
+        token = current_token()
         if previous is not None and current is not None and len(previous) == len(current):
             row_changed = [row for row in current if row not in previous]
             if len(row_changed) > 0:  # else callback invoked by data deleted
@@ -247,10 +247,10 @@ def register_callbacks(app):
         Input("table_stages_with_supervisor", "data_previous"),
         State("table_stages_with_supervisor", "data"),
         State("app10_filtre_promo", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_remove_stage_with(previous, current, nom_promo, token):
+    def cb_remove_stage_with(previous, current, nom_promo):
+        token = current_token()
         if (
             previous is not None and current is not None and len(previous) > len(current)
         ):  # else row updated

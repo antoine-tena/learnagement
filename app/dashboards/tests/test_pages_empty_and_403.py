@@ -200,7 +200,10 @@ def test_attendance_staff_empty_and_403(
     assert "Accès refusé" in str(cbs["update_table_abs"](None))
 
 
-def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_internships_staff_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in("administratif")
     from pages.internships import data as stages_tools
     from pages.internships.staff import callbacks, queries
 
@@ -211,7 +214,7 @@ def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(stages_tools, "get_stages_with_supervisorId", empty_df)
     monkeypatch.setattr(stages_tools, "get_stages_without_supervisorId", empty_df)
     monkeypatch.setattr(stages_tools, "get_students_without_stage", empty_df)
-    assert cbs["update_options"](1, "tok") == ([], [], [], [])
+    assert cbs["update_options"](None) == ([], [], [], [])
     assert "Aucune donnée" in str(queries.update_table_stages_with_supervisor(None, "tok"))
     assert "Aucune donnée" in str(queries.update_table_students_without_internship(None, "tok"))
     assert "Aucune donnée" in str(queries.update_pie_chart("tok"))
@@ -230,17 +233,20 @@ def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> Non
     assert "Accès refusé" in str(queries.update_pie_chart("tok"))
 
 
-def test_apc_hub_kpi_and_competence_ac_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_apc_hub_kpi_and_competence_ac_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     from apc_dash import kpi
     from apc_dash.competence_ac import queries as ac_queries
 
     cbs_kpi = collect(kpi.register_callbacks)
 
     monkeypatch.setattr(kpi, "get_endpoint", lambda *_a, **_kw: {})
-    assert cbs_kpi["update_cards"](1, "tok") == ("Aucune donnée", 0, 0, 0)
+    assert cbs_kpi["update_cards"](None) == ("Aucune donnée", 0, 0, 0)
 
     monkeypatch.setattr(kpi, "get_endpoint", forbidden_error)
-    cards_403 = cbs_kpi["update_cards"](1, "tok")
+    cards_403 = cbs_kpi["update_cards"](None)
     assert "Accès refusé" in str(cards_403[0])
 
     monkeypatch.setattr(ac_queries, "get_endpoint", empty_df)
