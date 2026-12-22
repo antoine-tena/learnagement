@@ -194,6 +194,13 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : limites de connexion partagées entre les processus de l'API
+  (`learnagement#T-101`).
+  - Les échecs de mot de passe et la limite de débit des routes publiques sont comptés dans la
+    table `LNM_throttle_counter` (`V0.5.12`), plus en mémoire : mêmes seuils quel que soit le
+    nombre de processus (`API_WORKERS`) ou de réplicas. Aucun service ni variable de plus.
+  - Si la table ne répond pas, chaque processus compte en mémoire et le journal porte
+    `auth.throttle_store_unavailable` ; la connexion n'est pas refusée pour autant.
 - **2026-12-22** : la comparaison des maquettes ne dépend plus d'une année (`learnagement#T-198`).
   - Le dossier `app/importers/scripts/matching_26_27/` et ses scripts (dont les deux pages Dash,
     ports 8051 et 8052) sont remplacés par la commande `learnagement-scraping matching --year
