@@ -44,7 +44,10 @@ def collect(register_fn: Callable[[CallbackCollector], None]) -> dict[str, Calla
     return collector.by_name
 
 
-def test_competencies_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_competencies_student_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in("etudiant")
     from pages.competencies import data as competences_tools, student as competences
 
     cbs = collect(competences.register_callbacks)
@@ -52,55 +55,61 @@ def test_competencies_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(
         competences_tools, "get_evaluation_apprentissage_critique_by_studentId", empty_df
     )
-    fig = cbs["create_spyder"](1, "tok")
+    fig = cbs["create_spyder"](None)
     assert isinstance(fig, go.Figure)
     assert "Aucune donnée" in fig.layout.title.text
 
     monkeypatch.setattr(
         competences_tools, "get_evaluation_apprentissage_critique_by_studentId", forbidden_error
     )
-    fig_403 = cbs["create_spyder"](1, "tok")
+    fig_403 = cbs["create_spyder"](None)
     assert "Accès refusé" in fig_403.layout.title.text
-    fig_click_403 = cbs["update_chart"]({"points": [{"theta": "C1"}]}, 1, "tok")
+    fig_click_403 = cbs["update_chart"]({"points": [{"theta": "C1"}]}, None)
     assert "Accès refusé" in fig_click_403.layout.title.text
 
 
-def test_grades_student_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_grades_student_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in("etudiant")
     from pages.grades import data as notes_tools, student as notes_etudiant
 
     cbs = collect(notes_etudiant.register_callbacks)
 
     monkeypatch.setattr(notes_tools, "get_modules_byIdEtudiant", empty_df)
     monkeypatch.setattr(notes_tools, "get_notes_eleves", empty_df)
-    assert cbs["update_choix_matiere_eleve"](1, "tok") == []
-    assert cbs["update_controles"](10, 1, "tok") == [{"label": "Moyenne", "value": "moyenne"}]
-    fig, msg = cbs["update_graphique"](10, "moyenne", 1, "tok")
+    assert cbs["update_choix_matiere_eleve"](None) == []
+    assert cbs["update_controles"](10, None) == [{"label": "Moyenne", "value": "moyenne"}]
+    fig, msg = cbs["update_graphique"](10, "moyenne", None)
     assert "Aucune donnée" in fig.layout.title.text
     assert msg == "Aucune donnée"
 
     monkeypatch.setattr(notes_tools, "get_modules_byIdEtudiant", forbidden_error)
     monkeypatch.setattr(notes_tools, "get_notes_eleves", forbidden_error)
-    assert cbs["update_choix_matiere_eleve"](1, "tok") == []
-    fig_403, msg_403 = cbs["update_graphique"](10, "moyenne", 1, "tok")
+    assert cbs["update_choix_matiere_eleve"](None) == []
+    fig_403, msg_403 = cbs["update_graphique"](10, "moyenne", None)
     assert "Accès refusé" in fig_403.layout.title.text
     assert "Accès refusé" in msg_403
 
 
-def test_grades_teacher_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_grades_teacher_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     from pages.grades import data as notes_tools, teacher as notes_enseignant
 
     cbs = collect(notes_enseignant.register_callbacks)
 
     monkeypatch.setattr(notes_tools, "get_data_prof", empty_df)
-    assert cbs["update_options_promo_prof"](1, "tok") == []
-    assert cbs["update_matiere"]("IDU_4", 1, "tok") == (None, [])
-    fig, msg = cbs["update_graphique"]("IDU_4", "Algo", "moyenne", 1, "tok")
+    assert cbs["update_options_promo_prof"](None) == []
+    assert cbs["update_matiere"]("IDU_4") == (None, [])
+    fig, msg = cbs["update_graphique"]("IDU_4", "Algo", "moyenne")
     assert "Aucune donnée" in fig.layout.title.text
     assert msg == "Aucune donnée"
 
     monkeypatch.setattr(notes_tools, "get_data_prof", forbidden_error)
-    assert cbs["update_options_promo_prof"](1, "tok") == []
-    fig_403, msg_403 = cbs["update_graphique"]("IDU_4", "Algo", "moyenne", 1, "tok")
+    assert cbs["update_options_promo_prof"](None) == []
+    fig_403, msg_403 = cbs["update_graphique"]("IDU_4", "Algo", "moyenne")
     assert "Accès refusé" in fig_403.layout.title.text
     assert "Accès refusé" in msg_403
 
@@ -170,16 +179,19 @@ def test_curriculum_modules_teacher_view_empty_and_403(monkeypatch: pytest.Monke
     assert "Accès refusé" in str(cbs["update_table_interventions"](1, "all", "tok"))
 
 
-def test_attendance_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_attendance_staff_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in("administratif")
     from pages.attendance import data as absences_tools, staff as absences_administratif
 
     cbs = collect(absences_administratif.register_callbacks)
 
     monkeypatch.setattr(absences_tools, "get_absences", empty_df)
-    assert "Aucune donnée" in str(cbs["update_table_abs"](1, "tok"))
+    assert "Aucune donnée" in str(cbs["update_table_abs"](None))
 
     monkeypatch.setattr(absences_tools, "get_absences", forbidden_error)
-    assert "Accès refusé" in str(cbs["update_table_abs"](1, "tok"))
+    assert "Accès refusé" in str(cbs["update_table_abs"](None))
 
 
 def test_internships_staff_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:

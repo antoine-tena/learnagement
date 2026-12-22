@@ -1,11 +1,12 @@
 from dash import dcc, html
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Input, Output
 import pandas as pd
 import plotly.graph_objs as go
 from requests import RequestException
 
 import app_tools
 from . import data as notes_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 teacher_layout = html.Div(
     [
@@ -61,10 +62,12 @@ def register_callbacks(app):
     # mise à jour des promo
     @app.callback(
         Output("choix_promo_prof", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_options_promo_prof(prof_id, token):
+    def update_options_promo_prof(
+        _session_ready,
+    ):
+        token, prof_id, _ = current_identity()
         if not prof_id or not token:
             return []
         try:
@@ -81,11 +84,12 @@ def register_callbacks(app):
         Output("choix_matiere_prof", "value"),
         Output("choix_matiere_prof", "options"),
         Input("choix_promo_prof", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_matiere(promo_selectionnee, prof_id, token):
+    def update_matiere(
+        promo_selectionnee,
+    ):
+        token, prof_id, _ = current_identity()
         if not promo_selectionnee or promo_selectionnee == "all":
             return None, []
         try:
@@ -111,11 +115,13 @@ def register_callbacks(app):
         Output("choix_controle_prof", "value"),
         Input("choix_matiere_prof", "value"),
         Input("choix_promo_prof", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_controles(matiere_selectionnee, promo_selectionnee, prof_id, token):
+    def update_controles(
+        matiere_selectionnee,
+        promo_selectionnee,
+    ):
+        token, prof_id, _ = current_identity()
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
         if not matiere_selectionnee or not promo_selectionnee:
             return options_controles, "moyenne"
@@ -146,13 +152,14 @@ def register_callbacks(app):
         Input("choix_promo_prof", "value"),
         Input("choix_matiere_prof", "value"),
         Input("choix_controle_prof", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
     def update_graphique(
-        promo_selectionnee, matiere_selectionnee, controle_selectionne, prof_id, token
+        promo_selectionnee,
+        matiere_selectionnee,
+        controle_selectionne,
     ):
+        token, prof_id, _ = current_identity()
         if not promo_selectionnee or not matiere_selectionnee:
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
         try:

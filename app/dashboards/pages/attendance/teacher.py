@@ -1,6 +1,7 @@
-from dash import html, Input, Output, State
+from dash import html, Output
 import dash_bootstrap_components as dbc
 from . import data as absences_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 
 teacher_layout = html.Div(
@@ -20,11 +21,13 @@ teacher_layout = html.Div(
 def register_callbacks(app):
     @app.callback(
         Output("seance_enseignant", "children"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_table_abs_seance(user_id, token):
+    def update_table_abs_seance(
+        _session_ready,
+    ):
         # df_abs = absences_tools.get_absenceByResponsableId(user_id)
+        token, user_id, _ = current_identity()
         df_abs = absences_tools.get_absences(token, id_responsable=user_id)
         table_absence = dbc.Table.from_dataframe(
             df_abs,
@@ -37,11 +40,13 @@ def register_callbacks(app):
 
     @app.callback(
         Output("module_enseignant", "children"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_table_abs_module(user_id, token):
+    def update_table_abs_module(
+        _session_ready,
+    ):
         # df_abs = absences_tools.get_absenceByEnseignantId(user_id)
+        token, user_id, _ = current_identity()
         df_abs = absences_tools.get_absences(token, id_enseignant=user_id)
         table_absence = dbc.Table.from_dataframe(
             df_abs,

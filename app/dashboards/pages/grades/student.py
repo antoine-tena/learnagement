@@ -1,11 +1,12 @@
 from dash import dcc, html
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Input, Output
 import pandas as pd
 import plotly.graph_objs as go
 from requests import RequestException
 
 import app_tools
 from . import data as notes_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 student_layout = html.Div(
     [
@@ -49,10 +50,12 @@ def register_callbacks(app):
 
     @app.callback(
         Output("choix_matiere_eleve", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_choix_matiere_eleve(id_etudiant, token):
+    def update_choix_matiere_eleve(
+        _session_ready,
+    ):
+        token, id_etudiant, _ = current_identity()
         if not id_etudiant or not token:
             return []
         try:
@@ -76,10 +79,13 @@ def register_callbacks(app):
         Output("choix_controle_eleve", "options"),
         # Output('choix_controle_eleve', 'value'),
         Input("choix_matiere_eleve", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_controles(matiere_selectionnee, user_id, token):
+    def update_controles(
+        matiere_selectionnee,
+        _session_ready,
+    ):
+        token, user_id, _ = current_identity()
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
         if not matiere_selectionnee or not user_id or not token:
             return options_controles
@@ -108,10 +114,14 @@ def register_callbacks(app):
         Output("affichage_classement_eleve", "children"),
         Input("choix_matiere_eleve", "value"),
         Input("choix_controle_eleve", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_graphique(matiere_selectionnee, controle_selectionne, user_id, token):
+    def update_graphique(
+        matiere_selectionnee,
+        controle_selectionne,
+        _session_ready,
+    ):
+        token, user_id, _ = current_identity()
         if not matiere_selectionnee:
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 

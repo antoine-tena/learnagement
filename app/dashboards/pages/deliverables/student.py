@@ -1,8 +1,9 @@
 from dash import html, dcc
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Input, Output
 import plotly.graph_objects as go
 import pandas as pd
 from . import data as rendus_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 # Définition de la mise en page de l'application
 student_layout = html.Div(
@@ -31,10 +32,12 @@ student_layout = html.Div(
 def register_callbacks(app):
     @app.callback(
         Output("dropdown_ue", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_ue_options(user_id, token):
+    def update_ue_options(
+        _session_ready,
+    ):
+        token, user_id, _ = current_identity()
         options = []
         df = rendus_tools.get_renduByEtudianttId(token, user_id)
         if not df.empty:
@@ -47,10 +50,13 @@ def register_callbacks(app):
     @app.callback(
         Output("dropdown_module", "options"),
         Input("dropdown_ue", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_module_options(selected_ue, user_id, token):
+    def update_module_options(
+        selected_ue,
+        _session_ready,
+    ):
+        token, user_id, _ = current_identity()
         options = []
         df = rendus_tools.get_renduByEtudianttId(token, user_id)
         if not df.empty:
@@ -71,10 +77,12 @@ def register_callbacks(app):
         Output("bar_chart", "figure"),
         Input("dropdown_module", "value"),
         Input("dropdown_ue", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
     )
-    def update_bar_chart(selected_module, selected_ue, user_id, token):
+    def update_bar_chart(
+        selected_module,
+        selected_ue,
+    ):
+        token, user_id, _ = current_identity()
         df = rendus_tools.get_renduByEtudianttId(token, user_id)
 
         if df.empty:
