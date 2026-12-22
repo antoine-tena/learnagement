@@ -27,6 +27,11 @@ class Identity(NamedTuple):
     role: str
 
 
+def current_token() -> str | None:
+    """Le jeton de la requête en cours, à rendre à l'API."""
+    return token_from_cookie()
+
+
 def current_identity() -> Identity:
     """L'identité de la requête en cours.
 
