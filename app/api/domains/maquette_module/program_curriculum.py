@@ -44,9 +44,9 @@ def get_maquette_filiere(
                 MAQUETTE_module.code_module,
                 MAQUETTE_module.nom AS "nom_module",
                 MAQUETTE_module.id_semestre,
-                MAQUETTE_module.hCM,
-                MAQUETTE_module.hTD,
-                MAQUETTE_module.hTP
+                MAQUETTE_module."hCM",
+                MAQUETTE_module."hTD",
+                MAQUETTE_module."hTP"
             FROM MAQUETTE_module
                 JOIN MAQUETTE_module_as_learning_unit
                   ON MAQUETTE_module_as_learning_unit.id_module = MAQUETTE_module.id_module
@@ -56,7 +56,7 @@ def get_maquette_filiere(
                 JOIN LNM_promo ON LNM_promo.id_promo = MAQUETTE_learning_unit.id_promo
                 JOIN LNM_filiere ON LNM_filiere.id_filiere = LNM_promo.id_filiere
                 LEFT JOIN LNM_statut ON LNM_statut.id_statut = LNM_promo.id_statut
-            WHERE LNM_filiere.nom_filiere = %(nom_filiere)s
+            WHERE LOWER(LNM_filiere.nom_filiere) = LOWER(%(nom_filiere)s)
             ORDER BY statut, LNM_promo.annee, ue_code, MAQUETTE_module.code_module
         """,
         # Lu par le prédicat : le périmètre est celui de la requête SQL.

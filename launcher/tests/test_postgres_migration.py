@@ -7,7 +7,8 @@ import re
 import sys
 from decimal import Decimal
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 import yaml
@@ -70,7 +71,24 @@ def test_postgres_migrations_are_valid_and_mysql_free() -> None:
 
     assert trigger_sql.count("DROP TRIGGER IF EXISTS ") == 4
     assert trigger_sql.count("CREATE TRIGGER ") == 4
-    assert "generate_series(1, NEW.nombre)" in trigger_sql
+
+
+def test_postgres_triggers_backfill_every_missing_row_as_mysql_does() -> None:
+    triggers = (PG_MIGRATIONS_DIR / "R__trigger_init.sql").read_text(encoding="utf-8")
+
+    # MySQL complète toutes les séquences (39 au plus) et toutes les séances manquantes.
+    assert "generate_series(1, LEAST(s.nombre, 39))" in triggers
+    assert "WHERE ms.id_module_sequence = NEW.id_module_sequence" not in triggers
+    assert triggers.count("WHERE NOT EXISTS (") == 2
+
+
+@pytest.mark.parametrize("table", ["lnm_administratif", "lnm_enseignant", "lnm_etudiant"])
+def test_postgres_refuses_two_accounts_differing_only_by_case(table: str) -> None:
+    schema = (PG_MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(encoding="utf-8")
+
+    for column in ("login", "mail"):
+        index = f"CREATE UNIQUE INDEX idx_{table}_lower_{column} ON {table} (LOWER({column}));"
+        assert index.lower() in schema.lower()
 
 
 def test_pgloader_config_has_safe_options_and_no_secrets() -> None:
@@ -82,6 +100,69 @@ def test_pgloader_config_has_safe_options_and_no_secrets() -> None:
     assert "reset sequences" in content
     assert "flyway_schema_history" in content
     assert "ExplicitSecondaryKs_" in content
+
+
+def test_pgloader_config_is_readable_by_pgloader() -> None:
+    """Les trois formes que pgloader 3.6 refuse ou interprète mal, relevées sur une copie."""
+    commands = "\n".join(
+        line
+        for line in PGLOADER_CONFIG.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("--")
+    )
+    cast_targets = re.findall(r"^\s*type .+? to (.+?)(?= drop| using|,$)", commands, re.MULTILINE)
+    assert cast_targets == ["smallint", "smallint", "integer", "real", "float8", "timestamp"]
+    assert re.search(r"~/[^/]*/[a-z]", commands) is None
+    assert "ALTER SCHEMA 'learnagement' RENAME TO 'public'" in commands
+
+
+def test_pgloader_config_renames_every_mixed_case_column_around_the_load() -> None:
+    """pgloader met les noms en minuscules : sans ce renommage, le chargement échoue."""
+    schema = (PG_MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(encoding="utf-8")
+    mixed_case = set(re.findall(r'^\s+"(\w*[A-Z]\w*)" ', schema, re.MULTILINE))
+    content = PGLOADER_CONFIG.read_text(encoding="utf-8")
+    before, after = content.split("BEFORE LOAD DO")[1].split("AFTER LOAD DO")
+
+    assert set(re.findall(r'RENAME COLUMN "(\w+)" TO', before)) == mixed_case
+    assert set(re.findall(r'TO "(\w+)"', after)) == mixed_case
+
+
+def test_verify_pg_migration_reports_a_column_missing_or_renamed() -> None:
+    mod = _load_verify_module()
+
+    diffs = mod.compare_column_names(
+        {"lnm_statut": ["Description", "id_statut"], "lnm_promo": ["annee", "id_promo"]},
+        {"lnm_statut": ["description", "id_statut"], "lnm_promo": ["id_promo"]},
+    )
+
+    assert [(d.table, d.kind, d.detail) for d in diffs] == [
+        ("lnm_promo", "column_name", "annee : seulement dans MySQL"),
+        ("lnm_statut", "column_name", "Description : seulement dans MySQL"),
+        ("lnm_statut", "column_name", "description : seulement dans PostgreSQL"),
+    ]
+
+
+def test_pgloader_config_resets_the_identity_sequences_after_the_load() -> None:
+    after_load = PGLOADER_CONFIG.read_text(encoding="utf-8").split("AFTER LOAD DO")[1]
+
+    assert after_load.rstrip().endswith("$$ SELECT reset_identity_sequences() $$;")
+    functions = (PG_MIGRATIONS_DIR / "R__identity_sequences.sql").read_text(encoding="utf-8")
+    assert "CREATE OR REPLACE FUNCTION reset_identity_sequences()" in functions
+
+
+def test_verify_pg_migration_reports_a_sequence_behind_its_column(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # SQLAlchemy n'est pas installé avec le lanceur.
+    monkeypatch.setitem(sys.modules, "sqlalchemy", SimpleNamespace(text=str))
+    mod = _load_verify_module()
+    engine = MagicMock()
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.execute.return_value = [("lnm_stage", "id_stage")]
+
+    diffs = mod.fetch_lagging_sequences(engine)
+
+    assert [(d.table, d.kind) for d in diffs] == [("lnm_stage", "sequence")]
+    assert "next_id <= max_id" in str(connection.execute.call_args.args[0])
 
 
 def test_verify_pg_migration_detects_match_and_diffs() -> None:
@@ -120,6 +201,17 @@ def test_verify_pg_migration_detects_match_and_diffs() -> None:
     assert kinds == {"missing_table", "extra_table", "row_count", "numeric_sum"}
 
 
+def test_timestamps_keep_no_fraction_of_a_second_as_mysql_datetime_does() -> None:
+    declared = [
+        f"{path.name} : {line.strip()}"
+        for path in sorted(PG_MIGRATIONS_DIR.glob("V*.sql"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if re.search(r"\bTIMESTAMP\b(?!\(0\))", line.split("--")[0])
+    ]
+
+    assert not declared, declared
+
+
 def test_compose_renders_postgres_17_stack_when_db_engine_postgres() -> None:
     variables = compose_variables(ENV="dev", DB_ENGINE="postgres")
     rendered = yaml.safe_load(compose.render_compose(CONTAINERS["dev"], variables))
@@ -130,9 +222,10 @@ def test_compose_renders_postgres_17_stack_when_db_engine_postgres() -> None:
     assert "phpmyadmin_test" not in services
 
     pg = services["data_postgres_test"]
-    assert pg["image"].startswith("postgres:17-alpine@sha256:")
+    assert pg["image"].startswith("docker.io/library/postgres:17-alpine@sha256:")
     assert pg["user"] == "70:70"
     assert "pg_isready" in pg["healthcheck"]["test"][1]
+    assert "POSTGRES_INITDB_ARGS=--locale-provider=icu --icu-locale=und" in pg["environment"]
 
     fw = services["flyway_test"]
     assert fw["depends_on"]["data_postgres_test"]["condition"] == "service_healthy"

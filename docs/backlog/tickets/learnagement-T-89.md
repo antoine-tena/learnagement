@@ -106,7 +106,7 @@ retour arrière).
 ### 5. Fonctionnalités, conformité, IA, imports et lab
 
 24. **learnagement#T-42** · Jeton de service lecture seule (`READONLY_SERVICE_TOKEN`) pour l'accès
-    de projets extérieurs aux 16 routes `GET` maquettes/modules (`docs/adr/0001`).
+    de projets extérieurs aux 16 routes `GET` maquettes/modules (`docs/adr/0005`).
 25. **learnagement#T-72 + T-73** · Conformité RGPD : annuaire étudiant minimal et purge paramétrable
     des données personnelles (après validation du DPO de l'USMB).
 26. **learnagement#T-84** · Droits décrits à un seul endroit, testés et extractibles (après accord
@@ -138,7 +138,7 @@ retour arrière).
 - **Table mère `user`/`account` et colonne `type`** : refusé le 2026-12-11, remplacé par
   `docs/adr/0003-numeros-de-personnes-attribues-par-l-api.md` (`learnagement#T-71`).
 - **Alembic (`learnagement#T-74`)** : refusé le 2026-12-10, Flavien garde Flyway et les SQL
-  numérotés (`docs/adr/0001-flyway-pour-le-schema.md`).
+  numérotés (`docs/adr/0006-flyway-pour-le-schema.md`).
 - **Contrôle des droits dans la base** : refusé le 2026-12-09, reste dans l'API.
 - **Noms de branches courts `[BRANCHES]`** : refusé le 2026-12-09, Flavien garde `feature/`,
   `bugfix/`… (`docs/git.md`).

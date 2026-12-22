@@ -1,7 +1,7 @@
 # learnagement#T-182 · Changer tous les secrets en une commande
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: to verify — `rotate-secrets` sur une instance jetable (secrets changés, application qui répond, ancien mot de passe refusé, ancienne sauvegarde restaurée) ; seulement testé avec de faux conteneurs
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
@@ -13,10 +13,10 @@ l'accès. À la main, sous stress, c'est l'accident assuré.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Chaque secret avec sa façon de changer : la base, la clé des jetons (déconnecte tout le
+- [x] Chaque secret avec sa façon de changer : la base, la clé des jetons (déconnecte tout le
       monde), les sauvegardes (l'ancienne clé doit rester utilisable)
-- [ ] Une étape ratée revient à l'état d'avant
-- [ ] Rappeler l'âge des secrets dans `doctor` (learnagement#T-116)
+- [x] Une étape ratée revient à l'état d'avant
+- [x] Rappeler l'âge des secrets dans `doctor` (learnagement#T-116)
 
 ## Files
 

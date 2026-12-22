@@ -281,3 +281,17 @@ def test_propagate_env_writes_isolated_web_env_file(
     assert "MYSQL_ROOT_PASSWORD" not in web_env
     assert "BACKUP_PASSWORD" not in web_env
     assert web_env["ENV"] == "prod"
+
+
+def test_propagate_env_writes_the_postgres_file_when_the_engine_switches(
+    instance_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(env.dotenv, "load_dotenv", lambda *args, **kwargs: True)
+    env.load_env("prod")
+    switched = {"DB_ENGINE": "postgres", "POSTGRES_PASSWORD": "not-a-real-password"}
+    env.save_env_file(env.load_env_file(env.ENV_FILE) | switched, env.ENV_FILE)
+    env.propagate_env()
+
+    postgres_env = env.load_env_file(instance_dir / "deploy" / ".env.data_postgres")
+    assert postgres_env["POSTGRES_PASSWORD"] == "not-a-real-password"
+    assert not (instance_dir / "deploy" / ".env.data_mysql").exists()

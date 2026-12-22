@@ -70,3 +70,6 @@ lab/javascript/nextjs/app/health/route.ts
 # OpenAPI generated clients for lab (never committed)
 lab/generated/
 **/generated-client/
+
+# Mesure de couverture de pytest
+.coverage

@@ -61,12 +61,8 @@ SQLAlchemy est construit paresseusement dans
 connexion réelle n'est ouverte que lorsqu'une fonction appelle
 `get_connection()` ou `get_read_connection()`.
 
-Le démarrage normal du Backend ne doit pas appeler
-[app/api/init/](../../app/api/init/__init__.py), qui initialise les vues secondaires
-(`CREATE OR REPLACE VIEW`). **Dans ce dépôt, `python app.py` l'appelle pourtant** (vérifié
-le 2026-12-08, `init.init()` sous `if __name__ == "__main__"`) : le rapport d'origine décrivait
-une option `--apply` d'une modification locale non reprise. Ne pas lancer le Backend pour
-ce premier démarrage sans autorisation du propriétaire des données.
+Le démarrage du Backend ne modifie pas le schéma : les vues secondaires sont créées par le
+lanceur ([launcher/secondary_keys.py](../../launcher/secondary_keys.py)).
 
 L'état `/health` confirme uniquement qu'une réponse HTTP est disponible :
 [app/api/app.py](../../app/api/app.py). Il ne vérifie ni
