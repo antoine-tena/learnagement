@@ -428,3 +428,30 @@ La migration `V0.5.6` refait `EXT_seance_planned`, qu'aucun code n'écrivait. S'
 ajoutées à la main, elle s'arrête avant tout changement. Les sauvegarder, vider la table, effacer
 l'échec de l'historique de Flyway (`flyway_<instance> repair`, comme ci-dessus), puis relancer
 l'instance.
+
+## Stages et carte (`V0.5.8`)
+
+La migration `V0.5.8` rend un stage unique par étudiant et date de début. Elle n'efface ni ne
+modifie aucun stage : si un étudiant en a deux qui commencent le même jour, elle s'arrête avant
+tout changement et donne le nombre de couples en cause.
+
+**Avant la mise à jour**, les repérer (lecture seule, aucune ligne : rien à faire) :
+
+```sql
+SELECT id_etudiant, date_debut, GROUP_CONCAT(id_stage) AS stages
+FROM LNM_stage
+GROUP BY id_etudiant, date_debut
+HAVING COUNT(*) > 1;
+```
+
+Le stage à garder, ou la date à corriger, se décide avec le responsable des stages, jamais par un
+script. Si la migration s'est arrêtée : corriger, puis `repair` comme pour les notes ci-dessus.
+
+**La carte** situe une ville d'après la table `LNM_city`, vide en production : tant qu'une ville n'y
+est pas, ses stages sont comptés « sans coordonnées ». Pour l'ajouter, avec les coordonnées du
+centre de la ville (jamais d'une adresse) et le pays tel que les stages l'écrivent :
+
+```sql
+INSERT INTO LNM_city (name, country, latitude, longitude)
+VALUES ('Annecy', 'France', 45.8992, 6.1294);
+```

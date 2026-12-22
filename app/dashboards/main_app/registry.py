@@ -73,6 +73,10 @@ def import_apps():
         staff_layout as internships_staff_layout,
         register_callbacks as register_internships_staff,
     )
+    from pages.internships.city_map import (
+        map_layout as internships_map_layout,
+        register_callbacks as register_internships_map,
+    )
     from pages.internships.teacher import (
         teacher_layout as internships_teacher_layout,
         register_callbacks as register_internships_teacher,
@@ -129,6 +133,7 @@ def import_apps():
         "app10_administratif": (internships_staff_layout, register_internships_staff),
         "app10_enseignant": (internships_teacher_layout, register_internships_teacher),
         "app10_etudiant": (internships_student_layout, register_internships_student),
+        "app10_carte": (internships_map_layout, register_internships_map),
         "app11": (dependencies_layout, register_dependencies),
         "app11_new": (app11_new_layout, register_callbacks_app11_new),
         "app13_administratif": (assessment_rules_layout, register_assessment_rules),
@@ -145,6 +150,7 @@ def build_menu_items(environment: str | None) -> dict[str, list[tuple[str, str]]
         "administratif": [
             ("Absences", "app3_administratif"),
             ("Gestion des stages", "app10_administratif"),
+            ("Carte des stages", "app10_carte"),
             ("MCCC", "app13_administratif"),
             ("Check", "app14_administratif"),
             ("Charge enseignant", "app7_administratif"),
@@ -161,6 +167,7 @@ def build_menu_items(environment: str | None) -> dict[str, list[tuple[str, str]]
             ("Notes", "app4_enseignant"),
             ("Charge de travail", "app7_enseignant"),
             ("Tutorat stages", "app10_enseignant"),
+            ("Carte des stages", "app10_carte"),
             # responsables de filière : le backend filtre ce que la page montre
             ("Maquette vs fichier", "app16_administratif"),
             ("Approche par compétences", "apc20_hub"),

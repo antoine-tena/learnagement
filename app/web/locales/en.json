@@ -165,6 +165,7 @@
     "the_start_date_is_after": "The start date is after the end date",
     "internship_updated_successfully": "Internship updated successfully.",
     "an_error_occurred_while_creating": "An error occurred while creating the internship.",
+    "internship_start_date_taken": "This student already has an internship starting on this date.",
     "internship_created_successfully": "Internship created successfully."
   },
   "system": {

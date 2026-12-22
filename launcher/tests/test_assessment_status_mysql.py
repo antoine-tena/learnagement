@@ -1,16 +1,14 @@
 """L'état d'une évaluation et les coefficients (`V0.5.7`), sur une base MySQL 8.4 jetable."""
 
+from collections.abc import Iterator
+
 import pytest
 
 from launcher import personal_data
-from launcher.tests.test_grades_mysql import ADD_GRADE, ENGINE, GradesDatabase, database
+from launcher.tests.test_grades_mysql import ADD_GRADE
+from launcher.tests.throwaway_mysql import ThrowawayDatabase, database_migrated_to, needs_mysql
 
-__all__ = ["database"]
-
-pytestmark = pytest.mark.skipif(
-    ENGINE is None, reason="podman/docker avec images mysql:8.4 et flyway:11-alpine requis"
-)
-
+pytestmark = needs_mysql
 VERSION_BEFORE_STATUS = "0.5.5"
 STATUSES_AND_GRADES = (
     "SELECT `id_etudiant`, `assessment_status`, COALESCE(`evaluation`, 'vide') "
@@ -23,8 +21,14 @@ ADD_ASSESSMENT = (
 )
 
 
-def test_existing_grades_become_graded_without_changing(database: GradesDatabase) -> None:
-    assert database.migrate(f"-target={VERSION_BEFORE_STATUS}").returncode == 0
+@pytest.fixture
+def database() -> Iterator[ThrowawayDatabase]:
+    """Une base migrée jusqu'à la version d'avant les états."""
+    with database_migrated_to(VERSION_BEFORE_STATUS, "t124") as grades:
+        yield grades
+
+
+def test_existing_grades_become_graded_without_changing(database: ThrowawayDatabase) -> None:
     database.rows(ADD_GRADE.format(student=1, grade="14.5", date="2026-10-01"))
     database.rows(ADD_GRADE.format(student=2, grade=0, date="2026-10-01"))
 
@@ -47,7 +51,7 @@ def test_existing_grades_become_graded_without_changing(database: GradesDatabase
     ],
 )
 def test_the_database_refuses_a_status_that_contradicts_the_grade(
-    database: GradesDatabase, status: str, grade: str, constraint: str
+    database: ThrowawayDatabase, status: str, grade: str, constraint: str
 ) -> None:
     assert database.migrate().returncode == 0
 
@@ -57,7 +61,7 @@ def test_the_database_refuses_a_status_that_contradicts_the_grade(
     assert database.rows(STATUSES_AND_GRADES) == []
 
 
-def test_an_absence_has_no_grade_and_a_coefficient_is_positive(database: GradesDatabase) -> None:
+def test_an_absence_has_no_grade_and_a_coefficient_is_positive(database: ThrowawayDatabase) -> None:
     assert database.migrate().returncode == 0
     database.rows(ADD_ASSESSMENT.format(student=1, status="excused_absence", grade="NULL"))
     database.rows(ADD_ASSESSMENT.format(student=2, status="unexcused_absence", grade="NULL"))
@@ -80,7 +84,7 @@ def test_an_absence_has_no_grade_and_a_coefficient_is_positive(database: GradesD
         assert "CK_module_coefficient_positive" in of_module.stderr
 
 
-def test_the_personal_data_export_says_the_status(database: GradesDatabase) -> None:
+def test_the_personal_data_export_says_the_status(database: ThrowawayDatabase) -> None:
     assert database.migrate().returncode == 0
     database.rows(
         "INSERT INTO `LNM_etudiant` (`id_etudiant`, `nom`, `prenom`, `mail`, `id_promo`) "

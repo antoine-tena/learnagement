@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from typing import Any, NoReturn
 
+import pandas as pd
 import pytest
 from dash.exceptions import PreventUpdate
 from requests import Response
@@ -140,3 +141,49 @@ def test_supervisor_assignment_and_removal(
     )
     with pytest.raises(HTTPError):
         cbs.by_name["cb_reset_internship_supervisor"](prev, curr, "IDU4")
+
+
+def test_a_taken_start_date_is_said_and_stays_on_the_button(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refused(**_kwargs: object) -> NoReturn:
+        response = Response()
+        response.status_code = 409
+        raise HTTPError("409 Client Error: Conflict for url: https://api", response=response)
+
+    monkeypatch.setattr(app_tools, "post_endpoint", refused)
+    status = stages_tools.add_stage(
+        "tok", "Acme", "Stage", "Mission", "Annecy", "2026-02-01", "2026-06-01", 10, 2
+    )
+    cbs = _Collector()
+    callbacks.register_callbacks(cbs)
+
+    assert status == "Cet étudiant a déjà un stage qui commence à cette date."
+    with pytest.raises(PreventUpdate):
+        cbs.by_name["button_text"](status)
+
+
+def test_stages_with_and_without_supervisor_ignore_the_other_empty_columns(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rows = pd.DataFrame(
+        [
+            {"id_etudiant": 1, "id_stage": 10.0, "id_enseignant": 7.0, "description": None},
+            {"id_etudiant": 2, "id_stage": 11.0, "id_enseignant": None, "description": "d"},
+            {"id_etudiant": 3, "id_stage": None, "id_enseignant": None, "description": None},
+        ]
+    )
+    monkeypatch.setattr(app_tools, "get_endpoint", lambda **_kw: rows)
+
+    supervised = stages_tools.get_stages_with_supervisorId("tok")
+    unsupervised = stages_tools.get_stages_without_supervisorId("tok")
+
+    assert supervised["id_etudiant"].tolist() == [1]
+    assert unsupervised["id_etudiant"].tolist() == [2]
+
+
+def test_no_internship_row_at_all_gives_empty_tables(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(app_tools, "get_endpoint", lambda **_kw: pd.DataFrame())
+
+    assert stages_tools.get_stages_with_supervisorId("tok").empty
+    assert stages_tools.get_stages_without_supervisorId("tok").empty
