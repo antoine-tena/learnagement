@@ -66,6 +66,7 @@ def test_a_teacher_sees_the_count_of_students_per_band(
             "promo": "IDU_4_FISE",
             "nom": "Algorithmique",
             "date": "2026-11-01",
+            "id_etudiant": range(len(PROMO_AVERAGES)),
             "etudiant": [f"etudiant {number}" for number in range(len(PROMO_AVERAGES))],
             "evaluation": PROMO_AVERAGES,
         }

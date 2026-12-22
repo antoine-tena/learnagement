@@ -161,18 +161,19 @@ def register_callbacks(app):
             prof_data is None
             or not isinstance(prof_data, pd.DataFrame)
             or prof_data.empty
-            or not {"promo", "nom", "date", "etudiant", "evaluation"}.issubset(prof_data.columns)
+            or not {"promo", "nom", "date", "id_etudiant", "etudiant", "evaluation"}.issubset(
+                prof_data.columns
+            )
         ):
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
         filtered = prof_data[
             (prof_data["promo"] == promo_selectionnee) & (prof_data["nom"] == matiere_selectionnee)
         ]
-        if controle_selectionne == "moyenne":
-            notes_promo = filtered.groupby(["etudiant"])["evaluation"].mean()
-        else:
-            filtered = filtered[filtered["date"] == controle_selectionne].set_index("etudiant")
-            notes_promo = filtered["evaluation"]
+        if controle_selectionne != "moyenne":
+            filtered = filtered[filtered["date"] == controle_selectionne]
+        students = notes_tools.grades_by_student(filtered)
+        notes_promo = students["evaluation"]
 
         if notes_promo.empty:
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
@@ -224,9 +225,13 @@ def register_callbacks(app):
         )
 
         # affichage du classement :
-        classement_text = (
-            f"Moyenne : {moyenne:.2f}/20 , Médiane : {mediane:.2f}/20 , Ecart-type : {ecart_type:.2f}, \nPodium :",
-        )  # {' - '.join(map(str, podium))}",
+        classement_text = "\n".join(
+            [
+                f"Moyenne : {moyenne:.2f}/20 , Médiane : {mediane:.2f}/20 , Ecart-type : {ecart_type:.2f},",
+                "Podium :",
+                *notes_tools.podium_lines(students),
+            ]
+        )
 
         return fig, classement_text
 
