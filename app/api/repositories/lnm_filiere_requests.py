@@ -13,7 +13,7 @@ __requests = {
         "description": "Return the list of filieres",
         "auth": False,
         "request": """
-                        SELECT LNM_filiere.*, ExplicitSecondaryKs_LNM_filiere.ExplicitSecondaryK
+                        SELECT LNM_filiere.*, ExplicitSecondaryKs_LNM_filiere."ExplicitSecondaryK"
                         FROM LNM_filiere
                         JOIN ExplicitSecondaryKs_LNM_filiere
                             ON ExplicitSecondaryKs_LNM_filiere.id_filiere = LNM_filiere.id_filiere
@@ -27,7 +27,7 @@ __requests = {
         "description": "Return the list of statuts",
         "auth": True,
         "request": """
-                        SELECT LNM_statut.*, ExplicitSecondaryKs_LNM_statut.ExplicitSecondaryK
+                        SELECT LNM_statut.*, ExplicitSecondaryKs_LNM_statut."ExplicitSecondaryK"
                         FROM LNM_statut
                         JOIN ExplicitSecondaryKs_LNM_statut
                             ON ExplicitSecondaryKs_LNM_statut.id_statut = LNM_statut.id_statut
@@ -42,7 +42,7 @@ __requests = {
         "auth": True,
         "request": """
                         SELECT LNM_groupe_type.*,
-                            ExplicitSecondaryKs_LNM_groupe_type.ExplicitSecondaryK
+                            ExplicitSecondaryKs_LNM_groupe_type."ExplicitSecondaryK"
                         FROM LNM_groupe_type
                         JOIN ExplicitSecondaryKs_LNM_groupe_type
                             ON ExplicitSecondaryKs_LNM_groupe_type.id_groupe_type
@@ -58,7 +58,7 @@ __requests = {
         "auth": True,
         "request": """
                         SELECT LNM_seance_type.*,
-                            ExplicitSecondaryKs_LNM_seance_type.ExplicitSecondaryK
+                            ExplicitSecondaryKs_LNM_seance_type."ExplicitSecondaryK"
                         FROM LNM_seance_type
                         JOIN ExplicitSecondaryKs_LNM_seance_type
                             ON ExplicitSecondaryKs_LNM_seance_type.id_seance_type
@@ -83,7 +83,7 @@ __requests = {
                     = APC_competence.id_competence
             JOIN LNM_filiere
                 ON APC_competence_as_filiere_as_statut.id_filiere = LNM_filiere.id_filiere
-            WHERE nom_filiere = %(nom_filiere)s""",
+            WHERE LOWER(nom_filiere) = LOWER(%(nom_filiere)s)""",
         "params": lambda nom_filiere: {"nom_filiere": nom_filiere},
         "allowedRolesRequester": "anonymous",
     },
@@ -154,7 +154,7 @@ __requests = {
         "auth": True,
         "request": """
                         SELECT LNM_promo.id_promo,
-                            ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo"
+                            ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo"
                         FROM LNM_promo
                         JOIN ExplicitSecondaryKs_LNM_promo
                             ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo;
@@ -178,11 +178,11 @@ __requests = {
                 DATE_FORMAT(LNM_stage.date_debut, '%Y-%m-%d') AS "date_debut",
                 DATE_FORMAT(LNM_stage.date_fin, '%Y-%m-%d') AS "date_fin",
                 LNM_stage.nature,
-                ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK AS "student_fullname",
+                ExplicitSecondaryKs_LNM_etudiant."ExplicitSecondaryK" AS "student_fullname",
                 LNM_etudiant.mail,
                 LNM_etudiant.id_etudiant,
-                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "filiere",
-                ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK AS "teacher_fullname",
+                ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "filiere",
+                ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK" AS "teacher_fullname",
                 LNM_enseignant.id_enseignant,
                 LNM_enseignant.mail AS "teacher_mail",
                 CASE
@@ -201,7 +201,8 @@ __requests = {
             LEFT JOIN LNM_enseignant ON LNM_enseignant.id_enseignant = LNM_stage.id_enseignant
             LEFT JOIN ExplicitSecondaryKs_LNM_enseignant
                 ON ExplicitSecondaryKs_LNM_enseignant.id_enseignant = LNM_enseignant.id_enseignant
-            WHERE LNM_filiere.nom_filiere LIKE %(nom_filiere)s AND LNM_promo.annee LIKE %(annee)s;
+            WHERE LOWER(LNM_filiere.nom_filiere) LIKE LOWER(%(nom_filiere)s)
+                AND CONCAT(LNM_promo.annee, '') LIKE %(annee)s;
                     """,
         "params": lambda nom_filiere, annee: {"nom_filiere": nom_filiere, "annee": annee},
         "allowedRolesRequester": {

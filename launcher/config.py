@@ -110,7 +110,16 @@ COMPOSE_FRAGMENTS = {
     "qdrant": "deploy/compose/qdrant.yml",
     "ai_service": "app/assistant/service/compose.yaml",
 }
+
+
 # compose lit aussi son .env, pour les variables qu'il interpole
+def engine_containers(containers: list[str], db_engine: str) -> list[str]:
+    """Les conteneurs de l'instance selon son moteur : PostgreSQL n'a pas phpMyAdmin."""
+    if db_engine != "postgres":
+        return list(containers)
+    return ["data_postgres" if c == "data_mysql" else c for c in containers if c != "phpmyadmin"]
+
+
 COMPOSE_DIR = "deploy"
 PROD_ENV = "prod"
 envs = {"dev", "monitoring", "ia", PROD_ENV}

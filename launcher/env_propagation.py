@@ -12,6 +12,7 @@ from launcher.config import (
     GREEN,
     NC,
     PROD_ENV,
+    engine_containers,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -73,7 +74,8 @@ def propagate_container_envs(
     """Génère les fichiers `.env.<conteneur>` minimaux pour l'environnement actif."""
     manifest = load_learnagement_manifest(manifest_path)
     source = parse_dotenv(env_file)
-    active = list(CONTAINERS.get(env_name, ()))
+    db_engine = source.get("DB_ENGINE", "mysql").strip().lower()
+    active = engine_containers(list(CONTAINERS.get(env_name, ())), db_engine)
     rendered = render_all_containers(manifest, source, containers=active, profile=env_name)
     written: dict[str, Path] = {}
     for container, env_vars in rendered.items():
