@@ -152,6 +152,7 @@ def generate(size: FakeDataSize, seed: int = DEFAULT_SEED) -> str:
         header,
         people_sql(students, teachers, staff),
         roles_sql(teachers, staff),
+        activities.internship_cities(),
         activities.internships(rng, students, teachers),
         activities.mobility_wishes(rng, students),
         activities.module_responsables(len(teachers)),

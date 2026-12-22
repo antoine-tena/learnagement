@@ -55,7 +55,7 @@
                                 <?= $t->e(t('internship_form.job_title')) ?> <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="intitule" name="intitule" required
-                                   maxlength="50"
+                                   maxlength="255"
                                    placeholder="<?= $t->e(t('internship_form.e_g_back_end_developer')) ?>"
                                    value="<?= htmlspecialchars($saisie['intitule'] ?? '') ?>"
                                    class="w-full text-sm text-[#0f2744] bg-slate-50 border border-black/10 rounded-lg px-3 py-2.5 outline-none focus:border-blue-500 focus:bg-white transition-colors placeholder-slate-400">
