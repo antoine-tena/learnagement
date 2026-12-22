@@ -175,6 +175,9 @@ Actuellement 4 instances en parallèle sont possibles.
   `V0.5.6`).
   - Nouvelles routes, réservées aux administratifs : `POST /import/ade/sessions` (l'instantané
     d'un agenda) et `GET /import/ade/unrecognized` (ce qui n'a pas été reconnu).
+  - Nouvelles commandes du lanceur `export-teacher-data ID [--output FICHIER]` et
+    `erase-teacher-data ID` : accès et effacement demandés par un enseignant sur ces séances
+    ([conservation.md](docs/legal/conservation.md)).
   - Nouvelle commande `learnagement-scraping ade-import`
     ([app/importers](app/importers/README.md)) ; elle se lance à la main après `ical-sync`.
   - `EXT_seance_planned`, qu'aucun code n'utilisait, change de colonnes : `duree_h` et
