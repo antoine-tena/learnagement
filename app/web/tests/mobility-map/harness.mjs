@@ -1,11 +1,17 @@
 // Charge le script d'une page de carte de mobilité dans Node, avec un DOM, Leaflet et fetch
 // simulés, puis écrit sur la sortie ce que la page a fait (appels, marqueurs, éléments cachés).
-// Usage : node harness.mjs <page PHP, depuis web/> <scénario : student|anonymous> [mode : student|public]
+// Usage : node harness.mjs <page PHP, depuis web/> <scénario> [mode : student|public]
+// Scénarios : student, anonymous, ou un de SCENARIO_RESPONSES (fixtures.mjs).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { API_RESPONSES, AUTH_FREE_PATHS, INITIAL_VALUES } from './fixtures.mjs';
+import {
+    API_RESPONSES,
+    AUTH_FREE_PATHS,
+    INITIAL_VALUES,
+    SCENARIO_RESPONSES,
+} from './fixtures.mjs';
 
 const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const [pagePath, scenario, mode = 'student'] = process.argv.slice(2);
@@ -69,7 +75,8 @@ function apiAnswer(path, searchParams) {
         if (!anneeScolaire) return { status: 422, body: { detail: 'Missing annee_scolaire' } };
         quotaAnneeScolaire = anneeScolaire;
     }
-    const body = API_RESPONSES[normalizedPath];
+    const responses = { ...API_RESPONSES, ...SCENARIO_RESPONSES[scenario] };
+    const body = responses[normalizedPath];
     return body === undefined ? { status: 404, body: { detail: 'Not Found' } } : { status: 200, body };
 }
 

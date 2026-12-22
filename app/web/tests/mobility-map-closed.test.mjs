@@ -84,5 +84,6 @@ test('les textes de la saisie close existent en anglais', () => {
 test('le statut de campagne distingue la saisie close', async () => {
     globalThis.fetch = async () => ({ ok: true, json: async () => ({ is_open: false, is_closed: true }) });
 
-    assert.deepEqual(await fetchCampaignStatus(), { isOpen: false, isClosed: true });
+    const expected = { isOpen: false, isClosed: true, isUnassigned: false };
+    assert.deepEqual(await fetchCampaignStatus(), expected);
 });

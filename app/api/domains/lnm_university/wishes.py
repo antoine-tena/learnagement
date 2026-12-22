@@ -11,6 +11,7 @@ from models.request import SQLRequest
 from models.user import User
 
 from ._db import db_request
+from .unassigned import is_unassigned_student
 from .wish_phase import ensure_wishes_open, is_wish_phase_closed
 
 router = APIRouter()
@@ -132,10 +133,17 @@ def get_campaign_status(
         ),
     )
     is_launched = bool(result and result[0].get("mobility_z_score") is not None)
-    is_closed = is_wish_phase_closed(
-        current_user, _OWNER_STUDENT_RULE, {"id_etudiant": id_etudiant}
+    owner_params = {"id_etudiant": id_etudiant}
+    is_closed = is_wish_phase_closed(current_user, _OWNER_STUDENT_RULE, owner_params)
+    # Rien n'est publié tant que la saisie reste ouverte.
+    is_unassigned = is_closed and is_unassigned_student(
+        current_user, _OWNER_STUDENT_RULE, owner_params
     )
-    return {"is_open": is_launched and not is_closed, "is_closed": is_closed}
+    return {
+        "is_open": is_launched and not is_closed,
+        "is_closed": is_closed,
+        "is_unassigned": is_unassigned,
+    }
 
 
 @router.get(

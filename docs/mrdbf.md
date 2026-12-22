@@ -92,6 +92,9 @@ Un renommage se fait donc avec ses vues et `CAS_ETUDIANTS_2_PROMO`, dans la mêm
 
 ## Cinq questions pour Flavien
 
+À poser avec learnagement#T-98. En attendant, le fork considère l'ancien moteur comme retiré et ne
+garde que les vues `ExplicitSecondaryKs_*`.
+
 1. La production utilise-t-elle encore les écrans de `rawWebApp` et les tables `VIEW_*` ?
 2. La suppression des cinq tables est-elle définitive, ou l'idée doit-elle revenir ?
 3. Si elle revient : pour quels écrans, et avec quels droits, `allow_insert` et `allow_update` ne
