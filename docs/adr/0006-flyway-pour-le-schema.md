@@ -1,4 +1,4 @@
-# 0001 · Les évolutions du schéma passent par Flyway
+# 0006 · Les évolutions du schéma passent par Flyway
 
 Réponse de Flavien Vernier, 2026-12-10.
 

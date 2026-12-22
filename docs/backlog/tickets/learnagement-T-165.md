@@ -20,7 +20,7 @@ réponses aux assistants que les enseignants et les étudiants utilisent déjà.
 
 ## Files
 
-- `docs/adr/0001-acces-externe-jeton-service.md` — source of truth des limites
+- `docs/adr/0005-acces-externe-jeton-service.md` — source of truth des limites
 
 ## Done when
 

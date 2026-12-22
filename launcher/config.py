@@ -10,46 +10,29 @@ NC = "\033[0m"  # No color
 
 # Les conteneurs de chaque environnement, un fragment compose chacun (COMPOSE_FRAGMENTS).
 # Dans aucune liste pour l'instant : `etl` (Mage AI), premier essai.
+# `monitoring` et `ia` partent de `dev` : un service ajouté à `dev` les suit.
+_DEV_CONTAINERS = [
+    "data_mysql",
+    "flyway",
+    "phpmyadmin",
+    "backend",
+    "web",
+    "dashboards",
+    "assistant",
+    "frontend",
+]
 CONTAINERS = {
-    "dev": [
-        "data_mysql",
-        "flyway",
-        "phpmyadmin",
-        "backend",
-        "web",
-        "dashboards",
-        "assistant",
-        "frontend",
-    ],
+    "dev": _DEV_CONTAINERS,
     # Environnement de dev augmenté de GlitchTip pour essayer les alertes, traces et sondes.
     "monitoring": [
-        "data_mysql",
-        "flyway",
-        "phpmyadmin",
-        "backend",
-        "web",
-        "dashboards",
-        "assistant",
-        "frontend",
+        *_DEV_CONTAINERS,
         "glitchtip_postgres",
         "glitchtip_valkey",
         "glitchtip",
         "glitchtip_worker",
     ],
     # Environnement de dev augmenté du service IA (Ollama, Qdrant, ai_service).
-    "ia": [
-        "data_mysql",
-        "phpmyadmin",
-        "backend",
-        "web",
-        "dashboards",
-        "assistant",
-        "frontend",
-        "ollama",
-        "ollama_init",
-        "qdrant",
-        "ai_service",
-    ],
+    "ia": [*_DEV_CONTAINERS, "ollama", "ollama_init", "qdrant", "ai_service"],
     # `socket_proxy` et `traefik` s'en vont avec TRAEFIK_MODE=none. phpMyAdmin ne publie son port
     # que sur la machine (deploy/compose/phpmyadmin.yml), sans passer par Traefik.
     "prod": [

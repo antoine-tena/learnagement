@@ -8,7 +8,7 @@ Avant le premier lancement de l'application, assurez-vous que tout les fichiers 
 
 ### Installer uv
 
-Suivre le [guide d'installation de uv](https://docs.astral.sh/uv/getting-started/installation/). Il faut Python 3.12 ou supérieur.
+Suivre le [guide d'installation de uv](https://docs.astral.sh/uv/getting-started/installation/). Il faut Python 3.14 ou supérieur.
 
 ### Lancement de l'application
 
