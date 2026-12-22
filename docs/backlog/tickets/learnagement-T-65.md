@@ -1,7 +1,7 @@
 # learnagement#T-65 · Un projet du lab passe dans app/ en une commande
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: in progress — branch fix/t65-mes-absences, since 2026-12-21
+- **Status**: to verify — « Mes absences » ouvert dans un navigateur après `lab promote` ; avant la promotion, le menu et le laissez-passer mènent à sa page (2026-12-22)
 - **Opened**: 2026-12-08
 - **Effort**: L · **Owner**: @antoine-tena · **Due**: —
 - **Session**: claude sonnet high
@@ -60,3 +60,11 @@ le domaine ; le mode `local`, par ports, ne sert pas les projets.
 - `app/api/tests/test_projects_auth.py` : 7 passed (dans les 454 tests de `app/api/tests/`)
 - `app/web/tests/projects.test.mjs` : 3 passed (dans les 30 tests de `app/web`)
 - Reste à vérifier : essai réel en conteneurs et navigateur de « Mes absences » avant et après `lab promote`.
+
+## Essai réel (2026-12-22)
+Une instance jetable en mode `domain`, le projet créé par `lab new php/vanilla mes-absences` et
+lancé par `lab run`, a révélé les défauts corrigés dans `fix/t65-mes-absences` (API qui ne démarrait
+pas, liens en `http` derrière Traefik, projet non isolé, Ctrl-C qui coupait `compose down`).
+Le navigateur, connecté en étudiant, voit « Mes absences » dans son menu et arrive sur
+`https://mes-absences.localhost:…/`. L'essai s'est arrêté là : il reste `lab promote`, puis la même
+page servie depuis `app/projects/`.
