@@ -72,7 +72,10 @@ def test_upload_valid_and_invalid_maquette() -> None:
     assert bad_annees == []
 
 
-def test_compare_success_and_403_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_compare_success_and_403_refusal(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in("administratif")
     cbs = _Collector()
     callbacks.register_callbacks(cbs)
 
@@ -99,13 +102,13 @@ def test_compare_success_and_403_refusal(monkeypatch: pytest.MonkeyPatch) -> Non
     data_table_cls = dash_table.DataTable  # type: ignore[attr-defined]
     with monkeypatch.context() as m:
         m.setattr(maquette_tools, "load_maquettes", lambda _t, _f: (db_df, []))
-        ok_view = cbs.by_name["cb_compare"](1, file_records, None, None, None, "tok")
+        ok_view = cbs.by_name["cb_compare"](1, file_records, None, None, None)
         assert isinstance(ok_view, html.Div)
         assert len(_collect_components(ok_view, data_table_cls)) == 1
         assert len(_collect_components(ok_view, dbc.Alert)) == 0
 
     monkeypatch.setattr(app_tools, "get_endpoint", _forbidden_403)
-    err_view = cbs.by_name["cb_compare"](1, file_records, None, None, None, "tok")
+    err_view = cbs.by_name["cb_compare"](1, file_records, None, None, None)
     alerts = _collect_components(err_view, dbc.Alert)
     assert len(alerts) == 1
     assert alerts[0].color == "danger"
