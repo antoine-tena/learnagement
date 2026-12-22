@@ -1,7 +1,7 @@
 # learnagement#T-70 · Suivi de production : routes lentes, plantages, alertes par mail
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: blocked — waiting for Antoine (alerte sur les routes lentes, voir « Reste »)
+- **Status**: to verify — production, sous Traefik avec le vrai domaine (`/suivi`, SDK vers l'adresse publique)
 - **Opened**: 2026-12-10
 - **Effort**: M · **Owner**: @antoine-tena · **Due**: — · **Session**: claude sonnet high
 - **Touches**: `deploy/compose/` (nouveau fragment), `deploy/env.*`, `launcher/config.py`, `app/api/app.py`, `app/dashboards/main.py`, `app/web/` (init), `docs/prod.md` ; migration non ; contrat d'API non
@@ -64,10 +64,10 @@ tiers. Canal par défaut : le **mail** (le SMTP de l'université), un webhook en
 
 ## Reste
 - **p95 au-dessus de `MONITORING_SLOW_MS`** : GlitchTip 7 n'a pas d'alerte sur les durées (erreurs
-  et sondes seulement). À décider : y renoncer (lecture dans *Performance*), ou un script qui lit
-  l'API de GlitchTip et envoie le mail.
+  et sondes seulement). Décidé le 2026-12-22 : y renoncer, les durées se lisent dans
+  *Performance* ; un script à part serait un second système d'alerte à entretenir.
 - La sonde de l'API n'appelle pas `/api/health` (API non publiée, certificat auto-signé) : sonde
   *TCP Port*.
 - `MONITORING_ALERT_EMAILS`, `MONITORING_WEBHOOK_URL`, `MONITORING_SLOW_MS` ne sont lues par aucun
-  code : les retirer, ou les garder comme repères.
+  code. Décidé le 2026-12-22 : gardées comme repères, dites telles dans `deploy/env.skeleton`.
 - Non essayé : sous Traefik avec un vrai domaine (SDK vers l'adresse publique, `/suivi`).
