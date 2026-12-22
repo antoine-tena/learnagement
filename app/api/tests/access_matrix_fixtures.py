@@ -158,9 +158,8 @@ CREATE TABLE MOB_assignment (
 CREATE TABLE MOB_campaign (
     id_campaign INTEGER PRIMARY KEY, wishes_closed_at TEXT, wishes_closed_by INTEGER
 );
-CREATE TABLE MOB_quotas (
-    id_filiere_quota INTEGER PRIMARY KEY, annee_scolaire TEXT, filiere TEXT, quota INTEGER DEFAULT 5
-);
+CREATE TABLE MOB_filiere_quota
+    (id_filiere INTEGER, annee_scolaire TEXT, id_semestre INTEGER, places INTEGER);
 
 INSERT INTO LNM_filiere VALUES (1, 'IDU', 202);
 INSERT INTO LNM_statut VALUES (1, 'FI');
@@ -193,7 +192,7 @@ INSERT INTO MOB_partner_university VALUES (1, 'EPFL', 'Suisse', 'Lausanne', 5, 5
 INSERT INTO MOB_wish VALUES (1, 101, 1, 1, 1, '2026-11-01');
 INSERT INTO MOB_assignment VALUES (1, 101, 1, 1, 'assigned');
 INSERT INTO MOB_campaign VALUES (1, NULL, NULL);
-INSERT INTO MOB_quotas VALUES (1, '2026-2027', 'IDU', 5);
+INSERT INTO MOB_filiere_quota VALUES (1, '2026-2027', 8, 5);
 """
 
 # Paramètres de chemin utilisés pour instancier les routes paramétrées dans la matrice.
@@ -235,6 +234,7 @@ RULE_PARAMS: dict[str, Any] = {
 
 ROUTE_QUERY_PARAMS: dict[tuple[str, str], dict[str, str]] = {
     ("GET", "/university/admin/mobility-quotas"): {"annee_scolaire": "2026-2027"},
+    ("GET", "/university/etudiant/{id_etudiant}/quota"): {"annee_scolaire": "2026-2027"},
 }
 
 ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
@@ -251,6 +251,18 @@ ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
         "date_debut": "2026-06-01",
         "date_fin": "2026-08-31",
         "nature": "stage",
+    },
+    ("POST", "/import/ade/sessions"): {
+        "calendar": "IDU",
+        "snapshot_at": "2026-10-01T02:00:00Z",
+        "sessions": [
+            {
+                "uid": "a",
+                "summary": "INFO101 (CM)",
+                "start": "2026-11-10T08:00:00Z",
+                "end": "2026-11-10T09:00:00Z",
+            }
+        ],
     },
     ("POST", "/import/scraping/disciplines"): {"disciplines": ["Informatique"]},
     ("POST", "/import/scraping/enseignants"): {

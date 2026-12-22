@@ -79,7 +79,7 @@ def _determine_promo_from_cas_groups(members: list[str]) -> int | None:
                 FROM LNM_promo
                 JOIN ExplicitSecondaryKs_LNM_promo
                   ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo
-                WHERE ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK = :promo_name
+                WHERE LOWER(ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK") = LOWER(:promo_name)
             """),
                 {"promo_name": promo_name},
             ).scalar()

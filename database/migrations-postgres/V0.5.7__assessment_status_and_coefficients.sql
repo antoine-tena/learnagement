@@ -14,7 +14,7 @@ ALTER TABLE ETU_classical_evaluation
 CREATE TABLE LNM_assessment_coefficient (
     id_module INTEGER NOT NULL,
     id_evaluation_type INTEGER NOT NULL,
-    date TIMESTAMP NOT NULL,
+    date TIMESTAMP(0) NOT NULL,
     coefficient NUMERIC(5, 2) NOT NULL,
     PRIMARY KEY (id_module, id_evaluation_type, date),
     CONSTRAINT FK_assessment_coefficient_as_module FOREIGN KEY (id_module)

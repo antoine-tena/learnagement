@@ -29,18 +29,19 @@ BASE_REQUESTS = {
         "request": """SELECT
                 MAQUETTE_module.code_module AS "code_module",
                 MAQUETTE_module.nom AS "nom",
-                CAST(MAQUETTE_module.ECTS AS FLOAT) AS "ECTS",
-                MAQUETTE_module.hCM AS "hCM",
-                MAQUETTE_module.hTD AS "hTD",
-                MAQUETTE_module.hTP AS "hTP",
-                MAQUETTE_module.hPROJ AS "hPROJ",
-                MAQUETTE_module.hPersonnelle AS "hPersonnelle",
-                ROUND((ifnull(MAQUETTE_module.hCM, 0) + ifnull(MAQUETTE_module.hTD,
-                    0) + ifnull(MAQUETTE_module.hTP, 0)) / MAQUETTE_module.ECTS,
-                    2) AS `h/ECTS`,
-                ROUND(MAQUETTE_module.ECTS / (ifnull(MAQUETTE_module.hCM,
-                    0) + ifnull(MAQUETTE_module.hTD, 0) + ifnull(MAQUETTE_module.hTP, 0)),
-                    3) AS `ECTS/h`
+                CAST(MAQUETTE_module."ECTS" AS FLOAT) AS "ECTS",
+                MAQUETTE_module."hCM" AS "hCM",
+                MAQUETTE_module."hTD" AS "hTD",
+                MAQUETTE_module."hTP" AS "hTP",
+                MAQUETTE_module."hPROJ" AS "hPROJ",
+                MAQUETTE_module."hPersonnelle" AS "hPersonnelle",
+                ROUND((COALESCE(MAQUETTE_module."hCM", 0) + COALESCE(MAQUETTE_module."hTD",
+                    0) + COALESCE(MAQUETTE_module."hTP", 0)) / NULLIF(MAQUETTE_module."ECTS", 0),
+                    2) AS "h/ECTS",
+                ROUND(MAQUETTE_module."ECTS" / NULLIF(COALESCE(MAQUETTE_module."hCM",
+                    0) + COALESCE(MAQUETTE_module."hTD", 0)
+                    + COALESCE(MAQUETTE_module."hTP", 0), 0),
+                    3) AS "ECTS/h"
                 FROM MAQUETTE_module
                 GROUP BY MAQUETTE_module.id_module
                 ORDER BY MAQUETTE_module.code_module;""",
@@ -51,7 +52,7 @@ BASE_REQUESTS = {
                 CLASS_session.id_groupe,
                 LNM_groupe.nom_groupe,
                 LNM_promo.id_promo,
-                ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK AS "promo",
+                ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK" AS "promo",
                 MAQUETTE_module_sequence.numero_ordre,
                 MAQUETTE_module_sequence.id_intervenant_principal,
                 MAQUETTE_module_sequence.commentaire,

@@ -44,6 +44,17 @@ def test_build_database_url_postgres(monkeypatch: pytest.MonkeyPatch) -> None:
     assert url.database == "learnagement"
 
 
+def test_postgres_engine_has_its_driver_installed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`create_engine` importe le pilote : sans lui, l'API ne démarre pas sur PostgreSQL."""
+    monkeypatch.setenv("DB_ENGINE", "postgres")
+    monkeypatch.delenv("DB_DRIVER", raising=False)
+    monkeypatch.setenv("POSTGRES_SERVER", "pg-host")
+
+    engine = create_engine(build_database_url())
+
+    assert engine.dialect.driver == "psycopg"
+
+
 def test_login_lookup_is_case_insensitive_on_case_sensitive_engine() -> None:
     """SQLite (comme PostgreSQL) compare `=` en sensible à la casse : LOWER(login) est requis."""
     engine = create_engine("sqlite:///:memory:")

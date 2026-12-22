@@ -183,3 +183,13 @@ def test_every_service_has_resource_limits_and_healthcheck(env_name: str) -> Non
         assert limits.get("memory"), f"{name} sans limite mémoire"
         assert limits.get("cpus"), f"{name} sans limite CPU"
         assert service.get("healthcheck", {}).get("test"), f"{name} sans sonde de santé"
+
+
+@pytest.mark.parametrize("env_name", sorted(CONTAINERS))
+def test_every_dependency_is_a_service_of_the_environment(env_name: str) -> None:
+    """Un `depends_on` vers un service absent empêche l'environnement de démarrer."""
+    variables = PROD_VARIABLES if env_name == "prod" else VARIABLES
+    services = yaml.safe_load(compose.render_compose(CONTAINERS[env_name], variables))["services"]
+    for name, service in services.items():
+        missing = set(service.get("depends_on", {})) - set(services)
+        assert not missing, f"{name} attend {missing}"

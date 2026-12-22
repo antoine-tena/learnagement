@@ -14,7 +14,8 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 >   (`main`) copie le `.env` (mots de passe MySQL, clé JWT, jeton CAS) dans `webApp/` et
 >   `phpbackend/`, servis tels quels par Apache, et rien ne bloque `/.env`. Dès la release qui
 >   contient le correctif : ouvrir `/.env` sur les deux ports web de la production (`…0080`,
->   `…0081`) pour confirmer un 403. S'il était lisible avant, **changer tous les secrets du `.env`**.
+>   `…0081`) pour confirmer un 403. S'il était lisible avant, **changer tous les secrets du `.env`**
+>   (`rotate-secrets`, [docs/prod.md](docs/prod.md#changer-tous-les-secrets)).
 > - **Les sauvegardes restent sur le serveur (learnagement#T-44).** Choisir une destination acceptée pour
 >   des données personnelles (`BACKUP_REPOSITORY` ou montage hôte), puis la brancher (`docs/prod.md`,
 >   « Brancher une destination ») ; choisir aussi où arrive l'alerte d'un échec (`BACKUP_ALERT_URL`).
@@ -22,7 +23,7 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 ## Prérequis
 OS X, Unix or Windows,
 [Podman](https://podman.io/docs/installation) ou [Docker](https://docs.docker.com/get-docker/), au choix,
-Python 3.12 ou plus,
+Python 3.14 ou plus,
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## Installation et lancement
@@ -123,6 +124,33 @@ Hors terminal, les réponses se lisent dans `ANSWER_TRAEFIK_MODE`, `ANSWER_DOMAI
 `ANSWER_ACME_EMAIL`.
 
 
+## Ça ne démarre pas
+
+```bash
+uv run python Learnagement.py doctor
+```
+La commande ne change rien. Elle contrôle uv, podman ou docker et sa compose, la mémoire, le
+disque, les ports (et qui les tient), le `.env` (absent, incomplet, périmé), les conteneurs en
+échec avec leurs dernières lignes de journal, et l'âge des secrets. Chaque problème est suivi de
+la commande qui le règle ; le code de sortie est 1 s'il y en a un bloquant. Aucun secret n'est
+affiché, et les journaux sont masqués (secrets, mails, adresses IP) : relisez-les quand même
+avant de les partager. Elle marche quand le moteur est arrêté, et avec un `python3` 3.11 ou plus
+quand rien d'autre n'est installé (`python3 Learnagement.py doctor`). Essayée sous Linux ; sous
+Windows et macOS, seulement par simulation dans les tests.
+
+## Changer tous les secrets
+
+Après une fuite, instance arrêtée :
+```bash
+uv run python Learnagement.py stop
+uv run python Learnagement.py rotate-secrets
+```
+La commande liste ce qu'elle va changer, demande `oui`, sauvegarde l'ancien `.env`, puis change
+chaque mot de passe là où il vit (base, GlitchTip, Keycloak, dépôt des sauvegardes) avant le
+`.env`. Une étape ratée revient à l'état d'avant. Toutes les personnes connectées sont
+déconnectées. Détail et ce qui reste à la main :
+[docs/prod.md](docs/prod.md#changer-tous-les-secrets).
+
 ## Utilisation
 
 Lors du 1e lancement il vous sera demandé si vous souhaitez charger des données. Hors production,
@@ -184,6 +212,35 @@ Actuellement 4 instances en parallèle sont possibles.
     `GET /learning-units/module-coefficients` et
     `PATCH /modules/{id}/learning-units/{id_learning_unit}/coefficient` (administratif ou
     responsable des études). Un coefficient est strictement positif ; `null` le retire.
+- **2026-12-22** : la comparaison des maquettes ne dépend plus d'une année (`learnagement#T-198`).
+  - Le dossier `app/importers/scripts/matching_26_27/` et ses scripts (dont les deux pages Dash,
+    ports 8051 et 8052) sont remplacés par la commande `learnagement-scraping matching --year
+    2026-2027 --module …` ([app/importers](app/importers/README.md)) : JSON ou CSV, et les
+    graphiques en images avec `--images`.
+- **2026-12-22** : l'emploi du temps d'ADE arrive dans la base (`learnagement#T-110`, migration
+  `V0.5.6`).
+  - Nouvelles routes, réservées aux administratifs : `POST /import/ade/sessions` (l'instantané
+    d'un agenda) et `GET /import/ade/unrecognized` (ce qui n'a pas été reconnu).
+  - Nouvelles commandes du lanceur `export-teacher-data ID [--output FICHIER]` et
+    `erase-teacher-data ID` : accès et effacement demandés par un enseignant sur ces séances
+    ([conservation.md](docs/legal/conservation.md)).
+  - Nouvelle commande `learnagement-scraping ade-import`
+    ([app/importers](app/importers/README.md)) ; elle se lance à la main après `ical-sync`.
+  - `EXT_seance_planned`, qu'aucun code n'utilisait, change de colonnes : `duree_h` et
+    `id_enseignant` disparaissent, `end_date` et `ical_uid` arrivent. Si une ligne y a été ajoutée
+    à la main, la migration s'arrête ([docs/prod.md](docs/prod.md), « Séances prévues »).
+  - Une heure iCal sans fuseau est lue à l'heure de Paris (avant : UTC).
+- **2026-12-22** : deux commandes du lanceur, `doctor` et `rotate-secrets`
+  (`learnagement#T-116`, `learnagement#T-182`). Le `.env` reçoit `SECRETS_ROTATED_AT`, la date
+  des secrets.
+- **2026-12-22** : un étudiant sans place en mobilité le lit sur la carte (`learnagement#T-138`).
+  `GET /university/etudiant/{id}/campaign-status` rend aussi `is_unassigned` : vrai quand la
+  saisie est close, qu'une affectation lancée depuis a réussi et que l'étudiant, qui a soumis des
+  vœux, n'en a reçu aucune place. Lancer l'affectation sans avoir clôturé l'étape 1 ne le dit à
+  personne.
+- **2026-12-22** : le quota de mobilité d'un étudiant n'est plus lisible par tous
+  (`learnagement#T-206`). `GET /university/etudiant/{id}/quota` est réservé à l'étudiant lui-même
+  et aux relations internationales : tout autre compte connecté reçoit `403`.
 - **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
   - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
     `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route
@@ -277,7 +334,7 @@ Actuellement 4 instances en parallèle sont possibles.
     (`domains/maquette_module/`, marquées `ServiceTokenBearer` dans `app/api/openapi.json`).
   - Toute autre route (étudiants, enseignants, mobilité, administration…) ou méthode d'écriture
     (`POST`, `PATCH`, `PUT`, `DELETE`) renvoie `403` ; un jeton absent ou invalide renvoie `401`.
-  - Décision documentée dans [docs/adr/0001-acces-externe-jeton-service.md](docs/adr/0001-acces-externe-jeton-service.md).
+  - Décision documentée dans [docs/adr/0005-acces-externe-jeton-service.md](docs/adr/0005-acces-externe-jeton-service.md).
 - **2026-12-10** : `GET /etudiants` (annuaire minimal, `learnagement#T-72`).
   - Champs retirés de `GET /etudiants` : `id_etudiant` et `ExplicitSecondaryK` ; la route ne renvoie
     plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
@@ -385,7 +442,7 @@ Actuellement 4 instances en parallèle sont possibles.
 
 L'app s'arrête, sans perte de donnée, via la commande :  
 ```bash
-python Learnagement.py -stop
+python Learnagement.py stop
 ```
 
 ## Stop or Clean up from scratch the app
@@ -438,4 +495,4 @@ cp /[INITIAL PATH TO LEARNAGEMENT]/db/backup/VX.X.X__data_XXX[CURENT DATE].sql .
 python Learnagement.py start
 ```
 
-[Doc](docs/README.md) - [Contribuer](CONTRIBUTING.md) - [Backlog](docs/backlog/backlog.md) - [CRediT](./CREDITS.md) - [Licence](./LICENSE)
+[Doc](docs/README.md) - [Contribuer](CONTRIBUTING.md) - [Backlog](docs/backlog/README.md) - [CRediT](./CREDITS.md) - [Licence](./LICENSE)

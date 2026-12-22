@@ -191,6 +191,7 @@ def register_callbacks(app):
             go.Bar(
                 x=X_notes,
                 y=Y_notes,
+                offset=0,  # la barre couvre sa tranche, de n à n + 1
                 marker_color=couleur,
                 text=[str(y) if y > 0 else "" for y in Y_notes],
                 textposition="inside",
@@ -209,8 +210,9 @@ def register_callbacks(app):
         )
 
         # affichage du classement :
+        suffixe = "er" if classement == 1 else "e"
         classement_text = (
-            f"Note : {note_eleve:.2f}/20 - Classement : {classement}e/{len(notes_promo)} {selected.notice}",
+            f"Note : {note_eleve:.2f}/20 - Classement : {classement}{suffixe}/{len(notes_promo)} {selected.notice}",
         )
 
         return fig, classement_text

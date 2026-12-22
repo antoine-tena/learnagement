@@ -221,6 +221,7 @@ def register_callbacks(app):
             go.Bar(
                 x=X_notes,
                 y=Y_notes,
+                offset=0,  # la barre couvre sa tranche, de n à n + 1
                 marker_color="#007bff",
                 text=[str(y) if y > 0 else "" for y in Y_notes],
                 textposition="inside",
