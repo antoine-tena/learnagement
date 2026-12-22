@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app import app
 from auth import authenticate_lnm, login_throttle
-from core.rate_limit import limiter
+from auth.rate_limit import limiter
 from models.user import UserInDB
 
 TOO_MANY_REQUESTS = 429

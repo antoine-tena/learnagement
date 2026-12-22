@@ -12,8 +12,8 @@ import auth.authenticate_cas as authenticate_cas
 import auth.authenticate_lnm as authenticate_lnm
 from api.dependencies import get_user, logger
 from auth.authenticate_tools import create_access_token
+from auth.rate_limit import LOGIN_RATE_LIMIT, limiter
 from core.oidc import decode_oidc_token, is_oidc_enabled
-from core.rate_limit import LOGIN_RATE_LIMIT, limiter
 from core.security import oauth2_scheme_optional
 from models.token import Token
 

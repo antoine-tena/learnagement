@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from access_control.checker import check_route_access
 from api.dependencies import get_current_active_user
-from core.rate_limit import ACTIVATION_RATE_LIMIT, limiter
+from auth.rate_limit import ACTIVATION_RATE_LIMIT, limiter
 from db.connection import get_connection
 from models.user import User
 
