@@ -194,6 +194,24 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : la comparaison des maquettes ne dépend plus d'une année (`learnagement#T-198`).
+  - Le dossier `app/importers/scripts/matching_26_27/` et ses scripts (dont les deux pages Dash,
+    ports 8051 et 8052) sont remplacés par la commande `learnagement-scraping matching --year
+    2026-2027 --module …` ([app/importers](app/importers/README.md)) : JSON ou CSV, et les
+    graphiques en images avec `--images`.
+- **2026-12-22** : l'emploi du temps d'ADE arrive dans la base (`learnagement#T-110`, migration
+  `V0.5.6`).
+  - Nouvelles routes, réservées aux administratifs : `POST /import/ade/sessions` (l'instantané
+    d'un agenda) et `GET /import/ade/unrecognized` (ce qui n'a pas été reconnu).
+  - Nouvelles commandes du lanceur `export-teacher-data ID [--output FICHIER]` et
+    `erase-teacher-data ID` : accès et effacement demandés par un enseignant sur ces séances
+    ([conservation.md](docs/legal/conservation.md)).
+  - Nouvelle commande `learnagement-scraping ade-import`
+    ([app/importers](app/importers/README.md)) ; elle se lance à la main après `ical-sync`.
+  - `EXT_seance_planned`, qu'aucun code n'utilisait, change de colonnes : `duree_h` et
+    `id_enseignant` disparaissent, `end_date` et `ical_uid` arrivent. Si une ligne y a été ajoutée
+    à la main, la migration s'arrête ([docs/prod.md](docs/prod.md), « Séances prévues »).
+  - Une heure iCal sans fuseau est lue à l'heure de Paris (avant : UTC).
 - **2026-12-22** : deux commandes du lanceur, `doctor` et `rotate-secrets`
   (`learnagement#T-116`, `learnagement#T-182`). Le `.env` reçoit `SECRETS_ROTATED_AT`, la date
   des secrets.

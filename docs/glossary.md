@@ -52,6 +52,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | Métier | Code | Table |
 |---|---|---|
 | maquette | `curriculum` | |
+| écart d'heures avec la maquette (mesuré moins prévu) | `gap` | (calculé) |
 | filière | `program` | `LNM_filiere` |
 | classe : une année d'étude d'une filière (IDU 4), dite « promo » dans l'interface | `program_year` | `LNM_promo` |
 | promotion : les diplômés d'une même année ([ADR 0020](adr/0020-promo-classe-et-promotion.md)) | `graduating_cohort` | (aucune) |
@@ -89,6 +90,10 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | prévisionnel | `forecast` | |
 | séance | `class_session` | `CLASS_session` |
 | séance prévue, importée d'ADE | `planned_session` | `EXT_seance_planned` |
+| agenda ADE d'une filière, source d'un import | `calendar` | `EXT_seance_planned_as_calendar` |
+| instantané d'un agenda, à un moment donné | `snapshot` | `EXT_calendar_import` |
+| ancien horaire d'une séance déplacée | `session_move` | `EXT_seance_planned_move` |
+| texte d'ADE que l'import n'a pas reconnu | `unrecognized` | `EXT_seance_planned_unrecognized` |
 | lien de calendrier d'une personne | `calendar_link` | `LNM_calendar` |
 | absence | `absence` | `CLASS_absence` |
 | absentéisme | `absenteeism` | |

@@ -27,7 +27,7 @@ def _run_git(args: list[str], cwd: Path | None = None) -> str | None:
         completed = subprocess.run(
             ["git", *args], cwd=cwd, capture_output=True, text=True, check=True
         )
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except subprocess.CalledProcessError, FileNotFoundError:
         return None
     return completed.stdout.strip() or None
 

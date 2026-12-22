@@ -155,6 +155,8 @@ def init_monitoring(
     sentry_sdk.init(
         dsn=resolved_dsn,
         send_default_pii=False,
+        # Les variables d'une trace portent les valeurs reçues : des noms, des mails.
+        include_local_variables=False,
         traces_sample_rate=rate,
         environment=env,
         before_send=before_send,
