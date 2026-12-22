@@ -9,6 +9,7 @@ from collections.abc import Callable
 from sqlalchemy import Connection, bindparam, text
 
 from db.connection import get_connection, get_read_connection
+from db.dialect import upsert_opening
 
 _INSERT = """
     INSERT INTO LNM_throttle_counter (counter_key, hits, locked_until, expires_at)
@@ -23,12 +24,10 @@ _ASSIGNMENTS = """
     expires_at = CASE WHEN LNM_throttle_counter.expires_at < :now OR :renews_expiry = 1
         THEN :expires_at ELSE LNM_throttle_counter.expires_at END
 """
-_MYSQL_UPSERT = f"{_INSERT} ON DUPLICATE KEY UPDATE {_ASSIGNMENTS}"
-_STANDARD_UPSERT = f"{_INSERT} ON CONFLICT (counter_key) DO UPDATE SET {_ASSIGNMENTS}"
 
 
 def _upsert_for(conn: Connection) -> str:
-    return _MYSQL_UPSERT if conn.dialect.name == "mysql" else _STANDARD_UPSERT
+    return f"{_INSERT} {upsert_opening(conn, 'counter_key')} {_ASSIGNMENTS}"
 
 
 def add_hits(
