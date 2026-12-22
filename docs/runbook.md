@@ -100,6 +100,8 @@ podman-compose (ou docker), et les ports 80 et 443 ouverts.
    ExecStart=/chemin/vers/uv run python Learnagement.py start
    ExecStop=/chemin/vers/uv run python Learnagement.py stop
    TimeoutStopSec=300
+   # Un arrêt demandé sort avec ce code : ce n'est pas une panne
+   SuccessExitStatus=130
 
    [Install]
    WantedBy=default.target
@@ -229,6 +231,7 @@ au lieu de l'étape 2, puis reprendre ici. Avec des sauvegardes locales, recopie
    |---|---|---|
    | « Tous les conteneurs ne sont pas prêts » | un conteneur est malade : `doctor` dit lequel | s'il s'agit de `data_mysql_backup`, régler la destination des sauvegardes, ou `BACKUP=false` le temps de relancer ; de `ade_ical_sync`, `ADE_ICAL_SYNC=false` |
    | « socket de podman est absent » | podman a redémarré sans son socket | `systemctl --user enable --now podman.socket` |
+   | un programme introuvable dans un conteneur, une erreur de podman | un raté passager du serveur | relancer une fois ; si cela revient, garder les journaux et regarder le disque |
    | Flyway, « Migrate failed » | une migration refuse les données | ne rien effacer ; lire la partie de [prod.md](prod.md) qui nomme la migration, ou revenir en arrière |
 
    Remettre `BACKUP=true` dès que la destination répond : sans elle, ni sauvegarde ni effacement
