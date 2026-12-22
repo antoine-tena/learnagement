@@ -111,9 +111,9 @@ def get_student_quota(
     annee_scolaire: SchoolYear,
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> object:
-    # Récupérer la filière de l'étudiant
-    # Note : allowedRolesRequester contient "connected_user" pour permettre à l'étudiant de
-    # l'appeler.
+    # La réponse dit la filière : la route est contrôlée avant la lecture.
+    path = "/university/etudiant/{id_etudiant}/quota"
+    check_route_access("GET", path, current_user, {"id_etudiant": id_etudiant})
     query = """
         SELECT q.id_semestre, q.places, f.nom_filiere
         FROM MOB_filiere_quota q
