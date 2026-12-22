@@ -53,7 +53,7 @@ _WISHES_EXPORT_QUERY = """
         e.mail AS "Email",
         f.nom_filiere AS "Filiere",
         s.nom_statut AS "Statut",
-        COALESCE(e.mobility_note, 'N/A') AS "Note",
+        COALESCE(NULLIF(CONCAT(e.mobility_note, ''), ''), 'N/A') AS "Note",
         w.priority AS "Priorite",
         u.name AS "Universite_Partenaire",
         u.country AS "Pays",
@@ -78,21 +78,21 @@ _ASSIGNMENTS_EXPORT_QUERY = """
         e.mail AS "Email",
         f.nom_filiere AS "Filiere",
         s.nom_statut AS "Statut",
-        COALESCE(e.mobility_note, 'N/A') AS "Note",
-        COALESCE(e.mobility_z_score, 'N/A') AS "Moyenne_Centree_Reduite",
+        COALESCE(NULLIF(CONCAT(e.mobility_note, ''), ''), 'N/A') AS "Note",
+        COALESCE(NULLIF(CONCAT(e.mobility_z_score, ''), ''), 'N/A') AS "Moyenne_Centree_Reduite",
         CASE
             WHEN u.name IS NOT NULL THEN u.name
             WHEN (SELECT COUNT(*) FROM MOB_wish w
                 WHERE w.id_etudiant = e.id_etudiant) = 0 THEN 'Aucun vœu'
             ELSE 'Non affecté'
         END AS "Universite_Affectee",
-        COALESCE((
+        COALESCE(NULLIF(CONCAT((
             SELECT mw.priority
             FROM MOB_wish mw
             WHERE mw.id_etudiant = e.id_etudiant
               AND mw.id_partner_university = a.id_partner_university
             LIMIT 1
-        ), 'N/A') AS "Ordre_Voeu",
+        ), ''), ''), 'N/A') AS "Ordre_Voeu",
         COALESCE(u.country, 'N/A') AS "Pays",
         COALESCE(sem.semestre, 'N/A') AS "Semestre_Affecte",
         CASE

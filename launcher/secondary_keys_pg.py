@@ -9,6 +9,12 @@ def _pg_quote(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
+def quote_column(qualified_column: str) -> str:
+    """`table.colonne` avec la colonne entre guillemets : sa casse est gardée."""
+    table, column = qualified_column.split(".", 1)
+    return f'{table}."{column}"'
+
+
 def tables_without_secondary_key_query() -> str:
     return (
         "SELECT DISTINCT tc.table_name "

@@ -253,6 +253,18 @@ ROUTE_PAYLOADS: dict[tuple[str, str], dict[str, Any]] = {
         "date_fin": "2026-08-31",
         "nature": "stage",
     },
+    ("POST", "/import/ade/sessions"): {
+        "calendar": "IDU",
+        "snapshot_at": "2026-10-01T02:00:00Z",
+        "sessions": [
+            {
+                "uid": "a",
+                "summary": "INFO101 (CM)",
+                "start": "2026-11-10T08:00:00Z",
+                "end": "2026-11-10T09:00:00Z",
+            }
+        ],
+    },
     ("POST", "/import/scraping/disciplines"): {"disciplines": ["Informatique"]},
     ("POST", "/import/scraping/enseignants"): {
         "enseignants": [{"prenom": "Alice", "nom": "Dupont", "mail": "alice@univ.fr"}]

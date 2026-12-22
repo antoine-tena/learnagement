@@ -52,6 +52,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | Métier | Code | Table |
 |---|---|---|
 | maquette | `curriculum` | |
+| écart d'heures avec la maquette (mesuré moins prévu) | `gap` | (calculé) |
 | filière | `program` | `LNM_filiere` |
 | classe : une année d'étude d'une filière (IDU 4), dite « promo » dans l'interface | `program_year` | `LNM_promo` |
 | promotion : les diplômés d'une même année ([ADR 0020](adr/0020-promo-classe-et-promotion.md)) | `graduating_cohort` | (aucune) |
@@ -89,6 +90,10 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | prévisionnel | `forecast` | |
 | séance | `class_session` | `CLASS_session` |
 | séance prévue, importée d'ADE | `planned_session` | `EXT_seance_planned` |
+| agenda ADE d'une filière, source d'un import | `calendar` | `EXT_seance_planned_as_calendar` |
+| instantané d'un agenda, à un moment donné | `snapshot` | `EXT_calendar_import` |
+| ancien horaire d'une séance déplacée | `session_move` | `EXT_seance_planned_move` |
+| texte d'ADE que l'import n'a pas reconnu | `unrecognized` | `EXT_seance_planned_unrecognized` |
 | lien de calendrier d'une personne | `calendar_link` | `LNM_calendar` |
 | absence | `absence` | `CLASS_absence` |
 | absentéisme | `absenteeism` | |
@@ -100,6 +105,10 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | évaluation | `assessment` | |
 | type d'évaluation | `assessment_type` | `LNM_evaluation_type` |
 | note | `grade` | `ETU_classical_evaluation` |
+| état d'une évaluation : noté, absent justifié, absent non justifié, dispensé (« défaillant » qualifie un module ou un semestre, pas une évaluation) | `assessment_status` : `graded`, `excused_absence`, `unexcused_absence`, `exempted` | `ETU_classical_evaluation` |
+| coefficient d'une évaluation dans son module | `assessment_coefficient` | `LNM_assessment_coefficient` |
+| coefficient d'un module dans une UE | `module_coefficient` | `MAQUETTE_module_coefficient` |
+| moyenne, pondérée ou non | `average`, `is_weighted` | (calculée) |
 | évaluation d'une compétence | `competency_assessment` | `ETU_competence_evaluation` |
 | polypoint (nom propre) | `polypoint` | `ETU_polypoint` |
 | rendu | `deliverable` | `LNM_rendu_module`, `LNM_rendu_module_as_*` |
@@ -148,6 +157,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | compte de test (mot de passe connu, un par rôle) | `test_account` | |
 | activation d'un compte (lien à usage unique, mot de passe choisi) | `account_activation`, `activation` | `LNM_account_activation` |
 | cours magistral (CM) | `lecture` | `MAQUETTE_module_sequencage` |
+| diagnostic d'une instance qui ne démarre pas | `doctor`, un résultat : `finding` | |
+| changement de tous les secrets | `secret_rotation` | |
 
 ## Confirmé par Flavien (2026-12-09)
 

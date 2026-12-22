@@ -3,6 +3,7 @@ from dash.dependencies import Input, Output, State
 import dash_bootstrap_components as dbc
 import app_tools
 from . import assessment_rules_data as mccc_tools
+from . import module_coefficients
 
 
 def update_table_m2c3(token, id_filiere, id_statut):
@@ -70,11 +71,14 @@ assessment_rules_layout = html.Div(
             },
             children=[html.Div(id="div_table_m2c3")],
         ),
+        module_coefficients.module_coefficients_layout,
     ]
 )
 
 
 def register_callbacks(app):
+    module_coefficients.register_callbacks(app)
+
     @app.callback(
         Output(component_id="filiere_input", component_property="options"),
         Input(component_id="fake", component_property="value"),

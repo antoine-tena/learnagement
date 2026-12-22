@@ -7,8 +7,10 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 
 _REQUIRED_FIELDS = ("UID", "SUMMARY", "DTSTART", "DTEND")
+_CAMPUS_TIME_ZONE = ZoneInfo("Europe/Paris")
 
 
 class IcalValidationError(Exception):
@@ -49,12 +51,13 @@ def unescape_text(value: str) -> str:
 
 
 def parse_ics_datetime(value: str) -> datetime:
-    """Analyse une date ou date-heure iCal (UTC, locale ou journée entière)."""
+    """Analyse une date ou date-heure iCal (UTC, locale au campus ou journée entière)."""
     raw = value.strip()
     if raw.endswith("Z"):
         return datetime.strptime(raw, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     if "T" in raw:
-        return datetime.strptime(raw, "%Y%m%dT%H%M%S").replace(tzinfo=UTC)
+        local = datetime.strptime(raw, "%Y%m%dT%H%M%S").replace(tzinfo=_CAMPUS_TIME_ZONE)
+        return local.astimezone(UTC)
     parsed_date = datetime.strptime(raw, "%Y%m%d").date()
     return datetime.combine(parsed_date, datetime.min.time(), tzinfo=UTC)
 

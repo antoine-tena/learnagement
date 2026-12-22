@@ -104,8 +104,8 @@ def get_apc_modules(
 ) -> Rows:
     request = {
         "request": """
-            SELECT id_module, code_module, nom, ECTS, id_discipline, id_semestre,
-                   hCM, hTD, hTP, hPROJ, hPersonnelle, id_responsable, commentaire
+            SELECT id_module, code_module, nom, "ECTS", id_discipline, id_semestre,
+                   "hCM", "hTD", "hTP", "hPROJ", "hPersonnelle", id_responsable, commentaire
             FROM MAQUETTE_module
         """,
         "allowedRolesRequester": ["connected_user"],

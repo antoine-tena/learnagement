@@ -28,7 +28,6 @@ TEACHER = User(
     [
         ("/evaluations/classical/etudiants/1", Decimal("12.50"), 12.5),
         ("/evaluations/classical/modules/1", Decimal("12.50"), 12.5),
-        ("/evaluations/classical/modules/1/average", Decimal("12.750000"), 12.75),
         ("/evaluations/classical/enseignants/1", Decimal("12.50"), 12.5),
     ],
 )
@@ -47,4 +46,32 @@ def test_grade_routes_never_turn_a_grade_into_a_database_float(
     response = TestClient(app).get(url)
 
     assert response.json() == [{"evaluation": served_grade}]
+    assert not any(float_type in queries[0] for float_type in ("FLOAT", "DOUBLE", "REAL"))
+
+
+def test_module_averages_never_turn_a_grade_into_a_database_float(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    queries: list[str] = []
+    rows = [
+        {
+            "id_etudiant": 1,
+            "id_module": 1,
+            "evaluation": Decimal(grade),
+            "coefficient": None,
+            "is_coefficient_missing": 1,
+        }
+        for grade in ("12.50", "13.00")
+    ]
+
+    def read_grades(user: User | None, request: SQLRequest, conn: Connection | None = None) -> Rows:
+        queries.append(request.request.upper())
+        return rows
+
+    monkeypatch.setattr(evaluation_package, "db_request", read_grades)
+    monkeypatch.setitem(app.dependency_overrides, get_current_active_user, lambda: TEACHER)
+
+    response = TestClient(app).get("/evaluations/classical/modules/1/average")
+
+    assert response.json() == [{"evaluation": 12.75, "is_weighted": False}]
     assert not any(float_type in queries[0] for float_type in ("FLOAT", "DOUBLE", "REAL"))

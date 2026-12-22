@@ -1,7 +1,7 @@
 # learnagement#T-116 · Une commande qui dit pourquoi Learnagement ne démarre pas
 - **Type**: improvement
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: to verify — `doctor` sur un Windows et un macOS neufs (essayé sous Linux seulement), et l'erreur de roa250
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude sonnet medium
@@ -14,9 +14,9 @@ du projet, et rien n'aide quand il échoue.
 ## Pistes, à choisir ou à remplacer
 
 - [ ] Demander à roa250 l'erreur rencontrée : c'est le premier cas à couvrir
-- [ ] `python Learnagement.py doctor` : podman ou docker, mémoire, disque, ports pris, `.env`
+- [x] `python Learnagement.py doctor` : podman ou docker, mémoire, disque, ports pris, `.env`
       périmé, conteneur en échec et ses dernières lignes de journal
-- [ ] Chaque problème donne la commande qui le règle
+- [x] Chaque problème donne la commande qui le règle
 - [ ] Essayer sur un Windows et un macOS neufs, pas seulement sous Linux
 
 ## Files
