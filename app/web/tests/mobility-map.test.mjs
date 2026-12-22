@@ -7,8 +7,6 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { getCurrentAcademicYear } from '../scripts/mobility-map/api.js';
-
 const TESTS_DIR = dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = join(TESTS_DIR, '..');
 const HARNESS = join(TESTS_DIR, 'mobility-map', 'harness.mjs');
@@ -27,22 +25,18 @@ test('la carte connectée montre les universités et les voeux de l’étudiant'
         'GET /university -> 200',
         'GET /university/etudiant/42/assignment -> 404',
         'GET /university/etudiant/42/wishes -> 200',
+        'GET /university/school-year -> 200',
         'GET /university/etudiant/42/quota -> 200',
     ]);
     assert.deepEqual(page.markerPositions, BOTH_UNIVERSITIES);
     assert.equal(page.hasFiliereFilter, false);
     assert.equal(page.wishesCount, '1/5');
-    assert.equal(page.quotaAnneeScolaire, getCurrentAcademicYear());
+    assert.equal(page.quotaAnneeScolaire, '2026-2027');
     assert.deepEqual(page.quota, { filiere: 'IDU', s8: 2, s9: 1 });
     assert.deepEqual(page.hiddenElements, [
-        'campaignClosedBanner', 'campaignClosedNotice', 'filterForm',
+        'campaignClosedBanner', 'campaignClosedNotice', 'filterForm', 'unassignedNotice',
         'wishesEmpty', 'wishesPanel', 'wishesSubmittedBadge',
     ]);
-});
-
-test('l’année scolaire en cours bascule en septembre', () => {
-    assert.equal(getCurrentAcademicYear(new Date('2026-08-31T12:00:00Z')), '2025-2026');
-    assert.equal(getCurrentAcademicYear(new Date('2026-09-01T12:00:00Z')), '2026-2027');
 });
 
 test('la carte connectée, sans session, montre les universités sans voeux', () => {
@@ -50,8 +44,9 @@ test('la carte connectée, sans session, montre les universités sans voeux', ()
 
     assert.deepEqual(page.markerPositions, BOTH_UNIVERSITIES);
     assert.deepEqual(page.hiddenElements, [
-        'campaignOpenBadge', 'filterForm', 'studentQuotaContainer', 'wishesBtn', 'wishesCount',
-        'wishesEmpty', 'wishesList', 'wishesPanel', 'wishesSubmittedBadge',
+        'campaignOpenBadge', 'filterForm', 'studentQuotaContainer', 'unassignedNotice',
+        'wishesBtn', 'wishesCount', 'wishesEmpty', 'wishesList', 'wishesPanel',
+        'wishesSubmittedBadge',
     ]);
 });
 

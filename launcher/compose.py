@@ -9,7 +9,7 @@ from pathlib import Path
 
 from launcher import traefik
 from launcher.compose_tags import filter_lines
-from launcher.config import COMPOSE_FRAGMENTS, GREEN, NC, PROD_ENV
+from launcher.config import COMPOSE_FRAGMENTS, GREEN, NC, PROD_ENV, engine_containers
 from launcher.docker import (
     COMPOSE_FILE,
     DOCKER_DIR,
@@ -107,11 +107,7 @@ def _is_true(value: str) -> bool:
 
 def active_containers(containers: list[str], mode: str, db_engine: str = "mysql") -> list[str]:
     """Les conteneurs de l'instance : filtre Traefik en mode `none` et adapte le moteur DB."""
-    selected = list(containers)
-    if db_engine == "postgres":
-        selected = [
-            "data_postgres" if c == "data_mysql" else c for c in selected if c != "phpmyadmin"
-        ]
+    selected = engine_containers(containers, db_engine)
     if mode != traefik.MODE_NONE:
         return selected
     return [container for container in selected if container not in traefik.SERVICES]

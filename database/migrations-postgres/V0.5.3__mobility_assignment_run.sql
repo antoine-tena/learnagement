@@ -13,9 +13,9 @@ CREATE TABLE IF NOT EXISTS MOB_assignment_run (
     eligible_count INTEGER DEFAULT NULL,
     assigned_count INTEGER DEFAULT NULL,
     error_code VARCHAR(20) DEFAULT NULL,
-    started_at TIMESTAMP NOT NULL,
-    heartbeat_at TIMESTAMP NOT NULL,
-    finished_at TIMESTAMP DEFAULT NULL
+    started_at TIMESTAMP(0) NOT NULL,
+    heartbeat_at TIMESTAMP(0) NOT NULL,
+    finished_at TIMESTAMP(0) DEFAULT NULL
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS UX_assignment_run_lock ON MOB_assignment_run (running_lock);

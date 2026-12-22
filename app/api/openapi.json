@@ -71,6 +71,128 @@
         "title": "ActivationRequest",
         "type": "object"
       },
+      "AdeImportPayload": {
+        "description": "L'instantané complet d'un agenda : une séance absente est une séance retirée.",
+        "properties": {
+          "allow_mass_cancellation": {
+            "default": false,
+            "title": "Allow Mass Cancellation",
+            "type": "boolean"
+          },
+          "calendar": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Calendar",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/AdeSessionIn"
+            },
+            "maxItems": 10000,
+            "minItems": 1,
+            "title": "Sessions",
+            "type": "array"
+          },
+          "snapshot_at": {
+            "format": "date-time",
+            "title": "Snapshot At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendar",
+          "snapshot_at",
+          "sessions"
+        ],
+        "title": "AdeImportPayload",
+        "type": "object"
+      },
+      "AdeImportResult": {
+        "properties": {
+          "cancellations_held": {
+            "default": 0,
+            "title": "Cancellations Held",
+            "type": "integer"
+          },
+          "cancelled": {
+            "default": 0,
+            "title": "Cancelled",
+            "type": "integer"
+          },
+          "created": {
+            "default": 0,
+            "title": "Created",
+            "type": "integer"
+          },
+          "imported": {
+            "default": 0,
+            "title": "Imported",
+            "type": "integer"
+          },
+          "moved": {
+            "default": 0,
+            "title": "Moved",
+            "type": "integer"
+          },
+          "unchanged": {
+            "default": 0,
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "unrecognized_sessions": {
+            "default": 0,
+            "title": "Unrecognized Sessions",
+            "type": "integer"
+          },
+          "updated": {
+            "default": 0,
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "title": "AdeImportResult",
+        "type": "object"
+      },
+      "AdeSessionIn": {
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Description",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 1000,
+            "title": "Summary",
+            "type": "string"
+          },
+          "uid": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "summary",
+          "start",
+          "end"
+        ],
+        "title": "AdeSessionIn",
+        "type": "object"
+      },
       "AssignmentRunPayload": {
         "properties": {
           "annee_eligible": {
@@ -79,7 +201,6 @@
             "type": "integer"
           },
           "annee_scolaire": {
-            "default": "2025-2026",
             "title": "Annee Scolaire",
             "type": "string"
           },
@@ -92,6 +213,9 @@
             "type": "array"
           }
         },
+        "required": [
+          "annee_scolaire"
+        ],
         "title": "AssignmentRunPayload",
         "type": "object"
       },
@@ -387,6 +511,19 @@
           "prenom"
         ],
         "title": "CasUserProvision",
+        "type": "object"
+      },
+      "CurrentSchoolYear": {
+        "properties": {
+          "annee_scolaire": {
+            "title": "Annee Scolaire",
+            "type": "string"
+          }
+        },
+        "required": [
+          "annee_scolaire"
+        ],
+        "title": "CurrentSchoolYear",
         "type": "object"
       },
       "DisciplinesImportPayload": {
@@ -1037,6 +1174,101 @@
           "number_of_places"
         ],
         "title": "UniversityPlacePayload",
+        "type": "object"
+      },
+      "UnrecognizedElementOut": {
+        "properties": {
+          "element": {
+            "title": "Element",
+            "type": "string"
+          },
+          "raw_text": {
+            "title": "Raw Text",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "element",
+          "raw_text",
+          "reason"
+        ],
+        "title": "UnrecognizedElementOut",
+        "type": "object"
+      },
+      "UnrecognizedReport": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/UnrecognizedSessionOut"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "total_sessions": {
+            "title": "Total Sessions",
+            "type": "integer"
+          },
+          "unrecognized_sessions": {
+            "title": "Unrecognized Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_sessions",
+          "unrecognized_sessions",
+          "counts",
+          "sessions"
+        ],
+        "title": "UnrecognizedReport",
+        "type": "object"
+      },
+      "UnrecognizedSessionOut": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/UnrecognizedElementOut"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "uid": {
+            "title": "Uid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "summary",
+          "start",
+          "day",
+          "elements"
+        ],
+        "title": "UnrecognizedSessionOut",
         "type": "object"
       },
       "UpdateAssignmentStatusPayload": {
@@ -3305,6 +3537,115 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/import/ade/sessions": {
+      "post": {
+        "operationId": "import_ade_sessions_import_ade_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdeImportPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdeImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Importe l'instantané d'un agenda ADE",
+        "tags": [
+          "administratif",
+          "import"
+        ]
+      }
+    },
+    "/import/ade/unrecognized": {
+      "get": {
+        "operationId": "get_unrecognized_import_ade_unrecognized_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnrecognizedReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Liste ce que l'import d'ADE n'a pas reconnu",
+        "tags": [
+          "administratif",
+          "import"
+        ]
       }
     },
     "/import/scraping/disciplines": {
@@ -6729,6 +7070,33 @@
           }
         ],
         "summary": "Submit university wishes",
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    "/university/school-year": {
+      "get": {
+        "description": "L'année scolaire en cours à Paris, celle des quotas que les pages lisent",
+        "operationId": "get_school_year_university_school_year_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentSchoolYear"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get current school year",
         "tags": [
           "mobility"
         ]

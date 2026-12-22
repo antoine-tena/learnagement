@@ -22,6 +22,7 @@ from domains import (
     apc_data,
     apc_kpi_competence,
     curriculum_graph,
+    import_ade,
     import_scraping,
     lnm_calendar,
     lnm_enseignant,
@@ -89,6 +90,7 @@ app.include_router(lnm_mobility_assignment.router)
 app.include_router(account_activation.router)
 app.include_router(curriculum_graph.router)
 app.include_router(import_scraping.router)
+app.include_router(import_ade.router)
 app.include_router(student_import.router)
 
 

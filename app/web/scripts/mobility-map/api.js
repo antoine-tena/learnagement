@@ -1,3 +1,5 @@
+import { fetchSchoolYear } from '../school-year.js';
+
 export const fetchUniversities = async () => {
     let universities = [];
     try {
@@ -35,12 +37,16 @@ export const fetchCampaignStatus = async () => {
         const statusRes = await fetch('/api.php?path=/university/etudiant/' + window.ENV.USER_ID + '/campaign-status');
         if (statusRes.ok) {
             const statusData = await statusRes.json();
-            return { isOpen: statusData.is_open === true, isClosed: statusData.is_closed === true };
+            return {
+                isOpen: statusData.is_open === true,
+                isClosed: statusData.is_closed === true,
+                isUnassigned: statusData.is_unassigned === true,
+            };
         }
     } catch (e) {
         console.error('Impossible de récupérer le statut de la campagne', e);
     }
-    return { isOpen: false, isClosed: false };
+    return { isOpen: false, isClosed: false, isUnassigned: false };
 };
 
 export const fetchAssignment = async () => {
@@ -55,17 +61,11 @@ export const fetchAssignment = async () => {
     return null;
 };
 
-export function getCurrentAcademicYear(date = new Date()) {
-    const year = date.getFullYear();
-    const startYear = date.getMonth() >= 8 ? year : year - 1;
-    return `${startYear}-${startYear + 1}`;
-}
-
 export const fetchStudentQuota = async () => {
     try {
         const params = new URLSearchParams({
             path: `/university/etudiant/${window.ENV.USER_ID}/quota`,
-            annee_scolaire: getCurrentAcademicYear(),
+            annee_scolaire: await fetchSchoolYear(),
         });
         const response = await fetch(`/api.php?${params}`);
         if (response.ok) {

@@ -84,3 +84,25 @@ def test_exception_in_parameterized_route_captures_template_without_pii() -> Non
     serialized = str(event)
     assert "alice@example.org" not in serialized
     assert "topsecret" not in serialized
+
+
+def test_local_variables_never_leave_with_an_error() -> None:
+    """Les variables d'une trace portent ce que la route a reçu : des noms, par exemple."""
+    captured: list[Event] = []
+
+    def capture(event: Event, _hint: Hint) -> None:
+        captured.append(event)
+        return None
+
+    assert init_monitoring(
+        dsn="http://public@glitchtip.invalid/1", environment="test", extra_before_send=capture
+    )
+
+    teacher_line = "".join(["FICTIF ", "CAMILLE"])  # absent du code source de la trace
+    try:
+        raise RuntimeError("import interrompu")
+    except RuntimeError:
+        sentry_sdk.capture_exception()
+
+    assert len(captured) == 1
+    assert teacher_line not in str(captured[0])

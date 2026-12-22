@@ -1,3 +1,6 @@
+Écrire une requête : en SQL, avec des paramètres liés `:nom`
+([ADR 0022](../../docs/adr/0022-requetes-en-sql-avec-parametres-lies.md)). Des exemples de droits :
+
 requests = {
 
     # Accès anonyme

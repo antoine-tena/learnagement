@@ -104,6 +104,7 @@ fichier à fichier : un changement de `backend_python/user/LNM_university.py` se
 | `front_DashPlotly/` | `app/dashboards/` (`appNN_*.py` : `pages/`) |
 | `front_NextJS/`, `scrapping/` | `lab/javascript/nextjs/`, `app/importers/` |
 | `db/sql/V0.5.0_migration_step_2_postgre.sql` | `database/migrations/V0.5.0__migration_step_2_postgre.sql` (double soulignement, sans le nom de la base) |
+| `app/importers/scripts/matching_26_27/` | `app/importers/src/learnagement_scraping/matching/` (commande `learnagement-scraping matching`) |
 | `db_backup.py` | rien à la racine : la sauvegarde est `deploy/backup/` (learnagement#T-97) |
 | `docker.py`, `docker_compose.py`, `env.py`, `config.py`, `Learnagement_Security.py` | `launcher/` |
 | `docker/<application>/Dockerfile`, `.dockerignore` | `app/<application>/Containerfile`, `.containerignore` |

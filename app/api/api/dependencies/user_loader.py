@@ -35,7 +35,7 @@ def _fetch_administratif(conn: Connection, user_login: str) -> UserInDB | None:
             text("""
         SELECT LNM_administratif.id_administratif AS "id",
                LNM_administratif.*,
-               ExplicitSecondaryKs_LNM_administratif.ExplicitSecondaryK
+               ExplicitSecondaryKs_LNM_administratif."ExplicitSecondaryK"
         FROM LNM_administratif
         JOIN ExplicitSecondaryKs_LNM_administratif
           ON ExplicitSecondaryKs_LNM_administratif.id_administratif
@@ -85,7 +85,7 @@ def _fetch_enseignant(conn: Connection, user_login: str) -> UserInDB | None:
             text("""
         SELECT LNM_enseignant.id_enseignant AS "id",
                LNM_enseignant.*,
-               ExplicitSecondaryKs_LNM_enseignant.ExplicitSecondaryK
+               ExplicitSecondaryKs_LNM_enseignant."ExplicitSecondaryK"
         FROM LNM_enseignant
         JOIN ExplicitSecondaryKs_LNM_enseignant
           ON ExplicitSecondaryKs_LNM_enseignant.id_enseignant = LNM_enseignant.id_enseignant
@@ -158,7 +158,7 @@ def _fetch_etudiant(conn: Connection, user_login: str) -> UserInDB | None:
             text("""
         SELECT LNM_etudiant.id_etudiant AS "id",
                LNM_etudiant.*,
-               ExplicitSecondaryKs_LNM_etudiant.ExplicitSecondaryK
+               ExplicitSecondaryKs_LNM_etudiant."ExplicitSecondaryK"
         FROM LNM_etudiant
         JOIN ExplicitSecondaryKs_LNM_etudiant
           ON ExplicitSecondaryKs_LNM_etudiant.id_etudiant = LNM_etudiant.id_etudiant

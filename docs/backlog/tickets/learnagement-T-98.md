@@ -1,7 +1,7 @@
 # learnagement#T-98 · Répondre à Flavien : ce qu'on lui doit encore
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: review — brouillon prêt à relire par l'utilisateur
+- **Status**: blocked — waiting for la rentrée de janvier 2027 (décision de l'utilisateur, 2026-12-22 : rien pendant les vacances)
 - **Opened**: 2026-12-12
 - **Effort**: XS · **Owner**: @antoine-tena · **Due**: — · **Session**: claude opus low
 - **Touches**: aucun fichier ; un mail, envoyé par l'utilisateur
@@ -23,6 +23,12 @@ Court : Flavien prépare deux pré-productions de recette avant les vacances.
 - [ ] Point 2 du mail du 2026-12-08 resté sans réponse (le front : a, b ou c ; les outils web du
       lab) : rappeler la proposition a) en une ligne ; sans réponse, le fork suit a)
 - [ ] La fuite de l'agenda (learnagement#T-99), présente aussi sur son `dev` : en tête du mail
+- [ ] Signalement des failles : lui proposer `SECURITY.md` pour son dépôt, avec le signalement privé
+      de GitHub à y activer (celui du fork vient de learnagement#T-183)
+
+- [ ] Relire le brouillon à la rentrée : dates, PR ouvertes, « Bonnes fêtes » à retirer
+- [ ] Publier les réponses prêtes aux issues 15 et 6 (fin des ADR 0020 et 0021)
+- [ ] Poser les cinq questions de `docs/mrdbf.md`
 
 ## Brouillon prêt à relire
 

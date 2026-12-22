@@ -57,6 +57,15 @@ $t->extend('layouts/dashboard');
             </div>
         </div>
 
+        <?php if (!$isPublic): ?>
+        <div id="unassignedNotice" role="status" class="hidden w-[22rem] max-w-[calc(100vw-7rem)] rounded-lg border border-amber-300 bg-white p-4 shadow-lg">
+            <p class="text-sm font-bold text-gray-800"><?= $t->e(t('mobility_map.unassigned_title')) ?></p>
+            <p class="mt-1 text-xs text-gray-700"><?= $t->e(t('mobility_map.unassigned_what_happened')) ?></p>
+            <p class="mt-2 text-xs font-semibold text-gray-800"><?= $t->e(t('mobility_map.unassigned_who_to_contact')) ?></p>
+            <p class="mt-1 text-xs text-gray-700"><?= $t->e(t('mobility_map.unassigned_what_remains')) ?></p>
+        </div>
+        <?php endif; ?>
+
         <form id="filterForm" onsubmit="return false;" class="hidden bg-white p-4 rounded-lg shadow-lg border border-gray-200">
             <div class="flex flex-wrap justify-center items-center gap-4">
                 <div class="flex flex-col">
@@ -119,11 +128,9 @@ $t->extend('layouts/dashboard');
 
 <?php $t->startSlot('stylesheet'); ?>
 <!-- Import Leaflet CSS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-crossorigin=""/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<link rel="stylesheet" href="/lib/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/lib/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="/lib/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <link rel="stylesheet" href="/theme/mobility-map.css" />
 <?php $t->endSlot(); ?>
 
@@ -133,14 +140,13 @@ crossorigin=""/>
     $googleMapsApiKey = getenv('GOOGLE_MAPS_API_KEY') ?: ($_ENV['GOOGLE_MAPS_API_KEY'] ?? '');
 ?>
 <!-- Import Leaflet JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin="">
-</script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="/lib/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/lib/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-<!-- Google Maps API pour Street View interactif -->
-<script src="https://maps.googleapis.com/maps/api/js?key=<?= urlencode($googleMapsApiKey) ?>&libraries=places"></script>
+<!-- Google Maps API pour Street View interactif, seulement avec une clé -->
+<?php if ($googleMapsApiKey !== '') : ?>
+    <script src="https://maps.googleapis.com/maps/api/js?key=<?= urlencode($googleMapsApiKey) ?>&libraries=places"></script>
+<?php endif; ?>
 
 <!-- Logic map dédiée -->
 <script src="/theme/mobility-map-carousel.js"></script>

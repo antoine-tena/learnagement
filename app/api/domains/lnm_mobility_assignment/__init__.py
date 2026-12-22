@@ -20,7 +20,12 @@ from .queries import (
     save_assignments,
     sort_students_by_z_score,
 )
-from .quotas_routes import get_mobility_quotas, get_student_quota, save_mobility_quotas
+from .quotas_routes import (
+    get_mobility_quotas,
+    get_school_year,
+    get_student_quota,
+    save_mobility_quotas,
+)
 from .quotas_routes import router as _quotas_router
 from .schemas import (
     AssignmentRunPayload,
@@ -46,6 +51,7 @@ __all__ = [
     "get_eligible_students",
     "get_mobility_quotas",
     "get_mobility_quotas_from_db",
+    "get_school_year",
     "get_student_quota",
     "get_student_wishes",
     "router",

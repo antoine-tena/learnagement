@@ -65,7 +65,7 @@ def get_classical_etudiant_evaluation(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT CAST(evaluation AS FLOAT) AS "evaluation",
+                   SELECT evaluation AS "evaluation",
                           module.id_module,
                           module.code_module,
                           module.nom,
@@ -98,7 +98,7 @@ def get_classical_module_evaluation(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT CAST(evaluation AS FLOAT) AS "evaluation",
+                   SELECT evaluation AS "evaluation",
                           module.nom,
                           DATE_FORMAT(date , '%Y-%m-%dT%H:%i') AS "date"
                    FROM ETU_classical_evaluation AS eval
@@ -129,7 +129,7 @@ def get_classical_module_evaluation_average(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT CAST(AVG(evaluation) AS FLOAT)  AS "evaluation"
+                   SELECT ROUND(AVG(evaluation), 6) AS "evaluation"
                    FROM ETU_classical_evaluation AS eval
                             JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
                    WHERE eval.id_module=%(id_module)s

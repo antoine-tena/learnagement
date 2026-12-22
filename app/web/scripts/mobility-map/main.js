@@ -22,7 +22,7 @@ window.MobilityMapState = {
     wishedUniversities,
 };
 
-const { isOpen, isClosed } = await fetchCampaignStatus();
+const { isOpen, isClosed, isUnassigned } = await fetchCampaignStatus();
 // Une campagne close a été lancée : les voeux restent lisibles.
 const campaignOpen = isOpen || isClosed;
 window.MobilityMapState.campaignOpen = campaignOpen;
@@ -70,7 +70,10 @@ window.flyToUniversity = flyToUniversity;
 window.updateMap = () => updateMap(universities);
 
 renderWishesList();
-if (campaignOpen && !assignment) {
+if (isUnassigned) {
+    document.getElementById('unassignedNotice')?.classList.remove('hidden');
+} else if (campaignOpen && !assignment) {
+    // Sans place, les quotas de la filière se liraient comme des places restantes.
     await fetchStudentQuota();
 }
 updateMap(universities);
