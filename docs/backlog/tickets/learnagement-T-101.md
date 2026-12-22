@@ -31,6 +31,11 @@ de son côté, un attaquant a jusqu'à deux fois plus d'essais.
       compteur par processus). Un verrou pris pendant la panne reste appliqué par le processus qui
       l'a pris.
 
+Décidé le 2026-12-22 : `test_alphabetical_order_follows_versions` est retiré
+(`launcher/tests/test_migrations.py`). Il refusait tout correctif à deux chiffres (`V0.5.12` passe
+avant `V0.5.2` par nom), alors qu'aucun outil n'applique les migrations par nom : Flyway les classe
+par numéro.
+
 ## Files
 
 - `app/api/auth/login_throttle.py` — edit

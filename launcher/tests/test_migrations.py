@@ -27,14 +27,6 @@ def test_each_migration_has_its_own_version() -> None:
     assert not shared, f"versions en double : {shared}"
 
 
-def test_alphabetical_order_follows_versions() -> None:
-    migrations = _versioned()
-    by_name = [name for name, _version in sorted(migrations)]
-    in_version_order = sorted(migrations, key=lambda pair: (pair[1], pair[0]))
-    by_version = [name for name, _version in in_version_order]
-    assert by_name == by_version
-
-
 def test_triggers_are_repeatable_migration() -> None:
     assert (SQL_DIR / "R__trigger_init.sql").is_file()
     assert not (SQL_DIR / "V0.99.0__trigger_init.sql").exists()
