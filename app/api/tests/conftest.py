@@ -6,6 +6,10 @@ ne touche une vraie base ni un vrai service. Une variable déjà définie est ga
 """
 
 import os
+from collections.abc import Iterator
+
+import pytest
+from sqlalchemy import Engine
 
 TEST_ENVIRONMENT = {
     "SESSION_TIMEOUT": "3600",
@@ -24,3 +28,14 @@ TEST_ENVIRONMENT = {
 
 for name, value in TEST_ENVIRONMENT.items():
     os.environ.setdefault(name, value)
+
+
+@pytest.fixture(autouse=True)
+def throttle_engine(monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
+    """Aucun test n'écrit ses compteurs de limites dans une vraie base."""
+    from tests import throttle_database  # après les variables d'environnement ci-dessus
+
+    engine = throttle_database.create_database(throttle_database.IN_MEMORY_URL)
+    throttle_database.use_engine(monkeypatch, engine)
+    yield engine
+    engine.dispose()
