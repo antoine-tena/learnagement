@@ -42,9 +42,20 @@ def _bars(figure) -> dict[int, int]:
 def test_a_student_reads_their_rank_and_the_count_per_band(
     monkeypatch: pytest.MonkeyPatch, own_grade: float, expected_text: str
 ) -> None:
-    own_grades = pd.DataFrame([{"id_module": 1, "date": "2026-11-01", "evaluation": own_grade}])
+    own_grades = pd.DataFrame(
+        [
+            {
+                "id_module": 1,
+                "date": "2026-11-01",
+                "evaluation": own_grade,
+                "assessment_status": "graded",
+            }
+        ]
+    )
+    own_averages = {"modules": [{"id_module": 1, "evaluation": own_grade, "is_weighted": True}]}
     averages = pd.DataFrame({"evaluation": PROMO_AVERAGES})
     monkeypatch.setattr(data, "get_notes_eleves", lambda *_: own_grades)
+    monkeypatch.setattr(data, "get_student_averages", lambda *_: own_averages)
     monkeypatch.setattr(data, "get_average_notes_promo", lambda *_: averages)
 
     figure, rank_text = _callbacks(student)["update_graphique"](1, "moyenne", 7, "token")
@@ -61,9 +72,13 @@ def test_a_teacher_sees_the_count_of_students_per_band(monkeypatch: pytest.Monke
             "date": "2026-11-01",
             "etudiant": [f"etudiant {number}" for number in range(len(PROMO_AVERAGES))],
             "evaluation": PROMO_AVERAGES,
+            "assessment_status": "graded",
         }
     )
     monkeypatch.setattr(data, "get_data_prof", lambda *_: class_grades)
+    monkeypatch.setattr(
+        data, "get_teacher_averages", lambda *_: class_grades.assign(is_weighted=True)
+    )
 
     figure, _ = _callbacks(teacher)["update_graphique"](
         "IDU_4_FISE", "Algorithmique", "moyenne", 9, "token"

@@ -120,6 +120,18 @@ ROUTE_RULES_CORE: dict[tuple[str, str], AccessRule] = {
         "roles": [],
         "owner": {"role": "enseignant", "id": "id_enseignant"},
     },
+    ("GET", "/evaluations/classical/enseignants/{id_enseignant}/assessments"): {
+        "roles": [],
+        "owner": {"role": "enseignant", "id": "id_enseignant"},
+    },
+    ("GET", "/evaluations/classical/enseignants/{id_enseignant}/averages"): {
+        "roles": [],
+        "owner": {"role": "enseignant", "id": "id_enseignant"},
+    },
+    ("GET", "/evaluations/classical/etudiants/{id_etudiant}/averages"): {
+        "roles": [],
+        "owner": {"role": "etudiant", "id": "id_etudiant"},
+    },
     ("GET", "/evaluations/classical/etudiants/{id_etudiant}"): {
         "roles": [],
         "owner": {"role": "etudiant", "id": "id_etudiant"},
