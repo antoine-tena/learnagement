@@ -14,16 +14,17 @@ from .handlers import (
     handle_import,
     handle_upload,
 )
+from identity import SESSION_READY_INPUT, current_token
 
 
 def register_callbacks(app):
     @app.callback(
         Output("app15_promo_single", "options"),
         Output("app15_promo_import", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_options(user_id, token):
+    def update_options(_session_ready):
+        token = current_token()
         options = get_promo_options(token)
         return options, options
 
@@ -47,11 +48,11 @@ def register_callbacks(app):
         State("app15_payload", "data"),
         State("app15_promo_import", "value"),
         State("app15_skip_existing", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
         running=[(Output("app15_btn_check", "disabled"), True, False)],
     )
-    def cb_import(check_clicks, confirm_clicks, payload, default_promo, skip_existing, token):
+    def cb_import(check_clicks, confirm_clicks, payload, default_promo, skip_existing):
+        token = current_token()
         if ctx.triggered_id not in ("app15_btn_check", "app15_confirm_import"):
             raise PreventUpdate
         dry_run = ctx.triggered_id == "app15_btn_check"
@@ -67,11 +68,11 @@ def register_callbacks(app):
         State("app15_prenom", "value"),
         State("app15_mail", "value"),
         State("app15_promo_single", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
         running=[(Output("app15_btn_single", "disabled"), True, False)],
     )
-    def cb_add_single(n_clicks, nom, prenom, mail, id_promo, token):
+    def cb_add_single(n_clicks, nom, prenom, mail, id_promo):
+        token = current_token()
         message, clear = handle_add_single(token, nom, prenom, mail, id_promo)
         if clear:  # succès : on vide les champs, la promotion reste sélectionnée
             return message, "", "", ""

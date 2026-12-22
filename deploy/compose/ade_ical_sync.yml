@@ -29,7 +29,9 @@
         healthcheck:
             test: ["CMD", "python3", "-m", "learnagement_scraping.ical_daemon", "health"]
             start_period: 10m
-            interval: 10m
+            # Court : la première sonde précède la fin du premier passage, et le lanceur attend
+            # la suivante 5 minutes au plus
+            interval: 1m
             timeout: 10s
             retries: 1
         deploy:

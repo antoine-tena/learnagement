@@ -4,13 +4,16 @@
 (`<moteur> compose`).
 """
 
-import json
 import logging
 import os
 import shlex
 import shutil
+import signal
 import stat
 import subprocess
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from launcher.config import GREEN, NC
@@ -72,28 +75,44 @@ def compose_up(options: list[str]) -> None:
     subprocess.run([*compose_command(), "up", *options], cwd=DOCKER_DIR, env=env, check=True)
 
 
+@contextmanager
+def ignore_interrupts() -> Iterator[None]:
+    """Ignore Ctrl-C, ici et dans les commandes lancées : `uv run` relaie au lanceur celui du
+    terminal, qui arrive donc deux fois et couperait l'arrêt des conteneurs."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
 def compose_down() -> None:
     logger.info("%sStop App%s", GREEN, NC)
-    subprocess.run([*compose_command(), "down"], cwd=DOCKER_DIR, check=True)
+    with ignore_interrupts():
+        subprocess.run([*compose_command(), "down"], cwd=DOCKER_DIR, check=True)
     logger.info("%sApp stopped%s", GREEN, NC)
 
 
 def is_compose_running(project_name: str) -> bool:
-    """Dit si un projet compose tourne ; False si l'outil ne sait pas répondre."""
+    """Dit si un conteneur du projet compose tourne ; False si le moteur ne sait pas répondre.
+
+    Le moteur est interrogé par le libellé que posent les deux composes : `podman-compose` n'a
+    pas de commande `ls`.
+    """
+    label = f"label=com.docker.compose.project={project_name}"
     try:
         result = subprocess.run(
-            [*compose_command(), "ls", "--filter", f"name={project_name}", "--format", "json"],
+            [*docker_command(), "ps", "--quiet", "--filter", label],
             capture_output=True,
             text=True,
             check=True,
         )
-        projects = json.loads(result.stdout)
-    except subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError:
+    except subprocess.CalledProcessError, FileNotFoundError:
         return False
-    return any(
-        project["Name"] == project_name and project["Status"].startswith("running")
-        for project in projects
-    )
+    return bool(result.stdout.strip())
 
 
 def is_podman(executable: str) -> bool:

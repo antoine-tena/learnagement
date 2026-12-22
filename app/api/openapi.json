@@ -193,6 +193,42 @@
         "title": "AdeSessionIn",
         "type": "object"
       },
+      "AssessmentCoefficientUpdate": {
+        "description": "Une évaluation est désignée par son type et sa date, dans le module de l'adresse.",
+        "properties": {
+          "coefficient": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coefficient"
+          },
+          "date": {
+            "format": "date-time",
+            "title": "Date",
+            "type": "string"
+          },
+          "id_evaluation_type": {
+            "title": "Id Evaluation Type",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_evaluation_type",
+          "date",
+          "coefficient"
+        ],
+        "title": "AssessmentCoefficientUpdate",
+        "type": "object"
+      },
       "AssignmentRunPayload": {
         "properties": {
           "annee_eligible": {
@@ -588,6 +624,78 @@
         "title": "ImportResult",
         "type": "object"
       },
+      "InternshipLocation": {
+        "description": "Les stages d'une promo dans une ville ; sans coordonnées si la ville est inconnue.",
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "internship_count": {
+            "title": "Internship Count",
+            "type": "integer"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "city",
+          "country",
+          "program",
+          "year",
+          "latitude",
+          "longitude",
+          "internship_count"
+        ],
+        "title": "InternshipLocation",
+        "type": "object"
+      },
       "MobilityQuota": {
         "properties": {
           "id_filiere": {
@@ -630,6 +738,30 @@
           "quotas"
         ],
         "title": "MobilityQuotasUpdatePayload",
+        "type": "object"
+      },
+      "ModuleCoefficientUpdate": {
+        "properties": {
+          "coefficient": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coefficient"
+          }
+        },
+        "required": [
+          "coefficient"
+        ],
+        "title": "ModuleCoefficientUpdate",
         "type": "object"
       },
       "ModuleCreation": {
@@ -2459,6 +2591,39 @@
         ]
       }
     },
+    "/etudiants/stages/locations": {
+      "get": {
+        "description": "Sans étudiant ni adresse. Responsables des études et des stages : toutes les filières. Enseignant : celles que couvre une de ses responsabilités « stage ».",
+        "operationId": "get_internship_locations_etudiants_stages_locations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InternshipLocation"
+                  },
+                  "title": "Response Get Internship Locations Etudiants Stages Locations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Nombre de stages par ville et par promo",
+        "tags": [
+          "administratif",
+          "enseignant",
+          "internship"
+        ]
+      }
+    },
     "/etudiants/without_stage": {
       "get": {
         "description": "Return the list of students",
@@ -3135,6 +3300,98 @@
         ]
       }
     },
+    "/evaluations/classical/enseignants/{id_enseignant}/assessments": {
+      "get": {
+        "description": "Assessments of the modules of a teacher, with their coefficient",
+        "operationId": "get_classical_enseignant_assessments_evaluations_classical_enseignants__id_enseignant__assessments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_enseignant",
+            "required": true,
+            "schema": {
+              "title": "Id Enseignant",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Assessments of my modules",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/evaluations/classical/enseignants/{id_enseignant}/averages": {
+      "get": {
+        "description": "Average of each student in each module the teacher is responsible for",
+        "operationId": "get_classical_enseignant_averages_evaluations_classical_enseignants__id_enseignant__averages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_enseignant",
+            "required": true,
+            "schema": {
+              "title": "Id Enseignant",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Averages of my modules",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
     "/evaluations/classical/etudiants/{id_etudiant}": {
       "get": {
         "description": "Return the list of partner universities",
@@ -3176,6 +3433,52 @@
           }
         ],
         "summary": "Universities",
+        "tags": [
+          "student"
+        ]
+      }
+    },
+    "/evaluations/classical/etudiants/{id_etudiant}/averages": {
+      "get": {
+        "description": "Averages of a student per module and per learning unit",
+        "operationId": "get_classical_etudiant_averages_evaluations_classical_etudiants__id_etudiant__averages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_etudiant",
+            "required": true,
+            "schema": {
+              "title": "Id Etudiant",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Student averages",
         "tags": [
           "student"
         ]
@@ -3229,7 +3532,7 @@
     },
     "/evaluations/classical/modules/{id_module}/average": {
       "get": {
-        "description": "Return the list of partner universities",
+        "description": "One average per student over their graded assessments, anonymous",
         "operationId": "get_classical_module_evaluation_average_evaluations_classical_modules__id_module__average_get",
         "parameters": [
           {
@@ -3267,7 +3570,7 @@
             "OAuth2PasswordBearer": []
           }
         ],
-        "summary": "Universities",
+        "summary": "Module averages",
         "tags": [
           "student"
         ]
@@ -3833,6 +4136,31 @@
         "tags": [
           "administratif",
           "import"
+        ]
+      }
+    },
+    "/learning-units/module-coefficients": {
+      "get": {
+        "description": "Coefficient of each module in each learning unit",
+        "operationId": "get_module_coefficients_learning_units_module_coefficients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Module coefficients",
+        "tags": [
+          "module"
         ]
       }
     },
@@ -4748,6 +5076,62 @@
         "x-readonly-service-token": true
       }
     },
+    "/modules/{id_module}/assessments/coefficient": {
+      "patch": {
+        "description": "Coefficient of an assessment in its module; null removes it",
+        "operationId": "set_assessment_coefficient_modules__id_module__assessments_coefficient_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_module",
+            "required": true,
+            "schema": {
+              "title": "Id Module",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentCoefficientUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Set an assessment coefficient",
+        "tags": [
+          "module"
+        ]
+      }
+    },
     "/modules/{id_module}/dependencies": {
       "get": {
         "description": "Get all modules dependencies",
@@ -4913,6 +5297,71 @@
           }
         ],
         "summary": "Update module",
+        "tags": [
+          "module"
+        ]
+      }
+    },
+    "/modules/{id_module}/learning-units/{id_learning_unit}/coefficient": {
+      "patch": {
+        "description": "Coefficient of a module in a learning unit; null removes it",
+        "operationId": "set_module_coefficient_modules__id_module__learning_units__id_learning_unit__coefficient_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_module",
+            "required": true,
+            "schema": {
+              "title": "Id Module",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_learning_unit",
+            "required": true,
+            "schema": {
+              "title": "Id Learning Unit",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModuleCoefficientUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Set a module coefficient",
         "tags": [
           "module"
         ]

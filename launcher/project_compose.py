@@ -12,6 +12,23 @@ def _project_network_name(project_name: str, instance_name: str) -> str:
     return f"learnagement_project_{project_name}_{instance_name}"
 
 
+def _project_container_name(project_name: str, instance_name: str) -> str:
+    return f"learnagement_project_{project_name.replace('-', '_')}_{instance_name}"
+
+
+def _certificate_lines(values: dict[str, str]) -> list[str]:
+    """Le seul certificat public de l'API, jamais sa clé, quand elle répond en https."""
+    if values["INSTANCE_PROTOCOL"] != "https":
+        return []
+    source = f"../{values['SSL_INTERNAL_DIR'].rstrip('/')}/cert.pem"
+    target = f"{values['DOCKER_SSL_INTERNAL_DIR'].rstrip('/')}/cert.pem"
+    return [
+        f"            - SSL_CERT_FILE={target}",
+        "        volumes:",
+        f"            - {source}:{target}:ro",
+    ]
+
+
 def _render_project_service(
     project: ProjectManifest,
     values: dict[str, str],
@@ -29,7 +46,7 @@ def _render_project_service(
 
     lines = [
         f"    project_{safe_name}_{inst}:",
-        f"        container_name: learnagement_project_{safe_name}_{inst}",
+        f"        container_name: {_project_container_name(project.name, inst)}",
         "        build:",
         f"            context: ../{rel_dir}",
         "            dockerfile: Containerfile",
@@ -39,9 +56,7 @@ def _render_project_service(
         "        environment:",
         f"            - LEARNAGEMENT_PROJECT_NAME={project.name}",
         f"            - LEARNAGEMENT_API_URL={api_url}",
-        f"            - SSL_CERT_FILE={values['DOCKER_SSL_INTERNAL_DIR']}/cert.pem",
-        "        volumes:",
-        f"            - ../{values['SSL_INTERNAL_DIR']}:{values['DOCKER_SSL_INTERNAL_DIR']}:ro",
+        *_certificate_lines(values),
         "        depends_on:",
         f"            backend_python_{inst}:",
         "                condition: service_healthy",
@@ -71,11 +86,15 @@ def _render_project_service(
                 f"{api_url}/projects/auth",
                 f"            - traefik.http.middlewares.{mw}.forwardauth.trustForwardHeader=true",
                 f"            - traefik.http.middlewares.{mw}.forwardauth."
-                "authResponseHeaders=X-Project-Token",
+                "authResponseHeaders=X-Project-Token,Cookie",
                 f"            - traefik.http.services.{router}."
                 f"loadbalancer.server.port={project.port}",
             ]
         )
+        if values["INSTANCE_PROTOCOL"] == "https":
+            # Comme vers les fronts : le certificat de l'API est auto-signé, sur le réseau interne
+            tls = f"traefik.http.middlewares.{mw}.forwardauth.tls"
+            lines.append(f"            - {tls}.insecureSkipVerify=true")
     return "\n".join(lines) + "\n"
 
 
@@ -119,7 +138,10 @@ def inject_projects(
         return rendered
 
     inst = values["INSTANCE_NAME"]
-    manifest_json = json.dumps([p.to_public_dict() for p in projects], ensure_ascii=False)
+    manifest_json = json.dumps(
+        [p.to_public_dict() | {"host": _project_container_name(p.name, inst)} for p in projects],
+        ensure_ascii=False,
+    )
     network_names = [_project_network_name(p.name, inst) for p in projects]
 
     result = _inject_manifest_env(rendered, "backend_python", manifest_json)

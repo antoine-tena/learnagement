@@ -7,7 +7,7 @@ from typing import Any
 
 import requests
 from dash import Dash, html
-from flask import request
+from flask import has_request_context, request
 
 
 def decode_project_token_payload(token: str) -> dict[str, Any] | None:
@@ -60,7 +60,8 @@ def create_app() -> Dash:
     app = Dash(__name__)
 
     def layout() -> html.Div:
-        token = request.headers.get("X-Project-Token", "")
+        # Dash appelle aussi `layout` au démarrage, hors de toute requête
+        token = request.headers.get("X-Project-Token", "") if has_request_context() else ""
         payload = decode_project_token_payload(token) if token else None
         if not payload or "id" not in payload:
             return build_layout([], "invité")

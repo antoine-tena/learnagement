@@ -1,5 +1,6 @@
 """Les mots dont sont faites les données fictives : aucun ne désigne une personne réelle."""
 
+from dataclasses import dataclass
 from enum import StrEnum
 
 FIRST_NAMES = (
@@ -30,10 +31,29 @@ COMPANIES = (
     "Vallon Matériaux",
 )  # fmt: skip
 
+
+@dataclass(frozen=True)
+class City:
+    """Une ville de stage ; sans coordonnées, la carte la compte à part."""
+
+    name: str
+    postcode: str
+    country: str = "France"
+    # Latitude et longitude du centre de la ville.
+    coordinates: tuple[float, float] | None = None
+
+
 CITIES = (
-    ("Annecy", "74000"), ("Chambéry", "73000"), ("Grenoble", "38000"), ("Lyon", "69003"),
-    ("Genève", "1201"), ("Albertville", "73200"), ("Aix-les-Bains", "73100"), ("Thonon", "74200"),
-)  # fmt: skip
+    City("Annecy", "74000", coordinates=(45.8992, 6.1294)),
+    City("Chambéry", "73000", coordinates=(45.5646, 5.9178)),
+    City("Grenoble", "38000", coordinates=(45.1885, 5.7245)),
+    City("Lyon", "69003", coordinates=(45.764, 4.8357)),
+    City("Genève", "1201", "Suisse", (46.2044, 6.1432)),
+    City("Albertville", "73200", coordinates=(45.6755, 6.3925)),
+    City("Aix-les-Bains", "73100", coordinates=(45.6886, 5.9153)),
+    City("Thonon", "74200", coordinates=(46.3706, 6.4797)),
+    City("Faverges", "74210"),
+)
 
 INTERNSHIP_TITLES = (
     "Tableau de bord de production", "Jumeau numérique d'une ligne", "Capteurs sans fil",

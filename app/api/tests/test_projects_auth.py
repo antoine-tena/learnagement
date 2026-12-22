@@ -206,13 +206,16 @@ def test_pass_exchange_and_replay_and_expiry(engine: Engine) -> None:
         r_auth = client.get(
             "/projects/auth",
             headers={
-                "X-Forwarded-Host": "mes-absences.localhost",
-                "X-Forwarded-Uri": f"/?pass={pass_token}",
+                "X-Forwarded-Host": "mes-absences.localhost:18443",
+                "X-Forwarded-Proto": "https",
+                "X-Forwarded-Uri": f"/?onglet=1&pass={pass_token}",
             },
             follow_redirects=False,
         )
         assert r_auth.status_code == HTTPStatus.FOUND
         assert PROJECT_SESSION_COOKIE in r_auth.cookies
+        # Absolue : Traefik résout une adresse relative contre celle de l'API
+        assert r_auth.headers["location"] == "https://mes-absences.localhost:18443/?onglet=1"
 
         # Rejouer le laissez-passer -> 401
         r_replay = client.get(

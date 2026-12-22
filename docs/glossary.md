@@ -105,6 +105,10 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | évaluation | `assessment` | |
 | type d'évaluation | `assessment_type` | `LNM_evaluation_type` |
 | note | `grade` | `ETU_classical_evaluation` |
+| état d'une évaluation : noté, absent justifié, absent non justifié, dispensé (« défaillant » qualifie un module ou un semestre, pas une évaluation) | `assessment_status` : `graded`, `excused_absence`, `unexcused_absence`, `exempted` | `ETU_classical_evaluation` |
+| coefficient d'une évaluation dans son module | `assessment_coefficient` | `LNM_assessment_coefficient` |
+| coefficient d'un module dans une UE | `module_coefficient` | `MAQUETTE_module_coefficient` |
+| moyenne, pondérée ou non | `average`, `is_weighted` | (calculée) |
 | évaluation d'une compétence | `competency_assessment` | `ETU_competence_evaluation` |
 | polypoint (nom propre) | `polypoint` | `ETU_polypoint` |
 | rendu | `deliverable` | `LNM_rendu_module`, `LNM_rendu_module_as_*` |
@@ -115,6 +119,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 |---|---|---|
 | stage | `internship` | `LNM_stage` |
 | responsabilité « stage » (une dimension absente est un joker) | `internship_responsibility` | `LNM_responsabilite` |
+| ville située (le centre d'une ville, jamais une adresse) | `city` | `LNM_city` |
+| carte des stages | `city_map` | (calculée) |
 | mobilité | `mobility` | |
 | université partenaire | `partner_university` | `MOB_partner_university` |
 | places d'une université | `partner_university_places` | `MOB_partner_university_places` |

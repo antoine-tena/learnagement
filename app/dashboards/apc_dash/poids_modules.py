@@ -1,9 +1,10 @@
 import dash_bootstrap_components as dbc
-from dash import html, dcc, Input, Output, State
+from dash import html, dcc, Input, Output
 import pandas as pd
 import plotly.express as px
 from requests import RequestException
 from app_tools import api_error_message, get_endpoint, get_python_backend_url
+from identity import current_token
 
 # ==========================================
 # 1. LE LAYOUT (L'interface visuelle)
@@ -46,10 +47,10 @@ def register_poids_modules_callbacks(app):
     @app.callback(
         Output("graph-poids-competences", "figure"),
         Input("url", "pathname"),  # Se déclenche automatiquement quand on ouvre la page
-        State("token", "data"),
     )
-    def update_graph(pathname, token):
+    def update_graph(pathname):
         # A. Récupération des données via tes APIs existantes
+        token = current_token()
         try:
             df_comp = pd.DataFrame(
                 get_endpoint(get_python_backend_url("/apc/competences/"), token=token)

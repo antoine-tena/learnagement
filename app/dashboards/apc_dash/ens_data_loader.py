@@ -12,6 +12,7 @@ from .heatmap_apc_tools import (
     get_apc_modules,
     get_apc_composantes,
 )
+from identity import SESSION_READY_INPUT, current_token
 
 
 def _has_columns(df, cols: set[str]) -> bool:
@@ -22,11 +23,12 @@ def register_ens_data_loader(app):
 
     @app.callback(
         Output("apc-ens-raw-store", "data"),
-        Input("token", "data"),
+        SESSION_READY_INPUT,
         prevent_initial_call=False,
     )
-    def load_ens_data(token):
-        if not token or token == "none":
+    def load_ens_data(_session_ready):
+        token = current_token()
+        if not token:
             logging.info("[ens_data_loader] token absent, chargement ignoré")
             return None
 

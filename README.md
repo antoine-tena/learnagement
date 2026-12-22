@@ -95,6 +95,14 @@ uv run python Learnagement.py lab promote <nom>
 Les modèles disponibles sont `php/vanilla` et `python/dash` ([détails](lab/README.md)).
 La fiche `learnagement.toml` déclare `name`, `title`, `roles`, `api`, `port`, `test` et `owner`.
 
+`lab run` affiche l'adresse du web : on s'y connecte avec un compte du jeu fictif, puis on ouvre le
+projet depuis le menu, sur `https://<nom>.localhost`. Le temps de l'essai, Traefik passe en mode
+`local` avec `DOMAIN=localhost`, sur les ports 18080 et 18443 quand podman sans root ne peut pas
+ouvrir 80 et 443 ; le `.env` retrouve ensuite ses valeurs. Il refuse une instance de production ou
+déjà lancée. Le navigateur signale le certificat local : c'est attendu.
+
+En production, un projet de `app/projects/` demande le mode Traefik `domain` et une entrée DNS `*`.
+
 ### Production Mode
 
 Generate self certificate:
@@ -201,6 +209,37 @@ Actuellement 4 instances en parallèle sont possibles.
     nombre de processus (`API_WORKERS`) ou de réplicas. Aucun service ni variable de plus.
   - Si la table ne répond pas, chaque processus compte en mémoire et le journal porte
     `auth.throttle_store_unavailable` ; la connexion n'est pas refusée pour autant.
+- **2026-12-22** : deux étudiants peuvent faire le même stage, et une carte les montre
+  (`learnagement#T-111`, `learnagement#T-115`, migration `V0.5.8`).
+  - `LNM_stage` est unique sur (`id_etudiant`, `date_debut`), plus sur (`entreprise`,
+    `intitule`) ; `intitule` va jusqu'à 255 caractères. `POST /etudiants/{id}/stage` rend `409`
+    si l'étudiant a déjà un stage qui commence ce jour-là (avant : `500` sur le même intitulé), et
+    enregistre `pays`.
+  - Nouvelle route `GET /etudiants/stages/locations` : le nombre de stages par ville et par promo,
+    sans étudiant. Responsables des études et des stages : toutes les filières ; enseignant : celles
+    de ses responsabilités « stage » ; les autres : `403`.
+  - Nouvelle page « Carte des stages » des tableaux de bord (administratif et enseignant) et
+    nouvelle table `LNM_city` (coordonnées du centre des villes), vide hors du jeu fictif.
+  - Avant de mettre à jour une instance qui a des stages : [docs/prod.md](docs/prod.md),
+    « Stages et carte ».
+- **2026-12-22** : absent ou dispensé n'est plus un zéro (`learnagement#T-207`), et les moyennes
+  prennent des coefficients (`learnagement#T-124`), migration `V0.5.7`.
+  - `ETU_classical_evaluation` gagne `assessment_status` (`graded`, `excused_absence`,
+    `unexcused_absence`, `exempted`) ; `evaluation` peut être nul. La base exige une note si et
+    seulement si l'état est `graded`. Les notes existantes sont toutes `graded`, inchangées. Une
+    insertion SQL doit nommer ses colonnes.
+  - `GET /evaluations/classical/etudiants/{id}` et `…/enseignants/{id}` rendent
+    `assessment_status`, avec `evaluation` à `null` hors `graded`. `…/modules/{id}` ne rend que les
+    évaluations notées.
+  - `…/modules/{id}/average` ne compte que les évaluations notées (un étudiant sans note n'y est
+    plus) et rend `is_weighted` : pondérée si chaque évaluation notée du module a son coefficient,
+    simple sinon.
+  - Nouvelles routes : `…/etudiants/{id}/averages` (par module et par UE),
+    `…/enseignants/{id}/averages`, `…/enseignants/{id}/assessments`,
+    `PATCH /modules/{id}/assessments/coefficient` (responsable du module ou des études),
+    `GET /learning-units/module-coefficients` et
+    `PATCH /modules/{id}/learning-units/{id_learning_unit}/coefficient` (administratif ou
+    responsable des études). Un coefficient est strictement positif ; `null` le retire.
 - **2026-12-22** : la comparaison des maquettes ne dépend plus d'une année (`learnagement#T-198`).
   - Le dossier `app/importers/scripts/matching_26_27/` et ses scripts (dont les deux pages Dash,
     ports 8051 et 8052) sont remplacés par la commande `learnagement-scraping matching --year
@@ -329,9 +368,13 @@ Actuellement 4 instances en parallèle sont possibles.
     plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
   - La fiche complète (`GET /etudiants/{id_etudiant}`) est réservée à l'étudiant concerné, au
     responsable des études et à l'enseignant responsable sur son périmètre (`403` sinon).
+- **2026-12-21** : suivi de production (`learnagement#T-70`).
+  - Le conteneur `glitchtip_worker` disparaît (GlitchTip 7 n'a plus de processus dédié) : après la
+    mise à jour, `podman rm -f learnagement_glitchtip_worker_<instance>` s'il reste.
+  - Nouvelle variable `BACKUP_HEARTBEAT_URL` (battement d'une sauvegarde saine).
 - **2026-12-10** : suivi de production GlitchTip (`learnagement#T-70`).
   - Nouvel environnement `--env monitoring` (dev + GlitchTip) et ajout de GlitchTip (`glitchtip`,
-    `glitchtip_worker`, `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
+    `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
   - Nouvelles variables dans `deploy/env.skeleton` : `MONITORING_DSN` (vide = désactivé),
     `MONITORING_TRACES_RATE` (`0.1`), `MONITORING_SLOW_MS` (`2000`), `MONITORING_ALERT_EMAILS`,
     `MONITORING_WEBHOOK_URL`, `GLITCHTIP_PORT`, `GLITCHTIP_DOMAIN`, `GLITCHTIP_EMAIL_URL`,

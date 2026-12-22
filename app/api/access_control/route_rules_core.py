@@ -66,6 +66,10 @@ ROUTE_RULES_CORE: dict[tuple[str, str], AccessRule] = {
         "any": [{"type_objet": "stage", "filiere": "any", "annee": "any"}],
     },
     ("GET", "/etudiants/stages"): ["responsable_etudes", "responsable_stages", "enseignant"],
+    ("GET", "/etudiants/stages/locations"): {
+        "roles": ["responsable_etudes", "responsable_stages"],
+        "any": [{"type_objet": "stage", "filiere": "any", "annee": "any"}],
+    },
     ("GET", "/etudiants/without_stage"): ["responsable_etudes", "responsable_stages"],
     ("GET", "/etudiants/{id_etudiant}"): {
         "roles": ["responsable_etudes"],
@@ -119,6 +123,18 @@ ROUTE_RULES_CORE: dict[tuple[str, str], AccessRule] = {
     ("GET", "/evaluations/classical/enseignants/{id_enseignant}"): {
         "roles": [],
         "owner": {"role": "enseignant", "id": "id_enseignant"},
+    },
+    ("GET", "/evaluations/classical/enseignants/{id_enseignant}/assessments"): {
+        "roles": [],
+        "owner": {"role": "enseignant", "id": "id_enseignant"},
+    },
+    ("GET", "/evaluations/classical/enseignants/{id_enseignant}/averages"): {
+        "roles": [],
+        "owner": {"role": "enseignant", "id": "id_enseignant"},
+    },
+    ("GET", "/evaluations/classical/etudiants/{id_etudiant}/averages"): {
+        "roles": [],
+        "owner": {"role": "etudiant", "id": "id_etudiant"},
     },
     ("GET", "/evaluations/classical/etudiants/{id_etudiant}"): {
         "roles": [],

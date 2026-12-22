@@ -53,3 +53,19 @@ def test_literal_escapes_quotes_and_keeps_raw_sql() -> None:
     assert literal("d'une") == "'d\\'une'"
     assert literal(None) == "NULL"
     assert literal(Raw("(SELECT 1)")) == "(SELECT 1)"
+
+
+def inserted_rows(sql: str, table: str) -> str:
+    return sql.split(f"INSERT INTO `{table}` ")[1].split(";\n")[0]
+
+
+def test_internship_cities_are_located_except_one() -> None:
+    sql = generate(FakeDataSize.SMALL)
+
+    cities = inserted_rows(sql, "LNM_city")
+    internships = inserted_rows(sql, "LNM_stage")
+    assert "('Annecy', 'France', 45.8992, 6.1294)" in cities
+    assert "('Genève', 'Suisse', 46.2044, 6.1432)" in cities
+    assert "'1201', 'Suisse'" in internships
+    assert "'Faverges'" in internships
+    assert "'Faverges'" not in cities

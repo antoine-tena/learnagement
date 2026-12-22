@@ -19,6 +19,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_administratif
     ON LNM_administratif (LOWER(nom), LOWER(prenom));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_calendar
     ON LNM_calendar (LOWER(url_name), id_etudiant, id_enseignant, id_administratif);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_city
+    ON LNM_city (LOWER(name), LOWER(country));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_enseignant
     ON LNM_enseignant (LOWER(prenom), LOWER(nom));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_enseignant_responsabilite_dimensions
@@ -49,8 +51,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_seance_type
     ON LNM_seance_type (LOWER(type));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_semestre
     ON LNM_semestre (LOWER(semestre));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_stage
-    ON LNM_stage (LOWER(entreprise), LOWER(intitule));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_statut
     ON LNM_statut (LOWER(nom_statut));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_ci_lnm_universite_nom

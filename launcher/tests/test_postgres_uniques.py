@@ -14,12 +14,25 @@ def _renames_after_schema() -> dict[str, str]:
     return dict(renames)
 
 
+def _versioned_sql() -> str:
+    paths = sorted(MIGRATIONS_DIR.glob("V*.sql"))
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
+
+
+def _rekeyed_tables(sql: str) -> set[str]:
+    """Les tables dont une migration retire la clé secondaire du schéma initial."""
+    return {name.lower() for name in re.findall(r"DROP CONSTRAINT secondary_(\w+)", sql)}
+
+
 def _text_unique_keys() -> list[tuple[str, str]]:
-    """Les (table, colonne de texte) d'une contrainte d'unicité du schéma."""
-    schema = (MIGRATIONS_DIR / "V0.4.6__schema_init_postgres.sql").read_text(encoding="utf-8")
+    """Les (table, colonne de texte) d'une contrainte d'unicité encore en place."""
+    schema = _versioned_sql()
     renames = _renames_after_schema()
+    rekeyed = _rekeyed_tables(schema)
     keys: list[tuple[str, str]] = []
     for table, body in re.findall(r"CREATE TABLE (\w+) \((.*?)\n\);", schema, re.DOTALL):
+        if table.lower() in rekeyed:
+            continue
         texts = set(re.findall(r"^\s+(\"?[\wé]+\"?)\s+(?:VARCHAR|TEXT|CHAR)", body, re.MULTILINE))
         for columns in re.findall(r"UNIQUE\s*\(([^)]*)\)", body):
             keys += [
@@ -54,3 +67,8 @@ def test_round_on_a_real_number_breaks_ties_to_even_as_mysql_does() -> None:
 
     assert "round(value * power(10::DOUBLE PRECISION, decimals))" in functions
     assert "value::NUMERIC" not in functions
+
+
+def test_two_students_can_do_the_same_internship_as_under_mysql() -> None:
+    """`V0.5.8` retire (entreprise, intitulé) de la clé : aucun index ne doit la remettre."""
+    assert "lnm_stage" not in {table for table, _ in _lowered_unique_keys()}

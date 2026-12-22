@@ -49,9 +49,9 @@ def _schema() -> str:
     CREATE TABLE LNM_stage (
         id_stage INTEGER PRIMARY KEY AUTOINCREMENT,
         entreprise TEXT NOT NULL, intitule TEXT NOT NULL, description TEXT NOT NULL,
-        ville TEXT NOT NULL, date_debut TEXT NOT NULL, date_fin TEXT NOT NULL,
+        ville TEXT NOT NULL, pays TEXT, date_debut TEXT NOT NULL, date_fin TEXT NOT NULL,
         nature TEXT NOT NULL, id_etudiant INTEGER NOT NULL, id_enseignant INTEGER,
-        UNIQUE (entreprise, intitule));
+        UNIQUE (id_etudiant, date_debut));
     """
     sql += "".join(f"INSERT INTO LNM_filiere VALUES ({i}, '{n}');\n" for i, n in FILIERES.items())
     sql += "".join(

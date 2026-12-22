@@ -1,5 +1,6 @@
 """Registre des projets (`learnagement.toml`) et contrôle de leur périmètre API."""
 
+import asyncio
 import json
 import os
 import re
@@ -10,7 +11,9 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, Field
 
 PATH_CONVERTER = re.compile(r":\w+}")
-REPO_ROOT = Path(__file__).resolve().parents[3]
+# `app/api/core/projects.py` dans le dépôt ; dans le conteneur, `/app/core/projects.py`, sans
+# dépôt autour : les fiches viennent alors de PROJECTS_MANIFEST.
+REPO_DEPTH = 3
 PROD_ENV = "prod"
 
 
@@ -24,6 +27,19 @@ class ProjectManifest(BaseModel):
     port: int = 8000
     test: str = ""
     owner: str = ""
+    # Nom du conteneur du projet sur son réseau ; vide hors d'une instance compose
+    host: str = ""
+
+
+async def is_call_from(client_host: str | None, project: ProjectManifest) -> bool:
+    """Vrai si l'appel vient du conteneur du projet, seul avec l'API sur son réseau."""
+    if not project.host:
+        return True
+    try:
+        addresses = await asyncio.get_running_loop().getaddrinfo(project.host, None)
+    except OSError:
+        return False
+    return client_host in {address[4][0] for address in addresses}
 
 
 def normalize_route_path(path: str) -> str:
@@ -46,9 +62,13 @@ def allows_route(project: ProjectManifest, method: str, route_path: str) -> bool
 
 def _scan_manifest_dirs() -> dict[str, ProjectManifest]:
     projects: dict[str, ProjectManifest] = {}
-    roots = [REPO_ROOT / "app" / "projects"]
+    parents = Path(__file__).resolve().parents
+    if len(parents) <= REPO_DEPTH:
+        return projects
+    repo_root = parents[REPO_DEPTH]
+    roots = [repo_root / "app" / "projects"]
     if os.getenv("ENV", "dev") != PROD_ENV:
-        lab_root = REPO_ROOT / "lab"
+        lab_root = repo_root / "lab"
         if lab_root.is_dir():
             roots.extend(lab_root.glob("*/*/projects"))
 

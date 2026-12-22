@@ -31,23 +31,20 @@ SCHOOL_DAYS = 150
 DAYS_PER_SCHOOL_WEEK = 5
 WEEKEND_DAYS = 2
 SESSION_HOUR = time(8)
-COUNTRY = "France"
 
 
 def internships(rng: random.Random, students: list[Student], teachers: list[Person]) -> str:
     """Un stage par étudiant de 4e et 5e année, suivi par un enseignant."""
-    placements = [
-        (company, city) for company in COMPANIES for city in CITIES
-    ]  # (entreprise, ville) : l'entreprise et l'intitulé forment une clé unique
+    placements = [(company, city) for company in COMPANIES for city in CITIES]
     rows: list[list[SqlValue]] = []
     for index, student in enumerate(s for s in students if s.cohort.year in INTERNSHIP_YEARS):
-        company, (city, postcode) = placements[index % len(placements)]
+        company, city = placements[index % len(placements)]
         title = rng.choice(INTERNSHIP_TITLES)
         start = date(2027, 4, 5) + timedelta(weeks=rng.randrange(4))
         weeks = INTERNSHIP_WEEKS[student.cohort.year]
         rows.append([
-            f"{company} — {city}", f"{title} {index + 1}", f"Stage fictif : {title.lower()}.",
-            None, city, postcode, COUNTRY, start, start + timedelta(weeks=weeks),
+            f"{company} — {city.name}", title, f"Stage fictif : {title.lower()}.",
+            None, city.name, city.postcode, city.country, start, start + timedelta(weeks=weeks),
             INTERNSHIP_YEARS[student.cohort.year].value, student.id, rng.choice(teachers).id,
         ])  # fmt: skip
     columns = (
@@ -55,6 +52,14 @@ def internships(rng: random.Random, students: list[Student], teachers: list[Pers
         "date_debut", "date_fin", "nature", "id_etudiant", "id_enseignant",
     )  # fmt: skip
     return insert("LNM_stage", columns, rows)
+
+
+def internship_cities() -> str:
+    """Les coordonnées des villes de stage que la carte sait situer."""
+    rows: list[list[SqlValue]] = [
+        [city.name, city.country, *city.coordinates] for city in CITIES if city.coordinates
+    ]
+    return insert("LNM_city", ("name", "country", "latitude", "longitude"), rows)
 
 
 def mobility_wishes(rng: random.Random, students: list[Student]) -> str:
