@@ -14,8 +14,18 @@ intérêt si le jeton est recopié dans la page.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Vérifier d'abord : que voit-on en changeant le rôle à la main ?
-- [ ] Lire le jeton côté serveur à chaque appel, sans jamais l'envoyer à la page
+- [x] Vérifier d'abord : que voit-on en changeant le rôle à la main ?
+      Constaté le 2026-12-22 (`tests/test_server_side_identity.py`, rouge avant la correction) :
+      un enseignant qui mettait `etudiant` et un autre numéro dans la page faisait appeler l'API
+      avec ces valeurs (l'API revérifie les droits). Le jeton était dans la réponse de la page et
+      recopié dans le cookie de session Flask, signé mais lisible.
+- [x] Lire le jeton côté serveur à chaque appel, sans jamais l'envoyer à la page
+
+Décidé le 2026-12-22 : les blocs `token`, `user_id`, `role` et `status` sont retirés ;
+`app/dashboards/identity.py` les lit dans le cookie `lnm_token` à chaque callback. Un seul bloc
+reste, `session_ready`, sans valeur utile : il relance les callbacks à l'ouverture de la page.
+Vérifié dans Chromium avec une API factice : aucune des réponses de Dash ne porte le jeton, et le
+seul cookie est `lnm_token`.
 
 ## Files
 
