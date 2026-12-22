@@ -1,7 +1,7 @@
 # learnagement#T-101 · La limite de mots de passe faux est partagée entre les processus de l'API
 - **Type**: bug
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch fix/t101-shared-login-throttle, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
