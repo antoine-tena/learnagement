@@ -1,6 +1,6 @@
 <?php
 
-// Activation d'un compte par son lien, /activateAccount?token=… : le jeton quitte l'adresse dès
+// Activation d'un compte par son lien (/activateAccount, paramètre token) : le jeton quitte l'adresse dès
 // l'ouverture pour un cookie que seule cette page reçoit, et l'API juge le mot de passe.
 
 require_once __DIR__ . '/apiProxy.php';

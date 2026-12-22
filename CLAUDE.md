@@ -15,10 +15,15 @@ guess about this project, and keep it under 200 lines: every session reads it. -
 supprime un dossier, un domaine ou un point d'entrée.
 
 - `Learnagement.py` : point d'entrée du lanceur (`python Learnagement.py start`, `stop`,
-  `generate-env`, `backupdb`…), dont le code est dans `launcher/` : `cli.py` (les commandes
-  click), `instance.py` (changer d'environnement, remise à zéro, export, import), `docker.py` et
+  `generate-env`, `backupdb`, `doctor`, `rotate-secrets`…), dont le code est dans `launcher/` :
+  `cli.py` (les commandes click), `doctor/` (diagnostic en lecture seule, un contrôle par
+  fonction, bibliothèque standard seule : `Learnagement.py` le lance avant le reste), `rotation/`
+  (changer tous les secrets : une étape réversible par service, `restic_keys.sh` pour les clés
+  des sauvegardes), `masking.py` (masquer secrets et données personnelles d'un texte),
+  `secrets_state.py` (date des secrets et fichiers d'une rotation), `instance.py` (changer d'environnement, remise à zéro, export, import), `docker.py` et
   `compose.py` (commandes compose, `compose.yaml` assemblé, attente des sondes), `db.py`
-  (initialisation, administrateur, sauvegardes), `fake_data/` (le générateur de données fictives,
+  (initialisation, administrateur, sauvegardes), `teacher_data/` (accès et effacement RGPD d'un enseignant sur les séances d'ADE),
+  `fake_data/` (le générateur de données fictives,
   commande `fake-data`, proposé au premier lancement hors production), `backups/` (ancienne sauvegarde planifiée en Python,
   pas branchée), `env.py` et `env_propagation.py` (génération et propagation filtrée des
   `.env.<conteneur>` via `packages/env_manifest/`), `git.py` (commit dans `.env.git`),
@@ -55,7 +60,7 @@ supprime un dossier, un domaine ou un point d'entrée.
 - `archive/` : le code mort gardé pour mémoire (vide pour l'instant).
 - `app/api/` : l'API FastAPI (`app.py`) ; `api/` (routes, `dependencies/`), `auth/` (LNM et
   `authenticate_cas/`), `access_control/` (règles, prédicats, responsabilités), `domains/` (requêtes métier par
-  domaine : `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/`, `db/` (connexion
+  domaine : `import_ade/` (séances prévues d'ADE), `lnm_university/`, `maquette_module/`, `lnm_etudiant/`, `lnm_evaluation/`, `lnm_mobility_assignment/`…, en snake_case ; les tables SQL gardent leur casse), `models/`, `db/` (connexion
   SQLAlchemy), `tools/` (`export_openapi.py` : le schéma `app/api/openapi.json`), `tests/`
   (pytest) ; les couches import-linter sont dans `pyproject.toml`.
 - `app/web/` : le front principal, en PHP (Apache) ; `index.php` + `utils/router.php`, `hash_pwd.php` (hash bcrypt pour les bêta-testeurs), `views/`
@@ -70,10 +75,13 @@ supprime un dossier, un domaine ou un point d'entrée.
   `-index`), hors de l'image Dash ; pas encore en production. `app/assistant/service/` : API IA
   FastAPI (`learnagement-ai-service`, projet `uv`, Ollama + Qdrant + routeur JSON + `eval/routing/`).
 - `app/importers/` : le paquet `learnagement_scraping` (commande `learnagement-scraping`) : `parsers.py`
-  (HTML vers données), `browser.py` (Selenium), `db.py` (écritures), `cli.py` ; `out/` est ignoré.
+  (HTML vers données), `browser.py` (Selenium), `api_client.py` (écritures, par l'API), `cli.py`,
+  `ical_sync.py` (instantanés d'ADE), `ade_import.py` et `ade_cli.py` (leur envoi à l'API) ;
+  `out/` est ignoré.
   `app/importers/scripts/` : les scripts autonomes de l'équipe (`ical2json.py` + `ical2json_lib/`
-  emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `matching_26_27/` :
-  maquette, heures saisies et emploi du temps comparés ; `scrapped_data/` : leurs sorties, ignoré).
+  emplois du temps ADE, `scrape_maquette.py` + `scrape_maquette_lib/` catalogue des formations, `scrapped_data/` :
+  leurs sorties, ignoré). La comparaison maquette, heures saisies, emploi du temps est la commande
+  `matching` du paquet (`learnagement_scraping/matching/`).
 - `database/` : `migrations/` (schéma, migrations versionnées `VX.Y.Z__*.sql`), `open-data/`
   (jeux de données libres), `fake-data/` (README du jeu fictif, généré par `launcher/fake_data/`),
   `tools/` ; `database/data/` et `database/backup/` sont privés et
