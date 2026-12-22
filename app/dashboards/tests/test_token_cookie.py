@@ -73,7 +73,7 @@ def test_query_token_does_not_replace_cookie():
 @pytest.mark.parametrize("cookie", [None, "", _token(lifetime=-3600)])
 def test_missing_or_expired_cookie_sends_back_to_login(cookie):
     with _request(cookie=cookie):
-        page, _, _, _, status = main.render_page(
+        page, _, _, _, _, status = main.render_page(
             "http://learn.test/enseignant/", "/enseignant/", "none"
         )
     assert status == "no token"

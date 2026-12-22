@@ -8,6 +8,7 @@ from auth import SECRET_KEY, FlaskAuth, decode_token, token_from_cookie
 from dash import Input, Output, State, dcc, html
 from dotenv import load_dotenv
 from flask import jsonify, session
+from identity import SESSION_READY_ID
 from main_app import (
     LOGO,
     build_menu_items,
@@ -51,6 +52,7 @@ def render_sidebar(section, status):
 app.layout = html.Div(
     [
         dcc.Location(id="url", refresh=False),
+        dcc.Store(id=SESSION_READY_ID, storage_type="memory", data=False),
         dcc.Store(id="token", storage_type="memory", data="none"),
         dcc.Store(id="user_id", storage_type="memory", data="0"),
         dcc.Store(id="role", storage_type="memory", data="none"),
@@ -87,6 +89,7 @@ def update_sidebar(url, pathname, status):
 # Callback pour rendre le bon contenu
 @app.callback(
     Output("page-content", "children"),
+    Output(SESSION_READY_ID, "data"),
     Output("token", "data"),
     Output("user_id", "data"),  # ToDo must be moved to session
     Output("role", "data"),  # ToDo must be moved to session
@@ -104,11 +107,13 @@ def render_page(url, pathname, token):
             page_content = sign_in_again("No Token, session closed, connection required.")
         else:
             page_content = render_page_content(url, pathname, jwt_token, main_role)
-        return page_content, jwt_token, user_id, main_role, status
+        is_ready = status != NO_TOKEN_STATUS
+        return page_content, is_ready, jwt_token, user_id, main_role, status
     except Exception as e:
         logger.exception(e)
         return (
             sign_in_again("Session closed, connection required."),
+            False,
             "-1",
             "none",
             "none",
