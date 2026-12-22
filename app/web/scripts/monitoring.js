@@ -81,12 +81,15 @@ export function parseDsn(dsn) {
     }
     try {
         const url = new URL(dsn.trim());
-        const projectId = url.pathname.replace(/^\/+|\/+$/g, '');
+        // Le dernier segment est le projet ; ce qui le précède, le chemin où GlitchTip est servi
+        const segments = url.pathname.split('/').filter(Boolean);
+        const projectId = segments.pop();
         if (!url.username || !projectId) {
             return null;
         }
+        const prefix = segments.map((segment) => `/${segment}`).join('');
         return {
-            endpoint: `${url.protocol}//${url.host}/api/${projectId}/store/`,
+            endpoint: `${url.protocol}//${url.host}${prefix}/api/${projectId}/store/`,
             publicKey: url.username,
         };
     } catch {

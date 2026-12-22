@@ -261,7 +261,8 @@ health() {
     local last max_age
     last="$(cat "$STATE_DIRECTORY/last_success" 2>/dev/null || echo 0)"
     max_age=$((${BACKUP_MAX_AGE_HOURS:-$DEFAULT_MAX_AGE_HOURS} * SECONDS_PER_HOUR))
-    (($(date +%s) - last < max_age))
+    (($(date +%s) - last < max_age)) || return 1
+    "$BASH" "$(dirname "$0")/heartbeat.sh"
 }
 
 run_forever() {

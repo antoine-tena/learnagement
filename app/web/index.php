@@ -207,7 +207,7 @@ $t->router->get('/dashboard/mobility-map_open', 'dashboard-mobility-map_open', f
     });
 
     $t->router->get('/dashboard/mobility-admin', 'dashboard-mobility-admin', function () use ($t, $user) {
-        requireOneRole($user, ["administratif", "enseignant"], $t->router);
+        requireApiRole($user, MOBILITY_ADMIN_API_ROLE, $t->router);
         echo $t->render('dashboard/mobility/admin/view');
     });
 
