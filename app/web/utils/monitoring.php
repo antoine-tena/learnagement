@@ -98,12 +98,15 @@ function monitoring_parse_dsn(string $dsn): ?array
     if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host']) || empty($parts['user']) || empty($parts['path'])) {
         return null;
     }
-    $projectId = trim($parts['path'], '/');
-    if ($projectId === '') {
+    // Le dernier segment est le projet ; ce qui le précède, le chemin où GlitchTip est servi
+    $segments = array_values(array_filter(explode('/', $parts['path']), static fn(string $part): bool => $part !== ''));
+    $projectId = array_pop($segments);
+    if ($projectId === null) {
         return null;
     }
-    $port = isset($parts['port']) ? ':' . $parts['port'] : '';
-    $endpoint = sprintf('%s://%s%s/api/%s/store/', $parts['scheme'], $parts['host'], $port, $projectId);
+    $origin = $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    $prefix = implode('', array_map(static fn(string $part): string => '/' . $part, $segments));
+    $endpoint = sprintf('%s%s/api/%s/store/', $origin, $prefix, $projectId);
     return ['endpoint' => $endpoint, 'publicKey' => $parts['user']];
 }
 

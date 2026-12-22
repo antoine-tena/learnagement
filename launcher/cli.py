@@ -12,8 +12,7 @@ import click
 import dotenv
 from click_default_group import DefaultGroup
 
-from launcher import compose, db, docker, e2e, instance, traefik
-from launcher.access_urls import log_access_urls
+from launcher import compose, db, docker, e2e, instance, startup, traefik
 from launcher.cli_extra import register_extra_commands
 from launcher.config import CONTAINERS, GREEN, NC, PROD_ENV, RED, YELLOW, envs
 from launcher.env import load_env
@@ -58,13 +57,8 @@ def _security_check() -> None:
 
 
 async def _setup_administrator() -> None:
-    """Prépare la base (compte API, vues, administrateur) dès qu'elle répond, puis attend."""
-    await db.wait_for_mysql_healthy()
-    await db.ensure_api_user_with_retry()
-    await db.sync_secondary_key_views_with_retry()
-    await db.create_administrator_with_retry()
-    await compose.wait_for_all_ready()
-    await asyncio.to_thread(log_access_urls)
+    """La préparation de l'instance, puis le rappel du compte administrateur."""
+    await startup.prepare_stack()
     logger.info("%sAdmin is deactivated by default%s", GREEN, NC)
 
 

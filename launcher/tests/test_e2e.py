@@ -1,6 +1,8 @@
 """Le mode E2E jetable : configuration non-interactive, ports hauts et nettoyage."""
 
+import asyncio
 import os
+from collections.abc import Callable, Coroutine
 from pathlib import Path
 
 import click
@@ -8,7 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from launcher import cli as cli_module
-from launcher import db, docker, e2e, env, instance
+from launcher import db, docker, e2e, env, instance, startup
 from launcher.fake_data import FakeDataSize
 
 
@@ -66,7 +68,7 @@ def test_e2e_domain_mode_uses_high_ports_and_cleans_up(
         events.append("migrate")
 
     monkeypatch.setattr(db, "migrate_and_seed", fake_migrate)
-    monkeypatch.setattr(e2e, "_wait_for_stack", fake_wait)
+    monkeypatch.setattr(startup, "prepare_stack", fake_wait)
     monkeypatch.setattr(
         e2e,
         "_run_playwright",
@@ -90,6 +92,13 @@ def test_e2e_and_skeleton_mount_dev_null_for_disabled_ade_ical() -> None:
     assert skeleton["ADE_ICAL_LINKS_FILE"] == "/dev/null"
     assert e2e.E2E_OVERRIDES["ADE_ICAL_SYNC"] == "false"
     assert e2e.E2E_OVERRIDES["ADE_ICAL_LINKS_FILE"] == "/dev/null"
+
+
+def test_e2e_never_writes_a_backup_on_the_machine() -> None:
+    """[REGRESSION-TEST] T-79 : le dépôt restic d'un passage précédent, chiffré avec un autre mot de
+    passe, rendait la sauvegarde malade ; database/backup peut aussi porter de vraies sauvegardes.
+    """
+    assert e2e.E2E_OVERRIDES["BACKUP"] == "false"
 
 
 def test_compose_images_use_explicit_registry() -> None:
@@ -123,3 +132,32 @@ def test_e2e_local_mode_ports_do_not_collide() -> None:
         e2e.E2E_OVERRIDES["PHPMYADMIN_PORT"],
     ]
     assert len(ports) == len(set(ports)), f"Ports E2E en collision : {ports}"
+
+
+def test_e2e_prepares_the_accounts_like_a_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """[REGRESSION-TEST] T-79 : sans compte MySQL de l'API, aucune connexion n'aboutissait."""
+    events: list[str] = []
+
+    def record(name: str) -> Callable[[], Coroutine[None, None, None]]:
+        async def step() -> None:
+            events.append(name)
+
+        return step
+
+    for step in ("wait_for_mysql_healthy", "ensure_api_user_with_retry"):
+        monkeypatch.setattr(db, step, record(step))
+    for step in ("sync_secondary_key_views_with_retry", "create_administrator_with_retry"):
+        monkeypatch.setattr(db, step, record(step))
+    monkeypatch.setattr(startup.compose, "wait_for_all_ready", record("wait_for_all_ready"))
+    monkeypatch.setattr(startup, "log_access_urls", lambda: events.append("urls"))
+
+    asyncio.run(startup.prepare_stack())
+
+    assert events == [
+        "wait_for_mysql_healthy",
+        "ensure_api_user_with_retry",
+        "sync_secondary_key_views_with_retry",
+        "create_administrator_with_retry",
+        "wait_for_all_ready",
+        "urls",
+    ]
