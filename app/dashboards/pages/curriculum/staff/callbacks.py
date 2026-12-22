@@ -9,6 +9,7 @@ from dash.exceptions import PreventUpdate
 
 
 from .rendering import TEMPLATE, handle_compare, handle_upload
+from identity import current_token
 
 
 def register_callbacks(app):
@@ -39,11 +40,11 @@ def register_callbacks(app):
         State("app16_statut", "value"),
         State("app16_annee", "value"),
         State("app16_etat", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
         running=[(Output("app16_btn_compare", "disabled"), True, False)],
     )
-    def cb_compare(n_clicks, records, statuts, annees, etats, token):
+    def cb_compare(n_clicks, records, statuts, annees, etats):
+        token = current_token()
         return handle_compare(token, records, statuts, annees, etats)
 
     @app.callback(

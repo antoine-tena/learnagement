@@ -6,7 +6,7 @@ import networkx as nx
 import colorsys
 import matplotlib.colors as mcolors  #
 from dash import dcc, html
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Input, Output
 import pandas as pd
 from requests import RequestException
 
@@ -14,6 +14,7 @@ import app_tools
 from core.logging import logger
 from . import dependencies_data as dependances_tools
 from . import modules_data as modules_tools
+from identity import SESSION_READY_INPUT, current_identity, current_token
 
 # DEPRECATED Must be updated
 
@@ -203,11 +204,10 @@ dependencies_layout = html.Div(
 def register_callbacks(app):
     @app.callback(
         Output("app11_filtre_module", "options"),
-        Input("user_id", "data"),
-        Input("role", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_filter_sequencage_option(user_id, role, token):
+    def update_filter_sequencage_option(_session_ready):
+        token, user_id, role = current_identity()
         try:
             if role == "enseignant":
                 df = modules_tools.get_moduleByEnseignantId(token, user_id)
@@ -235,10 +235,10 @@ def register_callbacks(app):
     @app.callback(
         Output("dag", "figure"),
         Input("app11_filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_graph(id_module, token):
+    def update_graph(id_module):
+        token = current_token()
         if not id_module:
             return go.Figure().update_layout(title="Aucune donnée")
 

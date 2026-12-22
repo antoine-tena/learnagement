@@ -9,6 +9,8 @@ load_dotenv()
 # Deux notes plus proches qu'un demi-centième sont les mêmes : une moyenne recalculée ici peut
 # différer de celle de l'API au-delà.
 GRADE_TIE_TOLERANCE = 0.005
+# Le podium va jusqu'à ce rang.
+PODIUM_RANK_COUNT = 3
 
 
 def grade_band(grade: float) -> int:
@@ -38,6 +40,33 @@ def calcul_informations(notes_promo: pd.Series, note_eleve=None):
     ]
 
     return classement, moyenne, mediane, ecart_type, X_notes, Y_notes, couleur
+
+
+def grades_by_student(evaluations: pd.DataFrame) -> pd.DataFrame:
+    """Une ligne par numéro d'étudiant : son nom et la moyenne de ses notes.
+
+    Deux homonymes restent deux ; un étudiant sans aucune note n'y figure pas.
+    """
+    graded = evaluations.dropna(subset=["evaluation"]).astype({"evaluation": float})
+    return graded.groupby("id_etudiant").agg(
+        etudiant=("etudiant", "first"), evaluation=("evaluation", "mean")
+    )
+
+
+def podium_lines(students: pd.DataFrame) -> list[str]:
+    """Les étudiants des trois premiers rangs, du meilleur au moins bon ; les ex æquo
+    partagent leur rang. `students` vient de `grades_by_student`."""
+    homonyms = students["etudiant"].duplicated(keep=False)
+    lines = []
+    ranking = students.sort_values(["evaluation", "etudiant"], ascending=[False, True])
+    for number, student in ranking.iterrows():
+        grade = student["evaluation"]
+        rank = 1 + int((students["evaluation"] > grade + GRADE_TIE_TOLERANCE).sum())
+        if rank > PODIUM_RANK_COUNT:
+            break
+        name = student["etudiant"] + (f" (n° {number})" if homonyms[number] else "")
+        lines.append(f"{rank}{'er' if rank == 1 else 'e'} : {name}, {grade:.2f}/20")
+    return lines
 
 
 def get_notes_eleves(token, id_etudiant):
@@ -79,3 +108,23 @@ def get_data_prof(token, id_enseignant):
         token=token,
     )
     return df
+
+
+def get_student_averages(token, id_etudiant):
+    """Moyennes par module et par UE, calculées par l'API."""
+    return app_tools.get_endpoint(
+        url=app_tools.get_python_backend_url(
+            f"/evaluations/classical/etudiants/{id_etudiant}/averages"
+        ),
+        token=token,
+    )
+
+
+def get_teacher_averages(token, id_enseignant):
+    """Moyenne de chaque étudiant dans chaque module de l'enseignant."""
+    return app_tools.get_endpoint(
+        url=app_tools.get_python_backend_url(
+            f"/evaluations/classical/enseignants/{id_enseignant}/averages"
+        ),
+        token=token,
+    )

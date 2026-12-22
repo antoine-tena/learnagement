@@ -37,7 +37,6 @@
         ]];
         // Not Yet operational
         //$urls[1]['items'][] = ["type" => "item", "label" => t('nav.deliverables'), "url" => $t->router->href('dashboard-rendus-enseignant'), "icon" => $t->asset('icons/file.svg')];
-        $urls[3]['items'][] = ["type" => "item", "label" => t('nav.mobility_admin'), "url" => $t->router->href('dashboard-mobility-admin'), "icon" => $t->asset('icons/map.svg')];
     }
 
     if ($user && $user['type'] === 'administratif') {
@@ -45,6 +44,8 @@
             ["type" => "item", "label" => t('nav.manage_internships'), "url" => $t->router->href('dashboard-stage')],
             ["type" => "item", "label" => t('nav.new_internship'),     "url" => $t->router->href('dashboard-create-stage')],
         ]];
+    }
+    if (hasApiRole($user, MOBILITY_ADMIN_API_ROLE)) {
         $urls[3]['items'][] = ["type" => "item", "label" => t('nav.mobility_admin'), "url" => $t->router->href('dashboard-mobility-admin'), "icon" => $t->asset('icons/map.svg')];
     }
     if ($user && $user['type'] !== 'administratif') {

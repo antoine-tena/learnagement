@@ -1,9 +1,10 @@
-from dash import html, Input, Output, State
+from dash import html, Output
 import dash_bootstrap_components as dbc
 from requests import RequestException
 
 import app_tools
 from . import data as absences_tools
+from identity import SESSION_READY_INPUT, current_token
 
 
 staff_layout = html.Div(
@@ -18,10 +19,10 @@ staff_layout = html.Div(
 def register_callbacks(app):
     @app.callback(
         Output("absences", "children"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_table_abs(user_id, token):
+    def update_table_abs(_session_ready):
+        token = current_token()
         try:
             df_abs = absences_tools.get_absences(token)
         except RequestException as exc:

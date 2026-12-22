@@ -70,14 +70,16 @@ def test_no_session_token_is_refused(client: FlaskClient) -> None:
     assert response.status_code == HTTPStatus.NO_CONTENT
 
 
-def test_callback_whose_output_only_contains_token_data_is_refused(client: FlaskClient) -> None:
-    lookalike = {**CALLBACK, "output": "..mytoken.data...answer.children.."}
+def test_callback_whose_output_only_looks_like_the_bootstrap_is_refused(
+    client: FlaskClient,
+) -> None:
+    lookalike = {**CALLBACK, "output": "..my_session_ready.data...answer.children.."}
     response = client.post("/_dash-update-component", json=lookalike)
     assert response.status_code == HTTPStatus.NO_CONTENT
 
 
-def test_token_bootstrap_callback_is_let_through(client: FlaskClient) -> None:
-    """Le callback qui pose le jeton n'a pas encore de session : il n'est pas refusé par la barrière."""
-    bootstrap = {**CALLBACK, "output": "..answer.children...token.data.."}
+def test_session_bootstrap_callback_is_let_through(client: FlaskClient) -> None:
+    """Sans session, le callback qui l'ouvre n'est pas refusé par la barrière."""
+    bootstrap = {**CALLBACK, "output": "..answer.children...session_ready.data.."}
     response = client.post("/_dash-update-component", json=bootstrap)
     assert response.status_code != HTTPStatus.NO_CONTENT

@@ -11,6 +11,7 @@ from requests import RequestException
 import app_tools
 from pages import dependances_tools
 from pages import modules_tools
+from identity import SESSION_READY_INPUT, current_identity, current_token
 
 styles = {"width": "100%", "height": "600px", "border": "1px solid #ccc"}
 
@@ -35,11 +36,10 @@ def _has_columns(df, cols: set[str]) -> bool:
 def register_callbacks(app):
     @app.callback(
         Output("app11_new_filtre_module", "options"),
-        Input("user_id", "data"),
-        Input("role", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_app11_new_filtre_module_option(user_id, role, token):
+    def update_app11_new_filtre_module_option(_session_ready):
+        token, user_id, role = current_identity()
         try:
             if role == "enseignant":
                 df = modules_tools.get_moduleByEnseignantId(token, user_id)
@@ -70,10 +70,10 @@ def register_callbacks(app):
         Output("app11_edges_precedents", "data", allow_duplicate=True),  # mémoriser l'état
         Output("sortie_evenements", "children", allow_duplicate=True),
         Input("app11_new_filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_graph(id_module, token):
+    def update_graph(id_module):
+        token = current_token()
         message = " "
         if id_module:
             labels = {}
@@ -142,10 +142,10 @@ def register_callbacks(app):
         Input("app11_new_dag", "edges"),
         State("app11_edges_precedents", "data"),
         State("app11_new_filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def gerer_interactions(edges_actuels, edges_precedents, id_module, token):
+    def gerer_interactions(edges_actuels, edges_precedents, id_module):
+        token = current_token()
         if edges_actuels is None:
             raise dash.exceptions.PreventUpdate
 

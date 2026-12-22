@@ -56,25 +56,25 @@ def test_competence_ac_filtered_empty_and_missing_cols(monkeypatch: pytest.Monke
     )
 
 
-def test_poids_modules_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_poids_modules_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     from apc_dash import poids_modules
 
     cbs = _collect(poids_modules.register_poids_modules_callbacks)
 
     monkeypatch.setattr(poids_modules, "get_endpoint", _empty_df)
-    assert (
-        "Aucune donnée"
-        in cbs["update_graph"]("/enseignant/apc20_hub/poids", "tok").layout.title.text
-    )
+    assert "Aucune donnée" in cbs["update_graph"]("/enseignant/apc20_hub/poids").layout.title.text
 
     monkeypatch.setattr(poids_modules, "get_endpoint", _forbidden_403)
-    assert (
-        "Accès refusé"
-        in cbs["update_graph"]("/enseignant/apc20_hub/poids", "tok").layout.title.text
-    )
+    assert "Accès refusé" in cbs["update_graph"]("/enseignant/apc20_hub/poids").layout.title.text
 
 
-def test_ens_loader_and_subpages_empty_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ens_loader_and_subpages_empty_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     from apc_dash import ens_couverture, ens_data_loader
     from apc_dash.ens_contribution import callbacks as contrib_cb
     from apc_dash.ens_fiche_module import callbacks as fiche_cb
@@ -94,10 +94,10 @@ def test_ens_loader_and_subpages_empty_and_403(monkeypatch: pytest.MonkeyPatch) 
         "get_apc_composantes",
     ):
         monkeypatch.setattr(ens_data_loader, fn_name, _empty_df)
-    assert loader_cbs["load_ens_data"]("tok") is None
+    assert loader_cbs["load_ens_data"](None) is None
 
     monkeypatch.setattr(ens_data_loader, "get_apc_competences", _forbidden_403)
-    error_store = loader_cbs["load_ens_data"]("tok")
+    error_store = loader_cbs["load_ens_data"](None)
     assert isinstance(error_store, dict) and "Accès refusé" in error_store["error"]
 
     assert "Aucune donnée" in str(couv_cbs["update_couverture"]("C1", None))

@@ -1,9 +1,10 @@
-from dash import Input, Output, State, html
+from dash import Input, Output, html
 import dash_bootstrap_components as dbc
 import pandas as pd
 from requests import RequestException
 
 from app_tools import api_error_message, get_endpoint, get_python_backend_url
+from identity import SESSION_READY_INPUT, current_token
 
 apc_layout = html.Div(
     [
@@ -175,10 +176,10 @@ def register_callbacks(app):
         Output("card_competences", "children"),
         Output("card_modules", "children"),
         Output("card_composantes", "children"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_cards(user_id, token):
+    def update_cards(_session_ready):
+        token = current_token()
         url = get_python_backend_url("/acp_kpi/")
         try:
             data = get_endpoint(url, token)

@@ -23,6 +23,7 @@ from tests.access_matrix_fixtures import (
     ROUTE_QUERY_PARAMS,
     RULE_PARAMS,
 )
+from tests.access_matrix_grades import GRADES_PAYLOADS, GRADES_SCHEMA
 
 # Routes système historiques qui renvoient 200 avec un corps d'erreur au lieu de 403.
 LEGACY_200_ON_DENY = frozenset(
@@ -70,7 +71,7 @@ def matrix_client() -> Iterator[TestClient]:
 
     raw = engine.raw_connection()
     try:
-        raw.executescript(FAKE_DATA_SCHEMA)
+        raw.executescript(FAKE_DATA_SCHEMA + GRADES_SCHEMA)
         raw.commit()
     finally:
         raw.close()
@@ -129,12 +130,12 @@ def test_route_profile_access_matrix(
     else:
         app.dependency_overrides[get_current_active_user] = lambda u=user: u
 
-    url = _instantiate_path(path)
+    url = _instantiate_path(path).replace("{id_learning_unit}", "1")
     kwargs: dict[str, Any] = {}
     if (method, path) in ROUTE_QUERY_PARAMS:
         kwargs["params"] = ROUTE_QUERY_PARAMS[(method, path)]
     if method in ("POST", "PUT", "PATCH"):
-        kwargs["json"] = ROUTE_PAYLOADS.get((method, path), {})
+        kwargs["json"] = (ROUTE_PAYLOADS | GRADES_PAYLOADS).get((method, path), {})
 
     response = matrix_client.request(method, url, **kwargs)
     is_allowed = _expected_allowed(method, path, user)

@@ -14,6 +14,7 @@ os.environ.setdefault("INSTANCE_URL", "http://learn.test")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import main
 from auth import SECRET_KEY as SIGNING_KEY
+from identity import current_identity
 
 COOKIE = "lnm_token"
 URL_TOKEN = "abc-url-token"
@@ -45,7 +46,7 @@ def _request(cookie=None, query=""):
 
 
 def test_sidebar_links_carry_no_token():
-    hrefs = _hrefs(main.render_sidebar("enseignant", "Connected"))
+    hrefs = _hrefs(main.render_sidebar("enseignant"))
     section_links = [href for href in hrefs if href.startswith("/enseignant/")]
     assert section_links
     assert not [href for href in hrefs if "token" in href or "?" in href]
@@ -54,27 +55,28 @@ def test_sidebar_links_carry_no_token():
 def test_token_is_read_from_cookie():
     token = _token()
     with _request(cookie=token):
-        assert main.check_auth_token("/enseignant/") == (token, 7, "enseignant", "Connected")
+        assert current_identity() == (token, 7, "enseignant")
 
 
 def test_token_in_query_string_is_ignored(caplog):
     caplog.set_level(logging.DEBUG)
     with _request(query=f"?jwt_token={URL_TOKEN}"):
-        assert main.check_auth_token("/enseignant/") == ("-1", "none", "none", "no token")
+        _page, is_session_ready = main.render_page("http://learn.test/enseignant/", "/enseignant/")
+        with pytest.raises(jwt.InvalidTokenError):
+            current_identity()
+    assert is_session_ready is False
     assert URL_TOKEN not in caplog.text
 
 
 def test_query_token_does_not_replace_cookie():
     cookie_token = _token(roles=("etudiant",))
     with _request(cookie=cookie_token, query=f"?jwt_token={URL_TOKEN}"):
-        assert main.check_auth_token("/enseignant/")[0] == cookie_token
+        assert current_identity().token == cookie_token
 
 
 @pytest.mark.parametrize("cookie", [None, "", _token(lifetime=-3600)])
 def test_missing_or_expired_cookie_sends_back_to_login(cookie):
     with _request(cookie=cookie):
-        page, _, _, _, status = main.render_page(
-            "http://learn.test/enseignant/", "/enseignant/", "none"
-        )
-    assert status == "no token"
+        page, is_session_ready = main.render_page("http://learn.test/enseignant/", "/enseignant/")
+    assert is_session_ready is False
     assert any(href.endswith("/logout") for href in _hrefs(page))

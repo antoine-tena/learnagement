@@ -75,7 +75,8 @@ chaque jour à `BACKUP_AT` (02:00 par défaut, heure de Paris), avec `deploy/bac
 - une première sauvegarde est faite dès le premier démarrage du conteneur.
 
 Les variables sont dans `deploy/env.skeleton` (`BACKUP`, `BACKUP_AT`, `BACKUP_DIRECTORY`,
-`BACKUP_REPOSITORY`, `BACKUP_PASSWORD`, `BACKUP_MAX_AGE_HOURS`, `BACKUP_ALERT_URL`).
+`BACKUP_REPOSITORY`, `BACKUP_PASSWORD`, `BACKUP_MAX_AGE_HOURS`, `BACKUP_ALERT_URL`,
+`BACKUP_HEARTBEAT_URL`).
 `BACKUP_PASSWORD` est généré automatiquement par le lanceur (et ajouté au `.env` d'une instance
 existante au démarrage) : ne jamais le perdre ni l'afficher dans les journaux.
 
@@ -87,7 +88,9 @@ docker ps --filter name=data_mysql_backup     # healthy / unhealthy
 docker logs learnagement_data_mysql_backup_<instance>
 ```
 
-Si `BACKUP_ALERT_URL` est rempli, chaque échec y est aussi envoyé en POST (champ `message`).
+Si `BACKUP_ALERT_URL` est rempli, chaque échec y est aussi envoyé en POST (champ `message`). Si
+`BACKUP_HEARTBEAT_URL` est rempli, la sonde de santé l'appelle tant que la sauvegarde va
+(voir « Suivi de production »).
 
 **Une sauvegarde tout de suite** (avant une mise à jour, par exemple) :
 
@@ -271,35 +274,58 @@ Ou via **Caddy** qui gère Let's Encrypt automatiquement sans rien faire.
 ## Suivi de production (GlitchTip)
 
 En production (`--env prod`) et dans l'environnement dédié (`--env monitoring`), l'instance lance
-**GlitchTip** (auto-hébergé avec PostgreSQL 17, Valkey 8 et un worker Celery) pour suivre les
-erreurs, les temps de réponse, la disponibilité des services et le heartbeat des sauvegardes :
+**GlitchTip** 7 (auto-hébergé, avec PostgreSQL 17 et Valkey 8) pour suivre les erreurs, les temps
+de réponse, la disponibilité des services et le battement des sauvegardes. Un seul conteneur sert
+l'interface et dépile les tâches.
 
-- **Où lire le suivi** : sur le serveur (`http://127.0.0.1:${GLITCHTIP_PORT}`, 8090 par défaut en
-  prod, 48090 en `monitoring`, ou par tunnel SSH `ssh -L 8090:127.0.0.1:8090 <serveur>`). En mode
-  `domain`, Traefik expose aussi `https://www.<DOMAIN>/suivi`.
-- **Activation des SDK** (`app/api/`, `app/dashboards/`, `app/web/` PHP et JS) : renseigner
-  `MONITORING_DSN` dans `.env` (vide = suivi désactivé, aucun envoi). `send_default_pii=False` et
-  les filtres `before_send` retirent mails, logins, jetons, cookies et corps de requête, en ne
-  gardant que `user_id`. Les traces échantillonnent `MONITORING_TRACES_RATE` (0.1 par défaut) avec
-  le gabarit de route (`/etudiants/{id_etudiant}`).
-- **Sondes et heartbeat** :
-  - Disponibilité (Uptime Monitors dans GlitchTip) : accueil du web (`/`), `/api/health`, et Dash
-    (`/dash/health` ou `/health`). Alerte après 2 échecs consécutifs.
-  - Sauvegarde quotidienne : créer un moniteur *Heartbeat* dans GlitchTip (période 26 h) et copier
-    son URL dans `BACKUP_ALERT_URL` (voir section Sauvegardes).
-- **Qui reçoit quoi** :
-  - Par défaut par mail via le SMTP configuré dans `GLITCHTIP_EMAIL_URL` (ex.
-    `smtp://user:pass@smtp.univ-smb.fr:587/?tls=True`) et `GLITCHTIP_DEFAULT_FROM_EMAIL`, vers les
-    destinataires de l'équipe inscrits dans GlitchTip (`MONITORING_ALERT_EMAILS`).
-  - Règles d'alerte recommandées : erreur 5xx, p95 au-dessus de `MONITORING_SLOW_MS` (2000 ms),
-    sonde en échec 2 fois de suite, heartbeat manqué.
-- **Ajouter un webhook** (Slack, Mattermost, Teams…) : dans GlitchTip, ouvrir *Project Settings →
-  Alerts → Create Alert*, choisir *Add Action → Send a Webhook* et coller l'URL du webhook
-  (`MONITORING_WEBHOOK_URL`).
-- **Ressources et capacité** : GlitchTip (`glitchtip` + `glitchtip_worker` + `glitchtip_postgres` +
-  `glitchtip_valkey`) consomme typiquement ~400–600 Mo de RAM au repos. Il couvre les erreurs,
-  traces de performance, sondes de disponibilité, heartbeats et alertes mail/webhook sans service
-  tiers.
+- **Où lire le suivi** :
+  - mode `domain` : `https://www.<DOMAIN>/suivi`. Poser dans le `.env`
+    `GLITCHTIP_DOMAIN=https://www.<DOMAIN>/suivi` (adresse des liens des alertes et du DSN). Le
+    port local ne sert alors pas l'interface : passer par `/suivi` ;
+  - sinon : `http://127.0.0.1:${GLITCHTIP_PORT}` sur le serveur (8090 en prod, 48090 en
+    `monitoring`), ou par tunnel SSH `ssh -L 8090:127.0.0.1:8090 <serveur>`.
+- **Premier compte, aussitôt après le premier démarrage** : tant qu'aucun compte n'existe,
+  l'inscription est ouverte à qui atteint la page. Créer l'administrateur sur le serveur :
+
+  ```bash
+  podman exec -it learnagement_glitchtip_<instance> ./manage.py createsuperuser
+  ```
+
+  L'inscription se ferme ensuite (`GLITCHTIP_ENABLE_OPEN_USER_REGISTRATION=false`). Dans
+  l'interface, créer l'organisation, une équipe (s'y ajouter : seuls ses membres reçoivent les
+  mails) et un projet.
+- **Activation des SDK** (`app/api/`, `app/dashboards/`, `app/web/` PHP et JavaScript) : copier le
+  DSN du projet dans `MONITORING_DSN` (vide = suivi désactivé, aucun envoi), puis relancer. Sans
+  domaine, remplacer son hôte par `glitchtip:8000` (`http://<clé>@glitchtip:8000/<projet>`) : les
+  conteneurs n'atteignent pas `127.0.0.1` ; les erreurs du navigateur ne remontent alors pas.
+  `send_default_pii=False` et les filtres `before_send` retirent mails, logins, jetons, cookies et
+  corps de requête, en ne gardant que `user_id`. Les traces échantillonnent
+  `MONITORING_TRACES_RATE` (0.1) avec le gabarit de route (`/etudiants/{id_etudiant}`).
+- **Sondes** (*Uptime Monitors*, rattachées au projet, seuil de confirmation `2`) :
+  - web et Dash, sondes *GET* sur les adresses publiques : `https://www.<DOMAIN>/health` et
+    `https://www.<DOMAIN>/dash/health` ;
+  - API, qui n'est pas publiée et dont le certificat interne est auto-signé : sonde *TCP Port* sur
+    `learnagement_backend_python_<instance>:4000` (le processus écoute ; `/api/health` n'est pas
+    appelée). Une sonde *GET* refuse un nom d'hôte sans point, donc un nom de conteneur.
+- **Sauvegarde** : créer un moniteur *Heartbeat* (intervalle 300 s, seuil `2`) et poser son
+  adresse dans `BACKUP_HEARTBEAT_URL`, hôte remplacé par `glitchtip:8000` (sans le `/suivi`) :
+  `http://glitchtip:8000/api/0/organizations/<org>/heartbeat_check/<uuid>/`. La sonde du conteneur
+  de sauvegarde l'appelle toutes les minutes tant que la dernière sauvegarde est réussie et
+  récente ; l'alerte tombe environ dix minutes après le dernier appel. `BACKUP_ALERT_URL`, appelée à
+  l'échec, ne doit pas viser ce moniteur.
+- **Qui reçoit quoi** : les membres de l'équipe du projet, par le SMTP de `GLITCHTIP_EMAIL_URL`
+  (ex. `smtp://user:pass@smtp.univ-smb.fr:587/?tls=True`), expéditeur
+  `GLITCHTIP_DEFAULT_FROM_EMAIL`. Avec `consolemail://` (défaut), rien ne part : les mails vont au
+  journal. Dans le projet, créer une alerte : « 1 erreur en 1 minute » et « sondes » (*uptime*).
+  `MONITORING_ALERT_EMAILS`, `MONITORING_WEBHOOK_URL` et `MONITORING_SLOW_MS` ne sont lues par
+  aucun code.
+- **Pas d'alerte sur la lenteur** : GlitchTip 7 alerte sur un nombre d'erreurs et sur les sondes,
+  pas sur le p95 d'une route. Les durées se lisent dans *Performance*.
+- **Ajouter un webhook** (Slack, Mattermost, Teams…) : dans l'alerte du projet, ajouter un
+  destinataire *webhook* et coller son adresse. Une adresse privée est refusée.
+- **Ressources mesurées** (instance jetable, 2026-12-21, au repos) : GlitchTip ~220 Mo,
+  PostgreSQL ~60 à 80 Mo, Valkey ~10 Mo, soit ~300 Mo ; limites posées 512, 512 et 128 Mo. Le
+  premier démarrage migre la base et demande une à deux minutes.
 - **Travailleurs API et télémétrie** : `API_WORKERS` règle le nombre de processus uvicorn de
   l'API derrière Traefik (`2` en production, `1` en développement). Si
   `OTEL_EXPORTER_OTLP_ENDPOINT` est renseigné, l'API émet des traces et métriques OTLP/HTTP

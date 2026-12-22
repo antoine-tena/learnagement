@@ -29,7 +29,8 @@ supprime un dossier, un domaine ou un point d'entrée.
   `.env.<conteneur>` via `packages/env_manifest/`), `git.py` (commit dans `.env.git`),
   `config.py` (conteneurs par environnement), `traefik.py` (mode et réglages de Traefik),
   `local_cert.py` (son certificat en mode local), `public_urls.py` et `access_urls.py` (adresses de
-  l'instance), `prod_questions.py` (questions de la production), `e2e.py` (instance jetable), `compose_tags.py` (lignes
+  l'instance), `prod_questions.py` (questions de la production), `e2e.py` (instance jetable), `startup.py` (ce qu'une instance lancée
+  prépare avant de servir : compte MySQL de l'API, vues, administrateur, sondes), `compose_tags.py` (lignes
   `# si:` des fragments compose), `dev_hooks.py` (hooks de pré-commit, posés par
   `bootstrap.py`), `security.py` (certificats :
   `python -m launcher.security`), `tools.py`, `tests/`.
@@ -69,7 +70,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   Apache sous `/lib/`, aucune d'un CDN), `utils/apiProxy.php` (appels à l'API), `theme/` (dont `theme/theme/`, `theme/mobility-map-streetview/`), `assets/` ; `tests/` (tests Node du JavaScript,
   `pnpm --dir app/web test`) ; `tools/run.sh` (PHP, ou podman sans PHP) et la
   configuration de PHP-CS-Fixer, PHPStan, deptrac, ESLint, Prettier (`package.json`).
-- `app/dashboards/` : les tableaux de bord Dash (`main.py`, `clock.py` (date du jour à Paris), `core/logging.py` (journal), `main_app/`, `pages/` : un paquet par domaine (`attendance/`, `competencies/`, `curriculum/`, `deliverables/`, `grades/`, `internships/`, `people/`, `teaching_load/`), plus `checks_administratif/`, `checks_tools.py` et `dependances_new.py` en attente de T-49), `apc_dash/` (approche par compétences, sans préfixes `apc20_`/`app_` : `chatbot_tools/`, `competence_ac/`, `heatmap_apc/`, `ens_contribution/`, `ens_fiche_module/`, `ens_reseau_gaps/`, `metier_orientation/`, `reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
+- `app/dashboards/` : les tableaux de bord Dash (`main.py`, `identity.py` (jeton, identifiant et rôle lus au serveur, jamais dans la page), `clock.py` (date du jour à Paris), `core/logging.py` (journal), `main_app/`, `pages/` : un paquet par domaine (`attendance/`, `competencies/`, `curriculum/`, `deliverables/`, `grades/`, `internships/`, `people/`, `teaching_load/`), plus `checks_administratif/`, `checks_tools.py` et `dependances_new.py` en attente de T-49), `apc_dash/` (approche par compétences, sans préfixes `apc20_`/`app_` : `chatbot_tools/`, `competence_ac/`, `heatmap_apc/`, `ens_contribution/`, `ens_fiche_module/`, `ens_reseau_gaps/`, `metier_orientation/`, `reseaupolytech_etudiant/`, `polytech_rag/` : l'assistant qui lit les PDF, sans index).
 - `app/assistant/` : le paquet `learnagement_assistant`, la recherche vectorielle de l'assistant APC
   (RAG : PDF → morceaux → vecteurs → index FAISS ; commandes `learnagement-assistant-chunks` et
   `-index`), hors de l'image Dash ; pas encore en production. `app/assistant/service/` : API IA

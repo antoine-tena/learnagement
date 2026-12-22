@@ -56,6 +56,9 @@ registerTest('escaping: no page renders a database or URL value as HTML', functi
     $hostile = '<b>test</b>"\'';
     // La saisie d'un stage refusé est réaffichée depuis la session.
     $session = ['email' => $hostile, 'stage_form_input' => array_fill_keys(STAGE_FORM_FIELDS, $hostile)];
+    // La gestion de la mobilité demande en plus le rôle de l'API, lu dans le jeton.
+    $claims = base64_encode((string) json_encode(['roles' => ['relations_internationales']]));
+    $session['jwt_token'] = "header.{$claims}.signature";
     try {
         foreach (pagesShowingDatabaseValues() as [$role, $page]) {
             $cookie = sessionCookieFor($role, $session);

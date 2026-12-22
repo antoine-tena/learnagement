@@ -1,5 +1,10 @@
     <!-- ===================== MODALS ===================== -->
-    <?php foreach ($etudiants as $e):
+    <?php
+    // Une fenêtre par bouton du tableau : Flowbite met en erreur celle qu'aucun bouton n'ouvre.
+    $listedWithDialog = $user['type'] === 'administratif'
+        ? array_filter($liste, static fn(array $row): bool => (bool) $row['entreprise'])
+        : $liste;
+    foreach ($listedWithDialog as $e):
         $isEdit = (bool)$e['entreprise'] && $user['type'] === 'administratif';
         $modalTitle = $isEdit ? t('internships.edit_internship') : t('internships.internship_details');
     ?>

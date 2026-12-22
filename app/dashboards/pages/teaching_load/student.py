@@ -1,8 +1,9 @@
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-from dash import html, dcc, Input, Output, State
+from dash import html, dcc, Input, Output
 from . import data as charge_tools
+from identity import current_identity
 
 
 def update_df(df):
@@ -54,9 +55,8 @@ def register_callbacks(app):
         Output("category-dropdown", "options"),
         Output("category-dropdown", "value"),
         Input("level-dropdown", "value"),
-        State("token", "data"),
     )
-    def update_category_dropdown(selected_level, token):
+    def update_category_dropdown(selected_level):
         categories = levels[selected_level]
         options = [{"label": cat, "value": cat} for cat in categories]
         return options, categories[0]
@@ -67,10 +67,9 @@ def register_callbacks(app):
         Output("progress-chart", "figure"),
         Input("level-dropdown", "value"),
         Input("category-dropdown", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
     )
-    def update_graph(selected_level, selected_category, user_id, token):
+    def update_graph(selected_level, selected_category):
+        token, user_id, _ = current_identity()
         data_done = charge_tools.get_etudiant_pastedt(token, user_id)
         data_all = charge_tools.get_etudiant_edt(token, user_id)
         data = charge_tools.calcul_avancement(data_done, data_all)
@@ -124,10 +123,9 @@ def register_callbacks(app):
         Output("graphique-charge_etudiant", "figure"),
         Output("graphique-charge_etudiant", "options"),
         Input("filtre-semaine", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
     )
-    def update_graph(filtre_semaine, user_id, token):
+    def update_graph(filtre_semaine):
+        token, user_id, _ = current_identity()
         df = charge_tools.get_chargeByEtudianttId(token, user_id)
 
         if df.empty or filtre_semaine is None:
