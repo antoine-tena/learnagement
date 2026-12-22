@@ -19,6 +19,13 @@ package = false
 line-length = 100
 target-version = "py314"
 
+# Le diagnostic et ce qu'il importe se lisent aussi par un Python plus ancien
+[tool.ruff.per-file-target-version]
+"Learnagement.py" = "py311"
+"launcher/doctor/*.py" = "py311"
+"launcher/masking.py" = "py311"
+"launcher/secrets_state.py" = "py311"
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "ANN"]
 

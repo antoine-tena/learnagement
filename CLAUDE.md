@@ -15,8 +15,12 @@ guess about this project, and keep it under 200 lines: every session reads it. -
 supprime un dossier, un domaine ou un point d'entrée.
 
 - `Learnagement.py` : point d'entrée du lanceur (`python Learnagement.py start`, `stop`,
-  `generate-env`, `backupdb`…), dont le code est dans `launcher/` : `cli.py` (les commandes
-  click), `instance.py` (changer d'environnement, remise à zéro, export, import), `docker.py` et
+  `generate-env`, `backupdb`, `doctor`, `rotate-secrets`…), dont le code est dans `launcher/` :
+  `cli.py` (les commandes click), `doctor/` (diagnostic en lecture seule, un contrôle par
+  fonction, bibliothèque standard seule : `Learnagement.py` le lance avant le reste), `rotation/`
+  (changer tous les secrets : une étape réversible par service, `restic_keys.sh` pour les clés
+  des sauvegardes), `masking.py` (masquer secrets et données personnelles d'un texte),
+  `secrets_state.py` (date des secrets et fichiers d'une rotation), `instance.py` (changer d'environnement, remise à zéro, export, import), `docker.py` et
   `compose.py` (commandes compose, `compose.yaml` assemblé, attente des sondes), `db.py`
   (initialisation, administrateur, sauvegardes), `teacher_data/` (accès et effacement RGPD d'un enseignant sur les séances d'ADE),
   `fake_data/` (le générateur de données fictives,

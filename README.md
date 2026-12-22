@@ -14,7 +14,8 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 >   (`main`) copie le `.env` (mots de passe MySQL, clé JWT, jeton CAS) dans `webApp/` et
 >   `phpbackend/`, servis tels quels par Apache, et rien ne bloque `/.env`. Dès la release qui
 >   contient le correctif : ouvrir `/.env` sur les deux ports web de la production (`…0080`,
->   `…0081`) pour confirmer un 403. S'il était lisible avant, **changer tous les secrets du `.env`**.
+>   `…0081`) pour confirmer un 403. S'il était lisible avant, **changer tous les secrets du `.env`**
+>   (`rotate-secrets`, [docs/prod.md](docs/prod.md#changer-tous-les-secrets)).
 > - **Les sauvegardes restent sur le serveur (learnagement#T-44).** Choisir une destination acceptée pour
 >   des données personnelles (`BACKUP_REPOSITORY` ou montage hôte), puis la brancher (`docs/prod.md`,
 >   « Brancher une destination ») ; choisir aussi où arrive l'alerte d'un échec (`BACKUP_ALERT_URL`).
@@ -123,6 +124,33 @@ Hors terminal, les réponses se lisent dans `ANSWER_TRAEFIK_MODE`, `ANSWER_DOMAI
 `ANSWER_ACME_EMAIL`.
 
 
+## Ça ne démarre pas
+
+```bash
+uv run python Learnagement.py doctor
+```
+La commande ne change rien. Elle contrôle uv, podman ou docker et sa compose, la mémoire, le
+disque, les ports (et qui les tient), le `.env` (absent, incomplet, périmé), les conteneurs en
+échec avec leurs dernières lignes de journal, et l'âge des secrets. Chaque problème est suivi de
+la commande qui le règle ; le code de sortie est 1 s'il y en a un bloquant. Aucun secret n'est
+affiché, et les journaux sont masqués (secrets, mails, adresses IP) : relisez-les quand même
+avant de les partager. Elle marche quand le moteur est arrêté, et avec un `python3` 3.11 ou plus
+quand rien d'autre n'est installé (`python3 Learnagement.py doctor`). Essayée sous Linux ; sous
+Windows et macOS, seulement par simulation dans les tests.
+
+## Changer tous les secrets
+
+Après une fuite, instance arrêtée :
+```bash
+uv run python Learnagement.py stop
+uv run python Learnagement.py rotate-secrets
+```
+La commande liste ce qu'elle va changer, demande `oui`, sauvegarde l'ancien `.env`, puis change
+chaque mot de passe là où il vit (base, GlitchTip, Keycloak, dépôt des sauvegardes) avant le
+`.env`. Une étape ratée revient à l'état d'avant. Toutes les personnes connectées sont
+déconnectées. Détail et ce qui reste à la main :
+[docs/prod.md](docs/prod.md#changer-tous-les-secrets).
+
 ## Utilisation
 
 Lors du 1e lancement il vous sera demandé si vous souhaitez charger des données. Hors production,
@@ -184,6 +212,9 @@ Actuellement 4 instances en parallèle sont possibles.
     `id_enseignant` disparaissent, `end_date` et `ical_uid` arrivent. Si une ligne y a été ajoutée
     à la main, la migration s'arrête ([docs/prod.md](docs/prod.md), « Séances prévues »).
   - Une heure iCal sans fuseau est lue à l'heure de Paris (avant : UTC).
+- **2026-12-22** : deux commandes du lanceur, `doctor` et `rotate-secrets`
+  (`learnagement#T-116`, `learnagement#T-182`). Le `.env` reçoit `SECRETS_ROTATED_AT`, la date
+  des secrets.
 - **2026-12-22** : un étudiant sans place en mobilité le lit sur la carte (`learnagement#T-138`).
   `GET /university/etudiant/{id}/campaign-status` rend aussi `is_unassigned` : vrai quand la
   saisie est close, qu'une affectation lancée depuis a réussi et que l'étudiant, qui a soumis des
