@@ -13,8 +13,8 @@ garde, combien de temps, ni à qui s'adresser. `docs/legal/` a déjà une bonne 
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Mentions légales, confidentialité, et l'accessibilité avec learnagement#T-152
-- [ ] Écrites pour être lues par un étudiant, pas par un juriste
+- [x] Mentions légales, confidentialité, et l'accessibilité avec learnagement#T-152
+- [x] Écrites pour être lues par un étudiant, pas par un juriste
 - [ ] Le registre des traitements de l'université connaît-il Learnagement ? Au DPO
 
 ## Files

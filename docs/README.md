@@ -23,6 +23,8 @@
 - Firefox RESTED extension
 - Chrome Client REST extension
 
+## [Données personnelles et pages légales](legal/README.md)
+
 ## [Dev/Prod environnement](prod.md)
 
 ## [DB](../database/README.md)

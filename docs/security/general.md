@@ -149,6 +149,6 @@ Le certificat interne doit inclure, dans ses noms alternatifs (SAN), le nom du c
 - [ ] Sauvegardes : des sauvegardes quotidiennes MySQL sont définies dans le dépôt (`deploy/backup/backup.sh`, `Learnagement.py backupdb`), mais leur durée de conservation et leur réplication hors site restent à confirmer côté infrastructure.
 - [ ] Chiffrement au repos (volume MySQL, sauvegardes)
 - [ ] Politique de journalisation
-- [ ] Procédure d'effacement en fin de conservation (aucune purge automatisée dans le dépôt)
+- [ ] Procédure d'effacement en fin de conservation : la purge automatique existe (`docs/legal/conservation.md`), mais rien n'inscrit la date de fin de scolarité dont elle dépend
 - [ ] Pare-feu de l'hôte et accès à l'administration (SSH, phpMyAdmin)
 - [ ] Gestion et renouvellement des certificats (externe et interne)

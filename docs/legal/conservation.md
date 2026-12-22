@@ -16,7 +16,8 @@ Les comptes enseignants (`LNM_enseignant`) et administratifs (`LNM_administratif
 
 - **Durée de conservation active** : définie par la variable d'environnement `DATA_RETENTION_DAYS` (par défaut **365 jours**, soit 1 an, à valider par le DPO).
 - **Point de départ** : la date de fin de la dernière année d'inscription de l'étudiant (`LNM_etudiant.date_fin_scolarite`, comparée en fuseau `Europe/Paris`). Tant que cette date est `NULL` (étudiant en cours de scolarité) ou que `date_fin_scolarite >= aujourd'hui - DATA_RETENTION_DAYS`, les données sont conservées en clair.
-- **Sauvegardes** : la durée de conservation des sauvegardes (`BACKUP_RETENTION_DAYS`, 30 jours par défaut) est plafonnée à `DATA_RETENTION_DAYS + 31 jours` (1 mois maximum au-delà de la durée de conservation des données) dans `deploy/backup/backup.sh`.
+- **Qui remplit cette date** : aujourd'hui, aucun écran, import ou connexion ne l'écrit. Elle se saisit dans la base ; sans elle, la purge automatique ne concerne personne.
+- **Sauvegardes** : chiffrées, gardées par `restic` 7 jours, 4 semaines et 12 mois (`deploy/backup/backup.sh`). Une donnée effacée de la base reste donc lisible dans les sauvegardes pendant un an environ. `BACKUP_RETENTION_DAYS` n'a plus d'effet.
 
 ## Comment : purge automatique et droits RGPD
 
@@ -30,7 +31,7 @@ Chaque jour, **après** l'exécution et la vérification de la sauvegarde (`depl
 - `login` et `password` sont mis à `NULL`, `password_updated` et `intern_account` à `0` ;
 - `anonymized_at` reçoit l'horodatage UTC de l'opération ;
 - les lignes de `CLASS_absence` et `LNM_calendar` de l'étudiant sont supprimées ;
-- les stages (`LNM_stage`) et vœux/affectations de mobilité (`MOB_wish`, `MOB_assignment`) sont conservés pour les statistiques, rattachés uniquement à l'identifiant technique anonymisé.
+- tout le reste est conservé, rattaché au seul identifiant technique : groupes, évaluations, polypoints, rendus, stages (`LNM_stage`), note et score de mobilité, vœux et affectations (`MOB_wish`, `MOB_assignment`).
 
 Seul le **nombre d'étudiants anonymisés** est écrit dans les journaux ; aucun nom, prénom, mail ou identifiant n'est journalisé.
 

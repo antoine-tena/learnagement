@@ -166,6 +166,12 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : trois pages légales, ouvertes sans connexion (`learnagement#T-186`) :
+  `/mentions-legales`, `/confidentialite`, `/accessibilite`. Nouvelles variables, vides par défaut :
+  `LEGAL_PUBLISHER`, `LEGAL_PUBLICATION_DIRECTOR`, `LEGAL_HOSTING_PROVIDER`, `LEGAL_CONTACT`,
+  `LEGAL_DPO_CONTACT`. À remplir dans le `.env` de la production, sinon la page affiche « À compléter
+  par l'établissement » : [docs/legal](docs/legal/README.md).
+
 - **2026-12-22** : un étudiant sans place en mobilité le lit sur la carte (`learnagement#T-138`).
   `GET /university/etudiant/{id}/campaign-status` rend aussi `is_unassigned` : vrai quand la
   saisie est close, qu'une affectation lancée depuis a réussi et que l'étudiant, qui a soumis des
