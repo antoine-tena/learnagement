@@ -1,7 +1,7 @@
 # 0020 · « Promo » : la classe d'une année d'étude, et la promotion diplômée
 
-Décidé sur le fork le 2026-12-22. À confirmer par Flavien Vernier avant tout renommage de table
-([issue 15](https://github.com/FlavienVernier/learnagement/issues/15)).
+Décidé sur le fork le 2026-12-22. Le fork la suit sans attendre ; la réponse à
+l'[issue 15](https://github.com/FlavienVernier/learnagement/issues/15) partira avec learnagement#T-98.
 
 ## Contexte
 

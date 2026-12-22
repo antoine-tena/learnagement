@@ -75,6 +75,7 @@ def test_campaign_status_tells_the_phase_is_closed(
     assert mobility_helpers.client_as(monkeypatch, student).get(url).json() == {
         "is_open": True,
         "is_closed": False,
+        "is_unassigned": False,
     }
 
     mobility_helpers.client_as(monkeypatch, mobility_helpers.RI_USER).post(CLOSE_URL)
@@ -82,6 +83,7 @@ def test_campaign_status_tells_the_phase_is_closed(
     assert mobility_helpers.client_as(monkeypatch, student).get(url).json() == {
         "is_open": False,
         "is_closed": True,
+        "is_unassigned": False,
     }
 
 

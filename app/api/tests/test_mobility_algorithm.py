@@ -1,4 +1,4 @@
-"""Tests unitaires de l'algorithme Round-Robin d'affectation mobilité."""
+"""Tests unitaires de l'algorithme d'affectation de mobilité."""
 
 from domains.lnm_mobility_assignment.algorithm import run_round_robin_assignment
 from domains.lnm_mobility_assignment.schemas import MobilityQuota

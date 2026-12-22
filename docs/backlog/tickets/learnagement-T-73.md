@@ -39,5 +39,5 @@ statistiques (stages par entreprise, mobilité par université) sans personne de
 | `--dry-run` | les mêmes comptes, base inchangée |
 | Deuxième passage le même jour | rien de plus traité |
 
-Migration SQL numérotée (`docs/adr/0001-flyway-pour-le-schema.md`). N'attend plus la table mère
+Migration SQL numérotée (`docs/adr/0006-flyway-pour-le-schema.md`). N'attend plus la table mère
 (learnagement#T-71, après PostgreSQL), qui devra reprendre cette anonymisation.

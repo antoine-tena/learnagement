@@ -52,7 +52,7 @@ def _compute_and_save(run_id: int, payload: AssignmentRunPayload, current_user: 
     wishes = get_student_wishes(current_user)
     places = get_available_places(current_user)
 
-    record_step(70, "Étape 4 : Exécution de l'algorithme Round-Robin...")
+    record_step(70, "Étape 4 : Affectation des étudiants, un par un, par rang...")
     # Les quotas enregistrés pour l'année, sinon ceux envoyés au lancement.
     quotas_from_db = get_mobility_quotas_from_db(payload.annee_scolaire, current_user)
     active_quotas = quotas_from_db if quotas_from_db else payload.mobility_quotas

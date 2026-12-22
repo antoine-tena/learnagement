@@ -1,7 +1,7 @@
 # 0021 · Le semestre est porté par l'UE
 
-Décidé sur le fork le 2026-12-22. À confirmer par Flavien Vernier avant la migration
-([issue 6](https://github.com/FlavienVernier/learnagement/issues/6)).
+Décidé sur le fork le 2026-12-22. Le fork la suit sans attendre ; la réponse à
+l'[issue 6](https://github.com/FlavienVernier/learnagement/issues/6) partira avec learnagement#T-98.
 
 ## Contexte
 

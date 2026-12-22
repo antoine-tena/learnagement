@@ -1,7 +1,7 @@
 # learnagement#T-103 · L'environnement `ia` lance aussi Flyway
 - **Type**: bug
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: to verify — `start --env ia` à lancer sur une machine qui a la place (images et modèles d'Ollama)
 - **Opened**: 2026-12-21
 - **Effort**: XS · **Owner**: — · **Due**: —
 - **Session**: claude sonnet low
@@ -14,8 +14,9 @@ couvre que `dev` et `prod`.
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Reproduire d'abord : assembler le compose de `ia`
-- [ ] Construire `monitoring` et `ia` à partir de `dev`, pour que l'oubli ne se reproduise pas ?
+- [x] Reproduire d'abord : assembler le compose de `ia`
+- [x] Construire `monitoring` et `ia` à partir de `dev`, pour que l'oubli ne se reproduise pas
+- [ ] Démarrer réellement `ia` et voir l'API répondre
 
 ## Files
 
@@ -25,3 +26,9 @@ couvre que `dev` et `prod`.
 ## Done when
 
 Le test passe sur chaque environnement de `CONTAINERS`, et `start --env ia` démarre l'API.
+
+## Fait
+
+Reproduit par l'assemblage (pas de `flyway_…` dans le compose de `ia`), corrigé dans
+`launcher/config.py`. Deux tests couvrent chaque environnement de `CONTAINERS`. Aucun démarrage réel
+de `ia` : trop lourd pour la machine partagée au moment du correctif.

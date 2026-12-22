@@ -11,37 +11,30 @@ load_dotenv()
 GRADE_TIE_TOLERANCE = 0.005
 
 
+def grade_band(grade: float) -> int:
+    """La tranche [n, n + 1[ d'une note ; 20 a la sienne."""
+    # L'arrondi efface l'erreur de calcul d'une moyenne : 12,999999999999998 est un 13.
+    return math.floor(round(grade, 6))
+
+
 def calcul_informations(notes_promo: pd.Series, note_eleve=None):
-    # calcul des informations
-    # on récupère seulement les notes :
-
-    # notes_promo=[eleve['note'] for eleve in notes_promo]
-
-    if note_eleve == None:
+    if note_eleve is None:
         note_eleve = notes_promo.iloc[0]
 
-    # Le rang compte les notes strictement plus basses.
-    classement = int((notes_promo < note_eleve - GRADE_TIE_TOLERANCE).sum())
+    # 1 pour la meilleure note ; les ex æquo partagent leur rang.
+    classement = 1 + int((notes_promo > note_eleve + GRADE_TIE_TOLERANCE).sum())
 
-    # moyenne = statistics.mean(notes_promo)
     moyenne = notes_promo.mean()
-    # mediane = statistics.median(notes_promo)
     mediane = notes_promo.median()
-
-    # ecart_type = statistics.pstdev(notes_promo)
     ecart_type = notes_promo.std()
 
     X_notes = list(range(21))  # liste qui va de 0 à 20
-    # Y_notes = [0] * len(X_notes)  # initialisation de la liste
-    Y_notes = notes_promo.round().to_list()
+    effectifs = notes_promo.map(grade_band).value_counts()
+    Y_notes = [int(effectifs.get(tranche, 0)) for tranche in X_notes]
 
-    # for note in notes_promo:
-    #     note_arrondie = math.floor(note)
-    #     Y_notes[note_arrondie] += 1
-
+    bande_eleve = grade_band(note_eleve)
     couleur = [
-        "#007bff" if math.floor(i) != math.floor(note_eleve) else "#D10065" if i < 10 else "#65D100"
-        for i in X_notes
+        "#007bff" if i != bande_eleve else "#D10065" if i < 10 else "#65D100" for i in X_notes
     ]
 
     return classement, moyenne, mediane, ecart_type, X_notes, Y_notes, couleur

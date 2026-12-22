@@ -23,7 +23,7 @@ L'App Web s'organise autour de différents objectifs enrichis par les axes de d�
 ## Prérequis
 OS X, Unix or Windows,
 [Podman](https://podman.io/docs/installation) ou [Docker](https://docs.docker.com/get-docker/), au choix,
-Python 3.12 ou plus,
+Python 3.14 ou plus,
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## Installation et lancement
@@ -197,6 +197,14 @@ Actuellement 4 instances en parallèle sont possibles.
 - **2026-12-22** : deux commandes du lanceur, `doctor` et `rotate-secrets`
   (`learnagement#T-116`, `learnagement#T-182`). Le `.env` reçoit `SECRETS_ROTATED_AT`, la date
   des secrets.
+- **2026-12-22** : un étudiant sans place en mobilité le lit sur la carte (`learnagement#T-138`).
+  `GET /university/etudiant/{id}/campaign-status` rend aussi `is_unassigned` : vrai quand la
+  saisie est close, qu'une affectation lancée depuis a réussi et que l'étudiant, qui a soumis des
+  vœux, n'en a reçu aucune place. Lancer l'affectation sans avoir clôturé l'étape 1 ne le dit à
+  personne.
+- **2026-12-22** : le quota de mobilité d'un étudiant n'est plus lisible par tous
+  (`learnagement#T-206`). `GET /university/etudiant/{id}/quota` est réservé à l'étudiant lui-même
+  et aux relations internationales : tout autre compte connecté reçoit `403`.
 - **2026-12-21** : une note peut être décimale (`learnagement#T-109`, migration `V0.5.5`).
   - `ETU_classical_evaluation.evaluation` passe à `DECIMAL(4,2)`, de 0 à 20. Les routes
     `/evaluations/classical/…` rendent un nombre qui peut avoir des décimales ; la route
@@ -290,7 +298,7 @@ Actuellement 4 instances en parallèle sont possibles.
     (`domains/maquette_module/`, marquées `ServiceTokenBearer` dans `app/api/openapi.json`).
   - Toute autre route (étudiants, enseignants, mobilité, administration…) ou méthode d'écriture
     (`POST`, `PATCH`, `PUT`, `DELETE`) renvoie `403` ; un jeton absent ou invalide renvoie `401`.
-  - Décision documentée dans [docs/adr/0001-acces-externe-jeton-service.md](docs/adr/0001-acces-externe-jeton-service.md).
+  - Décision documentée dans [docs/adr/0005-acces-externe-jeton-service.md](docs/adr/0005-acces-externe-jeton-service.md).
 - **2026-12-10** : `GET /etudiants` (annuaire minimal, `learnagement#T-72`).
   - Champs retirés de `GET /etudiants` : `id_etudiant` et `ExplicitSecondaryK` ; la route ne renvoie
     plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
@@ -398,7 +406,7 @@ Actuellement 4 instances en parallèle sont possibles.
 
 L'app s'arrête, sans perte de donnée, via la commande :  
 ```bash
-python Learnagement.py -stop
+python Learnagement.py stop
 ```
 
 ## Stop or Clean up from scratch the app
@@ -451,4 +459,4 @@ cp /[INITIAL PATH TO LEARNAGEMENT]/db/backup/VX.X.X__data_XXX[CURENT DATE].sql .
 python Learnagement.py start
 ```
 
-[Doc](docs/README.md) - [Contribuer](CONTRIBUTING.md) - [Backlog](docs/backlog/backlog.md) - [CRediT](./CREDITS.md) - [Licence](./LICENSE)
+[Doc](docs/README.md) - [Contribuer](CONTRIBUTING.md) - [Backlog](docs/backlog/README.md) - [CRediT](./CREDITS.md) - [Licence](./LICENSE)
