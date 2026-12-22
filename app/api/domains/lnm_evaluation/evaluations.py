@@ -160,6 +160,7 @@ def get_classical_evaluations_enseignant(
     request = {
         "request": """
                    SELECT ETU_classical_evaluation.evaluation,
+                          ETU_classical_evaluation.id_etudiant AS "id_etudiant",
                           concat(LNM_etudiant.nom, ' ', LNM_etudiant.prenom) AS "etudiant",
                           MAQUETTE_module.nom,
                           DATE_FORMAT(ETU_classical_evaluation.date , '%Y-%m-%dT%H:%i') AS "date"  ,
