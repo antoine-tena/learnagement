@@ -119,6 +119,8 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 |---|---|---|
 | stage | `internship` | `LNM_stage` |
 | responsabilité « stage » (une dimension absente est un joker) | `internship_responsibility` | `LNM_responsabilite` |
+| ville située (le centre d'une ville, jamais une adresse) | `city` | `LNM_city` |
+| carte des stages | `city_map` | (calculée) |
 | mobilité | `mobility` | |
 | université partenaire | `partner_university` | `MOB_partner_university` |
 | places d'une université | `partner_university_places` | `MOB_partner_university_places` |

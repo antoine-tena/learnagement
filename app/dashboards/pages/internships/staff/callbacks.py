@@ -159,6 +159,9 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def button_text(text):
+        # Une date de début déjà prise reste écrite sur le bouton jusqu'à l'essai suivant.
+        if text == stages_tools.START_DATE_TAKEN_MESSAGE:
+            raise PreventUpdate
         sleep(1)
         return "Save the data"
 

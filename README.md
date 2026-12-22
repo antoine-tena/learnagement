@@ -194,6 +194,19 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : deux étudiants peuvent faire le même stage, et une carte les montre
+  (`learnagement#T-111`, `learnagement#T-115`, migration `V0.5.8`).
+  - `LNM_stage` est unique sur (`id_etudiant`, `date_debut`), plus sur (`entreprise`,
+    `intitule`) ; `intitule` va jusqu'à 255 caractères. `POST /etudiants/{id}/stage` rend `409`
+    si l'étudiant a déjà un stage qui commence ce jour-là (avant : `500` sur le même intitulé), et
+    enregistre `pays`.
+  - Nouvelle route `GET /etudiants/stages/locations` : le nombre de stages par ville et par promo,
+    sans étudiant. Responsables des études et des stages : toutes les filières ; enseignant : celles
+    de ses responsabilités « stage » ; les autres : `403`.
+  - Nouvelle page « Carte des stages » des tableaux de bord (administratif et enseignant) et
+    nouvelle table `LNM_city` (coordonnées du centre des villes), vide hors du jeu fictif.
+  - Avant de mettre à jour une instance qui a des stages : [docs/prod.md](docs/prod.md),
+    « Stages et carte ».
 - **2026-12-22** : absent ou dispensé n'est plus un zéro (`learnagement#T-207`), et les moyennes
   prennent des coefficients (`learnagement#T-124`), migration `V0.5.7`.
   - `ETU_classical_evaluation` gagne `assessment_status` (`graded`, `excused_absence`,

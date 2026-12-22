@@ -37,8 +37,11 @@
     } catch (\Throwable $th) {
         // Ni le message ni le formulaire : ils peuvent porter des données personnelles.
         getLogger()->error('Internship not created: ' . errorLogLine($th));
+        // 409 : l'étudiant a déjà un stage qui commence ce jour-là.
         if (!isset($params['error']))
-            $params['error'] = t('flash.an_error_occurred_while_creating');
+            $params['error'] = $th->getCode() === 409
+                ? t('flash.internship_start_date_taken')
+                : t('flash.an_error_occurred_while_creating');
         Alert::error($params['error']);
         rememberStageForm($_POST);
     }
