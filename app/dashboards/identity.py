@@ -8,14 +8,11 @@ from typing import NamedTuple
 
 from dash import Input
 
-from auth import decode_token, token_from_cookie
+from auth import SESSION_READY_ID, decode_token, token_from_cookie
 
 # Un compte à plusieurs rôles prend le premier de cette liste.
 ROLES_BY_PRIORITY = ("enseignant", "etudiant", "administratif")
 
-# Le bloc de la page qui relance les callbacks une fois la session ouverte. Sa valeur n'est lue
-# nulle part : la changer dans le navigateur ne fait que rafraîchir.
-SESSION_READY_ID = "session_ready"
 SESSION_READY_INPUT = Input(SESSION_READY_ID, "data")
 
 

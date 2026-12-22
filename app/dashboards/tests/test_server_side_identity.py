@@ -65,7 +65,7 @@ def post_callback(browser: FlaskClient, main_module: ModuleType, output: str, va
 def test_the_page_response_never_carries_the_token(
     browser: FlaskClient, main_module: ModuleType
 ) -> None:
-    address = {"url": "http://learn.test/enseignant/"}
+    address = {"url": "/enseignant/"}
     response = post_callback(browser, main_module, "page-content.children", address)
 
     assert response.status_code == 200

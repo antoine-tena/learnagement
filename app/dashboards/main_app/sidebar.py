@@ -13,7 +13,7 @@ from .registry import icon_map
 LOGO = "https://placehold.co/100x100"
 
 
-def render_sidebar(section, status, menu_items):
+def render_sidebar(section, menu_items):
     logger.debug("menu %s : %s", section, menu_items[section])
     links = []
     # Logo + titre

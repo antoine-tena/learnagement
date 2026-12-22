@@ -4,11 +4,11 @@ import dash_bootstrap_components as dbc
 from core.logging import logger
 from core.monitoring import init_monitoring
 from core.urls import base_path, web_url
-from auth import SECRET_KEY, FlaskAuth, decode_token, token_from_cookie
-from dash import Input, Output, State, dcc, html
+from auth import SECRET_KEY, SESSION_READY_ID, FlaskAuth, token_from_cookie
+from dash import Input, Output, dcc, html
 from dotenv import load_dotenv
-from flask import jsonify, session
-from identity import SESSION_READY_ID
+from flask import jsonify
+from identity import current_identity
 from main_app import (
     LOGO,
     build_menu_items,
@@ -37,27 +37,21 @@ time_out = int(os.getenv("SESSION_TIMEOUT"))
 
 registered_callbacks = set()
 
-NO_TOKEN_STATUS = "no token"
-
 apps = import_apps()
 
 environment = os.getenv("ENV")  # prod or dev
 menu_items = build_menu_items(environment)
 
 
-def render_sidebar(section, status):
-    return _render_sidebar(section, status, menu_items)
+def render_sidebar(section):
+    return _render_sidebar(section, menu_items)
 
 
 app.layout = html.Div(
     [
         dcc.Location(id="url", refresh=False),
         dcc.Store(id=SESSION_READY_ID, storage_type="memory", data=False),
-        dcc.Store(id="token", storage_type="memory", data="none"),
-        dcc.Store(id="user_id", storage_type="memory", data="0"),
-        dcc.Store(id="role", storage_type="memory", data="none"),
-        dcc.Store(id="status", storage_type="memory", data="not connected"),  # deprecated
-        # Stores des dashboards APC — toujours dans le DOM pour que leurs callbacks se déclenchent dès le token disponible
+        # Toujours dans le DOM : son callback se déclenche dès la session ouverte
         dcc.Store(id="apc-ens-raw-store"),
         dcc.Location(id="url-redirect", refresh=True),
         html.Div(id="sidebar"),
@@ -71,13 +65,13 @@ app.layout = html.Div(
     Output("sidebar", "children"),
     Input("url", "href"),
     Input("url", "pathname"),
-    Input("status", "data"),
+    Input(SESSION_READY_ID, "data"),
 )
-def update_sidebar(url, pathname, status):
+def update_sidebar(url, pathname, _is_session_ready):
     logger.info("update_sidebar")
     section = page_parts(pathname)[0]
     if section in menu_items:
-        return render_sidebar(section, status)
+        return render_sidebar(section)
     else:
         # Chemin non reconnu : sidebar vide ou message par défaut
         return html.Div(
@@ -90,63 +84,26 @@ def update_sidebar(url, pathname, status):
 @app.callback(
     Output("page-content", "children"),
     Output(SESSION_READY_ID, "data"),
-    Output("token", "data"),
-    Output("user_id", "data"),  # ToDo must be moved to session
-    Output("role", "data"),  # ToDo must be moved to session
-    Output("status", "data"),  # ToDo must be moved to session
     Input("url", "href"),
     Input("url", "pathname"),
-    State("token", "data"),
 )
-def render_page(url, pathname, token):
+def render_page(url, pathname):
+    """La page demandée, et vrai si la session est ouverte. Le jeton reste au serveur."""
     try:
-        jwt_token, user_id, main_role, status = check_auth_token(
-            url
-        )  # if token is none, check_auth_token will get it
-        if status == NO_TOKEN_STATUS:
-            page_content = sign_in_again("No Token, session closed, connection required.")
-        else:
-            page_content = render_page_content(url, pathname, jwt_token, main_role)
-        is_ready = status != NO_TOKEN_STATUS
-        return page_content, is_ready, jwt_token, user_id, main_role, status
+        if not token_from_cookie():
+            logger.info("no token")
+            return sign_in_again("No Token, session closed, connection required."), False
+        identity = current_identity()
+        logger.info("user %s connected", identity.user_id)
+        return render_page_content(url, pathname, identity.token, identity.role), True
     except Exception as e:
         logger.exception(e)
-        return (
-            sign_in_again("Session closed, connection required."),
-            False,
-            "-1",
-            "none",
-            "none",
-            NO_TOKEN_STATUS,
-        )
+        return sign_in_again("Session closed, connection required."), False
 
 
 def sign_in_again(message):
     """Le lien qui ferme la session du web, d'où l'on se reconnecte."""
     return html.Div([html.A(href=web_url("/logout"), target="_top", children=message)])
-
-
-def check_auth_token(url):
-    logger.info("check_auth_token")
-
-    jwt_token = token_from_cookie()
-
-    session["token"] = jwt_token
-
-    if not jwt_token:
-        logger.info("no token")
-        return "-1", "none", "none", NO_TOKEN_STATUS
-    payload = decode_token(jwt_token)
-    logger.info("user %s connected", payload["id"])
-    if "enseignant" in payload["roles"]:
-        return jwt_token, payload["id"], "enseignant", "Connected"
-    elif "etudiant" in payload["roles"]:
-        return jwt_token, payload["id"], "etudiant", "Connected"
-    elif "administratif" in payload["roles"]:
-        return jwt_token, payload["id"], "administratif", "Connected"
-    else:
-        logger.error("Unknown user class")
-        raise Exception("Unknown user class")
 
 
 def render_page_content(url, pathname, token, role):
