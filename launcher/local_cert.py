@@ -136,7 +136,7 @@ def cert_is_up_to_date(
     try:
         cert = _load_cert(cert_path)
         san = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
-    except (ValueError, x509.ExtensionNotFound):
+    except ValueError, x509.ExtensionNotFound:
         return False
     current_dns = set(san.get_values_for_type(x509.DNSName))
     current_addresses = {str(address) for address in san.get_values_for_type(x509.IPAddress)}

@@ -12,7 +12,7 @@ from sqlalchemy import Connection, text
 
 from api.dependencies.user_loader import get_user
 from core.projects import get_project, project_name_from_host
-from models.user import User
+from models.user import UserInDB
 
 from .tokens import (
     PROJECT_SESSION_COOKIE,
@@ -35,7 +35,7 @@ class ProjectPass:
     expires_at: datetime
 
 
-def create_pass(conn: Connection, project_name: str, user: User, now: datetime) -> ProjectPass:
+def create_pass(conn: Connection, project_name: str, user: UserInDB, now: datetime) -> ProjectPass:
     """Crée un laissez-passer de 30 s si le projet existe et autorise le rôle."""
     project = get_project(project_name)
     if project is None:
@@ -53,7 +53,8 @@ def create_pass(conn: Connection, project_name: str, user: User, now: datetime) 
         {
             "digest": token_digest(token),
             "project_name": project_name,
-            "login": user.ExplicitSecondaryK,
+            # L'identifiant que `get_user` retrouve, pas la clé secondaire
+            "login": user.login,
             "expires_at": expires_at.replace(tzinfo=None),
         },
     )
@@ -94,6 +95,16 @@ def _strip_pass_query(uri: str) -> str:
     return urlunsplit(("", "", path, urlencode(kept), ""))
 
 
+def _page_url(forwarded_proto: str, forwarded_host: str, forwarded_uri: str) -> str:
+    """L'adresse absolue de la page demandée, sans son laissez-passer.
+
+    Absolue : Traefik résout une redirection relative contre l'adresse de l'API, que le
+    navigateur ne joint pas.
+    """
+    scheme = "http" if forwarded_proto.lower() == "http" else "https"
+    return f"{scheme}://{forwarded_host}{_strip_pass_query(forwarded_uri)}"
+
+
 def _extract_pass_token(uri: str) -> str | None:
     split = urlsplit(uri or "/")
     for key, value in parse_qsl(split.query, keep_blank_values=True):
@@ -102,7 +113,13 @@ def _extract_pass_token(uri: str) -> str | None:
     return None
 
 
-def _require_project_role(login: str, allowed_roles: list[str]) -> User:
+def _without_project_session(cookie_header: str) -> str:
+    pairs = (pair.strip() for pair in cookie_header.split(";"))
+    kept = (pair for pair in pairs if pair.partition("=")[0] != PROJECT_SESSION_COOKIE)
+    return "; ".join(pair for pair in kept if pair)
+
+
+def _require_project_role(login: str, allowed_roles: list[str]) -> UserInDB:
     user = get_user(login)
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unknown user")
@@ -117,6 +134,7 @@ def authorize_forward_request(
     forwarded_uri: str,
     forwarded_proto: str,
     session_cookie: str | None,
+    cookie_header: str,
     now: datetime,
 ) -> Response:
     """Échange un laissez-passer contre un cookie ou délivre un jeton court `X-Project-Token`."""
@@ -135,7 +153,8 @@ def authorize_forward_request(
             )
         _require_project_role(login, project.roles)
         session_jwt = create_project_session_token(login, project_name)
-        redirect = RedirectResponse(url=_strip_pass_query(forwarded_uri), status_code=302)
+        page_url = _page_url(forwarded_proto, forwarded_host, forwarded_uri)
+        redirect = RedirectResponse(url=page_url, status_code=302)
         is_secure = forwarded_proto.lower() == "https" or os.getenv("ENV", "dev") == "prod"
         redirect.set_cookie(
             key=PROJECT_SESSION_COOKIE,
@@ -162,7 +181,10 @@ def authorize_forward_request(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid project session"
         )
     user = _require_project_role(login_value, project.roles)
-    project_token = create_project_request_token(
-        user.ExplicitSecondaryK, user.id, project_name, user.roles
-    )
-    return Response(status_code=status.HTTP_200_OK, headers={"X-Project-Token": project_token})
+    project_token = create_project_request_token(user.login, user.id, project_name, user.roles)
+    headers = {"X-Project-Token": project_token}
+    # Traefik remplace l'en-tête Cookie de la requête par celui-ci, ou le retire s'il manque :
+    # le projet ne reçoit jamais sa session
+    if other_cookies := _without_project_session(cookie_header):
+        headers["Cookie"] = other_cookies
+    return Response(status_code=status.HTTP_200_OK, headers=headers)

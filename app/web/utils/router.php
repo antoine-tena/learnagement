@@ -1,4 +1,6 @@
 <?php
+    require_once __DIR__ . '/https.php';
+
     class Router {
         private string $baseURI;
         private array $routes = [];
@@ -57,7 +59,7 @@
                 }
             ,$path);
 
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $scheme = isHttpsRequest() ? 'https' : 'http';
             $host = $_SERVER['HTTP_HOST']; // garde le port si présent (localhost:40080)
             $base = $scheme . '://' . $host . $this->baseURI;
 
