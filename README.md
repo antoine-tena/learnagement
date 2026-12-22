@@ -205,6 +205,13 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : limites de connexion partagées entre les processus de l'API
+  (`learnagement#T-101`).
+  - Les échecs de mot de passe et la limite de débit des routes publiques sont comptés dans la
+    table `LNM_throttle_counter` (`V0.5.12`), plus en mémoire : mêmes seuils quel que soit le
+    nombre de processus (`API_WORKERS`) ou de réplicas. Aucun service ni variable de plus.
+  - Si la table ne répond pas, chaque processus compte en mémoire et le journal porte
+    `auth.throttle_store_unavailable` ; la connexion n'est pas refusée pour autant.
 - **2026-12-22** : trois pages légales, ouvertes sans connexion (`learnagement#T-186`) :
   `/mentions-legales`, `/confidentialite`, `/accessibilite`. Nouvelles variables, vides par défaut :
   `LEGAL_PUBLISHER`, `LEGAL_PUBLICATION_DIRECTOR`, `LEGAL_HOSTING_PROVIDER`, `LEGAL_CONTACT`,
@@ -422,7 +429,7 @@ Actuellement 4 instances en parallèle sont possibles.
   - Limite de débit : `60/minute` sur `/token`. Échecs de connexion : 5 gratuits par compte et
     adresse, 30 par adresse, puis un verrouillage de 30 s doublé à chaque échec jusqu'à 15 min
     (429, `Retry-After`) ; un compte attaqué de partout est signalé dans le journal, jamais bloqué.
-    En mémoire : une seule instance de l'API.
+    En mémoire à l'époque ; en base depuis le 2026-12-22.
   - Routes ajoutées : `GET /etudiants/stage_assignable`, `POST /admin/etudiants/` et
     `POST /admin/etudiants/import` (rôle « Administrator Administrator », 409 si le mail est déjà
     pris par un enseignant ou un administratif), `GET /filieres/{nom_filiere}/maquette`,

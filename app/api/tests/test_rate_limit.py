@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import app
-from core.rate_limit import ACTIVATION_RATE_LIMIT, LOGIN_RATE_LIMIT, limiter
+from auth.rate_limit import ACTIVATION_RATE_LIMIT, LOGIN_RATE_LIMIT, limiter
 
 TOO_MANY_REQUESTS = 429
 

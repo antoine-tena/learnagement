@@ -147,6 +147,7 @@ qu'il prend dans le code et la table qui le porte aujourd'hui.
 | projet (application du lab ou promue dans `app/projects/`) | `project` | |
 | laissez-passer d'accès à un projet (30 s, usage unique) | `project_pass` | `LNM_project_pass` |
 | jeton court transmis au projet | `project_token` | |
+| compteur d'une limite (échecs de connexion, débit), partagé par les processus de l'API | `throttle_counter` | `LNM_throttle_counter` |
 
 ### Données de travail
 

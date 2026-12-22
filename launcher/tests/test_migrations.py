@@ -4,35 +4,48 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSIONED_NAME = re.compile(r"^V(\d+)\.(\d+)\.(\d+)__\w+\.sql$")
+import pytest
+
+VERSIONED_NAME = re.compile(r"^V(\d+(?:\.\d+){2,3})__\w+\.sql$")
 REPEATABLE_NAME = re.compile(r"^R__\w+\.sql$")
 SQL_DIR = Path(__file__).resolve().parents[2] / "database" / "migrations"
+POSTGRES_DIR = SQL_DIR.parent / "migrations-postgres"
+
+type Version = tuple[int, ...]
 
 
-def _versioned() -> list[tuple[str, tuple[int, int, int]]]:
-    migrations = []
-    for path in SQL_DIR.glob("*.sql"):
-        if REPEATABLE_NAME.match(path.name):
-            continue
-        match = VERSIONED_NAME.match(path.name)
-        assert match, f"{path.name} : nom attendu VX.Y.Z__description.sql ou R__description.sql"
-        major, minor, patch = (int(part) for part in match.groups())
-        migrations.append((path.name, (major, minor, patch)))
-    return migrations
+def _version(file_name: str) -> Version:
+    """Le numéro comme Flyway le compare : part par part, et `0.5.9.0` vaut `0.5.9`."""
+    match = VERSIONED_NAME.match(file_name)
+    assert match, f"{file_name} : nom attendu VX.Y.Z__description.sql ou R__description.sql"
+    parts = [int(part) for part in match[1].split(".")]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
 
 
-def test_each_migration_has_its_own_version() -> None:
-    counts = Counter(version for _name, version in _versioned())
+def _versions_in(directory: Path) -> list[Version]:
+    names = [path.name for path in directory.glob("*.sql")]
+    return [_version(name) for name in names if not REPEATABLE_NAME.match(name)]
+
+
+@pytest.mark.parametrize("directory", [SQL_DIR, POSTGRES_DIR], ids=["mysql", "postgres"])
+def test_each_migration_has_its_own_version(directory: Path) -> None:
+    counts = Counter(_versions_in(directory))
     shared = {version for version, count in counts.items() if count > 1}
     assert not shared, f"versions en double : {shared}"
 
 
-def test_alphabetical_order_follows_versions() -> None:
-    migrations = _versioned()
-    by_name = [name for name, _version in sorted(migrations)]
-    in_version_order = sorted(migrations, key=lambda pair: (pair[1], pair[0]))
-    by_version = [name for name, _version in in_version_order]
-    assert by_name == by_version
+def test_versions_are_ordered_by_number_not_by_name() -> None:
+    names = ["V0.5.12__b.sql", "V0.5.9.1__c.sql", "V0.5.2__d.sql", "V0.5.9__a.sql"]
+
+    assert [name[1:].split("__")[0] for name in sorted(names, key=_version)] == [
+        "0.5.2",
+        "0.5.9",
+        "0.5.9.1",
+        "0.5.12",
+    ]
+    assert _version("V0.5.9.0__x.sql") == _version("V0.5.9__y.sql")
 
 
 def test_triggers_are_repeatable_migration() -> None:
@@ -45,19 +58,9 @@ POSTGRES_TEST = "launcher/tests/test_postgres_migration.py"  # cite les anciens 
 CODE_DIRS = ("app/api", "app/web", "app/dashboards", "launcher")
 
 
-def _versions_in(directory: Path) -> set[tuple[int, int, int]]:
-    versions = set()
-    for path in directory.glob("V*.sql"):
-        match = VERSIONED_NAME.match(path.name)
-        assert match, path.name
-        major, minor, patch = (int(part) for part in match.groups())
-        versions.add((major, minor, patch))
-    return versions
-
-
 def test_postgres_chain_follows_mysql_from_v0_5_0() -> None:
     mysql_versions = {version for version in _versions_in(SQL_DIR) if version >= (0, 5, 0)}
-    postgres_versions = _versions_in(SQL_DIR.parent / "migrations-postgres")
+    postgres_versions = set(_versions_in(POSTGRES_DIR))
     assert mysql_versions <= postgres_versions, sorted(mysql_versions - postgres_versions)
 
 

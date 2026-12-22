@@ -8,8 +8,10 @@ from fastapi.testclient import TestClient
 
 from app import app
 from auth import authenticate_lnm, login_throttle
-from core.rate_limit import limiter
+from auth.rate_limit import limiter
+from core.counter_keys import counter_key
 from models.user import UserInDB
+from repositories import throttle_counters
 
 TOO_MANY_REQUESTS = 429
 UNAUTHORIZED = 401
@@ -49,6 +51,10 @@ def is_locked(login: str, ip: str) -> bool:
         assert error.status_code == TOO_MANY_REQUESTS
         return True
     return False
+
+
+def failures_of_address(ip: str) -> int:
+    return throttle_counters.read_window(counter_key("ip", ip), login_throttle._now())[0]
 
 
 def test_five_failures_are_free_then_the_pair_is_locked(clock: list[float]) -> None:
@@ -115,9 +121,7 @@ def test_a_success_resets_the_pair_but_not_the_address(clock: list[float]) -> No
     login_throttle.reset(FICTIONAL_LOGIN, CLIENT_IP)
     login_throttle.register_failure(FICTIONAL_LOGIN, CLIENT_IP)
     assert not is_locked(FICTIONAL_LOGIN, CLIENT_IP)
-    assert login_throttle._counters[f"ip:{CLIENT_IP}"].failures == (
-        login_throttle.FREE_ATTEMPTS_PER_ACCOUNT_AND_IP
-    )
+    assert failures_of_address(CLIENT_IP) == login_throttle.FREE_ATTEMPTS_PER_ACCOUNT_AND_IP
 
 
 def test_an_account_attacked_from_everywhere_is_never_locked(clock: list[float]) -> None:
@@ -167,7 +171,8 @@ def test_the_route_counts_the_address_given_by_the_front() -> None:
         for _ in range(login_throttle.FREE_ATTEMPTS_PER_ACCOUNT_AND_IP):
             client.post("/token", data=form, headers=headers)
     # Sans le secret du front, l'adresse annoncée est ignorée : le compteur est celui du pair.
-    assert not any(OTHER_IP in key for key in login_throttle._counters)
+    assert failures_of_address(OTHER_IP) == 0
+    assert failures_of_address("testclient") == login_throttle.FREE_ATTEMPTS_PER_ACCOUNT_AND_IP
 
 
 def test_a_failed_login_writes_no_login_mail_or_name_in_the_logs(

@@ -10,11 +10,11 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from auth import authenticate
+from auth.rate_limit import limiter
 from auth.service_token import READONLY_SERVICE_ALLOWED_ROUTES
 from core.logging import logger, uvicorn_log_config
 from core.monitoring import init_monitoring
 from core.projects import is_project_origin
-from core.rate_limit import limiter
 from core.telemetry import init_telemetry
 from domains import (
     account_activation,

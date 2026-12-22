@@ -17,6 +17,9 @@ learnagement#T-89 proposerait à Flavien une version dépassée.
 - [ ] Bilan commit par commit : repris, déjà couvert (l'initialisation de la base,
       learnagement#T-66), écarté
 - [ ] Redis ou Valkey : un seul choix, avec learnagement#T-101
+      Décidé le 2026-12-22 (learnagement#T-101) : les limites de l'API sont comptées dans la base,
+      elles ne demandent ni Redis ni Valkey avec plusieurs réplicas (mêmes `JWT_SIGNING_KEY` et
+      base pour tous). Reste à choisir pour les sessions PHP seules.
 - [ ] Ses scripts sont en PowerShell : les garder, les doubler, ou les réécrire en Python ?
 - [ ] L'image Kubernetes du web ne se construit pas (PHP 8.5, extension `dom`, vu le 2026-12-21)
 - [ ] Lui en parler avant, et garder son nom dans les commits

@@ -19,6 +19,12 @@ enseignant : seuls les administratifs les lisent et elles sont absentes des jour
 effacé au premier import qui suit de plus de 30 jours la fin de la séance ; la raison reste, pour
 les comptes. L'accès et l'effacement à la demande d'un enseignant sont décrits plus bas (partie 4).
 
+Les compteurs des limites de connexion (`LNM_throttle_counter`, `learnagement#T-101`) tiennent le
+nombre d'essais par identifiant et adresse IP, et par adresse. La table ne garde que leur empreinte
+(HMAC avec la clé de signature) : ni identifiant ni adresse en clair. Une ligne périme une heure au
+plus après le dernier essai et elle est effacée à la connexion suivante de quiconque ; les
+sauvegardes la gardent comme le reste de la base. Elle n'entre pas dans l'export d'une personne.
+
 ## Combien de temps
 
 - **Durée de conservation active** : définie par la variable d'environnement `DATA_RETENTION_DAYS` (par défaut **365 jours**, soit 1 an, à valider par le DPO).

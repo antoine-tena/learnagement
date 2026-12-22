@@ -2,7 +2,11 @@
 
 from collections.abc import Sequence
 
+from sqlalchemy import Connection
+
 from db.connection import is_postgres
+
+MYSQL_DIALECT = "mysql"
 
 
 def upsert_clause(conflict_column: str, updated_columns: Sequence[str]) -> str:
@@ -19,3 +23,10 @@ def distinct_list(column: str, separator: str = ", ") -> str:
     if is_postgres():
         return f"STRING_AGG(DISTINCT {column}, '{separator}' ORDER BY {column})"
     return f"GROUP_CONCAT(DISTINCT {column} ORDER BY {column} SEPARATOR '{separator}')"
+
+
+def upsert_opening(conn: Connection, conflict_column: str) -> str:
+    """Le début de la même clause, pour des affectations écrites à la main."""
+    if conn.dialect.name == MYSQL_DIALECT:
+        return "ON DUPLICATE KEY UPDATE"
+    return f"ON CONFLICT ({conflict_column}) DO UPDATE SET"

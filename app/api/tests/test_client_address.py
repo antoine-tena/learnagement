@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from app import app
+from auth.rate_limit import LOGIN_RATE_LIMIT, limiter
 from core.client_address import ProxySettings, client_address_from, proxy_settings
-from core.rate_limit import LOGIN_RATE_LIMIT, limiter
 
 TOKEN = "secret-partage-de-test"
 SECRET = SecretStr(TOKEN)
