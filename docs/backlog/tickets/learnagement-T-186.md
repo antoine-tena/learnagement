@@ -1,8 +1,7 @@
 # learnagement#T-186 · Les pages légales de l'application
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: to verify — branch feat/t186-t185-legal-handover ; manquent les réglages de
-  l'établissement et la validation du DPO (listes ci-dessous)
+- **Status**: to verify — réglages `LEGAL_*` de l'établissement et validation du DPO (listes ci-dessous)
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude opus low

@@ -1,8 +1,7 @@
 # learnagement#T-185 · Pouvoir faire tourner Learnagement sans Flavien
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: to verify — branch feat/t186-t185-legal-handover ; manquent la personne (décision de
-  Flavien) et son essai du carnet, seule, sur une machine vide
+- **Status**: to verify — une deuxième personne (choisie par Flavien) qui suit `docs/runbook.md`, seule, sur une machine vide
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude opus low
