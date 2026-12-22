@@ -1,7 +1,7 @@
 # learnagement#T-185 · Pouvoir faire tourner Learnagement sans Flavien
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: todo
+- **Status**: in progress — branch feat/t186-t185-legal-handover, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude opus low
