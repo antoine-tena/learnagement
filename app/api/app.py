@@ -144,6 +144,11 @@ def custom_openapi() -> dict[str, Any]:
 app.openapi = custom_openapi
 
 
+# Silence d'un travailleur avant qu'uvicorn ne le remplace. Il ne répond qu'une fois l'application
+# importée, et ses 5 s par défaut tuent sans fin ceux d'une machine chargée.
+API_WORKER_SILENCE_MAX_SECONDS = 120
+
+
 def _parse_workers(raw: str | None) -> int:
     """Lit API_WORKERS (>= 1, 1 par défaut)."""
     if not raw or not raw.strip():
@@ -169,6 +174,7 @@ if __name__ == "__main__":
         # 127.0.0.1 ou de `forwarded_allow_ips`.
         "proxy_headers": False,
         "workers": workers,
+        "timeout_worker_healthcheck": API_WORKER_SILENCE_MAX_SECONDS,
     }
 
     if is_prod and ssl_dir:
