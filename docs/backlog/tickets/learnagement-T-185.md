@@ -12,7 +12,7 @@ Une seule personne connaît le serveur, relit les PR et déploie. Un congé suff
 
 ## Pistes, à choisir ou à remplacer
 
-- [ ] Un carnet par situation : le site ne répond plus, la base est pleine, une fuite, un certificat
+- [x] Un carnet par situation : le site ne répond plus, la base est pleine, une fuite, un certificat
       expiré
 - [ ] Une deuxième personne suit le carnet, seule, sur une instance jetable ; ce qui la bloque est à
       réécrire

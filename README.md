@@ -97,10 +97,8 @@ La fiche `learnagement.toml` déclare `name`, `title`, `roles`, `api`, `port`, `
 
 ### Production Mode
 
-Generate self certificate:
-```bash
-uv run python -m launcher.security
-```
+Installer, mettre à jour, restaurer, réagir à une panne, pas à pas :
+[le carnet d'exploitation](docs/runbook.md).
 
 Generate environment
 ```bash
@@ -108,6 +106,11 @@ python bootstrap.py generate-env --env prod
 ```
 
 Edit the .env file to configure your instance.
+
+Generate self certificate (reads the .env):
+```bash
+uv run python -m launcher.security
+```
 
 Run with prod environnement (secure):
 ```bash

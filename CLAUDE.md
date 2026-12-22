@@ -86,7 +86,7 @@ supprime un dossier, un domaine ou un point d'entrée.
   (jeux de données libres), `fake-data/` (README du jeu fictif, généré par `launcher/fake_data/`),
   `tools/` ; `database/data/` et `database/backup/` sont privés et
   ignorés.
-- `docs/` : la documentation (`README.md` en est l'index) ; `architecture.md` (la cible : `app/`
+- `docs/` : la documentation (`README.md` en est l'index) ; `runbook.md` (le carnet d'exploitation : installer, mettre à jour, restaurer, pannes) ; `architecture.md` (la cible : `app/`
   pour la production, `lab/` pour apprendre, et ses étapes), `glossary.md` (le nom de chaque mot
   du métier dans le code), `docs/mobility/` pour le module de mobilité, `kubernetes/` pour le socle Kubernetes, `adr/` (une décision
   d'architecture par fichier). `CONTRIBUTING.md`, à la
