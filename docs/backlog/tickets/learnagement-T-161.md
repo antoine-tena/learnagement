@@ -1,7 +1,7 @@
 # learnagement#T-161 · Le rôle ne se lit plus dans le navigateur
 - **Type**: improvement
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch fix/t161-t210-dash-token-homonyms, since 2026-12-22
 - **Opened**: 2026-12-21
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high

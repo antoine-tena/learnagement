@@ -1,7 +1,7 @@
 # learnagement#T-210 · La vue enseignant des notes ne mélange plus les homonymes
 - **Type**: bug
 - **Priority**: 🟡 normal
-- **Status**: todo
+- **Status**: in progress — branch fix/t161-t210-dash-token-homonyms, since 2026-12-22
 - **Opened**: 2026-12-22
 - **Effort**: S · **Owner**: — · **Due**: —
 - **Session**: claude sonnet high
