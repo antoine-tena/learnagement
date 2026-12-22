@@ -227,6 +227,7 @@ SELECT JSON_OBJECT(
             'id_classical_evaluation', ce.`id_classical_evaluation`,
             'id_evaluation_type', ce.`id_evaluation_type`,
             'evaluation', ce.`evaluation`,
+            'assessment_status', ce.`assessment_status`,
             'date', DATE_FORMAT(ce.`date`, '%Y-%m-%dT%H:%i:%s'),
             'id_module', ce.`id_module`
         ))

@@ -1,10 +1,11 @@
-from dash import html, dcc, Input, State, Output
+from dash import html, dcc, Input, Output
 import dash_bootstrap_components as dbc
 import pandas as pd
 from requests import RequestException
 
 import app_tools
 from . import modules_data as modules_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 teacher_view_layout = html.Div(
     [
@@ -66,10 +67,10 @@ def register_callbacks_view(app):
     # Remplissage des valeurs du filtre par semestre selon l'utilisateur
     @app.callback(
         Output("filtre_semestre", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_options(user_id, token):
+    def update_options(_session_ready):
+        token, user_id, _ = current_identity()
         options = [{"label": "Tous les semestres", "value": "all"}]
         try:
             df = modules_tools.get_moduleByEnseignantId(token, user_id)
@@ -82,11 +83,10 @@ def register_callbacks_view(app):
     # Création de la table des modules selon l'utilisateur et le semestre sélectionné
     @app.callback(
         Output("modules_div", "children"),
-        State("user_id", "data"),
         Input("filtre_semestre", "value"),
-        State("token", "data"),
     )
-    def update_table_modules(user_id, selected_semestre, token):
+    def update_table_modules(selected_semestre):
+        token, user_id, _ = current_identity()
         cols = [
             "code_module", "nom_module", "semestre",
             "hCM", "hTD", "hTP", "hPROJ", "hPersonnelle", "commentaire",
@@ -107,11 +107,10 @@ def register_callbacks_view(app):
     # Création de la table des intervenants selon l'utilisateur et le semestre sélectionné
     @app.callback(
         Output("intervenants_div", "children"),
-        State("user_id", "data"),
         Input("filtre_semestre", "value"),
-        State("token", "data"),
     )
-    def update_table_intervenants(user_id, selected_semestre, token):
+    def update_table_intervenants(selected_semestre):
+        token, user_id, _ = current_identity()
         try:
             df = modules_tools.get_moduleByEnseignantId(token, user_id)
         except RequestException as exc:
@@ -139,11 +138,10 @@ def register_callbacks_view(app):
 
     @app.callback(
         Output("interventions_summary_div", "children"),
-        State("user_id", "data"),
         Input("filtre_semestre", "value"),
-        State("token", "data"),
     )
-    def update_table_interventions_summary(user_id, selected_semestre, token):
+    def update_table_interventions_summary(selected_semestre):
+        token, user_id, _ = current_identity()
         cols = [
             "semestre", "code_module", "nom_module", "nom_groupe",
             "type", "numero_ordre", "duree_h",
@@ -178,11 +176,10 @@ def register_callbacks_view(app):
 
     @app.callback(
         Output("interventions_div", "children"),
-        State("user_id", "data"),
         Input("filtre_semestre", "value"),
-        State("token", "data"),
     )
-    def update_table_interventions(user_id, selected_semestre, token):
+    def update_table_interventions(selected_semestre):
+        token, user_id, _ = current_identity()
         cols = [
             "semestre", "code_module", "nom_module", "nom_groupe",
             "type", "numero_ordre", "duree_h",

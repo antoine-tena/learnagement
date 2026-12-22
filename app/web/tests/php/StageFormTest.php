@@ -98,3 +98,19 @@ registerTest('stage search: a name is posted, never put in the address', functio
         assertFalse(str_contains($echoed['body'], '<b>test</b>'), 'recherche rendue en HTML');
     });
 });
+
+// [REGRESSION-TEST] T-79 : Flowbite met en erreur une fenêtre qu'aucun bouton n'ouvre
+registerTest('stage list: every dialog has the button that opens it', function (): void {
+    $web = startWebWithApi(__DIR__ . '/fixtures/stage_api.php');
+    try {
+        foreach (['administratif', 'enseignant'] as $type) {
+            $res = httpRequest($web['base'] . '/dashboard/stage', headers: [sessionCookieFor($type)]);
+            assertSame(200, $res['status']);
+            preg_match_all('/data-modal-hide="([^"]+)"/', $res['body'], $closed);
+            preg_match_all('/data-modal-target="([^"]+)"/', $res['body'], $opened);
+            assertSame([], array_values(array_diff($closed[1], $opened[1])), "fenêtre sans bouton ({$type})");
+        }
+    } finally {
+        stopWeb($web);
+    }
+});

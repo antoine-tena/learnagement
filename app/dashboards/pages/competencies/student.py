@@ -1,4 +1,4 @@
-from dash import dcc, html, Input, Output, State
+from dash import dcc, html, Input, Output
 import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
@@ -6,6 +6,7 @@ from requests import RequestException
 
 import app_tools
 from . import data as competences_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 
 # Fonction pour filtrer les apprentissages critiques
@@ -43,10 +44,10 @@ student_layout = html.Div(
 def register_callbacks(app):
     @app.callback(
         Output("spyder_competence_globale", "figure"),
-        Input("user_id", "data"),  # Réagit au clic sur le premier graphique
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def create_spyder(user_id, token):
+    def create_spyder(_session_ready):
+        token, user_id, _ = current_identity()
         try:
             data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(
                 token, user_id
@@ -80,10 +81,10 @@ def register_callbacks(app):
     @app.callback(
         Output("niveau_apprentissage_critique", "figure"),  # Met à jour le second Spyder Chart
         Input("spyder_competence_globale", "clickData"),
-        Input("user_id", "data"),  # Réagit au clic sur le premier graphique
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_chart(click_data, user_id, token):
+    def update_chart(click_data, _session_ready):
+        token, user_id, _ = current_identity()
         if click_data and "points" in click_data:
             try:
                 data = competences_tools.get_evaluation_apprentissage_critique_by_studentId(

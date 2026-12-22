@@ -1,10 +1,11 @@
 import pandas as pd
 import plotly.express as px
-from dash import html, dcc, Input, Output, State
+from dash import html, dcc, Input, Output
 import dash_bootstrap_components as dbc
 from datetime import date, datetime
 from clock import now_in_paris, today_in_paris
 from . import data as charge_tools
+from identity import SESSION_READY_INPUT, current_identity
 
 
 # Fonction pour calculer le numéro de la semaine
@@ -78,10 +79,10 @@ def register_callbacks(app):
     @app.callback(
         Output("graphique-charge_enseignant", "figure"),
         Input("filtre-periode", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_graph(filtre_periode, user_id, token):
+    def update_graph(filtre_periode, _session_ready):
+        token, user_id, _ = current_identity()
         df = charge_tools.get_chargeByEnseignantId(token, user_id)
 
         today = today_in_paris()  # Date d'aujourd'hui
@@ -129,10 +130,10 @@ def register_callbacks(app):
         Output("summary_div", "children"),
         Output("total_div", "children"),
         Input("filtre-periode", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def display_table(period, user_id, token):
+    def display_table(period, _session_ready):
+        token, user_id, _ = current_identity()
         df = charge_tools.get_chargeByEnseignantId(token, user_id)
         if period == "all":
             df = df[["type", "duree_h"]].groupby(["type"]).sum().reset_index()

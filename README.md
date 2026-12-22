@@ -202,6 +202,24 @@ Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
 
+- **2026-12-22** : absent ou dispensé n'est plus un zéro (`learnagement#T-207`), et les moyennes
+  prennent des coefficients (`learnagement#T-124`), migration `V0.5.7`.
+  - `ETU_classical_evaluation` gagne `assessment_status` (`graded`, `excused_absence`,
+    `unexcused_absence`, `exempted`) ; `evaluation` peut être nul. La base exige une note si et
+    seulement si l'état est `graded`. Les notes existantes sont toutes `graded`, inchangées. Une
+    insertion SQL doit nommer ses colonnes.
+  - `GET /evaluations/classical/etudiants/{id}` et `…/enseignants/{id}` rendent
+    `assessment_status`, avec `evaluation` à `null` hors `graded`. `…/modules/{id}` ne rend que les
+    évaluations notées.
+  - `…/modules/{id}/average` ne compte que les évaluations notées (un étudiant sans note n'y est
+    plus) et rend `is_weighted` : pondérée si chaque évaluation notée du module a son coefficient,
+    simple sinon.
+  - Nouvelles routes : `…/etudiants/{id}/averages` (par module et par UE),
+    `…/enseignants/{id}/averages`, `…/enseignants/{id}/assessments`,
+    `PATCH /modules/{id}/assessments/coefficient` (responsable du module ou des études),
+    `GET /learning-units/module-coefficients` et
+    `PATCH /modules/{id}/learning-units/{id_learning_unit}/coefficient` (administratif ou
+    responsable des études). Un coefficient est strictement positif ; `null` le retire.
 - **2026-12-22** : la comparaison des maquettes ne dépend plus d'une année (`learnagement#T-198`).
   - Le dossier `app/importers/scripts/matching_26_27/` et ses scripts (dont les deux pages Dash,
     ports 8051 et 8052) sont remplacés par la commande `learnagement-scraping matching --year
@@ -330,9 +348,13 @@ Actuellement 4 instances en parallèle sont possibles.
     plus que les cinq champs de l'annuaire (`nom`, `prenom`, `formation`, `promo`, `mail`).
   - La fiche complète (`GET /etudiants/{id_etudiant}`) est réservée à l'étudiant concerné, au
     responsable des études et à l'enseignant responsable sur son périmètre (`403` sinon).
+- **2026-12-21** : suivi de production (`learnagement#T-70`).
+  - Le conteneur `glitchtip_worker` disparaît (GlitchTip 7 n'a plus de processus dédié) : après la
+    mise à jour, `podman rm -f learnagement_glitchtip_worker_<instance>` s'il reste.
+  - Nouvelle variable `BACKUP_HEARTBEAT_URL` (battement d'une sauvegarde saine).
 - **2026-12-10** : suivi de production GlitchTip (`learnagement#T-70`).
   - Nouvel environnement `--env monitoring` (dev + GlitchTip) et ajout de GlitchTip (`glitchtip`,
-    `glitchtip_worker`, `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
+    `glitchtip_postgres`, `glitchtip_valkey`) en `prod`.
   - Nouvelles variables dans `deploy/env.skeleton` : `MONITORING_DSN` (vide = désactivé),
     `MONITORING_TRACES_RATE` (`0.1`), `MONITORING_SLOW_MS` (`2000`), `MONITORING_ALERT_EMAILS`,
     `MONITORING_WEBHOOK_URL`, `GLITCHTIP_PORT`, `GLITCHTIP_DOMAIN`, `GLITCHTIP_EMAIL_URL`,

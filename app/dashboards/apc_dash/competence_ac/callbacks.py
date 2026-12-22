@@ -4,6 +4,7 @@ from dash import Input, Output, State
 from dash.exceptions import PreventUpdate
 
 from .queries import build_detail_list, load_competence_graph_data
+from identity import SESSION_READY_INPUT, current_token
 
 
 def register_callbacks(app):
@@ -15,10 +16,10 @@ def register_callbacks(app):
         Output("competence-graph", "figure"),
         Output("competence-dropdown", "options"),
         Output("competence-dropdown", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def load_graph_ac(user_id, token):
+    def load_graph_ac(_session_ready):
+        token = current_token()
         if not token:
             raise PreventUpdate
         return load_competence_graph_data(
@@ -69,10 +70,10 @@ def register_callbacks(app):
         Output("competence-ce-graph", "figure"),
         Output("competence-ce-dropdown", "options"),
         Output("competence-ce-dropdown", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def load_graph_ce(user_id, token):
+    def load_graph_ce(_session_ready):
+        token = current_token()
         if not token:
             raise PreventUpdate
         return load_competence_graph_data(

@@ -7,6 +7,7 @@ from dash.exceptions import PreventUpdate
 
 from .layout import COLORS
 from .chatbot_backend import process_message
+from identity import current_token
 
 
 # ── Helpers de rendu ──────────────────────────────────────────────
@@ -274,16 +275,15 @@ def register_callbacks(app):
         Input("chatbot-input", "n_submit"),
         State("chatbot-input", "value"),
         State("chatbot-history", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def send_message(n_clicks, n_submit, message, history, token):
+    def send_message(n_clicks, n_submit, message, history):
         if not message or not message.strip():
             raise PreventUpdate
 
         history = history or []
 
-        if not token or token == "none":
+        if not (token := current_token()):
             new_history = history + [
                 {"role": "connected_user", "content": message.strip()},
                 {

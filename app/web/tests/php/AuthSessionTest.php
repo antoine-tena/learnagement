@@ -118,9 +118,6 @@ registerTest('auth access guards enforce authentication and roles', function ():
             $checks['role_mismatch'] = $e->getMessage();
         }
 
-        requireOneRole(['type' => 'administratif'], ['administratif', 'enseignant'], $router);
-        $checks['one_role_ok'] = true;
-
         try {
             requireNotRole(['type' => 'etudiant'], 'etudiant', $router);
         } catch (RuntimeException $e) {
@@ -135,6 +132,5 @@ registerTest('auth access guards enforce authentication and roles', function ():
     assertTrue($data['auth_ok']);
     assertSame('redirect:dashboard', $data['guest_logged']);
     assertSame('redirect:home', $data['role_mismatch']);
-    assertTrue($data['one_role_ok']);
     assertSame('redirect:home', $data['not_role_hit']);
 });

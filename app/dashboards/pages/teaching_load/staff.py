@@ -1,11 +1,12 @@
 import pandas as pd
 import plotly.express as px
-from dash import html, dcc, Input, Output, State
+from dash import html, dcc, Input, Output
 import dash_bootstrap_components as dbc
 from datetime import date, datetime
 from clock import now_in_paris, today_in_paris
 from . import data as charge_tools
 import app_tools
+from identity import SESSION_READY_INPUT, current_token
 
 
 # Fonction pour calculer le numéro de la semaine
@@ -97,10 +98,10 @@ staff_layout = html.Div(
 def register_callbacks(app):
     @app.callback(
         Output("enseignant_input_administratif", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_options(user_id, token):
+    def update_options(_session_ready):
+        token = current_token()
         dfi = app_tools.get_enseignants(token)
         intervenant_options = [
             {"label": row["ExplicitSecondaryK"], "value": row["id_enseignant"]}
@@ -113,10 +114,10 @@ def register_callbacks(app):
         Output("graphique-charge_administratif", "figure"),
         Input("filtre-periode", "value"),
         Input("enseignant_input_administratif", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_graph(filtre_periode, user_id, token):
+    def update_graph(filtre_periode, user_id):
+        token = current_token()
         df = charge_tools.get_chargeByEnseignantId(token, user_id)
 
         today = today_in_paris()  # Date d'aujourd'hui
@@ -165,10 +166,10 @@ def register_callbacks(app):
         Output("total_div_administratif", "children"),
         Input("filtre-periode", "value"),
         Input("enseignant_input_administratif", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def display_table(period, user_id, token):
+    def display_table(period, user_id):
+        token = current_token()
         df = charge_tools.get_chargeByEnseignantId(token, user_id)
         if period == "all":
             df = df[["type", "duree_h"]].groupby(["type"]).sum().reset_index()

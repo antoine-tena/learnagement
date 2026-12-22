@@ -41,7 +41,10 @@ def _stub_module_queries(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(callbacks_sequencage, "update_table_sequence", lambda *_a: ["sequence"])
 
 
-def test_add_and_remove_sequencage_and_403(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_add_and_remove_sequencage_and_403(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     _stub_module_queries(monkeypatch)
     cbs = _Collector()
     callbacks.register_callbacks_edit(cbs)
@@ -51,7 +54,7 @@ def test_add_and_remove_sequencage_and_403(monkeypatch: pytest.MonkeyPatch) -> N
         modules_tools, "add_moduleSequencage", lambda _t, payload: added.append(payload)
     )
     row = {"nombre": 2, "type": 1, "duree_h": 1.5, "groupe_type": 3, "intervenant_principal": 9}
-    res = cbs.by_name["cb_add_sequencage"](4, 12, [dict(row)], 1, "tok")
+    res = cbs.by_name["cb_add_sequencage"](12, [dict(row)], 1)
     assert res == ["sequencage"]
     assert added[0]["id_module"] == 12
     assert added[0]["id_intervenant_principal"] == 9
@@ -65,10 +68,13 @@ def test_add_and_remove_sequencage_and_403(monkeypatch: pytest.MonkeyPatch) -> N
         ),
     )
     with pytest.raises(HTTPError, match="Accès refusé"):
-        cbs.by_name["cb_add_sequencage"](4, 12, [dict(row)], 1, "tok")
+        cbs.by_name["cb_add_sequencage"](12, [dict(row)], 1)
 
 
-def test_change_intervenant_sequence_and_session(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_change_intervenant_sequence_and_session(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in()
     _stub_module_queries(monkeypatch)
     cbs = _Collector()
     callbacks.register_callbacks_edit(cbs)
@@ -87,15 +93,13 @@ def test_change_intervenant_sequence_and_session(monkeypatch: pytest.MonkeyPatch
 
     prev_seq = [{"id_sequence": 5, "nouvel_intervenant": 1}]
     curr_seq = [{"id_sequence": 5, "nouvel_intervenant": 8}]
-    seq_res, sess_res = cbs.by_name["cb_change_intervenant_sequence"](
-        prev_seq, curr_seq, 4, 12, 1, 2, "tok"
-    )
+    seq_res, sess_res = cbs.by_name["cb_change_intervenant_sequence"](prev_seq, curr_seq, 12, 1, 2)
     assert (seq_res, sess_res) == (["sequencage"], ["session"])
     assert recorded[-1] == ("seq_set", ("tok", 12, 5, 8))
 
     prev_sess = [{"id_session": 7, "nouvel_intervenant": 1}]
     curr_sess = [{"id_session": 7, "nouvel_intervenant": 11}]
-    out = cbs.by_name["cb_change_intervenant_session"](prev_sess, curr_sess, 4, 12, 1, 2, "tok")
+    out = cbs.by_name["cb_change_intervenant_session"](prev_sess, curr_sess, 12, 1, 2)
     assert out == ["session"]
     assert recorded[-1] == ("sess_set", ("tok", 12, 7, 11))
 
@@ -110,10 +114,11 @@ def test_change_intervenant_sequence_and_session(monkeypatch: pytest.MonkeyPatch
         ),
     )
     with pytest.raises(HTTPError, match="Accès refusé"):
-        cbs.by_name["cb_change_intervenant_session"](prev_sess, curr_sess, 4, 12, 1, 2, "tok")
+        cbs.by_name["cb_change_intervenant_session"](prev_sess, curr_sess, 12, 1, 2)
 
 
-def test_remove_sequencage(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_remove_sequencage(monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]) -> None:
+    sign_in()
     cbs = _Collector()
     callbacks.register_callbacks_edit(cbs)
 
@@ -136,8 +141,6 @@ def test_remove_sequencage(monkeypatch: pytest.MonkeyPatch) -> None:
     cbs.by_name["cb_remove_sequencag"](
         [{"nombre": 2, "type": "CM", "duree_h": 2.0, "groupe_type": "Promo"}],
         [],
-        4,
         12,
-        "tok",
     )
     assert removed == [("tok", 12, 99)]

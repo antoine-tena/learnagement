@@ -48,8 +48,18 @@
         }
     }
 
-    function requireOneRole($user, $roles, $router) {
-        if (!$user || !in_array($user['type'], $roles)) {
+    // La page n'appelle que des routes que l'API réserve à ce rôle (route_rules_domains.py)
+    const MOBILITY_ADMIN_API_ROLE = 'relations_internationales';
+
+    /** Vrai si le jeton, que l'API vérifie à chaque appel, porte ce rôle */
+    function hasApiRole($user, string $role): bool {
+        $claims = explode('.', (string) ($user['jwt_token'] ?? ''))[1] ?? '';
+        $payload = json_decode((string) base64_decode(strtr($claims, '-_', '+/')), true);
+        return in_array($role, (array) ($payload['roles'] ?? []), true);
+    }
+
+    function requireApiRole($user, string $role, $router) {
+        if (!hasApiRole($user, $role)) {
             $router->redirect('home');
             exit;
         }

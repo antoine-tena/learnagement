@@ -7,6 +7,7 @@ import time
 
 import jwt
 import pytest
+from flask import session
 
 os.environ.setdefault("ENV", "dev")
 os.environ.setdefault("SESSION_TIMEOUT", "3600")
@@ -37,7 +38,7 @@ def _callback_status(session_token, cookie=None):
     with main.server.test_request_context(
         "/_dash-update-component", method="POST", json=CALLBACK, headers=headers
     ):
-        main.session["token"] = session_token
+        session["token"] = session_token
         response = main.server.preprocess_request()
         return 200 if response is None else response[1]
 
