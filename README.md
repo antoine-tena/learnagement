@@ -321,7 +321,7 @@ Actuellement 4 instances en parallèle sont possibles.
   - Limite de débit : `60/minute` sur `/token`. Échecs de connexion : 5 gratuits par compte et
     adresse, 30 par adresse, puis un verrouillage de 30 s doublé à chaque échec jusqu'à 15 min
     (429, `Retry-After`) ; un compte attaqué de partout est signalé dans le journal, jamais bloqué.
-    En mémoire : une seule instance de l'API.
+    En mémoire à l'époque ; en base depuis le 2026-12-22.
   - Routes ajoutées : `GET /etudiants/stage_assignable`, `POST /admin/etudiants/` et
     `POST /admin/etudiants/import` (rôle « Administrator Administrator », 409 si le mail est déjà
     pris par un enseignant ou un administratif), `GET /filieres/{nom_filiere}/maquette`,
