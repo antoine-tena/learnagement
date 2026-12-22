@@ -1,10 +1,11 @@
 """Les moyennes de l'étudiant par module et par UE, chacune dite pondérée ou non."""
 
 from dash import html
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Output
 from requests import RequestException
 
 import app_tools
+from identity import SESSION_READY_INPUT, current_identity
 from . import data as notes_tools
 from .status import weighting_label
 
@@ -38,10 +39,10 @@ def register_callbacks(app):
 
     @app.callback(
         Output("moyennes_eleve", "children"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_moyennes_eleve(id_etudiant, token):
+    def update_moyennes_eleve(_session_ready):
+        token, id_etudiant, _ = current_identity()
         if not id_etudiant or not token:
             return []
         try:

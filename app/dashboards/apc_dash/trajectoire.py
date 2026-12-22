@@ -1,9 +1,10 @@
-from dash import html, dcc, Input, Output, State
+from dash import html, dcc, Input, Output
 from dash.exceptions import PreventUpdate
 from app_tools import get_endpoint, get_python_backend_url
 import pandas as pd
 import plotly.express as px
 import dash_bootstrap_components as dbc
+from identity import SESSION_READY_INPUT, current_token
 
 
 trajectoire_layout = html.Div(
@@ -80,11 +81,11 @@ def register_trajectoire_callbacks(app):
     @app.callback(
         Output("trajectoire-container", "children"),
         Input("annee-dropdown", "value"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_trajectoire(selected_annee, user_id, token):
+    def update_trajectoire(selected_annee, _session_ready):
         # 1. On récupère TOUTES les tables nécessaires
+        token = current_token()
         df_comp = pd.DataFrame(
             get_endpoint(get_python_backend_url("/apc/competences/"), token=token)
         )

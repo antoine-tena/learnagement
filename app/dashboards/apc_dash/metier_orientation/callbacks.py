@@ -7,16 +7,17 @@ import pandas as pd
 import plotly.express as px
 
 from .layout import COLOR_MAP, default_ac_panel, empty_figure
+from identity import SESSION_READY_INPUT, current_token
 
 
 def register_callbacks(app):
     @app.callback(
         Output("metier-dropdown", "options"),
         Output("metier-dropdown", "value"),
-        Input("user_id", "data"),
-        Input("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def load_metiers(user_id, token):
+    def load_metiers(_session_ready):
+        token = current_token()
         if not token:
             raise PreventUpdate
 
@@ -55,9 +56,10 @@ def register_callbacks(app):
     @app.callback(
         Output("metier-ac-store", "data"),
         Input("metier-dropdown", "value"),
-        Input("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def load_metier_ac_data(selected_metier_id, token):
+    def load_metier_ac_data(selected_metier_id, _session_ready):
+        token = current_token()
         if not token or selected_metier_id is None:
             raise PreventUpdate
 

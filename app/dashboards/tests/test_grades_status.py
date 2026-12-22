@@ -50,6 +50,11 @@ OWN_GRADES = pd.DataFrame(
 )
 
 
+@pytest.fixture(autouse=True)
+def signed_in(sign_in: Callable[..., None]) -> None:
+    sign_in()
+
+
 @pytest.fixture
 def student_grades(monkeypatch: pytest.MonkeyPatch) -> None:
     averages = {"modules": [{"id_module": 1, "evaluation": 12.0, "is_weighted": False}]}
@@ -62,7 +67,7 @@ def student_grades(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.usefixtures("student_grades")
 def test_a_student_reads_that_their_average_is_not_weighted() -> None:
-    _, text = _callbacks(student)["update_graphique"](1, "moyenne", 7, "token")
+    _, text = _callbacks(student)["update_graphique"](1, "moyenne", None)
 
     assert "Note : 12.00/20" in text[0]
     assert "(moyenne non pondérée)" in text[0]
@@ -76,14 +81,14 @@ def test_a_student_reads_that_their_average_is_not_weighted() -> None:
 def test_a_student_reads_their_status_instead_of_a_zero(
     module: int, assessment: str, message: str
 ) -> None:
-    _, text = _callbacks(student)["update_graphique"](module, assessment, 7, "token")
+    _, text = _callbacks(student)["update_graphique"](module, assessment, None)
 
     assert text == message
 
 
 @pytest.mark.usefixtures("student_grades")
 def test_the_assessment_list_names_the_status() -> None:
-    options = _callbacks(student)["update_controles"](1, 7, "token")
+    options = _callbacks(student)["update_controles"](1, None)
 
     assert [option["label"] for option in options] == [
         "Moyenne",
@@ -98,6 +103,7 @@ def test_a_teacher_sees_who_has_no_grade_and_why(monkeypatch: pytest.MonkeyPatch
             "promo": "IDU",
             "nom": "Bases",
             "date": "d1",
+            "id_etudiant": [1, 2, 3],
             "etudiant": ["Alice", "Bruno", "Chloé"],
             "evaluation": [0.0, None, None],
             "assessment_status": ["graded", "unexcused_absence", "exempted"],
@@ -105,29 +111,29 @@ def test_a_teacher_sees_who_has_no_grade_and_why(monkeypatch: pytest.MonkeyPatch
     )
     monkeypatch.setattr(data, "get_data_prof", lambda *_: class_grades)
 
-    _, text = _callbacks(teacher)["update_graphique"]("IDU", "Bases", "d1", 9, "token")
+    _, text = _callbacks(teacher)["update_graphique"]("IDU", "Bases", "d1")
 
-    assert "Moyenne : 0.00/20" in text[0]
-    assert "Absent non justifié : Bruno" in text[0]
-    assert "Dispensé : Chloé" in text[0]
+    assert "Moyenne : 0.00/20" in text
+    assert "Absent non justifié : Bruno" in text
+    assert "Dispensé : Chloé" in text
     plotted = selection.teacher_assessment(class_grades, "d1").promo_grades
-    assert plotted.to_dict() == {"Alice": 0.0}
+    assert plotted.to_dict() == {1: 0.0}
 
 
 def test_a_teacher_average_comes_from_the_api_with_its_weighting(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     averages = pd.DataFrame(
-        [{"promo": "IDU", "nom": "Bases", "etudiant": "Alice", "evaluation": 14.0}]
+        [{"promo": "IDU", "nom": "Bases", "id_etudiant": 1, "etudiant": "Alice", "evaluation": 14}]
     ).assign(is_weighted=False)
-    class_grades = OWN_GRADES.assign(promo="IDU", nom="Bases", etudiant="Alice")
+    class_grades = OWN_GRADES.assign(promo="IDU", nom="Bases", id_etudiant=1, etudiant="Alice")
     monkeypatch.setattr(data, "get_data_prof", lambda *_: class_grades)
     monkeypatch.setattr(data, "get_teacher_averages", lambda *_: averages)
 
-    _, text = _callbacks(teacher)["update_graphique"]("IDU", "Bases", "moyenne", 9, "token")
+    _, text = _callbacks(teacher)["update_graphique"]("IDU", "Bases", "moyenne")
 
-    assert "Moyenne : 14.00/20" in text[0]
-    assert "(moyenne non pondérée)" in text[0]
+    assert "Moyenne : 14.00/20" in text
+    assert "(moyenne non pondérée)" in text
 
 
 def test_averages_block_says_which_are_weighted() -> None:
@@ -157,8 +163,8 @@ def test_a_coefficient_is_sent_as_typed_text_never_as_a_float(
     )
     target = '[1, 2, "2026-10-01T10:00:00"]'
 
-    message = _callbacks(coefficients)["save_assessment_coefficient"](1, target, " 1,5 ", "t")
-    _callbacks(module_coefficients)["save_module_coefficient"](1, "[1, 3]", "", "t")
+    message = _callbacks(coefficients)["save_assessment_coefficient"](1, target, " 1,5 ")
+    _callbacks(module_coefficients)["save_module_coefficient"](1, "[1, 3]", "")
 
     assert message == "Coefficient enregistré."
     assert [body["coefficient"] for _, body in sent] == ["1.5", None]

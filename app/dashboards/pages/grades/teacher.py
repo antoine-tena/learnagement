@@ -1,5 +1,5 @@
 from dash import dcc, html
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Input, Output
 import pandas as pd
 import plotly.graph_objs as go
 from requests import RequestException
@@ -7,6 +7,17 @@ from requests import RequestException
 import app_tools
 from . import data as notes_tools
 from . import coefficients, selection
+from identity import SESSION_READY_INPUT, current_identity
+
+GRADE_COLUMNS = {
+    "promo",
+    "nom",
+    "date",
+    "id_etudiant",
+    "etudiant",
+    "evaluation",
+    "assessment_status",
+}
 
 teacher_layout = html.Div(
     [
@@ -64,10 +75,10 @@ def register_callbacks(app):
     # mise à jour des promo
     @app.callback(
         Output("choix_promo_prof", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_options_promo_prof(prof_id, token):
+    def update_options_promo_prof(_session_ready):
+        token, prof_id, _ = current_identity()
         if not prof_id or not token:
             return []
         try:
@@ -84,11 +95,10 @@ def register_callbacks(app):
         Output("choix_matiere_prof", "value"),
         Output("choix_matiere_prof", "options"),
         Input("choix_promo_prof", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_matiere(promo_selectionnee, prof_id, token):
+    def update_matiere(promo_selectionnee):
+        token, prof_id, _ = current_identity()
         if not promo_selectionnee or promo_selectionnee == "all":
             return None, []
         try:
@@ -114,11 +124,10 @@ def register_callbacks(app):
         Output("choix_controle_prof", "value"),
         Input("choix_matiere_prof", "value"),
         Input("choix_promo_prof", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_controles(matiere_selectionnee, promo_selectionnee, prof_id, token):
+    def update_controles(matiere_selectionnee, promo_selectionnee):
+        token, prof_id, _ = current_identity()
         options_controles = [{"label": "Moyenne", "value": "moyenne"}]
         if not matiere_selectionnee or not promo_selectionnee:
             return options_controles, "moyenne"
@@ -149,13 +158,10 @@ def register_callbacks(app):
         Input("choix_promo_prof", "value"),
         Input("choix_matiere_prof", "value"),
         Input("choix_controle_prof", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_graphique(
-        promo_selectionnee, matiere_selectionnee, controle_selectionne, prof_id, token
-    ):
+    def update_graphique(promo_selectionnee, matiere_selectionnee, controle_selectionne):
+        token, prof_id, _ = current_identity()
         if not promo_selectionnee or not matiere_selectionnee:
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
         try:
@@ -168,9 +174,7 @@ def register_callbacks(app):
             prof_data is None
             or not isinstance(prof_data, pd.DataFrame)
             or prof_data.empty
-            or not {"promo", "nom", "date", "etudiant", "evaluation", "assessment_status"}.issubset(
-                prof_data.columns
-            )
+            or not GRADE_COLUMNS.issubset(prof_data.columns)
         ):
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
@@ -240,9 +244,14 @@ def register_callbacks(app):
         )
 
         # affichage du classement :
-        classement_text = (
-            f"Moyenne : {moyenne:.2f}/20 , Médiane : {mediane:.2f}/20 , Ecart-type : {ecart_type:.2f}, \nPodium :\n{selected.notice}",
-        )  # {' - '.join(map(str, podium))}",
+        classement_text = "\n".join(
+            [
+                f"Moyenne : {moyenne:.2f}/20 , Médiane : {mediane:.2f}/20 , Ecart-type : {ecart_type:.2f},",
+                "Podium :",
+                *selected.podium,
+                *([selected.notice] if selected.notice else []),
+            ]
+        )
 
         return fig, classement_text
 
