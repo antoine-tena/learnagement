@@ -29,7 +29,9 @@ def test_links_to_dash_and_next_carry_no_token():
 
 
 def test_no_php_view_puts_a_token_in_a_url():
-    for folder, _, files in os.walk(PHP):
+    for folder, subfolders, files in os.walk(PHP):
+        # Les tests écrivent de fausses adresses, vendor/ n'est pas notre code
+        subfolders[:] = [name for name in subfolders if name not in ("tests", "vendor")]
         for name in files:
             if name.endswith(".php"):
                 source = _read(os.path.relpath(os.path.join(folder, name), ROOT))
