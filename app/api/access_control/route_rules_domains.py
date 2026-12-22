@@ -2,6 +2,15 @@ from access_control.predicates import is_current_user_module_responsible
 from access_control.types import AccessRule
 
 ROUTE_RULES_DOMAINS: dict[tuple[str, str], AccessRule] = {
+    ("GET", "/learning-units/module-coefficients"): ["administratif", "responsable_etudes"],
+    ("PATCH", "/modules/{id_module}/assessments/coefficient"): {
+        "roles": ["responsable_etudes"],
+        "predicate": is_current_user_module_responsible,
+    },
+    ("PATCH", "/modules/{id_module}/learning-units/{id_learning_unit}/coefficient"): [
+        "administratif",
+        "responsable_etudes",
+    ],
     ("GET", "/maquette_vs_sequencage"): ["administratif", "responsable_etudes"],
     ("GET", "/maquette_vs_sequencage/{id_responsable}"): {
         "roles": ["administratif", "responsable_etudes"],

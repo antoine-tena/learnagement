@@ -66,6 +66,7 @@ def get_classical_etudiant_evaluation(
     request = {
         "request": """
                    SELECT evaluation AS "evaluation",
+                          assessment_status,
                           module.id_module,
                           module.code_module,
                           module.nom,
@@ -104,36 +105,7 @@ def get_classical_module_evaluation(
                    FROM ETU_classical_evaluation AS eval
                        JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
                    WHERE eval.id_module=%(id_module)s
-                   """,
-        "params": {
-            "id_module": id_module,
-        },
-        "allowedRolesRequester": {
-            "roles": [],
-            "predicate": is_current_user_module_participant,
-        },
-    }
-    return db_request(current_user, SQLRequest(**request))
-
-
-@router.get(
-    "/evaluations/classical/modules/{id_module}/average",
-    tags=["student"],
-    summary="Universities",
-    description="Return the list of partner universities",
-    response_model=None,
-)
-def get_classical_module_evaluation_average(
-    id_module: int,
-    current_user: Annotated[User, Depends(get_current_active_user)],
-) -> Rows:
-    request = {
-        "request": """
-                   SELECT ROUND(AVG(evaluation), 6) AS "evaluation"
-                   FROM ETU_classical_evaluation AS eval
-                            JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
-                   WHERE eval.id_module=%(id_module)s
-                   GROUP BY eval.id_etudiant
+                     AND eval.assessment_status = 'graded'
                    """,
         "params": {
             "id_module": id_module,
@@ -161,6 +133,7 @@ def get_classical_evaluations_enseignant(
         "request": """
                    SELECT ETU_classical_evaluation.evaluation,
                           ETU_classical_evaluation.id_etudiant AS "id_etudiant",
+                          ETU_classical_evaluation.assessment_status,
                           concat(LNM_etudiant.nom, ' ', LNM_etudiant.prenom) AS "etudiant",
                           MAQUETTE_module.nom,
                           DATE_FORMAT(ETU_classical_evaluation.date , '%Y-%m-%dT%H:%i') AS "date"  ,

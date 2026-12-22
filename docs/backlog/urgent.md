@@ -12,5 +12,4 @@ status line counts the open boxes ("urgent N").
 - [ ] Faire valider par le DPO de l'USMB l'annuaire et la durée de conservation (`docs/legal/`, learnagement#T-72, learnagement#T-73) — Flavien
 - [ ] Répondre au mail du 2026-12-11 : colonne `type` (learnagement#T-71), PR de déplacements (learnagement#T-82), priorités, limites et rythme (learnagement#T-89) — Flavien
 - [ ] Demander à la DSI d'autoriser l'adresse du service CAS pour Keycloak (`https://<DOMAIN>/auth/realms/learnagement/broker/cas/endpoint`) sur `cas-uds.grenet.fr` (learnagement#T-83) — Flavien
-- [ ] Décider comment enregistrer absent, dispensé et défaillant à une évaluation (aujourd'hui aucune valeur à part d'un zéro, learnagement#T-109) — Flavien
 - [ ] [Activer le signalement privé des failles](https://github.com/antoine-tena/learnagement/settings/security_analysis) (« Private vulnerability reporting ») : `SECURITY.md` y renvoie (learnagement#T-183) — Antoine

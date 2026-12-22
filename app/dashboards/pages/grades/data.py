@@ -47,7 +47,7 @@ def grades_by_student(evaluations: pd.DataFrame) -> pd.DataFrame:
 
     Deux homonymes restent deux ; un étudiant sans aucune note n'y figure pas.
     """
-    graded = evaluations.dropna(subset=["evaluation"])
+    graded = evaluations.dropna(subset=["evaluation"]).astype({"evaluation": float})
     return graded.groupby("id_etudiant").agg(
         etudiant=("etudiant", "first"), evaluation=("evaluation", "mean")
     )
@@ -108,3 +108,23 @@ def get_data_prof(token, id_enseignant):
         token=token,
     )
     return df
+
+
+def get_student_averages(token, id_etudiant):
+    """Moyennes par module et par UE, calculées par l'API."""
+    return app_tools.get_endpoint(
+        url=app_tools.get_python_backend_url(
+            f"/evaluations/classical/etudiants/{id_etudiant}/averages"
+        ),
+        token=token,
+    )
+
+
+def get_teacher_averages(token, id_enseignant):
+    """Moyenne de chaque étudiant dans chaque module de l'enseignant."""
+    return app_tools.get_endpoint(
+        url=app_tools.get_python_backend_url(
+            f"/evaluations/classical/enseignants/{id_enseignant}/averages"
+        ),
+        token=token,
+    )

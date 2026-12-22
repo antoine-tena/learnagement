@@ -89,7 +89,7 @@ def test_no_callback_reads_the_identity_from_the_browser(main_module: ModuleType
         for one in [*callback["inputs"], *callback["state"]]
     }
 
-    assert read_from_browser.isdisjoint(FORGED_BROWSER_VALUES)
+    assert read_from_browser.isdisjoint({*FORGED_BROWSER_VALUES, "status"})
 
 
 def test_a_role_changed_in_the_browser_changes_nothing(

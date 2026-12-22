@@ -16,13 +16,17 @@ def class_grades(*students: tuple[int, str, float | None]) -> pd.DataFrame:
         {"id_etudiant": number, "etudiant": name, "evaluation": grade}
         for number, name, grade in students
     ]
-    return pd.DataFrame(rows).assign(promo=PROMO, nom=MODULE, date=DATE)
+    grades = pd.DataFrame(rows)
+    status = ["graded" if grade is not None else "exempted" for *_, grade in students]
+    return grades.assign(promo=PROMO, nom=MODULE, date=DATE, assessment_status=status)
 
 
 def teacher_view(
     monkeypatch: pytest.MonkeyPatch, grades: pd.DataFrame, assessment: str = "moyenne"
 ) -> tuple:
     monkeypatch.setattr(data, "get_data_prof", lambda *_: grades)
+    averages = grades.dropna(subset=["evaluation"]).assign(is_weighted=True)
+    monkeypatch.setattr(data, "get_teacher_averages", lambda *_: averages)
     return _callbacks(teacher)["update_graphique"](PROMO, MODULE, assessment)
 
 

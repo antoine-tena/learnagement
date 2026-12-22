@@ -6,7 +6,18 @@ from requests import RequestException
 
 import app_tools
 from . import data as notes_tools
+from . import coefficients, selection
 from identity import SESSION_READY_INPUT, current_identity
+
+GRADE_COLUMNS = {
+    "promo",
+    "nom",
+    "date",
+    "id_etudiant",
+    "etudiant",
+    "evaluation",
+    "assessment_status",
+}
 
 teacher_layout = html.Div(
     [
@@ -53,11 +64,13 @@ teacher_layout = html.Div(
                 "whiteSpace": "pre-wrap",
             },
         ),
+        coefficients.coefficients_layout,
     ]
 )
 
 
 def register_callbacks(app):
+    coefficients.register_callbacks(app)
 
     # mise à jour des promo
     @app.callback(
@@ -161,22 +174,28 @@ def register_callbacks(app):
             prof_data is None
             or not isinstance(prof_data, pd.DataFrame)
             or prof_data.empty
-            or not {"promo", "nom", "date", "id_etudiant", "etudiant", "evaluation"}.issubset(
-                prof_data.columns
-            )
+            or not GRADE_COLUMNS.issubset(prof_data.columns)
         ):
             return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
 
-        filtered = prof_data[
-            (prof_data["promo"] == promo_selectionnee) & (prof_data["nom"] == matiere_selectionnee)
-        ]
-        if controle_selectionne != "moyenne":
-            filtered = filtered[filtered["date"] == controle_selectionne]
-        students = notes_tools.grades_by_student(filtered)
-        notes_promo = students["evaluation"]
+        try:
+            if controle_selectionne == "moyenne":
+                selected = selection.teacher_average(
+                    token, prof_id, promo_selectionnee, matiere_selectionnee
+                )
+            else:
+                in_module = (prof_data["promo"] == promo_selectionnee) & (
+                    prof_data["nom"] == matiere_selectionnee
+                )
+                selected = selection.teacher_assessment(prof_data[in_module], controle_selectionne)
+        except RequestException as exc:
+            msg = app_tools.api_error_message(exc)
+            return go.Figure().update_layout(title=msg), msg
+        notes_promo = selected.promo_grades
 
         if notes_promo.empty:
-            return go.Figure().update_layout(title="Aucune donnée"), "Aucune donnée"
+            message = selected.notice or "Aucune donnée"
+            return go.Figure().update_layout(title="Aucune donnée"), message
 
         _, moyenne, mediane, ecart_type, X_notes, Y_notes, _ = notes_tools.calcul_informations(
             notes_promo
@@ -229,7 +248,8 @@ def register_callbacks(app):
             [
                 f"Moyenne : {moyenne:.2f}/20 , Médiane : {mediane:.2f}/20 , Ecart-type : {ecart_type:.2f},",
                 "Podium :",
-                *notes_tools.podium_lines(students),
+                *selected.podium,
+                *([selected.notice] if selected.notice else []),
             ]
         )
 
