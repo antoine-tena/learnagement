@@ -105,10 +105,8 @@ En production, un projet de `app/projects/` demande le mode Traefik `domain` et 
 
 ### Production Mode
 
-Generate self certificate:
-```bash
-uv run python -m launcher.security
-```
+Installer, mettre à jour, restaurer, réagir à une panne, pas à pas :
+[le carnet d'exploitation](docs/runbook.md).
 
 Generate environment
 ```bash
@@ -116,6 +114,11 @@ python bootstrap.py generate-env --env prod
 ```
 
 Edit the .env file to configure your instance.
+
+Generate self certificate (reads the .env):
+```bash
+uv run python -m launcher.security
+```
 
 Run with prod environnement (secure):
 ```bash
@@ -201,6 +204,12 @@ Si vous souhaitez lancer plusieurs instances de Learnagement sur la même machin
 Actuellement 4 instances en parallèle sont possibles.
 
 ## Changements d'interface
+
+- **2026-12-22** : trois pages légales, ouvertes sans connexion (`learnagement#T-186`) :
+  `/mentions-legales`, `/confidentialite`, `/accessibilite`. Nouvelles variables, vides par défaut :
+  `LEGAL_PUBLISHER`, `LEGAL_PUBLICATION_DIRECTOR`, `LEGAL_HOSTING_PROVIDER`, `LEGAL_CONTACT`,
+  `LEGAL_DPO_CONTACT`. À remplir dans le `.env` de la production, sinon la page affiche « À compléter
+  par l'établissement » : [docs/legal](docs/legal/README.md).
 
 - **2026-12-22** : deux étudiants peuvent faire le même stage, et une carte les montre
   (`learnagement#T-111`, `learnagement#T-115`, migration `V0.5.8`).

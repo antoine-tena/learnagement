@@ -11,7 +11,7 @@ require_once __DIR__ . '/fixtures/web_instance.php';
 const CITED_HOSTS = [
     'github.com', 'www.univ-smb.fr', 'cas-uds.grenet.fr', 'learnagement.local.univ-savoie.fr',
     'relative.invalid', 'www.w3.org', 'tile.openstreetmap.org', 'www.openstreetmap.org',
-    'maps.googleapis.com',
+    'maps.googleapis.com', 'www.cnil.fr', 'www.defenseurdesdroits.fr',
 ];
 const GOOGLE_MAPS_SCRIPT = 'https://maps.googleapis.com/maps/api/js?';
 const CONTENT_POLICY_SOURCES = [

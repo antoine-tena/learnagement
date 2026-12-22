@@ -1,5 +1,8 @@
 # La production
 
+Pour installer, mettre à jour, restaurer ou réagir à une panne, pas à pas :
+[le carnet d'exploitation](runbook.md). Cette page est le détail de chaque réglage.
+
 ## Traefik, le point d'entrée
 
 En production (`--env prod`), Traefik reçoit tout le trafic ; les fronts ne publient plus leur
@@ -124,7 +127,8 @@ Par défaut (`BACKUP_REPOSITORY` vide), le dépôt restic est créé dans `BACKU
 4. Relancer l'instance, puis lancer `backup.sh once` et vérifier les instantanés :
 
 ```bash
-docker exec learnagement_data_mysql_backup_<instance> restic snapshots
+docker exec learnagement_data_mysql_backup_<instance> bash -c \
+  'export RESTIC_REPOSITORY="${BACKUP_REPOSITORY:-/backup}" RESTIC_PASSWORD="$BACKUP_PASSWORD"; restic snapshots'
 ```
 
 **L'alerte** part en POST, champ `message`, vers `BACKUP_ALERT_URL`. Un webhook entrant
@@ -137,7 +141,8 @@ Pour changer tous les secrets d'un coup : [Changer tous les secrets](#changer-to
 Pour renouveler `BACKUP_PASSWORD` sans perdre l'historique des sauvegardes :
 
 ```bash
-docker exec -it learnagement_data_mysql_backup_<instance> restic key passwd
+docker exec -it learnagement_data_mysql_backup_<instance> bash -c \
+  'export RESTIC_REPOSITORY="${BACKUP_REPOSITORY:-/backup}" RESTIC_PASSWORD="$BACKUP_PASSWORD"; restic key passwd'
 ```
 
 Reporter ensuite le nouveau mot de passe dans `BACKUP_PASSWORD` du `.env` de l'instance et
@@ -160,7 +165,8 @@ dernière version**.
    de schéma :
 
 ```bash
-docker exec learnagement_data_mysql_backup_<instance> restic snapshots
+docker exec learnagement_data_mysql_backup_<instance> bash -c \
+  'export RESTIC_REPOSITORY="${BACKUP_REPOSITORY:-/backup}" RESTIC_PASSWORD="$BACKUP_PASSWORD"; restic snapshots'
 docker exec learnagement_data_mysql_backup_<instance> /bin/bash /opt/backup.sh schema-version latest
 ```
 
@@ -182,12 +188,12 @@ SCHEMA_VERSION=$(docker exec $BACKUP /bin/bash /opt/backup.sh schema-version "$S
 docker exec -i $MYSQL sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e \
   "DROP DATABASE IF EXISTS $MYSQL_DATABASE; CREATE DATABASE $MYSQL_DATABASE;"'
 if [ "$SCHEMA_VERSION" != "unknown" ]; then
-  podman compose -f deploy/docker-compose.yml run --rm --no-deps flyway_<instance> \
+  podman compose -f deploy/compose.yaml run --rm --no-deps flyway_<instance> \
     migrate "-target=$SCHEMA_VERSION"
 fi
 docker exec $BACKUP /bin/bash /opt/backup.sh dump "$SNAP" \
   | docker exec -i $MYSQL sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"'
-podman compose -f deploy/docker-compose.yml run --rm --no-deps flyway_<instance> migrate
+podman compose -f deploy/compose.yaml run --rm --no-deps flyway_<instance> migrate
 ```
 
 5. Relancer l'application (`python Learnagement.py start`).
