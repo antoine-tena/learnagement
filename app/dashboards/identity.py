@@ -6,6 +6,7 @@ de ce que le navigateur envoie ne les change.
 
 from typing import NamedTuple
 
+import jwt
 from dash import Input
 
 from auth import SESSION_READY_ID, decode_token, token_from_cookie
@@ -35,6 +36,8 @@ def current_identity() -> Identity:
     Lève jwt.InvalidTokenError sans jeton valide, ValueError sans rôle connu.
     """
     token = token_from_cookie()
+    if token is None:
+        raise jwt.InvalidTokenError("aucun jeton")
     claims = decode_token(token)
     for role in ROLES_BY_PRIORITY:
         if role in claims["roles"]:

@@ -3,6 +3,7 @@ peut pas les changer."""
 
 import importlib
 import time
+from collections.abc import Callable
 from types import ModuleType
 
 import jwt
@@ -98,16 +99,16 @@ def test_a_role_changed_in_the_browser_changes_nothing(
 
     asked: list[tuple[str, int]] = []
     modules = pd.DataFrame([{"id_module": 1, "code_module": "INFO1"}])
-    monkeypatch.setattr(
-        modules_data,
-        "get_moduleByEnseignantId",
-        lambda _token, person: asked.append(("enseignant", person)) or modules,
-    )
-    monkeypatch.setattr(
-        modules_data,
-        "get_moduleByEtudiantId",
-        lambda _token, person: asked.append(("etudiant", person)) or modules,
-    )
+
+    def answering_as(role: str) -> Callable[[str, int], pd.DataFrame]:
+        def read_modules(_token: str, person: int) -> pd.DataFrame:
+            asked.append((role, person))
+            return modules
+
+        return read_modules
+
+    monkeypatch.setattr(modules_data, "get_moduleByEnseignantId", answering_as("enseignant"))
+    monkeypatch.setattr(modules_data, "get_moduleByEtudiantId", answering_as("etudiant"))
 
     response = post_callback(
         browser, main_module, "app11_filtre_module.options", FORGED_BROWSER_VALUES
