@@ -5,22 +5,22 @@ from access_control.rules import get_route_rule
 SEQUENCAGE_REQUESTS = {
     "get_maquette_vs_sequencage": {
         "request": """
-                        SELECT hMaquette.ExplicitSecondaryK,
+                        SELECT hMaquette."ExplicitSecondaryK",
                                hMaquette.code_module,
-                               hMaquette.hCM - hSession.hCM AS "hCM_maquette_vs_sequencage",
-                            hMaquette.hTD - hSession.hTD AS "hTD_maquette_vs_sequencage",
-                            hMaquette.hTP - hSession.hTP AS "hTP_maquette_vs_sequencage",
-                            hMaquette.hProj - hSession.hProj AS "hProj_maquette_vs_sequencage"
+                               hMaquette."hCM" - hSession."hCM" AS "hCM_maquette_vs_sequencage",
+                            hMaquette."hTD" - hSession."hTD" AS "hTD_maquette_vs_sequencage",
+                            hMaquette."hTP" - hSession."hTP" AS "hTP_maquette_vs_sequencage",
+                            hMaquette."hProj" - hSession."hPROJ" AS "hProj_maquette_vs_sequencage"
                         FROM
-                            (SELECT ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK,
+                            (SELECT ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK",
                                    MAQUETTE_module.code_module,
-                                   SUM(LNM_promo.nbGroupeCM * COALESCE(MAQUETTE_module.hCM,
+                                   SUM(LNM_promo."nbGroupeCM" * COALESCE(MAQUETTE_module."hCM",
                                        0)) AS "hCM",
-                                   SUM(LNM_promo.nbGroupeTD * COALESCE(MAQUETTE_module.hTD,
+                                   SUM(LNM_promo."nbGroupeTD" * COALESCE(MAQUETTE_module."hTD",
                                        0)) AS "hTD",
-                                   SUM(LNM_promo.nbGroupeTP * COALESCE(MAQUETTE_module.hTP,
+                                   SUM(LNM_promo."nbGroupeTP" * COALESCE(MAQUETTE_module."hTP",
                                        0)) AS "hTP",
-                                   SUM(LNM_promo.nbGroupeCM * COALESCE(MAQUETTE_module.hProj,
+                                   SUM(LNM_promo."nbGroupeCM" * COALESCE(MAQUETTE_module."hPROJ",
                                        0)) AS "hProj"
                             FROM MAQUETTE_module
                             JOIN MAQUETTE_module_as_learning_unit
@@ -32,11 +32,11 @@ SEQUENCAGE_REQUESTS = {
                             JOIN LNM_promo ON LNM_promo.id_promo = MAQUETTE_learning_unit.id_promo
                             JOIN ExplicitSecondaryKs_LNM_promo
                                 ON ExplicitSecondaryKs_LNM_promo.id_promo = LNM_promo.id_promo
-                            GROUP BY ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK,
+                            GROUP BY ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK",
                                      MAQUETTE_module.code_module
                             ) AS hMaquette
                         LEFT JOIN
-                            (SELECT ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK,
+                            (SELECT ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK",
                                     MAQUETTE_module.code_module,
                                     LNM_seance_type.type,
                                     SUM(CASE
@@ -72,12 +72,12 @@ SEQUENCAGE_REQUESTS = {
                             JOIN LNM_seance_type
                                 ON LNM_seance_type.id_seance_type
                                     = MAQUETTE_module_sequencage.id_seance_type
-                            GROUP BY ExplicitSecondaryKs_LNM_promo.ExplicitSecondaryK,
+                            GROUP BY ExplicitSecondaryKs_LNM_promo."ExplicitSecondaryK",
                                     MAQUETTE_module.code_module,
                                     LNM_seance_type.type
                             ) AS hSession
                         ON hMaquette.code_module = hSession.code_module
-                            AND hMaquette.ExplicitSecondaryK = hSession.ExplicitSecondaryK
+                            AND hMaquette."ExplicitSecondaryK" = hSession."ExplicitSecondaryK"
                     """,
         "allowedRolesRequester": ["administratif", "responsable_etudes"],
     },
@@ -86,14 +86,14 @@ SEQUENCAGE_REQUESTS = {
                     SELECT DISTINCT
                         MAQUETTE_module.id_module,
                         MAQUETTE_module.code_module,
-                        CONCAT(COALESCE(hCM,0) - COALESCE(hCMCequenced,0), ' / ',
-                            COALESCE(hCM,0))  AS "CM_to_plan",
-                        CONCAT(COALESCE(hTD,0)  - COALESCE(hTDCequenced,0), ' / ',
-                            COALESCE(hTD,0)) AS "TD_to_plan",
-                        CONCAT(COALESCE(hTP,0)  - COALESCE(hTPCequenced,0), ' / ',
-                            COALESCE(hTP,0)) AS "TP_to_plan",
-                        CONCAT(COALESCE(hPROJ,0)  - COALESCE(hPROJCequenced,0), ' / ',
-                            COALESCE(hPROJ,0)) AS "Proj_to_plan"
+                        CONCAT(COALESCE("hCM",0) - COALESCE("hCMCequenced",0), ' / ',
+                            COALESCE("hCM",0))  AS "CM_to_plan",
+                        CONCAT(COALESCE("hTD",0)  - COALESCE("hTDCequenced",0), ' / ',
+                            COALESCE("hTD",0)) AS "TD_to_plan",
+                        CONCAT(COALESCE("hTP",0)  - COALESCE("hTPCequenced",0), ' / ',
+                            COALESCE("hTP",0)) AS "TP_to_plan",
+                        CONCAT(COALESCE("hPROJ",0)  - COALESCE("hPROJCequenced",0), ' / ',
+                            COALESCE("hPROJ",0)) AS "Proj_to_plan"
                     FROM MAQUETTE_module
                     LEFT JOIN (
                         SELECT code_module, SUM(nombre * duree_h) AS "hCMCequenced"

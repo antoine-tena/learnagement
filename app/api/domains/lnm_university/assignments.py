@@ -72,14 +72,14 @@ def sync_db_remaining_places(current_user: User, conn: Connection | None = None)
     allowed = ["relations_internationales"]
     query1 = """
         UPDATE MOB_partner_university u
-        SET S8_remaining_places = COALESCE(u.S8_total_places, 0) - (
+        SET "S8_remaining_places" = COALESCE(u."S8_total_places", 0) - (
             SELECT COUNT(*)
             FROM MOB_assignment a
             WHERE a.id_partner_university = u.id_partner_university
               AND a.id_semestre = 8
               AND a.status = 'accepted'
         ),
-        S9_remaining_places = COALESCE(u.S9_total_places, 0) - (
+        "S9_remaining_places" = COALESCE(u."S9_total_places", 0) - (
             SELECT COUNT(*)
             FROM MOB_assignment a
             WHERE a.id_partner_university = u.id_partner_university
@@ -90,7 +90,7 @@ def sync_db_remaining_places(current_user: User, conn: Connection | None = None)
 
     query2 = """
         UPDATE MOB_partner_university_places p
-        SET p.remaining_places = p.number_of_places - (
+        SET remaining_places = p.number_of_places - (
             SELECT COUNT(*)
             FROM MOB_assignment a
             JOIN LNM_etudiant e ON a.id_etudiant = e.id_etudiant

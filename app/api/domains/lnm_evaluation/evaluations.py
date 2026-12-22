@@ -129,7 +129,7 @@ def get_classical_module_evaluation_average(
 ) -> Rows:
     request = {
         "request": """
-                   SELECT AVG(evaluation) AS "evaluation"
+                   SELECT ROUND(AVG(evaluation), 6) AS "evaluation"
                    FROM ETU_classical_evaluation AS eval
                             JOIN MAQUETTE_module AS module ON eval.id_module=module.id_module
                    WHERE eval.id_module=%(id_module)s

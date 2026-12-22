@@ -12,6 +12,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from learnagement_scraping import api_client, browser, ical_sync, parsers
+from learnagement_scraping.ade_cli import ade_import_cmd
+from learnagement_scraping.matching.cli import matching_cmd
 
 PROGRAMS_TITLE = "Accéder aux programmes"
 DIRECTORY_TITLE = "Accéder au Trombinoscope"
@@ -256,3 +258,7 @@ def ical_sync_cmd(links_file: Path, snapshots_dir: Path, alert_url: str) -> None
 
     if report.has_errors:
         raise click.ClickException("Au moins une filière iCal est en échec.")
+
+
+cli.add_command(ade_import_cmd)
+cli.add_command(matching_cmd)

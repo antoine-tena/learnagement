@@ -1,8 +1,8 @@
 """Sous-commandes `lab` et RGPD du lanceur."""
 
 import asyncio
-import json
 import os
+import subprocess
 import sys
 from collections.abc import Callable, Coroutine
 from pathlib import Path
@@ -11,12 +11,15 @@ from typing import Any
 import click
 import dotenv
 
-from launcher import backup_restore, compose, db, docker, lab, personal_data, traefik
+from launcher import backup_restore, compose, db, docker, doctor, lab, personal_data, traefik
 from launcher.env import load_env
 from launcher.fake_data import DEFAULT_SEED, FakeDataSize
 from launcher.fake_data.install import write_fake_data
 from launcher.local_cert import generate_traefik_local_cert
 from launcher.projects import find_project
+from launcher.rotation import run_rotation
+from launcher.teacher_data.cli import erase_teacher_data_cmd, export_teacher_data_cmd
+from launcher.tools import emit_json
 
 
 def _register_restore_command(cli_group: click.Group) -> None:
@@ -35,12 +38,34 @@ def _register_restore_command(cli_group: click.Group) -> None:
         click.echo(f"Instantané '{snapshot}' restauré{suffix}.")
 
 
+def _register_doctor_command(cli_group: click.Group) -> None:
+    """Pour l'aide : `Learnagement.py` lance `doctor` avant d'arriver ici."""
+
+    @cli_group.command(name="doctor", help="Dit pourquoi Learnagement ne démarre pas (lecture)")
+    def doctor_cmd() -> None:
+        sys.exit(doctor.main())
+
+
+def _register_rotation_command(cli_group: click.Group) -> None:
+    @cli_group.command(name="rotate-secrets", help="Change tous les secrets de l'instance arrêtée")
+    def rotate_secrets_cmd() -> None:
+        dotenv.load_dotenv()
+        try:
+            run_rotation()
+        except (ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+            raise click.ClickException(str(error)) from error
+
+
 def register_extra_commands(
     cli_group: click.Group,
     run_instance: Callable[[list[str]], Coroutine[Any, Any, None]],
 ) -> None:
-    """Enregistre les commandes `lab`, RGPD et restauration sur le groupe CLI principal."""
+    """Enregistre `lab`, RGPD, restauration, diagnostic et secrets sur le groupe CLI."""
     _register_restore_command(cli_group)
+    cli_group.add_command(export_teacher_data_cmd)
+    cli_group.add_command(erase_teacher_data_cmd)
+    _register_doctor_command(cli_group)
+    _register_rotation_command(cli_group)
 
     @cli_group.command(
         name="purge-personal-data",
@@ -76,13 +101,7 @@ def register_extra_commands(
             payload = personal_data.export_personal_data(student_id)
         except (LookupError, RuntimeError) as error:
             raise click.ClickException(str(error)) from error
-        rendered = json.dumps(payload, ensure_ascii=False, indent=2)
-        if output is not None:
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(rendered + "\n", encoding="utf-8")
-            click.echo(f"Export écrit dans '{output}'.")
-        else:
-            click.echo(rendered)
+        emit_json(payload, output)
 
     @cli_group.group(name="lab", help="Créer, lancer, vérifier et promouvoir un projet du lab")
     def lab_group() -> None:

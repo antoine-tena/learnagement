@@ -12,6 +12,13 @@ Learnagement conserve des données relatives aux étudiants (`LNM_etudiant`) :
 
 Les comptes enseignants (`LNM_enseignant`) et administratifs (`LNM_administratif`) ne sont pas concernés par la purge automatique des anciens étudiants.
 
+L'import de l'emploi du temps d'ADE (`learnagement#T-110`) relie une séance prévue à la fiche de
+l'enseignant ; le lien disparaît avec la fiche. Les lignes d'ADE qu'il n'a pas reconnues sont
+gardées telles quelles (`EXT_seance_planned_unrecognized`) et peuvent porter le nom d'un
+enseignant : seuls les administratifs les lisent et elles sont absentes des journaux. Leur texte est
+effacé au premier import qui suit de plus de 30 jours la fin de la séance ; la raison reste, pour
+les comptes. L'accès et l'effacement à la demande d'un enseignant sont décrits plus bas (partie 4).
+
 ## Combien de temps
 
 - **Durée de conservation active** : définie par la variable d'environnement `DATA_RETENTION_DAYS` (par défaut **365 jours**, soit 1 an, à valider par le DPO).
@@ -54,3 +61,20 @@ uv run python Learnagement.py purge-personal-data
   ```bash
   uv run python Learnagement.py purge-personal-data --student-id <id_etudiant>
   ```
+
+### 4. Droits d'un enseignant sur les séances d'ADE
+
+```bash
+# Accès : ses séances prévues et les lignes non reconnues qui écrivent son nom, en JSON
+uv run python Learnagement.py export-teacher-data <id_enseignant> [--output fichier.json]
+
+# Effacement : ces liens et ces lignes, après confirmation
+uv run python Learnagement.py erase-teacher-data <id_enseignant>
+```
+
+- Une séance effacée ne lui est plus reliée aux imports suivants, même si l'agenda publie encore son
+  nom : `EXT_seance_planned_erased_enseignant` garde les deux identifiants, jamais le nom.
+- Une séance publiée après la demande sera reliée : il faut alors relancer la commande.
+- Une ligne qui écrit le nom autrement (initiale, nom seul) n'est pas trouvée ; son texte s'efface
+  30 jours après la séance.
+- La fiche de l'enseignant (`LNM_enseignant`) et ses homonymes ne changent pas.
