@@ -315,6 +315,9 @@ uv run python Learnagement.py start
 
 Sans terminal, la réponse se lit dans `ANSWER_ROTATE_SECRETS=oui`.
 
+**Pas encore essayée sur une vraie instance** (`learnagement#T-182`) : la jouer d'abord sur une
+instance de test, jamais directement en production.
+
 **Ce qu'elle fait**, dans cet ordre :
 
 1. Démarre les seuls services dont un secret change (base, sauvegarde, Keycloak, base de
