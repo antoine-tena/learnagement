@@ -130,6 +130,7 @@ convient.
 
 ### Changer le mot de passe du dépôt
 
+Pour changer tous les secrets d'un coup : [Changer tous les secrets](#changer-tous-les-secrets).
 Pour renouveler `BACKUP_PASSWORD` sans perdre l'historique des sauvegardes :
 
 ```bash
@@ -300,6 +301,66 @@ erreurs, les temps de réponse, la disponibilité des services et le heartbeat d
 - **File de tâches en arrière-plan** : une file de tâches persistée (exports Excel, imports,
   assistant) n'est pas critique en production (Flavien, 2026-12-09) : aucun import direct en
   base n'y est fait et les opérations courantes restent de l'ordre de la seconde.
+
+## Changer tous les secrets
+
+Après une fuite (ou chaque année : `doctor` le rappelle au bout de 365 jours), une seule commande,
+sur le serveur, instance arrêtée :
+
+```bash
+uv run python Learnagement.py stop
+uv run python Learnagement.py rotate-secrets   # liste, demande « oui », puis change
+uv run python Learnagement.py start
+```
+
+Sans terminal, la réponse se lit dans `ANSWER_ROTATE_SECRETS=oui`.
+
+**Pas encore essayée sur une vraie instance** (`learnagement#T-182`) : la jouer d'abord sur une
+instance de test, jamais directement en production.
+
+**Ce qu'elle fait**, dans cet ordre :
+
+1. Démarre les seuls services dont un secret change (base, sauvegarde, Keycloak, base de
+   GlitchTip), et vérifie que chaque secret actuel les ouvre : sinon elle s'arrête sans rien
+   changer.
+2. Sauvegarde l'ancien `.env` dans `.env.avant-rotation-<date>` (droits 600, ignoré par git) et
+   écrit les nouvelles valeurs dans `.env.rotation-en-cours`.
+3. Change la clé des sauvegardes, Keycloak (administrateur et secret du client OpenID Connect),
+   GlitchTip, le compte `administrator@lnm.fr`, puis les comptes de la base (root, application,
+   API) en une seule instruction.
+4. Écrit le `.env` et ses copies, vérifie que chaque nouveau secret ouvre son service, puis arrête
+   les services.
+
+**Si une étape rate**, ou sur Ctrl+C, tout revient à l'état d'avant. Après une coupure nette
+(machine éteinte, `kill -9`), `doctor` le signale et le `rotate-secrets` suivant revient d'abord à
+l'état d'avant ; il faut alors le relancer pour changer les secrets. Tant que
+`.env.rotation-en-cours` existe, ne pas l'effacer.
+
+**Après** :
+
+- toutes les personnes connectées se reconnectent (nouvelle clé des jetons) ;
+- le mot de passe de `administrator@lnm.fr` est le nouveau `LEARNAGEMENT_ADMINISTRATOR_PASSWORD`
+  du `.env` ;
+- un `READONLY_SERVICE_TOKEN` rempli est changé : le retransmettre aux projets qui l'utilisent ;
+- la clé des certificats, les clés d'API, webhooks, mot de passe SMTP et accès à la destination des
+  sauvegardes se changent à la main : la commande les liste avec l'endroit où le faire ;
+- `.env.avant-rotation-<date>` contient les anciens secrets : le garder à l'abri, ou l'effacer une
+  fois l'instance vérifiée.
+
+**La clé des sauvegardes** : la nouvelle s'ajoute au dépôt, l'ancienne l'ouvre toujours, pour
+restaurer avec les anciens accès. Après une fuite, la retirer dès qu'on n'en a plus besoin :
+
+```bash
+docker exec -it learnagement_data_mysql_backup_<instance> bash -c \
+  'export RESTIC_REPOSITORY="${BACKUP_REPOSITORY:-/backup}" RESTIC_PASSWORD="$BACKUP_PASSWORD";
+   restic key list'
+# puis, avec l'identifiant qui n'est pas marqué « * » :
+#   restic key remove <identifiant>
+```
+
+Une clé retirée ne rechiffre pas le dépôt : qui a eu à la fois l'ancienne clé et l'accès au dépôt
+a pu en lire les sauvegardes, et garder de quoi lire les suivantes. Dans ce cas, repartir d'un
+dépôt neuf (nouveau `BACKUP_REPOSITORY` ou dossier vidé).
 
 ## Notes décimales (`V0.5.5`)
 
