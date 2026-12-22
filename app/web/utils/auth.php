@@ -1,6 +1,8 @@
 <?php
+    require_once __DIR__ . '/https.php';
+
     function _isHttpsRequest(): bool {
-        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        return isHttpsRequest()
             || ($_ENV['ENV'] ?? getenv('ENV')) === 'prod';
     }
 

@@ -54,3 +54,19 @@ test('une écriture avec Origin d’un projet est refusée', () => {
     assert.equal(result.blocked, true);
     assert.equal(result.sameHost, false);
 });
+
+test('l’adresse d’un projet porte le port HTTPS de Traefik quand ce n’est pas 443', () => {
+    const code = `
+        putenv('TRAEFIK_MODE=local');
+        putenv('DOMAIN=localhost');
+        require 'utils/projects.php';
+        putenv('TRAEFIK_HTTPS_PORT=18443');
+        $custom = buildProjectUrl('mes-absences', 'abc');
+        putenv('TRAEFIK_HTTPS_PORT=443');
+        echo json_encode([$custom, buildProjectUrl('mes-absences', 'abc')]);
+    `;
+    assert.deepEqual(JSON.parse(runPhpSnippet(code)), [
+        'https://mes-absences.localhost:18443/?pass=abc',
+        'https://mes-absences.localhost/?pass=abc',
+    ]);
+});

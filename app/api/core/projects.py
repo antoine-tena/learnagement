@@ -1,5 +1,6 @@
 """Registre des projets (`learnagement.toml`) et contrôle de leur périmètre API."""
 
+import asyncio
 import json
 import os
 import re
@@ -26,6 +27,19 @@ class ProjectManifest(BaseModel):
     port: int = 8000
     test: str = ""
     owner: str = ""
+    # Nom du conteneur du projet sur son réseau ; vide hors d'une instance compose
+    host: str = ""
+
+
+async def is_call_from(client_host: str | None, project: ProjectManifest) -> bool:
+    """Vrai si l'appel vient du conteneur du projet, seul avec l'API sur son réseau."""
+    if not project.host:
+        return True
+    try:
+        addresses = await asyncio.get_running_loop().getaddrinfo(project.host, None)
+    except OSError:
+        return False
+    return client_host in {address[4][0] for address in addresses}
 
 
 def normalize_route_path(path: str) -> str:

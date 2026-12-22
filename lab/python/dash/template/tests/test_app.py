@@ -3,7 +3,7 @@
 import base64
 import json
 
-from app import build_layout, decode_project_token_payload
+from app import build_layout, create_app, decode_project_token_payload
 
 
 def test_decode_project_token_payload() -> None:
@@ -18,3 +18,7 @@ def test_decode_project_token_payload() -> None:
 def test_build_layout_renders_absences() -> None:
     div = build_layout([{"code_module": "INFO301", "schedule": "2026-10-01T08:00"}], "jdupont")
     assert "jdupont" in str(div.children[0].children)
+
+
+def test_app_starts_outside_a_request() -> None:
+    assert create_app().layout is not None

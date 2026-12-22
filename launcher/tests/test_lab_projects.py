@@ -110,6 +110,13 @@ def test_lab_promote_moves_project_and_commits_on_new_branch(tmp_path: Path) -> 
     )
     assert branch == "feat/project-mes-absences"
     assert not project_dir.exists()
+    log = subprocess.run(
+        ["git", "log", "-1", "--format=%s%n%b"], cwd=tmp_path, check=True, capture_output=True
+    ).stdout.decode()
+    subject, _, body = log.partition("\n")
+    assert len(subject) <= 50
+    assert "mes-absences" in subject + body
+    assert "T-65" not in log
     assert (tmp_path / "app" / "projects" / "mes-absences" / "learnagement.toml").is_file()
 
 
@@ -173,3 +180,57 @@ def test_compose_isolates_project_network_and_wires_forward_auth() -> None:
     manifest_entry = next(e for e in web_env if e.startswith("PROJECTS_MANIFEST="))
     loaded = json.loads(manifest_entry.split("=", 1)[1])
     assert loaded[0]["name"] == "mes-absences"
+
+
+def _rendered_project(protocol: str) -> dict[str, object]:
+    project = ProjectManifest(
+        name="mes-absences",
+        title="Mes absences",
+        roles=["etudiant"],
+        api=["GET /etudiants/{id_etudiant}/absences"],
+        port=8000,
+        test="php tests/run.php",
+        owner="antoine",
+        directory=Path("app/projects/mes-absences"),
+    )
+    variables = compose_variables(
+        ENV="prod",
+        INSTANCE_PROTOCOL=protocol,
+        FRONT_PHP_PROTOCOL=protocol,
+        TRAEFIK_MODE="local",
+        BACKEND_PYTHON_DOCKER_PORT="4000",
+    )
+    rendered = compose.render_compose(CONTAINERS["prod"], variables, projects=[project])
+    return yaml.safe_load(rendered)
+
+
+def test_project_gets_the_internal_certificate_but_never_its_key() -> None:
+    service = _rendered_project("https")["services"]["project_mes_absences_test"]
+
+    assert [volume.split(":")[0].rsplit("/", 1)[-1] for volume in service["volumes"]] == [
+        "cert.pem"
+    ]
+    assert (
+        "traefik.http.middlewares.project_auth_test.forwardauth.tls.insecureSkipVerify=true"
+        in (service["labels"])
+    )
+
+
+def test_project_of_a_plain_http_instance_mounts_nothing() -> None:
+    service = _rendered_project("http")["services"]["project_mes_absences_test"]
+
+    assert "volumes" not in service
+    assert not [label for label in service["labels"] if "forwardauth.tls" in label]
+
+
+def test_api_knows_the_container_of_each_project_and_hides_its_cookie() -> None:
+    services = _rendered_project("http")["services"]
+    container = services["project_mes_absences_test"]["container_name"]
+    api_env = services["backend_python_test"]["environment"]
+    manifest_entry = next(e for e in api_env if e.startswith("PROJECTS_MANIFEST="))
+
+    assert json.loads(manifest_entry.split("=", 1)[1])[0]["host"] == container
+    assert (
+        "traefik.http.middlewares.project_auth_test.forwardauth.authResponseHeaders="
+        "X-Project-Token,Cookie"
+    ) in services["project_mes_absences_test"]["labels"]

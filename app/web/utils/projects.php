@@ -57,7 +57,9 @@ function buildProjectUrl(string $projectName, string $passToken): string
         || getenv('ENV') === 'prod';
     $scheme = $isHttps ? 'https' : 'http';
     $domain = getenv('DOMAIN') ?: (getenv('INSTANCE_HOST') ?: 'localhost');
-    return $scheme . '://' . $projectName . '.' . $domain . '/?pass=' . urlencode($passToken);
+    $port = (string)(getenv('TRAEFIK_HTTPS_PORT') ?: '');
+    $portSuffix = $scheme === 'https' && $port !== '' && $port !== '443' ? ':' . $port : '';
+    return $scheme . '://' . $projectName . '.' . $domain . $portSuffix . '/?pass=' . urlencode($passToken);
 }
 
 /**
