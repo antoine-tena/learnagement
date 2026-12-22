@@ -1,7 +1,8 @@
 # learnagement#T-185 · Pouvoir faire tourner Learnagement sans Flavien
 - **Type**: task
 - **Priority**: 🟠 important
-- **Status**: in progress — branch feat/t186-t185-legal-handover, since 2026-12-22
+- **Status**: to verify — branch feat/t186-t185-legal-handover ; manquent la personne (décision de
+  Flavien) et son essai du carnet, seule, sur une machine vide
 - **Opened**: 2026-12-21
 - **Effort**: M · **Owner**: — · **Due**: —
 - **Session**: claude opus low
@@ -18,9 +19,28 @@ Une seule personne connaît le serveur, relit les PR et déploie. Un congé suff
       réécrire
 - [ ] Qui, à l'université, peut être cette deuxième personne ? À décider par Flavien
 
+## Décidé le 2026-12-22
+
+- Le carnet est `docs/runbook.md` ; `docs/prod.md` reste le détail de chaque réglage.
+- L'instance est confiée à systemd (unité utilisateur) : `start` reste au premier plan, et fermer le
+  terminal arrêtait le site.
+- `launcher/tests/test_runbook.py` et `test_readme_commands.py` échouent si le carnet cite une
+  commande du lanceur, un conteneur, un service ou une variable qui n'existe plus.
+
+Essayé par un agent, sur une instance jetable réduite à la base, aux migrations et à la sauvegarde
+(sans le site, l'API ni Traefik) : `generate-env`, certificats, démarrage et arrêt par systemd,
+sauvegarde, liste des instantanés, purge des journaux MySQL, une migration de plus, retour en arrière
+par `restore-backup`. Un démarrage a échoué une fois sur une erreur de podman (`flyway` introuvable
+dans son image), sans cause trouvée ; relancé, il a abouti.
+
+Pas essayé : l'installation complète sur une machine vide, le mode `domain`, `rotate-secrets`, le
+certificat interne expiré, une restauration sur un serveur neuf.
+
 ## Files
 
-- `docs/prod.md` — source of truth
+- `docs/runbook.md` — source of truth
+- `docs/prod.md` — edit
+- `launcher/tests/test_runbook.py` — create
 
 ## Done when
 
