@@ -75,3 +75,19 @@ def test_module_averages_never_turn_a_grade_into_a_database_float(
 
     assert response.json() == [{"evaluation": 12.75, "is_weighted": False}]
     assert not any(float_type in queries[0] for float_type in ("FLOAT", "DOUBLE", "REAL"))
+
+
+def test_teacher_grades_name_each_student_by_number(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Deux homonymes ne se distinguent que par ce numéro."""
+    queries: list[str] = []
+
+    def read_grades(user: User | None, request: SQLRequest, conn: Connection | None = None) -> Rows:
+        queries.append(request.request)
+        return []
+
+    monkeypatch.setattr(evaluation_package, "db_request", read_grades)
+    monkeypatch.setitem(app.dependency_overrides, get_current_active_user, lambda: TEACHER)
+
+    TestClient(app).get("/evaluations/classical/enseignants/1")
+
+    assert 'ETU_classical_evaluation.id_etudiant AS "id_etudiant"' in queries[0]

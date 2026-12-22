@@ -7,6 +7,7 @@ from dash.dependencies import Input, Output, State
 from requests import RequestException
 
 import app_tools
+from identity import current_token
 from pages.grades.coefficient_form import (
     coefficient_form,
     coefficient_label,
@@ -40,9 +41,9 @@ def register_callbacks(app):
         Output("coefficient_module_cible", "options"),
         Input("fake", "value"),
         Input("coefficient_module_message", "children"),
-        State("token", "data"),
     )
-    def update_module_options(_page, _saved, token):
+    def update_module_options(_page, _saved):
+        token = current_token()
         if not token:
             return []
         try:
@@ -56,10 +57,10 @@ def register_callbacks(app):
         Input("coefficient_module_enregistrer", "n_clicks"),
         State("coefficient_module_cible", "value"),
         State("coefficient_module_valeur", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def save_module_coefficient(_clicks, target, typed, token):
+    def save_module_coefficient(_clicks, target, typed):
+        token = current_token()
         if not target or not token:
             return no_update
         id_module, id_learning_unit = json.loads(target)

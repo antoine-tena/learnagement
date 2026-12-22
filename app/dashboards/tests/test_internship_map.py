@@ -1,5 +1,6 @@
 """La carte des stages : villes groupées, stages sans coordonnées comptés, personnel seulement."""
 
+from collections.abc import Callable
 from typing import NoReturn
 
 import dash_leaflet as dl
@@ -25,11 +26,16 @@ LOCATIONS = pd.DataFrame(
 )
 
 
+@pytest.fixture(autouse=True)
+def signed_in_as_staff(sign_in: Callable[..., None]) -> None:
+    sign_in("administratif")
+
+
 def show_map(monkeypatch: pytest.MonkeyPatch, locations: pd.DataFrame, cohort: str | None = None):
     monkeypatch.setattr(app_tools, "get_endpoint", lambda **_kw: locations)
     registered = _Collector()
     callbacks.register_callbacks(registered)
-    return registered.by_name["show_internship_map"](1, cohort, "tok")
+    return registered.by_name["show_internship_map"](True, cohort)
 
 
 def test_the_map_groups_by_city_and_counts_the_unlocated_ones(
@@ -69,7 +75,7 @@ def test_a_refused_map_says_so_and_shows_nothing(monkeypatch: pytest.MonkeyPatch
     registered = _Collector()
     callbacks.register_callbacks(registered)
 
-    options, summary, markers = registered.by_name["show_internship_map"](1, None, "tok")
+    options, summary, markers = registered.by_name["show_internship_map"](True, None)
 
     assert (options, markers) == ([], [])
     assert "Accès refusé" in str(summary)

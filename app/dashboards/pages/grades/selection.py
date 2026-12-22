@@ -11,15 +11,20 @@ from . import data as notes_tools
 from .status import GRADED_STATUS, UNWEIGHTED_LABEL, status_label
 
 NO_DATA_MESSAGE = "Aucune donnée"
+AVERAGE_COLUMNS = {"promo", "nom", "id_etudiant", "etudiant", "evaluation"}
 
 
 @dataclass
 class GradeSelection:
-    """`notice` s'ajoute au texte sous le graphique, ou le remplace s'il n'y a rien à tracer."""
+    """`notice` s'ajoute au texte sous le graphique, ou le remplace s'il n'y a rien à tracer.
+
+    `podium` n'est rempli que pour l'enseignant : l'étudiant ne lit pas le nom des autres.
+    """
 
     promo_grades: pd.Series = field(default_factory=lambda: pd.Series(dtype=float))
     own_grade: float | None = None
     notice: str = ""
+    podium: list[str] = field(default_factory=list)
 
 
 def _ungraded_notice(own_grades: pd.DataFrame) -> str:
@@ -56,23 +61,30 @@ def student_assessment(token, id_module, date, own_grades: pd.DataFrame) -> Grad
     return GradeSelection(grades, float(own["evaluation"]))
 
 
+def _class_selection(rows: pd.DataFrame, notice: str) -> GradeSelection:
+    students = notes_tools.grades_by_student(rows)
+    return GradeSelection(
+        students["evaluation"], notice=notice, podium=notes_tools.podium_lines(students)
+    )
+
+
 def teacher_average(token, id_enseignant, promo, module_name) -> GradeSelection:
     """Les moyennes des étudiants d'une promo dans un module."""
     averages = notes_tools.get_teacher_averages(token, id_enseignant)
-    if averages.empty or not {"promo", "nom", "etudiant", "evaluation"}.issubset(averages.columns):
+    if averages.empty or not AVERAGE_COLUMNS.issubset(averages.columns):
         return GradeSelection(notice=NO_DATA_MESSAGE)
     rows = averages[(averages["promo"] == promo) & (averages["nom"] == module_name)]
     notice = "" if rows["is_weighted"].all() else f"({UNWEIGHTED_LABEL})"
-    return GradeSelection(rows.set_index("etudiant")["evaluation"].astype(float), notice=notice)
+    return _class_selection(rows, notice)
 
 
 def teacher_assessment(module_rows: pd.DataFrame, date) -> GradeSelection:
     """Les notes d'une évaluation, et qui n'en a pas, avec son état."""
-    rows = module_rows[module_rows["date"] == date].set_index("etudiant")
+    rows = module_rows[module_rows["date"] == date]
     is_graded = rows["assessment_status"] == GRADED_STATUS
-    absent = rows[~is_graded]["assessment_status"]
+    absent = rows[~is_graded]
     notice = "\n".join(
-        f"{status_label(status)} : {', '.join(students.index)}"
-        for status, students in absent.groupby(absent)
+        f"{status_label(status)} : {', '.join(students['etudiant'])}"
+        for status, students in absent.groupby("assessment_status")
     )
-    return GradeSelection(rows[is_graded]["evaluation"].astype(float), notice=notice)
+    return _class_selection(rows[is_graded], notice)

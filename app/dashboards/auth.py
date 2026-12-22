@@ -20,8 +20,11 @@ TOKEN_COOKIE = "lnm_token"
 JWT_ALGORITHM = "HS256"
 # HS256 : au moins 256 bits de clé
 MIN_SIGNING_KEY_LENGTH = 32
-# La sortie du callback qui pose le jeton de la session
-AUTH_BOOTSTRAP_OUTPUT = "token.data"
+# Le bloc de la page qui relance les callbacks une fois la session ouverte. Sa valeur n'est lue
+# nulle part : la changer dans le navigateur ne fait que rafraîchir.
+SESSION_READY_ID = "session_ready"
+# La sortie du callback qui ouvre la session
+AUTH_BOOTSTRAP_OUTPUT = f"{SESSION_READY_ID}.data"
 
 
 def token_from_cookie() -> str | None:
@@ -155,18 +158,18 @@ class FlaskAuth(Dash):
             if request.path.endswith("/_dash-update-component"):
                 data = request.get_json(silent=True) or {}
 
-                # Le callback qui écrit dans 'token' (render_page) est exempté : c'est lui qui pose
-                # session["token"] depuis le cookie, qu'il valide lui-même. Il a plusieurs sorties :
+                # Le callback qui ouvre la session (render_page) est exempté : il valide le cookie
+                # lui-même, et sans jeton répond le lien de reconnexion. Il a plusieurs sorties :
                 # on teste l'appartenance, pas une sous-chaîne.
                 if AUTH_BOOTSTRAP_OUTPUT in callback_outputs(data.get("output", "")):
                     return
 
                 # Le cookie lnm_token fait foi, pas la session Flask : la déconnexion PHP l'efface,
-                # et les callbacks doivent alors être refusés même si session["token"] est valide.
+                # et les callbacks sont alors refusés.
                 if not is_token_valid(token_from_cookie()):
                     session.pop("token", None)
                     # 204 : Dash n'actualise rien, sans erreur affichée. Au premier chargement,
-                    # la barre latérale part avant le callback qui pose le jeton, puis repart.
+                    # la barre latérale part avant le callback qui ouvre la session, puis repart.
                     logging.info("Callback refusé : jeton de session absent ou invalide")
                     return "", HTTPStatus.NO_CONTENT
 

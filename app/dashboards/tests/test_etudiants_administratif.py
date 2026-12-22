@@ -74,7 +74,10 @@ def test_update_options_and_upload() -> None:
     assert bad_msg.color == "danger"
 
 
-def test_add_single_success_and_403_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_add_single_success_and_403_refusal(
+    monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]
+) -> None:
+    sign_in("administratif")
     cbs = _Collector()
     callbacks.register_callbacks(cbs)
 
@@ -85,7 +88,7 @@ def test_add_single_success_and_403_refusal(monkeypatch: pytest.MonkeyPatch) -> 
             lambda *_a: ({"committed": True, "errors": []}, []),
         )
         msg_ok, nom, prenom, mail = cbs.by_name["cb_add_single"](
-            1, "Dupont", "Alice", "a@usmb.fr", 5, "tok"
+            1, "Dupont", "Alice", "a@usmb.fr", 5
         )
         assert msg_ok.color == "success"
         assert "créé" in _alert_text(msg_ok)
@@ -93,7 +96,7 @@ def test_add_single_success_and_403_refusal(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setattr(app_tools, "post_endpoint", _forbidden_403)
     msg_403, nom_403, prenom_403, mail_403 = cbs.by_name["cb_add_single"](
-        1, "Dupont", "Alice", "a@usmb.fr", 5, "tok"
+        1, "Dupont", "Alice", "a@usmb.fr", 5
     )
     assert msg_403.color == "danger"
     assert "Accès refusé" in _alert_text(msg_403)
@@ -124,7 +127,8 @@ def test_import_dry_run_commit_and_403_refusal(monkeypatch: pytest.MonkeyPatch) 
     assert "créé" not in _alert_text(res_403)
 
 
-def test_get_promo_options(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_promo_options(monkeypatch: pytest.MonkeyPatch, sign_in: Callable[..., None]) -> None:
+    sign_in("administratif")
     monkeypatch.setattr(
         app_tools,
         "get_promos",
@@ -132,6 +136,6 @@ def test_get_promo_options(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     cbs = _Collector()
     callbacks.register_callbacks(cbs)
-    opts1, opts2 = cbs.by_name["update_options"](1, "tok")
+    opts1, opts2 = cbs.by_name["update_options"](None)
     assert opts1 == [{"label": "A", "value": 1}, {"label": "Z", "value": 2}]
     assert opts2 == opts1

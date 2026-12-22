@@ -6,16 +6,17 @@ from dash import Input, Output, State, dash_table
 from pandas.core.interchange.dataframe_protocol import DataFrame
 
 from .queries import update_table_sequencage, update_table_sequence
+from identity import SESSION_READY_INPUT, current_identity
 
 
 def register_sequencage_callbacks(app):
     # Mise à jour du filtre des modules en fonction de l'utilisateur
     @app.callback(
         Output("filtre_module", "options"),
-        Input("user_id", "data"),
-        State("token", "data"),
+        SESSION_READY_INPUT,
     )
-    def update_filter_sequencage_option(user_id, token):
+    def update_filter_sequencage_option(_session_ready):
+        token, user_id, _ = current_identity()
         df = modules_tools.get_moduleByEnseignantId(token, user_id)
         options = []
         if not df.empty:
@@ -28,11 +29,10 @@ def register_sequencage_callbacks(app):
     @app.callback(
         Output("app5_ens_edit_title", "children"),
         Input("filtre_module", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def update_title(id_module: int, user_id: int, token):
+    def update_title(id_module: int):
+        token, user_id, _ = current_identity()
         nom_module = ""
         df = modules_tools.get_moduleByEnseignantId(token, user_id)
         if not df.empty and id_module:
@@ -46,11 +46,10 @@ def register_sequencage_callbacks(app):
     # Création de la ligne d'ajout de séquençage
     @app.callback(
         Output("add_sequencage_div", "children"),
-        State("user_id", "data"),
         Input("filtre_module", "value"),
-        State("token", "data"),
     )
-    def add_table_sequencage(user_id, selected_module, token):
+    def add_table_sequencage(selected_module):
+        token, user_id, _ = current_identity()
         if not selected_module:
             return []
         df = modules_tools.get_moduleSequencageByEnseignantId(token, user_id)
@@ -98,14 +97,13 @@ def register_sequencage_callbacks(app):
     # Ajout d'un séquençage au clic sur le bouton
     @app.callback(
         Output("sequencage_div", "children", allow_duplicate=True),
-        State("user_id", "data"),
         State("filtre_module", "value"),
         State("add_table", "data"),
         Input("add_sequencage_button", "n_clicks"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_add_sequencage(user_id: int, selected_module, data, button_n_clicks, token):
+    def cb_add_sequencage(selected_module, data, button_n_clicks):
+        token, user_id, _ = current_identity()
         if not selected_module:
             return []
         data[0]["id_module"] = selected_module
@@ -119,12 +117,11 @@ def register_sequencage_callbacks(app):
     @app.callback(
         Input("table_sequencage", "data_previous"),
         State("table_sequencage", "data"),
-        State("user_id", "data"),
         State("filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_remove_sequencag(previous, current, user_id, id_module, token):
+    def cb_remove_sequencag(previous, current, id_module):
+        token, user_id, _ = current_identity()
         if previous is None:
             logger.error("Kaboum")
         elif len(previous) > len(current):  # else row updated
@@ -144,12 +141,11 @@ def register_sequencage_callbacks(app):
         Output("sequence_div", "children"),
         Input("table_sequencage", "data_previous"),
         State("table_sequencage", "data"),
-        State("user_id", "data"),
         State("filtre_module", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def cb_change_intervenant_sequencage(previous, current, user_id: int, id_module: int, token):
+    def cb_change_intervenant_sequencage(previous, current, id_module: int):
+        token, user_id, _ = current_identity()
         if previous is None:
             return update_table_sequencage(token, user_id, id_module), update_table_sequence(
                 token, user_id, id_module, None
@@ -186,21 +182,19 @@ def register_sequencage_callbacks(app):
     # Mise à jour de la table des séquençages selon le module sélectionné
     @app.callback(
         Output("sequencage_div", "children"),
-        State("user_id", "data"),
         Input("filtre_module", "value"),
-        State("token", "data"),
     )
-    def cb_update_table_sequencage(user_id, selected_module, token):
+    def cb_update_table_sequencage(selected_module):
+        token, user_id, _ = current_identity()
         return update_table_sequencage(token, user_id, selected_module)
 
     @app.callback(
         Output("sequencage_vs_maquette_div", "children"),
         Input("table_sequencage", "data"),
         State("filtre_module", "value"),
-        State("user_id", "data"),
-        State("token", "data"),
     )
-    def cb_check_sequencage_vs_maquette(data, id_module, user_id, token):
+    def cb_check_sequencage_vs_maquette(data, id_module):
+        token, user_id, _ = current_identity()
         df = modules_tools.check_moduleSequencage(token, user_id)
 
         if df.empty:

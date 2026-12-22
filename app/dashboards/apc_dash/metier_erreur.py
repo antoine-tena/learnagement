@@ -1,7 +1,8 @@
 from dash import dcc, html, dash_table
-from dash.dependencies import Input, Output, State
+from dash.dependencies import Input, Output
 import pandas as pd
 import requests
+from identity import current_token
 
 # ==========================================
 # LAYOUT DE LA PAGE
@@ -57,11 +58,11 @@ def register_callbacks(app):
         Output("audit-results-table", "children"),
         Output("audit-message", "children"),
         Input("btn-audit", "n_clicks"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def run_semantic_audit(n_clicks, token):
+    def run_semantic_audit(n_clicks):
         # Sécurité si le clic n'a pas encore eu lieu
+        token = current_token()
         if not n_clicks:
             return "", ""
 

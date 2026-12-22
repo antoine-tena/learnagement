@@ -7,6 +7,7 @@ from dash.dependencies import Input, Output, State
 from requests import RequestException
 
 import app_tools
+from identity import SESSION_READY_INPUT, current_identity, current_token
 from .coefficient_form import (
     coefficient_form,
     coefficient_label,
@@ -41,11 +42,11 @@ def register_callbacks(app):
 
     @app.callback(
         Output("coefficient_evaluation_cible", "options"),
-        Input("user_id", "data"),
+        SESSION_READY_INPUT,
         Input("coefficient_evaluation_message", "children"),
-        State("token", "data"),
     )
-    def update_assessment_options(id_enseignant, _saved, token):
+    def update_assessment_options(_session_ready, _saved):
+        token, id_enseignant, _ = current_identity()
         if not id_enseignant or not token:
             return []
         try:
@@ -59,10 +60,10 @@ def register_callbacks(app):
         Input("coefficient_evaluation_enregistrer", "n_clicks"),
         State("coefficient_evaluation_cible", "value"),
         State("coefficient_evaluation_valeur", "value"),
-        State("token", "data"),
         prevent_initial_call=True,
     )
-    def save_assessment_coefficient(_clicks, target, typed, token):
+    def save_assessment_coefficient(_clicks, target, typed):
+        token = current_token()
         if not target or not token:
             return no_update
         id_module, id_evaluation_type, date = json.loads(target)

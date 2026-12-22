@@ -111,6 +111,7 @@ def get_classical_enseignant_averages(
     names_by_module = {row["id_module"]: row["nom"] for row in rows}
     return [
         {
+            "id_etudiant": id_etudiant,
             "etudiant": students[id_etudiant]["etudiant"],
             "promo": students[id_etudiant]["promo"],
             "nom": names_by_module[id_module],

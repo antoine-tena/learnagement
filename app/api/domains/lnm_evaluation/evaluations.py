@@ -132,6 +132,7 @@ def get_classical_evaluations_enseignant(
     request = {
         "request": """
                    SELECT ETU_classical_evaluation.evaluation,
+                          ETU_classical_evaluation.id_etudiant AS "id_etudiant",
                           ETU_classical_evaluation.assessment_status,
                           concat(LNM_etudiant.nom, ' ', LNM_etudiant.prenom) AS "etudiant",
                           MAQUETTE_module.nom,

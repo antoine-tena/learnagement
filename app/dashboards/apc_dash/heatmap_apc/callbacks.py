@@ -21,17 +21,19 @@ from .queries import (
     create_heatmap_for_niveau,
     parse_competencies,
 )
+from identity import SESSION_READY_INPUT, current_token
 
 
 def register_callbacks(app):
     # ── 1. Chargement des données depuis l'API ──────────────────────
     @app.callback(
         Output("heatmap-apc-raw-store", "data"),
-        Input("token", "data"),
+        SESSION_READY_INPUT,
         prevent_initial_call=False,
     )
-    def load_apc_data(token):
-        if not token or token == "none":
+    def load_apc_data(_session_ready):
+        token = current_token()
+        if not token:
             return None
         try:
             df_competences = get_apc_competences(token)

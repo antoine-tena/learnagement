@@ -150,6 +150,7 @@ def test_the_teacher_reads_one_average_per_student_of_their_modules(
 
     assert served.json() == [
         {
+            "id_etudiant": 101,
             "etudiant": "Fictif Alice",
             "promo": "IDU_2027_FISE",
             "nom": "Bases",
