@@ -8,6 +8,7 @@ Les pages du web. Une route de `index.php` rend une vue par son chemin sans `.ph
 | --- | --- |
 | `layouts/` | Les gabarits : `global.php` (le HTML commun), `base.php` (pages publiques), `dashboard.php` (pages connectées, barre latérale). |
 | `base/` | Les pages publiques : accueil, connexion, activation d'un compte, 404, erreur, sonde de santé. |
+| `legal/` | Les pages légales, publiques : mentions, données, accessibilité (`utils/legalPages.php`). |
 | `dashboard/` | Les pages connectées, rangées par domaine du [glossaire](../../../docs/glossary.md). |
 
 ## Les domaines dans `dashboard/`

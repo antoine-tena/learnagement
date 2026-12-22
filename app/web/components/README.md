@@ -19,9 +19,10 @@ attributs `id`.
 
 | Famille | Composants |
 | --- | --- |
-| Structure | `navbar`, `sidebar` (reçoit `urls`), `footer`, `card`, `divider`, `tabs` |
+| Structure | `navbar`, `sidebar` (reçoit `urls`), `footer`, `legal_links`, `card`, `divider`, `tabs` |
 | Formulaires | `input`, `select`, `checkbox`, `radio`, `toggle`, `search_bar`, `button` |
 | Retours | `alert`, `toast`, `badge`, `skeleton` (chargement) |
+| Pages légales | `legal_setting` (réglage de l'établissement, vide ou rempli) |
 | Personnes | `avatar`, `avatar_group` |
 
 Les propriétés acceptées sont en tête de chaque fichier (`$label = $label ?? ''`). Les styles sont

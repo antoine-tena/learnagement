@@ -12,5 +12,6 @@
             <?= $t->asset("Logo_Universite_Savoie_Mont_Blanc_2015.svg") ?>
         </a>
     </div>
+    <?= $t->component('legal_links') ?>
     <p class="lg:hidden">© <?= date("Y") ?> Polytech Annecy Chambery, All rights reserved.</p>
 </footer>
