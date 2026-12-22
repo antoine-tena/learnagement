@@ -125,9 +125,9 @@ def _wait_mysql(container: str) -> None:
     raise RuntimeError("MySQL 8.4 n'a pas démarré à temps")
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def mysql_runner() -> Iterator[personal_data.SqlRunner]:
-    """Lance une MySQL 8.4 jetable migrée jusqu'à V0.5.1 (V0.5.2 échoue hors T-73)."""
+    """Lance une MySQL 8.4 jetable au dernier schéma, celui que l'export lit."""
     container = f"learnagement-t73-{os.getpid()}-{int(time.time() * 1000)}"
     _run_cli(
         [
@@ -157,7 +157,6 @@ def mysql_runner() -> Iterator[personal_data.SqlRunner]:
                 f"-url=jdbc:mysql://127.0.0.1:3306/{DB_NAME}?allowPublicKeyRetrieval=true&useSSL=false",
                 "-user=root",
                 f"-password={ROOT_PW}",
-                "-target=0.5.1",
                 "migrate",
             ]
         )
@@ -214,6 +213,20 @@ def _assert_exported_before_purge(runner: personal_data.SqlRunner) -> None:
     assert exported["mobility_wishes"][0]["partner_university"] == "EPFL"
     assert len(exported["calendars"]) == 1
     json.dumps(exported)
+
+
+def test_flyway_applies_migrations_by_version_number(
+    mysql_runner: personal_data.SqlRunner,
+) -> None:
+    """V0.5.12 passe après V0.5.9, alors que le nom la rangerait avant V0.5.2."""
+    history = mysql_runner(
+        "SELECT version FROM flyway_schema_history WHERE version IS NOT NULL "
+        "ORDER BY installed_rank;\n"
+    ).split()
+    by_number = sorted(history, key=lambda version: [int(part) for part in version.split(".")])
+
+    assert history == by_number
+    assert history != sorted(history), "aucun numéro à deux chiffres : l'ordre n'est pas éprouvé"
 
 
 def test_purge_six_cases_and_export_on_mysql(
