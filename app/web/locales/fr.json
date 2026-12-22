@@ -746,7 +746,7 @@
       "account": "Identifiant de connexion et, pour un compte sans CAS, mot de passe chiffré de façon irréversible",
       "account_viewers": "Personne dans l'application",
       "grades": "Notes et compétences évaluées",
-      "grades_viewers": "Vous, et chaque enseignant pour les notes qu'il a données. Les étudiants du module voient la liste des notes, sans les noms",
+      "grades_viewers": "Vous, et chaque enseignant pour les modules dont il est responsable. Les étudiants du module voient la liste des notes, sans les noms",
       "absences": "Absences",
       "absences_viewers": "Vous et le responsable des études",
       "deliverables": "Rendus attendus et points de compétences (polypoints)",

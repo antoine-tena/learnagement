@@ -746,7 +746,7 @@
       "account": "Login and, for an account without CAS, an irreversibly hashed password",
       "account_viewers": "Nobody in the application",
       "grades": "Grades and assessed skills",
-      "grades_viewers": "You, and each teacher for the grades they gave. Students of the module see the list of grades, without names",
+      "grades_viewers": "You, and each teacher for the modules they are in charge of. Students of the module see the list of grades, without names",
       "absences": "Absences",
       "absences_viewers": "You and the head of studies",
       "deliverables": "Expected assignments and skill points (polypoints)",
